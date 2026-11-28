@@ -52,13 +52,26 @@ interface NoticeForm {
   attachment: File | null;
 }
 
+// datetime-local expects a wall-clock value, not a UTC ISO string.
+function toDateTimeLocal(value: string | Date): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return [
+    date.getFullYear(), "-",
+    pad(date.getMonth() + 1), "-",
+    pad(date.getDate()), "T",
+    pad(date.getHours()), ":", pad(date.getMinutes()),
+  ].join("");
+}
+
 const emptyForm = (): NoticeForm => ({
   title: "",
   message: "",
   audience: "everyone",
   classroom: "",
   section: "",
-  publish_at: new Date().toISOString().slice(0, 16),
+  publish_at: toDateTimeLocal(new Date()),
   expires_at: "",
   is_active: true,
   attachment: null,
@@ -275,9 +288,9 @@ export default function CollegeAdminNoticesPage() {
       audience: notice.audience,
       classroom: notice.classroom ? String(notice.classroom) : "",
       section: notice.section ? String(notice.section) : "",
-      publish_at: new Date(notice.publish_at).toISOString().slice(0, 16),
+      publish_at: toDateTimeLocal(notice.publish_at),
       expires_at: notice.expires_at
-        ? new Date(notice.expires_at).toISOString().slice(0, 16)
+        ? toDateTimeLocal(notice.expires_at)
         : "",
       is_active: notice.is_active,
       attachment: null,
