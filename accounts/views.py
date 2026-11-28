@@ -12,6 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from django.forms import ImageField, ValidationError
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -126,6 +127,18 @@ def email_in_use_for_role(email, role, exclude_user_id=None):
         users = users.exclude(id=exclude_user_id)
 
     return users.exists()
+
+
+def valid_parent_email(email):
+    """Require a deliverable-looking email for parent notifications/reset links."""
+    if not isinstance(email, str) or not email.strip():
+        return False
+    try:
+        validate_email(email.strip())
+    except DjangoValidationError:
+        return False
+    domain = email.strip().rsplit("@", 1)[-1]
+    return "." in domain and not domain.startswith(".") and not domain.endswith(".")
 
 
 class ChangePasswordAPIView(APIView):
@@ -3381,6 +3394,11 @@ class CollegeAdminStudentsAPIView(APIView):
                     {"detail": f"Parent {index} email is required."},
                     status=400,
                 )
+            if not valid_parent_email(parent_email):
+                return Response(
+                    {"detail": f"Parent {index} email address is invalid."},
+                    status=400,
+                )
 
             normalized_parent_email = parent_email.lower()
 
@@ -3795,6 +3813,11 @@ class CollegeAdminParentsAPIView(APIView):
                 {"detail": "Email is required for parent accounts."},
                 status=400,
             )
+        if not valid_parent_email(email):
+            return Response(
+                {"detail": "Enter a valid parent email address with a domain (example@domain.com)."},
+                status=400,
+            )
 
         if email_in_use_for_role(email, "parent"):
             return Response(
@@ -3939,6 +3962,12 @@ class CollegeAdminParentDetailAPIView(APIView):
             if not email:
                 return Response(
                     {"detail": "Email cannot be empty."},
+                    status=400,
+                )
+
+            if not valid_parent_email(email):
+                return Response(
+                    {"detail": "Enter a valid parent email address with a domain."},
                     status=400,
                 )
 
