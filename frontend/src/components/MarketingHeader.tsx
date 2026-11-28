@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { publicContact } from "@/lib/publicContact";
 import { siteBrand } from "@/lib/siteBrand";
 import ServicesDropdown from "@/components/ServicesDropdown";
@@ -14,10 +15,14 @@ export function MarketingHeader({ home = false, active }: { home?: boolean; acti
     <header className="lms-landing-header">
       <div className="lms-landing-container lms-landing-nav">
         <Link href="/" className="lms-landing-brand" aria-label={`${siteBrand.fullName} homepage`}>
-          <span className="lms-landing-brand-symbol">
-            <i className="bi bi-mortarboard-fill" aria-hidden="true" style={{ fontSize: 27 }} />
-          </span>
-          <span><strong>{siteBrand.shortName}</strong></span>
+          <Image
+            src="/mysls-logo.webp"
+            alt="SLS — Shabdd Learning Solution"
+            width={376}
+            height={105}
+            className="mysls-brand-logo"
+            priority
+          />
         </Link>
 
         <nav className="lms-landing-nav-links" aria-label="Main navigation">
@@ -45,10 +50,13 @@ export function MarketingFooter() {
       <div className="lms-landing-container lms-landing-footer-inner">
         <div>
           <Link href="/" className="lms-landing-brand">
-            <span className="lms-landing-brand-symbol">
-              <i className="bi bi-mortarboard-fill" aria-hidden="true" style={{ fontSize: 23 }} />
-            </span>
-            <span><strong>{siteBrand.shortName}</strong></span>
+            <Image
+              src="/mysls-logo.webp"
+              alt="SLS — Shabdd Learning Solution"
+              width={376}
+              height={105}
+              className="mysls-brand-logo"
+            />
           </Link>
           <p><strong>{siteBrand.name}</strong> offers school and college management software, one-to-one online tutoring and group classes for students.</p>
           <address className="lms-footer-contact" aria-label={`${siteBrand.shortName} Canada and India contact details`}>
