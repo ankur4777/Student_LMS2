@@ -309,7 +309,7 @@ export default function CollegeAdminDashboardPage() {
       ? clampPercent((collectedFees / expectedFees) * 100)
       : 0;
 
-  const classRows = details?.classes?.slice(0, 4) || [];
+  const classRows = details?.classes || [];
   const recentNotices = useMemo(
     () =>
       [...notices]
@@ -341,7 +341,7 @@ export default function CollegeAdminDashboardPage() {
         {
           label: "Total Classes",
           value: data.summary.total_classes,
-          hint: "Active classes",
+          hint: "Classes in the institution",
           href: "/college-admin/classes",
           icon: "classes" as IconName,
         },
@@ -587,7 +587,7 @@ export default function CollegeAdminDashboardPage() {
                         <span className="cad-panel-icon"><AdminIcon name="classes" size={18} /></span>
                         <div>
                           <h2>Class-wise Performance</h2>
-                          <p>Current academic overview across classes.</p>
+                          <p>All classes shown. Students here are active enrollments; Total Students includes registered accounts.</p>
                         </div>
                       </div>
                       <Link href="/college-admin/reports">View All →</Link>
