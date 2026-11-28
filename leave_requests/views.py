@@ -8,6 +8,7 @@ A leave approval does not automatically rewrite official attendance.
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
+from attendance.models import AttendanceSession, StudentAttendance
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -362,6 +363,22 @@ class CollegeAdminLeaveReviewAPIView(APIView):
             leave.reviewed_by = user
             leave.reviewed_at = timezone.now()
             leave.save(update_fields=["status", "admin_note", "reviewed_by", "reviewed_at"])
+            if action == LeaveRequest.Status.APPROVED:
+                # Existing absences for the approved live class become
+                # excused. Do not overwrite a teacher-recorded present/late.
+                live_class = leave.live_class
+                matching_sessions = AttendanceSession.objects.filter(
+                    organization=user.organization,
+                    date=live_class.class_date,
+                    section=live_class.teacher_assignment.section,
+                    subject=live_class.teacher_assignment.subject,
+                    teacher=live_class.teacher_assignment.teacher,
+                )
+                StudentAttendance.objects.filter(
+                    attendance_session__in=matching_sessions,
+                    student=leave.student,
+                    status=StudentAttendance.Status.ABSENT,
+                ).update(status=StudentAttendance.Status.EXCUSED)
             _notify_review(leave)
 
         return Response({"request": _serialize_request(leave)})
