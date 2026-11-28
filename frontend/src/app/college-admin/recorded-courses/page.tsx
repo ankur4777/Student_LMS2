@@ -36,7 +36,7 @@ const initialForm: CourseForm = {
   description: "",
   price: "",
   access_duration_days: "180",
-  is_active: true,
+  is_active: false,
 };
 const priceFormatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 
@@ -233,12 +233,9 @@ export default function RecordedCoursesPage() {
                         onChange={event => setForm(previous => ({...previous, description: event.target.value}))} />
                     </div>
                     <div className="col-12 d-flex justify-content-between align-items-center">
-                      <div className="form-check">
-                        <input id="new-course-active" className="form-check-input" type="checkbox"
-                          checked={form.is_active}
-                          onChange={event => setForm(previous => ({...previous, is_active: event.target.checked}))} />
-                        <label className="form-check-label" htmlFor="new-course-active">Active</label>
-                      </div>
+                      <p className="text-muted small mb-0">
+                        New courses start inactive. Upload at least one lesson, then activate the course.
+                      </p>
                       <button className="btn btn-primary" type="submit" disabled={creating}>
                         {creating ? "Creating..." : "Create Course"}
                       </button>
