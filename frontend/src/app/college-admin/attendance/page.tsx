@@ -228,7 +228,7 @@ export default function CollegeAdminAttendancePage() {
   const className = (id?: number) =>
     setup.classes.find(item => item.id === id)?.name || "Other class";
 
-  const resetFilters = () => {
+  const resetFilters = async () => {
     setAcademicSession("");
     setClassroom("");
     setSection("");
@@ -237,6 +237,24 @@ export default function CollegeAdminAttendancePage() {
     setDate("");
     setDateFrom("");
     setDateTo("");
+    setLoading(true);
+    setError("");
+    try {
+      // A cleared control should immediately show unfiltered results;
+      // do not read the previous React filter values in this request.
+      const [summaryResult, sessionsResult] = await Promise.all([
+        fetchJson(`${API_BASE}/api/attendance/college-admin/summary/`),
+        fetchJson(`${API_BASE}/api/attendance/college-admin/sessions/`),
+      ]);
+      setSummary(summaryResult);
+      setSessions(sessionsResult.sessions || []);
+    } catch (err) {
+      if (err instanceof Error && err.message !== "Unauthorized") {
+        setError(err.message);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const applyFilters = async () => {
