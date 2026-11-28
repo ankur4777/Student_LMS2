@@ -2,7 +2,7 @@
 
 Every queryset is scoped from the authenticated user's role and organization.
 Never trust a browser-supplied student, teacher, organization, or decision-maker.
-A leave approval does not automatically rewrite official attendance.
+Approved leave excuses recorded absences for the matching class, without overwriting actual attendance.
 """
 
 from django.db import IntegrityError, transaction
