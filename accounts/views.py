@@ -12,6 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from django.forms import ImageField, ValidationError
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -25,6 +26,7 @@ from .models import (
 from attendance.models import AttendanceSession, StudentAttendance
 from assignments.models import Assignment, AssignmentSubmission
 from documents.models import Document
+from fees.models import FeePayment
 from liveclasses.models import LiveClass, LiveClassRecording
 from liveclasses.serializers import LiveClassSerializer
 from notifications.models import Notification
@@ -125,6 +127,18 @@ def email_in_use_for_role(email, role, exclude_user_id=None):
         users = users.exclude(id=exclude_user_id)
 
     return users.exists()
+
+
+def valid_parent_email(email):
+    """Require a deliverable-looking email for parent notifications/reset links."""
+    if not isinstance(email, str) or not email.strip():
+        return False
+    try:
+        validate_email(email.strip())
+    except DjangoValidationError:
+        return False
+    domain = email.strip().rsplit("@", 1)[-1]
+    return "." in domain and not domain.startswith(".") and not domain.endswith(".")
 
 
 class ChangePasswordAPIView(APIView):
@@ -1915,6 +1929,25 @@ class CollegeAdminDashboardAPIView(APIView):
             }
             for assignment in assignments.order_by("-created_at")[:5]
         ]
+        recent_payments = [
+            {
+                "id": payment.id,
+                "student_name": (
+                    payment.student_fee.student.user.get_full_name().strip()
+                    or payment.student_fee.student.user.username
+                ),
+                "amount": str(payment.amount),
+                "payment_date": payment.payment_date,
+                "payment_method": payment.get_payment_method_display(),
+            }
+            for payment in FeePayment.objects.filter(
+                organization=organization,
+                student_fee__organization=organization,
+                student_fee__student__user__organization=organization,
+            ).select_related(
+                "student_fee__student__user",
+            ).order_by("-payment_date", "-created_at")[:5]
+        ]
         recent_documents = [
             {
                 "title": document.title,
@@ -2054,6 +2087,7 @@ class CollegeAdminDashboardAPIView(APIView):
             },
             "recent_activity": recent_activity,
             "recent_live_classes": recent_live_classes,
+            "recent_payments": recent_payments,
             "recent_assignments": recent_assignments,
             "recent_documents": recent_documents,
             "recent_exams": recent_exams,
@@ -2455,6 +2489,20 @@ def format_roll_number(organization, classroom, number):
         f"{roll_number_prefix(organization, classroom)}-"
         f"{int(number):0{digits}d}"
     )
+
+
+def manual_roll_matches_class_prefix(organization, classroom, roll_number):
+    """Require the class-specific prefix when one is explicitly configured.
+
+    Organization-wide default prefixes remain optional for legacy manual
+    overrides, preserving historical roll numbers.
+    """
+    configured = str(classroom.roll_number_prefix or "").strip()
+    if not configured:
+        return True
+    digits = roll_number_digits(organization, classroom)
+    pattern = rf"{re.escape(configured)}-[0-9]{{{digits},}}"
+    return re.fullmatch(pattern, str(roll_number or "").strip(), re.IGNORECASE) is not None
 
 
 def get_roll_number_preview(organization, classroom):
@@ -3360,6 +3408,11 @@ class CollegeAdminStudentsAPIView(APIView):
                     {"detail": f"Parent {index} email is required."},
                     status=400,
                 )
+            if not valid_parent_email(parent_email):
+                return Response(
+                    {"detail": f"Parent {index} email address is invalid."},
+                    status=400,
+                )
 
             normalized_parent_email = parent_email.lower()
 
@@ -3774,6 +3827,11 @@ class CollegeAdminParentsAPIView(APIView):
                 {"detail": "Email is required for parent accounts."},
                 status=400,
             )
+        if not valid_parent_email(email):
+            return Response(
+                {"detail": "Enter a valid parent email address with a domain (example@domain.com)."},
+                status=400,
+            )
 
         if email_in_use_for_role(email, "parent"):
             return Response(
@@ -3918,6 +3976,12 @@ class CollegeAdminParentDetailAPIView(APIView):
             if not email:
                 return Response(
                     {"detail": "Email cannot be empty."},
+                    status=400,
+                )
+
+            if not valid_parent_email(email):
+                return Response(
+                    {"detail": "Enter a valid parent email address with a domain."},
                     status=400,
                 )
 
@@ -5196,6 +5260,17 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                     {"detail": "Roll number cannot be empty."},
                     status=400,
                 )
+            elif not manual_roll_matches_class_prefix(
+                organization, classroom, roll_number,
+            ):
+                return Response(
+                    {"detail": (
+                        f"Roll number must start with "
+                        f"{roll_number_prefix(organization, classroom)}- "
+                        f"followed by at least {roll_number_digits(organization, classroom)} digits."
+                    )},
+                    status=400,
+                )
             elif roll_number_exists(
                 organization,
                 classroom,
@@ -5365,6 +5440,18 @@ class CollegeAdminEnrollmentDetailAPIView(APIView):
                 enrollment.roll_number,
             ).strip()
         )
+
+        if (
+            ("roll_number" in request.data or section.classroom_id != enrollment.section.classroom_id)
+            and not manual_roll_matches_class_prefix(organization, section.classroom, roll_number)
+        ):
+            return Response(
+                {"detail": (
+                    f"Roll number must use the configured class prefix "
+                    f"{roll_number_prefix(organization, section.classroom)}-."
+                )},
+                status=400,
+            )
 
         if roll_number and roll_number_exists(
             organization,
