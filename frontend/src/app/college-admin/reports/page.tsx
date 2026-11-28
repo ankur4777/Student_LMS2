@@ -562,7 +562,7 @@ export default function CollegeAdminReportsPage() {
                       <div className="card-body p-4">
                         <h5 className="fw-bold mb-1">Results</h5>
                         <p className="text-muted small mb-3">
-                          Published result metrics returned by the reports API.
+                          Published results for the selected reporting filters.
                         </p>
 
                         {resultEntries.length === 0 ? (
