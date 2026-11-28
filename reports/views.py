@@ -208,6 +208,7 @@ class CollegeAdminOverviewAPIView(APIView):
             student_qs = student_qs.filter(enrollments__section=filters["section"], enrollments__is_active=True)
         live_counts = live.aggregate(
             scheduled=Count("id", filter=Q(status=LiveClass.Status.SCHEDULED)),
+            live=Count("id", filter=Q(status=LiveClass.Status.LIVE)),
             completed=Count("id", filter=Q(status=LiveClass.Status.COMPLETED)),
             cancelled=Count("id", filter=Q(status=LiveClass.Status.CANCELLED)),
         )
