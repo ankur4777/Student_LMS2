@@ -1123,6 +1123,21 @@ def validate_subject_payload(data, organization, subject=None):
             400,
         )
 
+    # Subject names are unique already; ensure that distinct subjects
+    # cannot share a code within the same class (case-insensitive).
+    if code:
+        code_duplicate = Subject.objects.filter(
+            organization=organization,
+            classroom=classroom,
+            code__iexact=code,
+        )
+        if subject:
+            code_duplicate = code_duplicate.exclude(id=subject.id)
+        if code_duplicate.exists():
+            return None, {
+                "detail": "This subject code already exists for the selected class."
+            }, 400
+
     return {
         "name": name,
         "code": code,
