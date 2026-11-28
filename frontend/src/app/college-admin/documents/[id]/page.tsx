@@ -239,7 +239,9 @@ export default function CollegeAdminDocumentDetailPage() {
                         Type: {document.document_type}
                       </div>
                       <div>File: {document.filename || "-"}</div>
-                      <div>Uploaded: {document.created_at}</div>
+                      <div>Uploaded: {document.created_at && !Number.isNaN(Date.parse(document.created_at))
+                        ? new Date(document.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                        : "—"}</div>
                       <span className={statusClass(document.status)}>
                         {document.status}
                       </span>

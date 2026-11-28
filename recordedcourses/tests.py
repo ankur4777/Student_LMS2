@@ -87,6 +87,33 @@ class CollegeAdminRecordedCourseAPITests(APITestCase):
         created = RecordedCourse.objects.get(id=response.data["course"]["id"])
         self.assertEqual(created.organization, self.org_a)
 
+    def test_new_course_defaults_to_inactive_and_cannot_activate_without_lessons(self):
+        self.authenticate(self.admin_a)
+        create = self.client.post(
+            self.list_url,
+            {"title": "Pending Video", "price": "1999.00", "access_duration_days": 30},
+            format="json",
+        )
+        self.assertEqual(create.status_code, 201)
+        course = RecordedCourse.objects.get(pk=create.data["course"]["id"])
+        self.assertFalse(course.is_active)
+
+        activate = self.client.patch(
+            f"/api/recorded-courses/college-admin/courses/{course.id}/",
+            {"is_active": True}, format="json",
+        )
+        self.assertEqual(activate.status_code, 400)
+        course.refresh_from_db()
+        self.assertFalse(course.is_active)
+
+        create_active = self.client.post(
+            self.list_url,
+            {"title": "Empty Published Video", "price": "1999.00", "access_duration_days": 30, "is_active": True},
+            format="json",
+        )
+        self.assertEqual(create_active.status_code, 400)
+        self.assertFalse(RecordedCourse.objects.filter(title="Empty Published Video").exists())
+
     def test_cross_organization_course_id_tampering_returns_not_found(self):
         self.authenticate(self.admin_a)
         url = f"/api/recorded-courses/college-admin/courses/{self.course_b.id}/"
@@ -394,6 +421,33 @@ class RecordedCoursePurchaseAccessSecurityTests(APITestCase):
         self.assertEqual(access.student, self.student_a)
         self.assertTrue(access.has_access)
         self.assertIsNotNone(access.expires_at)
+
+    def test_upi_purchase_requires_valid_12_digit_reference(self):
+        purchase = RecordedCoursePurchase.objects.create(
+            organization=self.org_a,
+            course=self.course_a,
+            student=self.student_a,
+            buyer_type=RecordedCoursePurchase.BuyerType.STUDENT,
+            purchased_by_student=self.student_a,
+            amount=self.course_a.price,
+        )
+        self.client.force_authenticate(user=self.admin_a)
+        url = f"/api/recorded-courses/college-admin/purchases/{purchase.id}/verify/"
+        invalid = self.client.post(
+            url, {"payment_method": "upi", "payment_reference": "89898"},
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, 400)
+        purchase.refresh_from_db()
+        self.assertEqual(purchase.status, RecordedCoursePurchase.Status.PENDING)
+        self.assertFalse(RecordedCourseAccess.objects.filter(purchase=purchase).exists())
+
+        valid = self.client.post(
+            url, {"payment_method": "upi", "payment_reference": "123456789012"},
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        self.assertTrue(RecordedCourseAccess.objects.filter(purchase=purchase).exists())
 
     def test_student_cannot_verify_own_purchase(self):
         purchase = RecordedCoursePurchase.objects.create(
@@ -952,7 +1006,7 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
             ),
             {
                 "payment_method": "upi",
-                "payment_reference": "UTR-RC-100",
+                "payment_reference": "123456789012",
             },
             format="json",
         )
@@ -968,6 +1022,18 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
         self.assertEqual(access.student, self.student_a)
         self.assertTrue(access.has_access)
         self.assertIsNotNone(access.expires_at)
+
+    def test_invalid_upi_recorded_class_reference_does_not_grant_access(self):
+        purchase_response = self.create_student_purchase()
+        purchase_id = purchase_response.data["purchase"]["id"]
+        self.authenticate(self.admin_a)
+        result = self.client.post(
+            f"/api/recorded-courses/college-admin/recorded-class-purchases/{purchase_id}/verify/",
+            {"payment_method": "upi", "payment_reference": "89898"},
+            format="json",
+        )
+        self.assertEqual(result.status_code, 400)
+        self.assertFalse(RecordedClassAccess.objects.filter(purchase_id=purchase_id).exists())
 
     def test_cross_org_admin_cannot_verify_recorded_class_purchase(self):
         purchase_response = self.create_student_purchase()

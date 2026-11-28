@@ -391,6 +391,63 @@ class CollegeAdminResultsAPITests(APITestCase):
         self.assertIn(self.published_exam.id, exam_ids)
         self.assertNotIn(self.unpublished_exam.id, exam_ids)
 
+    def test_manual_exam_publication_rejects_partial_marks(self):
+        second_user = User.objects.create_user(
+            username="pending_student",
+            password="pass",
+            role="student",
+            organization=self.org,
+        )
+        second_profile = StudentProfile.objects.create(
+            user=second_user, admission_number="S-3",
+        )
+        StudentEnrollment.objects.create(
+            student=second_profile,
+            section=self.section,
+            roll_number="8",
+        )
+        self.authenticate(self.teacher_user)
+        url = reverse(
+            "teacher-publish-exam",
+            kwargs={"exam_id": self.unpublished_exam.id},
+        )
+        response = self.client.patch(
+            url, {"is_published": True}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["pending_students"], 1)
+        self.unpublished_exam.refresh_from_db()
+        self.assertFalse(self.unpublished_exam.is_published)
+
+        StudentResult.objects.create(
+            exam=self.unpublished_exam,
+            student=second_profile,
+            subject=self.subject,
+            teacher=self.teacher,
+            marks_obtained=75,
+            maximum_marks=100,
+        )
+        response = self.client.patch(
+            url, {"is_published": True}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.unpublished_exam.refresh_from_db()
+        self.assertTrue(self.unpublished_exam.is_published)
+
+    def test_manual_exam_publication_requires_active_enrollments(self):
+        StudentEnrollment.objects.filter(section=self.section).update(is_active=False)
+        self.authenticate(self.teacher_user)
+        response = self.client.patch(
+            reverse(
+                "teacher-publish-exam",
+                kwargs={"exam_id": self.unpublished_exam.id},
+            ),
+            {"is_published": True}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.unpublished_exam.refresh_from_db()
+        self.assertFalse(self.unpublished_exam.is_published)
+
     def test_parent_unpublished_result_protection_remains(self):
         self.authenticate(self.parent_user)
 

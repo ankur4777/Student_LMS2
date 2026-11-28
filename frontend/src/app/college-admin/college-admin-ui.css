@@ -1041,6 +1041,40 @@
   }
 }
 
+/* QA BUG-020: keep the mobile navigation control out of page content and
+   allow wide management tables to scroll without clipping action cells. */
+@media (max-width: 991px) {
+  .college-admin-ui-scope .dashboard-menu-toggle {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+    width: 60px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .college-admin-ui-scope .teacher-dashboard-main {
+    min-width: 0;
+  }
+  .college-admin-ui-scope .teacher-topbar {
+    padding-right: 84px;
+  }
+}
+.college-admin-ui-scope .teacher-dashboard-content .table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.college-admin-ui-scope .teacher-directory-table {
+  min-width: 920px;
+}
+.college-admin-ui-scope .teacher-directory-table th:last-child,
+.college-admin-ui-scope .teacher-directory-table td:last-child {
+  min-width: 172px;
+}
+.college-admin-ui-scope .teacher-dashboard:not(.college-admin-teachers-ui) .table-responsive > .table {
+  min-width: 790px;
+}
+
 @media (max-width: 576px) {
   .college-admin-ui-scope .teacher-topbar .d-flex.align-items-center.gap-3 > div {
     text-align: left;

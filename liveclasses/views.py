@@ -129,7 +129,10 @@ def serialize_college_admin_live_class(live_class):
         'end_time': live_class.end_time,
         'meeting_link': live_class.meeting_link,
         'status': live_class.status,
-        'can_edit': live_class.status != LiveClass.Status.CANCELLED,
+        'can_edit': live_class.status not in [
+            LiveClass.Status.CANCELLED,
+            LiveClass.Status.COMPLETED,
+        ],
         'can_cancel': live_class.status not in [
             LiveClass.Status.COMPLETED,
             LiveClass.Status.CANCELLED,
@@ -489,26 +492,10 @@ class CollegeAdminLiveClassDetailAPIView(APIView):
                 status=400
             )
 
-        protected_completed_fields = [
-            'teacher_assignment',
-            'teacher_assignment_id',
-            'class_date',
-            'start_time',
-            'end_time',
-        ]
-
-        if (
-            live_class.status == LiveClass.Status.COMPLETED
-            and any(field in request.data for field in protected_completed_fields)
-        ):
+        if live_class.status == LiveClass.Status.COMPLETED:
             return Response(
-                {
-                    'detail': (
-                        'Completed live class assignment and schedule '
-                        'cannot be changed.'
-                    )
-                },
-                status=400
+                {'detail': 'Completed live classes are read-only.'},
+                status=400,
             )
 
         organization = request.user.organization

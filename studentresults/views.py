@@ -1029,17 +1029,48 @@ class TeacherPublishExamAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Do not publish an exam with no marks entered.
-        if is_published and not StudentResult.objects.filter(
-            exam=exam
-        ).exists():
+        if is_published and not exam.online_teacher_assignment_id:
+            # Manual results must cover every actively enrolled student in
+            # this section. Previously a single graded student was enough
+            # to publish an entire exam, leaving blank marksheets.
+            eligible_ids = set(
+                StudentEnrollment.objects.filter(
+                    section=exam.section,
+                    is_active=True,
+                    student__user__organization=user.organization,
+                ).values_list("student_id", flat=True)
+            )
+            graded_ids = set(
+                StudentResult.objects.filter(
+                    exam=exam,
+                    student_id__in=eligible_ids,
+                    subject__organization=user.organization,
+                    teacher__user__organization=user.organization,
+                ).values_list("student_id", flat=True)
+            )
+            if not eligible_ids:
+                return Response(
+                    {"detail": "No active students are enrolled in this exam section."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            pending_count = len(eligible_ids - graded_ids)
+            if pending_count:
+                return Response(
+                    {
+                        "detail": (
+                            f"Cannot publish: {pending_count} enrolled "
+                            "student(s) still have missing marks."
+                        ),
+                        "pending_students": pending_count,
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        # Online exam result publication continues to use its dedicated
+        # attempt and grading checks above.
+        if is_published and not StudentResult.objects.filter(exam=exam).exists():
             return Response(
-                {
-                    "detail": (
-                        "Enter student marks before publishing "
-                        "the result."
-                    )
-                },
+                {"detail": "Enter student marks before publishing the result."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

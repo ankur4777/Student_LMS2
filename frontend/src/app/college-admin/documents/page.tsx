@@ -380,7 +380,9 @@ export default function CollegeAdminDocumentsPage() {
                               {document.status}
                             </span>
                           </td>
-                          <td>{document.created_at}</td>
+                          <td>{document.created_at && !Number.isNaN(Date.parse(document.created_at))
+                            ? new Date(document.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                            : "—"}</td>
                           <td>
                             <Link
                               className="btn btn-outline-primary btn-sm"

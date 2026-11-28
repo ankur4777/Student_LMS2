@@ -241,6 +241,23 @@ class CollegeAdminAcademicsSecurityTests(TestCase):
         session = AcademicSession.objects.get(name="A 2027")
         self.assertEqual(session.organization, self.org_a)
 
+    def test_duplicate_subject_code_in_same_class_is_rejected(self):
+        self.authenticate(self.admin_a)
+        response = self.client.post(
+            "/api/academics/college-admin/subjects/",
+            {
+                "name": "Second Subject",
+                "code": "as",
+                "class_id": self.classroom_a.id,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("code already exists", response.data["detail"])
+        self.assertFalse(
+            Subject.objects.filter(name="Second Subject", classroom=self.classroom_a).exists()
+        )
+
     def test_foreign_relationship_ids_are_rejected(self):
         self.authenticate(self.admin_a)
 

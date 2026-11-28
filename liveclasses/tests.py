@@ -288,6 +288,11 @@ class CollegeAdminLiveClassManagementTests(TestCase):
             {"class_date": "2026-09-22"},
             format="json",
         )
+        edit_completed_description = self.client.patch(
+            f"/api/live-classes/college-admin/classes/{completed.id}/",
+            {"description": "Should not change history"},
+            format="json",
+        )
         cancel_completed = self.client.post(
             (
                 f"/api/live-classes/college-admin/classes/"
@@ -297,6 +302,7 @@ class CollegeAdminLiveClassManagementTests(TestCase):
 
         self.assertEqual(edit_cancelled.status_code, 400)
         self.assertEqual(edit_completed_schedule.status_code, 400)
+        self.assertEqual(edit_completed_description.status_code, 400)
         self.assertEqual(cancel_completed.status_code, 400)
 
     def test_other_roles_and_unauthenticated_requests_are_rejected(self):
