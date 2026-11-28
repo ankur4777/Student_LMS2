@@ -204,6 +204,10 @@ class CollegeAdminRecordedCoursesAPIView(APIView):
             errors["price"] = "Enter a valid non-negative price."
         if duration is None:
             errors["access_duration_days"] = "Access duration must be greater than zero."
+        if parse_bool(request.data.get("is_active"), False):
+            errors["is_active"] = (
+                "Add at least one active lesson before activating a new course."
+            )
         if errors:
             return Response(errors, status=400)
 
@@ -214,7 +218,7 @@ class CollegeAdminRecordedCoursesAPIView(APIView):
                 description=str(request.data.get("description", "")).strip(),
                 price=price,
                 access_duration_days=duration,
-                is_active=parse_bool(request.data.get("is_active"), True),
+                is_active=False,
             )
             course.full_clean()
             course.save()
@@ -266,7 +270,13 @@ class CollegeAdminRecordedCourseDetailAPIView(APIView):
                 return Response({"access_duration_days": "Access duration must be greater than zero."}, status=400)
             course.access_duration_days = duration
         if "is_active" in request.data:
-            course.is_active = parse_bool(request.data.get("is_active"))
+            next_active = parse_bool(request.data.get("is_active"))
+            if next_active and not course.lessons.filter(is_active=True).exists():
+                return Response(
+                    {"is_active": "Add at least one active lesson before activating this course."},
+                    status=400,
+                )
+            course.is_active = next_active
 
         try:
             course.full_clean()
