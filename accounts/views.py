@@ -25,6 +25,7 @@ from .models import (
 from attendance.models import AttendanceSession, StudentAttendance
 from assignments.models import Assignment, AssignmentSubmission
 from documents.models import Document
+from fees.models import FeePayment
 from liveclasses.models import LiveClass, LiveClassRecording
 from liveclasses.serializers import LiveClassSerializer
 from notifications.models import Notification
@@ -1915,6 +1916,25 @@ class CollegeAdminDashboardAPIView(APIView):
             }
             for assignment in assignments.order_by("-created_at")[:5]
         ]
+        recent_payments = [
+            {
+                "id": payment.id,
+                "student_name": (
+                    payment.student_fee.student.user.get_full_name().strip()
+                    or payment.student_fee.student.user.username
+                ),
+                "amount": str(payment.amount),
+                "payment_date": payment.payment_date,
+                "payment_method": payment.get_payment_method_display(),
+            }
+            for payment in FeePayment.objects.filter(
+                organization=organization,
+                student_fee__organization=organization,
+                student_fee__student__user__organization=organization,
+            ).select_related(
+                "student_fee__student__user",
+            ).order_by("-payment_date", "-created_at")[:5]
+        ]
         recent_documents = [
             {
                 "title": document.title,
@@ -2054,6 +2074,7 @@ class CollegeAdminDashboardAPIView(APIView):
             },
             "recent_activity": recent_activity,
             "recent_live_classes": recent_live_classes,
+            "recent_payments": recent_payments,
             "recent_assignments": recent_assignments,
             "recent_documents": recent_documents,
             "recent_exams": recent_exams,
