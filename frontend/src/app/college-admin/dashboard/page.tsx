@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon, { AdminIconName } from "@/components/college-admin/AdminIcon";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import { formatTime12Hour } from "@/utils/time";
 
 import "../../teacher/dashboard/dashboard.css";
@@ -136,7 +137,7 @@ interface Notice {
 
 type IconName = AdminIconName;
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 function getSavedCollegeAdmin(): CollegeAdminUser {
   if (typeof window === "undefined") return {};
@@ -253,6 +254,18 @@ export default function CollegeAdminDashboardPage() {
             dashboardResult?.detail ||
               "Unable to load college admin dashboard."
           );
+        }
+        if (
+          !dashboardResult ||
+          typeof dashboardResult !== "object" ||
+          !dashboardResult.organization ||
+          !dashboardResult.summary ||
+          !Array.isArray(dashboardResult.recent_live_classes) ||
+          !Array.isArray(dashboardResult.recent_assignments) ||
+          !Array.isArray(dashboardResult.recent_documents) ||
+          !Array.isArray(dashboardResult.recent_exams)
+        ) {
+          throw new Error("The dashboard API returned incomplete data. Please check the backend service.");
         }
 
         const [reportsResult, detailsResult, noticesResult] =
@@ -418,7 +431,7 @@ export default function CollegeAdminDashboardPage() {
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
-          organization={data?.organization.name || admin.organization || ""}
+          organization={data?.organization?.name || admin.organization || ""}
         />
 
         <div className="teacher-dashboard-content cad-page">

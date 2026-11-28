@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 import ProductCredit from "@/components/common/ProductCredit";
 import AdminIcon, { AdminIconName } from "@/components/college-admin/AdminIcon";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 type MenuItem = {
   label: string;
@@ -223,7 +224,7 @@ export default function CollegeAdminSidebar() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/notifications/unread-count/`,
+        `${getApiBaseUrl()}/api/notifications/unread-count/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -257,7 +258,7 @@ export default function CollegeAdminSidebar() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/accounts/college-admin/institution-settings/`,
+        `${getApiBaseUrl()}/api/accounts/college-admin/institution-settings/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
