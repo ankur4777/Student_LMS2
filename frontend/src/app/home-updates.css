@@ -570,3 +570,33 @@
 .lms-landing .lms-landing-footer-bottom strong {
   color: #ff9298;
 }
+
+/* Official SLS artwork: trim transparent margins in the asset and display its
+   original proportions in the shared header/footer across marketing pages. */
+.lms-landing .lms-landing-brand .mysls-brand-logo {
+  display: block;
+  width: 210px;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.lms-landing .lms-landing-footer-inner .lms-landing-brand {
+  width: fit-content;
+  background: #fff;
+  border-radius: 9px;
+  padding: 6px 9px;
+}
+.lms-landing .lms-landing-footer-inner .mysls-brand-logo {
+  width: 220px;
+}
+.lms-landing .lms-landing-footer-inner > div p {
+  margin-left: 0;
+}
+@media (max-width: 640px) {
+  .lms-landing .lms-landing-nav .mysls-brand-logo {
+    width: min(184px, 46vw);
+  }
+  .lms-landing .lms-landing-footer-inner .mysls-brand-logo {
+    width: 190px;
+  }
+}
