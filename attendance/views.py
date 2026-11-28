@@ -33,6 +33,7 @@ from .models import (
     StudentAttendance,
 )
 
+from leave_requests.models import LeaveRequest
 from .serializers import StudentAttendanceSerializer
 
 
@@ -845,6 +846,17 @@ class TeacherSaveAttendanceAPIView(APIView):
         #         status=status.HTTP_400_BAD_REQUEST
         #     )
 
+        # Approved leave requests for this assignment/date take precedence
+        # over an Absent mark, including when attendance is entered later.
+        approved_leave_student_ids = set(
+            LeaveRequest.objects.filter(
+                organization=user.organization,
+                status=LeaveRequest.Status.APPROVED,
+                live_class__organization=user.organization,
+                live_class__teacher_assignment=assignment,
+                live_class__class_date=attendance_date,
+            ).values_list("student_id", flat=True)
+        )
         saved_records = []
 
         for item in attendance_records:
@@ -898,6 +910,12 @@ class TeacherSaveAttendanceAPIView(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+
+            if (
+                attendance_status == StudentAttendance.Status.ABSENT
+                and enrollment.student_id in approved_leave_student_ids
+            ):
+                attendance_status = StudentAttendance.Status.EXCUSED
 
             student_attendance, _ = StudentAttendance.objects.update_or_create(
                 attendance_session=attendance_session,
