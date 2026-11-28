@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 from django.core.exceptions import ValidationError
 from django.http import FileResponse
 import mimetypes
+import re
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from academics.feature_access import (
@@ -173,6 +174,14 @@ def parse_bool(value, default=True):
     if isinstance(value, bool):
         return value
     return str(value).lower() in {"1", "true", "yes", "on"}
+
+
+def validate_recorded_purchase_payment_reference(payment_method, payment_reference):
+    # Cash, bank transfer and other methods have different reference formats.
+    # Only UPI has the 12-digit transaction/UTR rule requested by QA.
+    if payment_method.casefold() == "upi" and not re.fullmatch(r"[0-9]{12}", payment_reference):
+        return {"payment_reference": "UPI transaction reference must contain exactly 12 digits."}
+    return None
 
 
 class CollegeAdminRecordedCoursesAPIView(APIView):
@@ -789,6 +798,11 @@ class CollegeAdminVerifyRecordedClassPurchaseAPIView(APIView):
                 {"payment_method": "Payment method is required."},
                 status=400,
             )
+        reference_error = validate_recorded_purchase_payment_reference(
+            payment_method, payment_reference,
+        )
+        if reference_error:
+            return Response(reference_error, status=400)
 
         with transaction.atomic():
             purchase.status = RecordedClassPurchase.Status.PAID
@@ -944,6 +958,11 @@ class CollegeAdminVerifyRecordedCoursePurchaseAPIView(APIView):
         payment_reference = str(request.data.get("payment_reference", "")).strip()
         if not payment_method:
             return Response({"payment_method": "Payment method is required."}, status=400)
+        reference_error = validate_recorded_purchase_payment_reference(
+            payment_method, payment_reference,
+        )
+        if reference_error:
+            return Response(reference_error, status=400)
 
         with transaction.atomic():
             purchase.status = RecordedCoursePurchase.Status.PAID
