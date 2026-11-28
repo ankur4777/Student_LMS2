@@ -536,13 +536,13 @@ export default function CollegeAdminDashboardPage() {
                           <span className="cad-legend-dot collected" />
                           <span>Collected Fees</span>
                           <strong>{money(collectedFees)}</strong>
-                          <small>{Math.round(feeCollectionPercent)}%</small>
+                          <small>{feeCollectionPercent.toFixed(1)}%</small>
                         </div>
                         <div>
                           <span className="cad-legend-dot pending" />
                           <span>Pending Fees</span>
                           <strong>{money(pendingFees)}</strong>
-                          <small>{Math.round(100 - feeCollectionPercent)}%</small>
+                          <small>{(100 - feeCollectionPercent).toFixed(1)}%</small>
                         </div>
                       </div>
                     </div>
