@@ -14,6 +14,7 @@ from academics.models import (
 from accounts.models import ParentProfile, StudentProfile, TeacherProfile, User
 from institutions.models import Organization
 from liveclasses.models import LiveClass
+from attendance.models import AttendanceSession, StudentAttendance
 from notifications.models import Notification
 
 from .models import LeaveRequest
@@ -244,6 +245,63 @@ class LeaveRequestFlowTests(TestCase):
         self.authenticate(self.parent_user)
         visible = self.client.get(reverse("parent-leave-requests"))
         self.assertEqual(visible.data["requests"][0]["status"], "approved")
+
+    def test_approved_leave_updates_existing_absence_to_excused(self):
+        session = AttendanceSession.objects.create(
+            organization=self.org,
+            section=self.section,
+            subject=self.subject,
+            teacher=self.teacher,
+            date=self.next_date,
+        )
+        record = StudentAttendance.objects.create(
+            attendance_session=session,
+            student=self.student,
+            status=StudentAttendance.Status.ABSENT,
+        )
+        self.authenticate(self.parent_user)
+        self.assertEqual(self.apply().status_code, 201)
+        leave = LeaveRequest.objects.get()
+
+        self.authenticate(self.admin)
+        response = self.client.patch(
+            reverse("admin-leave-review", kwargs={"request_id": leave.id}),
+            {"action": "approved"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        record.refresh_from_db()
+        self.assertEqual(record.status, StudentAttendance.Status.EXCUSED)
+
+    def test_approved_leave_excuses_future_absent_mark(self):
+        self.authenticate(self.parent_user)
+        self.assertEqual(self.apply().status_code, 201)
+        leave = LeaveRequest.objects.get()
+        self.authenticate(self.admin)
+        self.assertEqual(
+            self.client.patch(
+                reverse("admin-leave-review", kwargs={"request_id": leave.id}),
+                {"action": "approved"},
+                format="json",
+            ).status_code,
+            200,
+        )
+        self.authenticate(self.teacher_user)
+        save = self.client.post(
+            reverse("teacher-save-attendance"),
+            {
+                "assignment_id": self.teacher_assignment.id,
+                "date": self.next_date.isoformat(),
+                "attendance": [{
+                    "student_profile_id": self.student.id,
+                    "status": StudentAttendance.Status.ABSENT,
+                }],
+            },
+            format="json",
+        )
+        self.assertEqual(save.status_code, 200)
+        record = StudentAttendance.objects.get(student=self.student)
+        self.assertEqual(record.status, StudentAttendance.Status.EXCUSED)
 
     def test_admin_can_reject_and_foreign_admin_cannot_review(self):
         self.authenticate(self.parent_user)
