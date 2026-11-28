@@ -2120,6 +2120,38 @@ class UsernameAndRollNumberAutomationTests(TestCase):
         )
 
 
+    def test_configured_class_prefix_rejects_unprefixed_manual_roll(self):
+        self.classroom.roll_number_prefix = "112"
+        self.classroom.roll_number_digits = 4
+        self.classroom.save(update_fields=["roll_number_prefix", "roll_number_digits"])
+        student = self.create_student("ADM-112")
+        url = "/api/accounts/college-admin/enrollments/"
+
+        invalid = self.client.post(
+            url,
+            {
+                "student_id": student["id"],
+                "section_id": self.section.id,
+                "roll_number": "101",
+                "roll_number_auto": False,
+            },
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, 400)
+
+        valid = self.client.post(
+            url,
+            {
+                "student_id": student["id"],
+                "section_id": self.section.id,
+                "roll_number": "112-0101",
+                "roll_number_auto": False,
+            },
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 201)
+        self.assertEqual(valid.data["enrollment"]["roll_number"], "112-0101")
+
     def test_class_can_define_its_own_roll_prefix_digits_and_start(self):
         response = self.client.patch(
             f"/api/academics/college-admin/classes/{self.classroom.id}/",
