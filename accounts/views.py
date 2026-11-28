@@ -2491,6 +2491,20 @@ def format_roll_number(organization, classroom, number):
     )
 
 
+def manual_roll_matches_class_prefix(organization, classroom, roll_number):
+    """Require the class-specific prefix when one is explicitly configured.
+
+    Organization-wide default prefixes remain optional for legacy manual
+    overrides, preserving historical roll numbers.
+    """
+    configured = str(classroom.roll_number_prefix or "").strip()
+    if not configured:
+        return True
+    digits = roll_number_digits(organization, classroom)
+    pattern = rf"{re.escape(configured)}-[0-9]{{{digits},}}"
+    return re.fullmatch(pattern, str(roll_number or "").strip(), re.IGNORECASE) is not None
+
+
 def get_roll_number_preview(organization, classroom):
     sequence = RollNumberSequence.objects.filter(
         organization=organization,
@@ -5246,6 +5260,17 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                     {"detail": "Roll number cannot be empty."},
                     status=400,
                 )
+            elif not manual_roll_matches_class_prefix(
+                organization, classroom, roll_number,
+            ):
+                return Response(
+                    {"detail": (
+                        f"Roll number must start with "
+                        f"{roll_number_prefix(organization, classroom)}- "
+                        f"followed by at least {roll_number_digits(organization, classroom)} digits."
+                    )},
+                    status=400,
+                )
             elif roll_number_exists(
                 organization,
                 classroom,
@@ -5415,6 +5440,18 @@ class CollegeAdminEnrollmentDetailAPIView(APIView):
                 enrollment.roll_number,
             ).strip()
         )
+
+        if (
+            ("roll_number" in request.data or section.classroom_id != enrollment.section.classroom_id)
+            and not manual_roll_matches_class_prefix(organization, section.classroom, roll_number)
+        ):
+            return Response(
+                {"detail": (
+                    f"Roll number must use the configured class prefix "
+                    f"{roll_number_prefix(organization, section.classroom)}-."
+                )},
+                status=400,
+            )
 
         if roll_number and roll_number_exists(
             organization,
