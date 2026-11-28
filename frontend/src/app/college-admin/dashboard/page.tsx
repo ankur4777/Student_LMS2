@@ -76,8 +76,17 @@ interface RecentExam extends RecentItemBase {
   results_entered: number;
 }
 
+interface RecentPayment {
+  id: number;
+  student_name: string;
+  amount: string;
+  payment_date: string;
+  payment_method: string;
+}
+
 interface DashboardData {
   organization: OrganizationInfo;
+  recent_payments?: RecentPayment[];
   summary: Summary;
   recent_live_classes: RecentLiveClass[];
   recent_assignments: RecentAssignment[];
@@ -295,7 +304,7 @@ export default function CollegeAdminDashboardPage() {
       ? clampPercent((collectedFees / expectedFees) * 100)
       : 0;
 
-  const classRows = details?.classes?.slice(0, 4) || [];
+  const classRows = details?.classes || [];
   const recentNotices = useMemo(
     () =>
       [...notices]
@@ -327,7 +336,7 @@ export default function CollegeAdminDashboardPage() {
         {
           label: "Total Classes",
           value: data.summary.total_classes,
-          hint: "Active classes",
+          hint: "Classes in the institution",
           href: "/college-admin/classes",
           icon: "classes" as IconName,
         },
@@ -531,13 +540,13 @@ export default function CollegeAdminDashboardPage() {
                           <span className="cad-legend-dot collected" />
                           <span>Collected Fees</span>
                           <strong>{money(collectedFees)}</strong>
-                          <small>{Math.round(feeCollectionPercent)}%</small>
+                          <small>{feeCollectionPercent.toFixed(1)}%</small>
                         </div>
                         <div>
                           <span className="cad-legend-dot pending" />
                           <span>Pending Fees</span>
                           <strong>{money(pendingFees)}</strong>
-                          <small>{Math.round(100 - feeCollectionPercent)}%</small>
+                          <small>{(100 - feeCollectionPercent).toFixed(1)}%</small>
                         </div>
                       </div>
                     </div>
@@ -573,7 +582,7 @@ export default function CollegeAdminDashboardPage() {
                         <span className="cad-panel-icon"><AdminIcon name="classes" size={18} /></span>
                         <div>
                           <h2>Class-wise Performance</h2>
-                          <p>Current academic overview across classes.</p>
+                          <p>All classes shown. Students here are active enrollments; Total Students includes registered accounts.</p>
                         </div>
                       </div>
                       <Link href="/college-admin/reports">View All →</Link>
@@ -628,14 +637,30 @@ export default function CollegeAdminDashboardPage() {
                       <Link href="/college-admin/fees">View All →</Link>
                     </div>
 
-                    <div className="cad-empty-state">
-                      <div className="cad-empty-icon"><AdminIcon name="fees" size={20} /></div>
-                      <strong>No recent payment rows available</strong>
-                      <span>
-                        Fee totals above are live. Open Fees for student-level payment details.
-                      </span>
-                      <Link href="/college-admin/fees">Open Fees</Link>
-                    </div>
+                    {data.recent_payments?.length ? (
+                      <div className="table-responsive">
+                        <table className="table table-sm align-middle mb-0">
+                          <thead><tr><th>Student</th><th>Date</th><th>Method</th><th className="text-end">Amount</th></tr></thead>
+                          <tbody>
+                            {data.recent_payments.map(payment => (
+                              <tr key={payment.id}>
+                                <td>{payment.student_name}</td>
+                                <td className="text-nowrap">{formatDate(payment.payment_date)}</td>
+                                <td>{payment.payment_method}</td>
+                                <td className="text-end text-nowrap fw-semibold">{money(payment.amount)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="cad-empty-state">
+                        <div className="cad-empty-icon"><AdminIcon name="fees" size={20} /></div>
+                        <strong>No recorded payments yet</strong>
+                        <span>Payments will appear here after they are recorded in Fees.</span>
+                        <Link href="/college-admin/fees">Open Fees</Link>
+                      </div>
+                    )}
                   </article>
 
                   <article className="cad-panel cad-notices">
