@@ -1,0 +1,85 @@
+name: MySLS College Admin production hotfix validation
+
+on:
+  push:
+    branches:
+      - hotfix/college-admin-qa-2026-11-28
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  college-admin-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: learning-ci-local-only
+          MYSQL_DATABASE: student_lms
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -plearning-ci-local-only"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+    env:
+      DB_ENGINE: django.db.backends.mysql
+      DB_NAME: student_lms
+      DB_USER: root
+      DB_PASSWORD: learning-ci-local-only
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DJANGO_SECRET_KEY: github-actions-college-admin-hotfix-only
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      LMS_FRONTEND_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Run focused QA regression tests
+        run: |
+          python -u manage.py test \
+            studentresults.tests.CollegeAdminResultsAPITests.test_manual_exam_publication_rejects_partial_marks \
+            studentresults.tests.CollegeAdminResultsAPITests.test_manual_exam_publication_requires_active_enrollments \
+            academics.tests.CollegeAdminAcademicsSecurityTests.test_duplicate_subject_code_in_same_class_is_rejected \
+            accounts.test_qa_parent_email.ParentEmailValidationTests \
+            accounts.tests.UsernameAndRollNumberAutomationTests.test_configured_class_prefix_rejects_unprefixed_manual_roll \
+            leave_requests.tests.LeaveRequestFlowTests.test_approved_leave_updates_existing_absence_to_excused \
+            leave_requests.tests.LeaveRequestFlowTests.test_approved_leave_excuses_future_absent_mark \
+            liveclasses.tests.CollegeAdminLiveClassManagementTests.test_cancelled_and_completed_classes_are_protected \
+            recordedcourses.tests.CollegeAdminRecordedCourseAPITests.test_new_course_defaults_to_inactive_and_cannot_activate_without_lessons \
+            recordedcourses.tests.RecordedCoursePurchaseAccessSecurityTests.test_upi_purchase_requires_valid_12_digit_reference \
+            recordedcourses.tests.RecordedClassPurchaseAccessSecurityTests.test_invalid_upi_recorded_class_reference_does_not_grant_access \
+            --noinput --verbosity 2
+
+  frontend-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Verify Next.js production build
+        run: npm run build
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000
