@@ -40,6 +40,7 @@ interface OverviewData {
   live_classes: {
     total_live_classes?: number | null;
     scheduled?: number | null;
+    live?: number | null;
     completed?: number | null;
     cancelled?: number | null;
   };
@@ -528,10 +529,11 @@ export default function CollegeAdminReportsPage() {
                   <div className="col-xl-6">
                     {metricSection(
                       "Live Classes",
-                      "Scheduled, completed, and cancelled class activity.",
+                      "Scheduled, live, completed, and cancelled class activity.",
                       [
                         ["Total", numberValue(data.live_classes.total_live_classes)],
                         ["Scheduled", numberValue(data.live_classes.scheduled)],
+                        ["Live", numberValue(data.live_classes.live)],
                         ["Completed", numberValue(data.live_classes.completed)],
                         ["Cancelled", numberValue(data.live_classes.cancelled)],
                       ],
