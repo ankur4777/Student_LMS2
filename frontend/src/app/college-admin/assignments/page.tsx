@@ -229,7 +229,7 @@ export default function CollegeAdminAssignmentsPage() {
             <div className="row g-3 mb-4">
               {[
                 ["Assignments", assignments.length],
-                ["Eligible Students", eligible],
+                ["Expected Submissions", eligible],
                 ["Submissions", submitted],
                 [
                   "Submission Progress",
