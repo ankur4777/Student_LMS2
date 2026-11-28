@@ -103,6 +103,8 @@ export default function CollegeAdminAttendancePage() {
   const [subject, setSubject] = useState("");
   const [teacher, setTeacher] = useState("");
   const [date, setDate] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -159,12 +161,12 @@ export default function CollegeAdminAttendancePage() {
     if (teacher) {
       url.searchParams.set("teacher", teacher);
     }
-    if (date) {
-      url.searchParams.set("date", date);
-    }
+    if (date) url.searchParams.set("date", date);
+    if (dateFrom) url.searchParams.set("date_from", dateFrom);
+    if (dateTo) url.searchParams.set("date_to", dateTo);
 
     return url.toString();
-  }, [academicSession, classroom, date, section, subject, teacher]);
+  }, [academicSession, classroom, date, dateFrom, dateTo, section, subject, teacher]);
 
   const loadAttendance = useCallback(async () => {
     const [summaryResult, sessionsResult] = await Promise.all([
@@ -209,6 +211,33 @@ export default function CollegeAdminAttendancePage() {
       isMounted = false;
     };
   }, [fetchJson, loadAttendance]);
+
+  const visibleClasses = setup.classes.filter(
+    item => !academicSession || String(item.academic_session_id) === academicSession
+  );
+  const visibleSections = setup.sections.filter(
+    item => (!academicSession || String(item.academic_session_id) === academicSession) &&
+      (!classroom || String(item.class_id) === classroom)
+  );
+  const visibleSubjects = setup.subjects.filter(
+    item => (!academicSession || String(item.academic_session_id) === academicSession) &&
+      (!classroom || String(item.class_id) === classroom)
+  );
+  const academicSessionName = (id?: number) =>
+    setup.academic_sessions.find(item => item.id === id)?.name || "Other session";
+  const className = (id?: number) =>
+    setup.classes.find(item => item.id === id)?.name || "Other class";
+
+  const resetFilters = () => {
+    setAcademicSession("");
+    setClassroom("");
+    setSection("");
+    setSubject("");
+    setTeacher("");
+    setDate("");
+    setDateFrom("");
+    setDateTo("");
+  };
 
   const applyFilters = async () => {
     setLoading(true);
@@ -275,9 +304,12 @@ export default function CollegeAdminAttendancePage() {
                     <select
                       className="form-select"
                       value={academicSession}
-                      onChange={(event) =>
-                        setAcademicSession(event.target.value)
-                      }
+                      onChange={(event) => {
+                        setAcademicSession(event.target.value);
+                        setClassroom("");
+                        setSection("");
+                        setSubject("");
+                      }}
                     >
                       <option value="">Academic Session</option>
                       {setup.academic_sessions.map((item) => (
@@ -292,12 +324,16 @@ export default function CollegeAdminAttendancePage() {
                     <select
                       className="form-select"
                       value={classroom}
-                      onChange={(event) => setClassroom(event.target.value)}
+                      onChange={(event) => {
+                        setClassroom(event.target.value);
+                        setSection("");
+                        setSubject("");
+                      }}
                     >
                       <option value="">Class</option>
-                      {setup.classes.map((item) => (
+                      {visibleClasses.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {item.name}{!academicSession ? ` — ${academicSessionName(item.academic_session_id)}` : ""}
                         </option>
                       ))}
                     </select>
@@ -310,9 +346,9 @@ export default function CollegeAdminAttendancePage() {
                       onChange={(event) => setSection(event.target.value)}
                     >
                       <option value="">Section</option>
-                      {setup.sections.map((item) => (
+                      {visibleSections.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {item.name}{!classroom ? ` — ${className(item.class_id)} (${academicSessionName(item.academic_session_id)})` : ""}
                         </option>
                       ))}
                     </select>
@@ -325,9 +361,9 @@ export default function CollegeAdminAttendancePage() {
                       onChange={(event) => setSubject(event.target.value)}
                     >
                       <option value="">Subject</option>
-                      {setup.subjects.map((item) => (
+                      {visibleSubjects.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {item.name}{!classroom ? ` — ${className(item.class_id)}` : ""}
                         </option>
                       ))}
                     </select>
@@ -357,13 +393,22 @@ export default function CollegeAdminAttendancePage() {
                     />
                   </div>
 
-                  <div className="col-12">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={applyFilters}
-                    >
+                  <div className="col-lg-2 col-md-4">
+                    <label className="form-label" htmlFor="attendance-date-from">From</label>
+                    <input id="attendance-date-from" className="form-control" type="date" value={dateFrom}
+                      max={dateTo || undefined} onChange={event => setDateFrom(event.target.value)} />
+                  </div>
+                  <div className="col-lg-2 col-md-4">
+                    <label className="form-label" htmlFor="attendance-date-to">To</label>
+                    <input id="attendance-date-to" className="form-control" type="date" value={dateTo}
+                      min={dateFrom || undefined} onChange={event => setDateTo(event.target.value)} />
+                  </div>
+                  <div className="col-12 d-flex gap-2">
+                    <button type="button" className="btn btn-primary" onClick={applyFilters}>
                       Apply Filters
+                    </button>
+                    <button type="button" className="btn btn-outline-secondary" onClick={resetFilters}>
+                      Clear Filters
                     </button>
                   </div>
                 </div>
