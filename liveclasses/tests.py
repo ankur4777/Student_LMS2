@@ -3,7 +3,7 @@ from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework.test import APIClient
 
 from academics.models import (
@@ -940,3 +940,15 @@ class LiveClassTeacherStudentIntegrationTests(TestCase):
             public_id=response.data["public_id"]
         )
         self.assertEqual(recording.live_class_id, self.live_class.id)
+
+
+class TeacherRecordingUploadLimitTests(SimpleTestCase):
+    def test_recording_size_limit(self):
+        from rest_framework.exceptions import ValidationError
+        from .serializers import TEACHER_RECORDING_MAX_BYTES, validate_teacher_recording_size
+
+        video = mock.Mock(size=TEACHER_RECORDING_MAX_BYTES)
+        self.assertIs(validate_teacher_recording_size(video), video)
+        video.size += 1
+        with self.assertRaises(ValidationError):
+            validate_teacher_recording_size(video)
