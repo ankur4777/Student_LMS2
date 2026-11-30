@@ -281,11 +281,12 @@ export default function CollegeAdminEditStudentPage() {
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="address">Address</label>
-                          <input id="address" value={address} onChange={(event) => setAddress(event.target.value)} />
+                          <textarea id="address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} />
+                          {address.trim() && !postalCode.trim() && <small className="text-danger">Please review the full address and add its postal/PIN code.</small>}
                         </div>
                         <div className="col-md-6">
                           <label htmlFor="postal-code">Postal / PIN Code</label>
-                          <input id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} />
+                          <input id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="dob">Date of Birth</label>
