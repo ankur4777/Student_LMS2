@@ -66,3 +66,65 @@ def valid_student_address(address):
     value = str(address or "").strip()
     return not value or (5 <= len(value) <= 1000 and any(c.isalpha() for c in value)
                          and value.casefold() not in {"unknown", "none", "n/a", "test", "na"})
+
+
+# Only unambiguous placeholder tokens are blocked. Unfamiliar names, numeric
+# admission IDs and syntactically valid email addresses are not proof of dummy data.
+_PLACEHOLDERS = {"test", "dummy", "placeholder", "unknown", "not applicable", "n/a", "none", "sample", "asdf", "qwerty", "tbd"}
+
+
+def is_placeholder(value):
+    return " ".join(str(value or "").casefold().split()) in _PLACEHOLDERS
+
+
+def valid_identity_name(value, *, required=False):
+    return valid_person_name(value, required=required) and not is_placeholder(value) and len(str(value or "").strip()) <= 150
+
+
+def valid_identity_username(value):
+    text = str(value or "").strip()
+    return bool(text and len(text) <= 150 and re.fullmatch(r"[\w.@+-]+", text) and not is_placeholder(text))
+
+
+def valid_identity_phone(value):
+    text = str(value or "").strip()
+    return valid_phone(text) and (not text or len(set(text)) > 1)
+
+
+def valid_guardian_occupation(value):
+    text = str(value or "").strip()
+    return not text or (len(text) <= 100 and any(c.isalpha() for c in text) and not is_placeholder(text) and not any(ord(c) < 32 for c in text))
+
+
+def valid_identity_email(value):
+    from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
+
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > 254:
+        return False
+    try:
+        validate_email(value.strip())
+    except ValidationError:
+        return False
+    domain = value.strip().rsplit("@", 1)[-1]
+    return "." in domain and not domain.startswith(".") and not domain.endswith(".")
+
+
+def identity_review_fields(user, profile):
+    """Return field labels only; never infer that a person is fictitious."""
+    fields = []
+    if not valid_identity_name(user.first_name, required=True):
+        fields.append("First name")
+    if not valid_identity_name(user.last_name):
+        fields.append("Last name")
+    if not valid_identity_username(user.username):
+        fields.append("Username")
+    if not valid_identity_email(user.email):
+        fields.append("Email")
+    if not valid_identity_phone(profile.phone):
+        fields.append("Phone")
+    if user.role == "student" and (not valid_admission_number(profile.admission_number) or is_placeholder(profile.admission_number)):
+        fields.append("Admission number")
+    if user.role == "parent" and not valid_guardian_occupation(profile.occupation):
+        fields.append("Occupation")
+    return fields
