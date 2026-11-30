@@ -2,7 +2,8 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-const API_BASE=process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+const API_BASE = getApiBaseUrl();
 interface Session{id:number;name:string;is_active:boolean} interface ClassRoom{id:number;name:string;academic_session_id:number}
 interface Component{id?:number;name:string;amount:string;description:string}
 interface Structure{id:number;name:string;description:string;total_amount:string;due_date:string|null;is_active:boolean;academic_session:{id:number};class_room:{id:number};components:Component[]}
