@@ -181,6 +181,23 @@ class CollegeAdminAttendanceAPITests(TestCase):
     def authenticate(self, user):
         self.client.force_authenticate(user=user)
 
+    def test_date_range_filters_both_sessions_and_summary(self):
+        self.authenticate(self.admin_a)
+        for endpoint, key in (("sessions", "sessions"), ("summary", "total_sessions")):
+            url = f"/api/attendance/college-admin/{endpoint}/"
+            for filters, expected in (({"date_from":"2026-09-16","date_to":"2026-09-16"}, 1),
+                                      ({"date_from":"2026-09-17"}, 0),
+                                      ({"date_to":"2026-09-15"}, 0), ({}, 1)):
+                response = self.client.get(url, filters)
+                self.assertEqual(response.status_code, 200, response.data)
+                count = len(response.data[key]) if key == "sessions" else response.data[key]
+                self.assertEqual(count, expected)
+            for filters in ({"date_from":"2026-09-17","date_to":"2026-09-16"},
+                            {"date_from":"2026-02-30"}, {"date_to":"invalid"},
+                            {"date":"2026-09-16","date_from":"2026-09-16"}):
+                response = self.client.get(url, filters)
+                self.assertEqual(response.status_code, 400, response.data)
+
     def test_college_admin_lists_own_organization_sessions_only(self):
         self.authenticate(self.admin_a)
 
