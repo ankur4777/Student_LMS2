@@ -63,7 +63,7 @@ export default function StudentRecordedCoursesPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<number | null>(null);
 
-  const { formatCurrency: money } = useCurrency();
+  const { formatCurrency: money, base_currency, currency, preferred_currency, loading: currencyLoading } = useCurrency("student");
 
   const load = useCallback(async () => {
     const token = localStorage.getItem("student_access_token");
@@ -218,7 +218,7 @@ export default function StudentRecordedCoursesPage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid">{!currencyLoading && currency !== base_currency && <div className="alert alert-light small">Displayed amounts are estimates in {currency}. Payments and ledger amounts are recorded in {base_currency}.</div>}{!currencyLoading && preferred_currency && currency !== preferred_currency && <div className="alert alert-warning small">Exchange rate unavailable. Showing {base_currency} amounts instead.</div>}
             {isClassFeatureRestricted(error) ? (
               <StudentFeatureRestricted featureName="Recorded Courses" />
             ) : (
