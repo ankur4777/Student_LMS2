@@ -293,6 +293,7 @@ export default function CollegeAdminLiveClassesPage() {
                       <option value="live">Live</option>
                       <option value="completed">Completed</option>
                       <option value="cancelled">Cancelled</option>
+                      <option value="expired">Expired</option>
                     </select>
                   </div>
                   <div className="col-md-2">
