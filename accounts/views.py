@@ -49,6 +49,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.models import TeacherProfile, ParentProfile
 from academics.feature_access import get_student_feature_map
 from academics.reporting import active_reporting_enrollments
+from academics.duplicate_checks import lock_college, student_duplicate_candidates
 from academics.expiry import live_effective_status, expired_live_classes
 from academics.subject_access import eligible_enrollments_for_subject, subject_access_filter
 from academics.models import (
@@ -3272,6 +3273,7 @@ class CollegeAdminStudentsAPIView(APIView):
             ]
         })
 
+    @transaction.atomic
     def post(self, request):
         organization = college_admin_organization(request.user)
 
@@ -3281,6 +3283,7 @@ class CollegeAdminStudentsAPIView(APIView):
                 status=403
             )
 
+        lock_college(organization.pk)
         requested_username = str(
             request.data.get("username", "") or ""
         ).strip()
@@ -3562,8 +3565,11 @@ class CollegeAdminStudentsAPIView(APIView):
                 status=400
             )
 
+        if student_duplicate_candidates(organization, first_name, last_name, address, date_of_birth):
+            return Response({"detail": "A student with the same name and address already exists. Review the existing account or provide a distinguishing date of birth."}, status=409)
+
         if StudentProfile.objects.filter(
-            admission_number=admission_number
+            admission_number__iexact=admission_number
         ).exists():
             return Response(
                 {"detail": "Admission number already exists."},
@@ -3683,6 +3689,7 @@ class CollegeAdminStudentDetailAPIView(APIView):
             "student": serialize_college_student(student)
         })
 
+    @transaction.atomic
     def patch(self, request, student_id):
         if request.user.role != "college_admin":
             return Response(
@@ -3698,6 +3705,8 @@ class CollegeAdminStudentDetailAPIView(APIView):
                 status=404
             )
 
+        lock_college(student.organization_id)
+        student.refresh_from_db()
         profile = getattr(student, "student_profile", None)
 
         if not profile:
@@ -3774,7 +3783,7 @@ class CollegeAdminStudentDetailAPIView(APIView):
                 )
 
             if StudentProfile.objects.filter(
-                admission_number=admission_number
+                admission_number__iexact=admission_number
             ).exclude(id=profile.id).exists():
                 return Response(
                     {"detail": "Admission number already exists."},
@@ -3817,6 +3826,11 @@ class CollegeAdminStudentDetailAPIView(APIView):
             return Response({"detail": "Admission number contains invalid characters."}, status=400)
         if "email" in request.data and User.objects.filter(organization=student.organization, email__iexact=student.email).exclude(pk=student.pk).exclude(role="student").exists():
             return Response({"detail": "This email belongs to a different portal role."}, status=400)
+
+        if {"first_name", "last_name", "address", "date_of_birth"} & set(request.data) and student_duplicate_candidates(
+            student.organization, student.first_name, student.last_name, profile.address, profile.date_of_birth, exclude_user_id=student.pk,
+        ):
+            return Response({"detail": "A student with the same name and address already exists. Review the existing account before saving."}, status=409)
 
         with transaction.atomic():
             student.save(
