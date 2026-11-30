@@ -346,7 +346,7 @@ export default function CollegeAdminLiveClassesPage() {
                       Filter
                     </button>
                     <button type="button" className="btn btn-outline-secondary" disabled={!status && !date && !teacher && !subject && !search} onClick={() => {setStatus(""); setDate(""); setTeacher(""); setSubject(""); setSearch(""); setError("");}}>
-                      Clear
+                      Reset Filters
                     </button>
                   </div>
                 </div>
