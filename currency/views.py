@@ -35,6 +35,8 @@ class CurrencyContextAPIView(APIView):
             "country_code": context["country_code"],
             "country_name": context["country_name"],
             "source": context["source"],
+            "locale": context.get("locale"),
+            "preferred_currency": context.get("preferred_currency", context["currency"]),
             "rate_last_update_utc": context["rate_last_update_utc"],
             "rate_next_update_utc": context["rate_next_update_utc"],
         }
@@ -57,4 +59,6 @@ class CurrencyContextAPIView(APIView):
             response["amount"] = str(parsed_amount)
             response["converted_amount"] = str(converted)
 
-        return Response(response)
+        result = Response(response)
+        result["Cache-Control"] = "private, no-store"
+        return result
