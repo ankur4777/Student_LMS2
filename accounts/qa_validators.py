@@ -10,10 +10,8 @@ def valid_phone(value, *, required=False):
     text = str(value or "").strip()
     if not text:
         return not required
-    cleaned = re.sub(r"[\s().-]", "", text)
-    if cleaned.startswith("+"):
-        return re.fullmatch(r"\+[1-9][0-9]{9,14}", cleaned) is not None
-    return re.fullmatch(r"[0-9]{10}", cleaned) is not None
+    # Store digits only; international numbers include their country code without +.
+    return re.fullmatch(r"[0-9]{10,15}", text) is not None
 
 
 def valid_person_name(value, *, required=False):
