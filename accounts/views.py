@@ -2388,6 +2388,9 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
             if Organization.objects.filter(code__iexact=next_code).exclude(pk=organization.pk).exists():
                 return Response({"detail": "Institution code is already in use."}, status=400)
 
+        if "phone" in request.data and not valid_phone(request.data.get("phone")):
+            return Response({"detail": "Enter 10 local digits or a supported India (91), Canada/US (1), or Australia (61) country-code number."}, status=400)
+
         editable_fields = [
             "name",
             "code",
@@ -2978,7 +2981,7 @@ class CollegeAdminTeachersAPIView(APIView):
         if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
             return Response({"detail": "Enter valid teacher first and last names."}, status=400)
         if not valid_phone(phone, required=True):
-            return Response({"detail": "Active teachers require a valid phone number (10–15 digits, including country code if needed)."}, status=400)
+            return Response({"detail": "Active teachers require a valid phone number (10 local digits or a supported India, Canada/US or Australia country-code number)."}, status=400)
         if not valid_qualification(qualification):
             return Response({"detail": "Enter a valid qualification."}, status=400)
 
@@ -3199,7 +3202,7 @@ class CollegeAdminTeacherDetailAPIView(APIView):
             or not valid_person_name(teacher.last_name)
         ):
             return Response({"detail": "Enter valid teacher first and last names."}, status=400)
-        if ("phone" in request.data or request.data.get("is_active") is True) and not valid_phone(profile.phone, required=teacher.is_active):
+        if ("phone" in request.data or ("is_active" in request.data and teacher.is_active)) and not valid_phone(profile.phone, required=teacher.is_active):
             return Response({"detail": "Active teachers require a valid phone number; deactivated teachers may leave it blank."}, status=400)
         if "qualification" in request.data and not valid_qualification(profile.qualification):
             return Response({"detail": "Enter a valid qualification."}, status=400)
@@ -3538,7 +3541,7 @@ class CollegeAdminStudentsAPIView(APIView):
         if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
         if not valid_phone(phone):
-            return Response({"detail": "Enter a valid student phone number (10–15 digits, including country code if needed)."}, status=400)
+            return Response({"detail": "Enter a valid student phone number (10 local digits or a supported India, Canada/US or Australia country-code number)."}, status=400)
         if postal_code and not valid_postal_code(postal_code):
             return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
         if address and not postal_code:
