@@ -22,6 +22,7 @@ interface StudentProfile {
   admission_number: string;
   phone: string;
   address: string;
+  postal_code?: string;
   date_of_birth: string | null;
   admission_date: string | null;
 }
@@ -66,6 +67,7 @@ export default function CollegeAdminEditStudentPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [admissionNumber, setAdmissionNumber] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [admissionDate, setAdmissionDate] = useState("");
@@ -125,6 +127,7 @@ export default function CollegeAdminEditStudentPage() {
           setEmail(student.email || "");
           setPhone(student.profile?.phone || "");
           setAddress(student.profile?.address || "");
+          setPostalCode(student.profile?.postal_code || "");
           setAdmissionNumber(student.profile?.admission_number || "");
           setDateOfBirth(student.profile?.date_of_birth || "");
           setAdmissionDate(student.profile?.admission_date || "");
@@ -169,6 +172,7 @@ export default function CollegeAdminEditStudentPage() {
             email,
             phone,
             address,
+            postal_code: postalCode,
             admission_number: admissionNumber,
             date_of_birth: dateOfBirth || null,
             admission_date: admissionDate || null,
@@ -278,6 +282,10 @@ export default function CollegeAdminEditStudentPage() {
                         <div className="student-form-group">
                           <label htmlFor="address">Address</label>
                           <input id="address" value={address} onChange={(event) => setAddress(event.target.value)} />
+                        </div>
+                        <div className="col-md-6">
+                          <label htmlFor="postal-code">Postal / PIN Code</label>
+                          <input id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="dob">Date of Birth</label>
