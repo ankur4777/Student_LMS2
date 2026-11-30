@@ -195,6 +195,8 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = os.environ.get('DJANGO_TIME_ZONE', 'Asia/Kolkata')
+# Default school-wide minimum; set a stricter value for deployments that require it.
+STUDENT_MINIMUM_ADMISSION_AGE = int(os.environ.get('STUDENT_MINIMUM_ADMISSION_AGE', '3'))
 
 USE_I18N = True
 
