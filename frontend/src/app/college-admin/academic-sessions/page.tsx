@@ -23,6 +23,7 @@ interface AcademicSession {
   start_date: string;
   end_date: string;
   is_active: boolean;
+  is_expired?: boolean;
 }
 
 function getSavedAdmin() {
@@ -238,7 +239,7 @@ export default function CollegeAdminAcademicSessionsPage() {
                                   : "badge bg-secondary"
                               }
                             >
-                              {session.is_active ? "Active" : "Inactive"}
+                              {session.is_expired ? "Expired" : session.is_active ? "Active" : "Inactive"}
                             </span>
                           </td>
                           <td>
@@ -252,12 +253,10 @@ export default function CollegeAdminAcademicSessionsPage() {
                               <button
                                 type="button"
                                 className="btn btn-outline-secondary btn-sm"
-                                disabled={saving}
+                                disabled={saving || !!session.is_expired}
                                 onClick={() => toggleStatus(session)}
                               >
-                                {session.is_active
-                                  ? "Deactivate"
-                                  : "Activate"}
+                                {session.is_expired ? "Expired" : session.is_active ? "Deactivate" : "Activate"}
                               </button>
                             </div>
                           </td>
