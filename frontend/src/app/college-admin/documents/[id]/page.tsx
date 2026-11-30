@@ -23,6 +23,8 @@ interface DocumentItem {
   description: string;
   document_type: string;
   filename: string;
+  file_type?: string;
+  file_size_bytes?: number | null;
   teacher_id: number;
   teacher_name: string;
   subject_id: number;
@@ -239,6 +241,8 @@ export default function CollegeAdminDocumentDetailPage() {
                         Type: {document.document_type}
                       </div>
                       <div>File: {document.filename || "-"}</div>
+                      <div>Format: {document.file_type || "Unknown"}</div>
+                      <div>File size: {typeof document.file_size_bytes === "number" ? `${(document.file_size_bytes / 1024).toFixed(1)} KB` : "Unknown"}</div>
                       <div>Uploaded: {document.created_at && !Number.isNaN(Date.parse(document.created_at))
                         ? new Date(document.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
                         : "—"}</div>
