@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from academics.feature_access import parent_child_feature_is_enabled, student_class_feature_is_enabled
+from academics.feature_access import parent_child_feature_is_enabled, student_feature_is_enabled
 from .models import RecordedCoursePurchase, RecordedClassPurchase
 
 MAX_PROOF_SIZE = 5 * 1024 * 1024
@@ -67,9 +67,13 @@ class RecordedPurchaseProofAPIView(APIView):
         else:
             rows = rows.filter(buyer_type="parent", purchased_by_parent__user=user,
                                student__parent_links__parent__user=user)
-        purchase = rows.select_for_update().first() if False else rows.select_for_update().filter(pk=purchase_id).first()
+        purchase = rows.select_for_update().filter(pk=purchase_id).first()
         if not purchase:
             return Response({"detail": "Purchase not found."}, status=404)
+        feature = "recorded_courses" if purchase_type == "course" else "recorded_classes"
+        enabled = student_feature_is_enabled(user, feature) if user.role == "student" else parent_child_feature_is_enabled(user, purchase.student_id, feature)
+        if not enabled:
+            return Response({"detail": "This feature is restricted for this class."}, status=403)
         if purchase.status != "pending":
             return Response({"detail": "Only pending purchases accept proof uploads."}, status=409)
         if purchase.proof_document:
