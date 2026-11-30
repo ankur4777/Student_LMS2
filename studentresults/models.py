@@ -18,6 +18,8 @@ class Exam(models.Model):
 
     exam_date = models.DateField()
 
+    paper_maximum_marks = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+
     is_published = models.BooleanField(default=False)
 
     # Retain the teacher and subject selected when creating a paper exam,
