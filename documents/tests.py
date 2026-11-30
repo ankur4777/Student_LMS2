@@ -217,6 +217,14 @@ class CollegeAdminDocumentAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_missing_document_file_returns_not_found(self):
+        from unittest.mock import patch
+        self.authenticate()
+        field = Document._meta.get_field("file")
+        with patch.object(field.storage, "open", side_effect=FileNotFoundError):
+            response = self.client.get(reverse("college-admin-document-download", kwargs={"document_id": self.document.pk}))
+        self.assertEqual(response.status_code, 404)
+
     def test_own_document_download_allowed(self):
         self.authenticate()
 
