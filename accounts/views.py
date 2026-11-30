@@ -169,7 +169,7 @@ class ChangePasswordAPIView(APIView):
                 status=400,
             )
 
-        if new_password != confirm_password:
+        if not isinstance(new_password, str) or not isinstance(confirm_password, str) or new_password != confirm_password:
             return Response(
                 {"detail": "New password and confirmation do not match."},
                 status=400,
@@ -177,11 +177,14 @@ class ChangePasswordAPIView(APIView):
 
         user = request.user
 
-        if not user.check_password(current_password):
+        if not isinstance(current_password, str) or not user.check_password(current_password):
             return Response(
                 {"detail": "Current password is incorrect."},
                 status=400,
             )
+
+        if not valid_new_account_password(new_password):
+            return Response({"detail": "Use 8–128 characters, including a letter and a digit, without spaces."}, status=400)
 
         try:
             password_validation.validate_password(new_password, user=user)
@@ -310,6 +313,9 @@ class PasswordResetConfirmAPIView(APIView):
                 {"detail": "This password reset link is invalid or has expired."},
                 status=400,
             )
+
+        if not valid_new_account_password(new_password):
+            return Response({"detail": "Use 8–128 characters, including a letter and a digit, without spaces."}, status=400)
 
         try:
             password_validation.validate_password(new_password, user=user)
