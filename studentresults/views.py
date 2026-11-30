@@ -22,6 +22,9 @@ from academics.subject_access import (
 )
 
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from django.db import transaction, IntegrityError
+from django.db.models import Q
 from django.utils import timezone
 
 from studentresults.models import Exam, StudentResult
@@ -528,6 +531,18 @@ class TeacherResultsSetupAPIView(APIView):
             "assignments": data
         })
         
+def _parse_paper_maximum_marks(value):
+    try:
+        amount = Decimal(str(value))
+        if not amount.is_finite() or not Decimal("0.01") <= amount <= Decimal("9999.99"):
+            return None
+        if amount != amount.quantize(Decimal("0.01")):
+            return None
+        return amount
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+
+
 class TeacherExamCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -555,6 +570,10 @@ class TeacherExamCreateAPIView(APIView):
         )
         name = str(request.data.get("name", "")).strip()
         exam_date = request.data.get("exam_date")
+        raw_maximum = request.data.get("maximum_marks")
+        maximum_marks = _parse_paper_maximum_marks(raw_maximum) if raw_maximum is not None else None
+        if raw_maximum is not None and maximum_marks is None:
+            return Response({"detail": "Maximum marks must be between 0.01 and 9999.99 with at most two decimal places."}, status=400)
 
         if not teacher_assignment_id:
             return Response(
@@ -630,6 +649,7 @@ class TeacherExamCreateAPIView(APIView):
             defaults={
                 "exam_date": parsed_exam_date,
                 "teacher_assignment": assignment,
+                "paper_maximum_marks": maximum_marks,
                 "is_published": False,
             },
         )
@@ -654,6 +674,7 @@ class TeacherExamCreateAPIView(APIView):
                     "id": exam.id,
                     "name": exam.name,
                     "exam_date": exam.exam_date,
+                    "maximum_marks": str(exam.paper_maximum_marks) if exam.paper_maximum_marks is not None else None,
                     "section_id": exam.section.id,
                     "section_name": exam.section.name,
                     "classroom_name": exam.section.classroom.name,
@@ -725,6 +746,9 @@ class TeacherExamStudentsAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        if exam.online_teacher_assignment_id or (exam.teacher_assignment_id and exam.teacher_assignment_id != assignment.id):
+            return Response({"detail": "Exam not found for this teaching assignment."}, status=404)
+
         enrollments = eligible_enrollments_for_subject(
             assignment.subject,
             section=assignment.section,
@@ -769,7 +793,7 @@ class TeacherExamStudentsAPIView(APIView):
                 "maximum_marks": (
                     str(result.maximum_marks)
                     if result
-                    else "100.00"
+                    else str(exam.paper_maximum_marks if exam.paper_maximum_marks is not None else Decimal("100.00"))
                 ),
                 "remarks": (
                     result.remarks
@@ -801,6 +825,7 @@ class TeacherExamStudentsAPIView(APIView):
 class TeacherSaveExamMarksAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, exam_id):
         user = request.user
 
@@ -855,7 +880,7 @@ class TeacherSaveExamMarksAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        exam = Exam.objects.filter(
+        exam = Exam.objects.select_for_update().filter(
             id=exam_id,
             organization=user.organization,
             section=assignment.section,
@@ -914,9 +939,12 @@ class TeacherSaveExamMarksAPIView(APIView):
                 continue
 
             try:
-                marks_value = float(marks_obtained)
-                maximum_value = float(maximum_marks)
-            except (TypeError, ValueError):
+                marks_value = Decimal(str(marks_obtained))
+                maximum_value = _parse_paper_maximum_marks(maximum_marks)
+                if not marks_value.is_finite() or marks_value != marks_value.quantize(Decimal("0.01")) or maximum_value is None:
+                    raise InvalidOperation
+            except (InvalidOperation, TypeError, ValueError):
+                transaction.set_rollback(True)
                 return Response(
                     {
                         "detail": (
@@ -927,7 +955,12 @@ class TeacherSaveExamMarksAPIView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+            if exam.paper_maximum_marks is not None and maximum_value != exam.paper_maximum_marks:
+                transaction.set_rollback(True)
+                return Response({"detail": "Maximum marks must match the exam configuration."}, status=400)
+
             if maximum_value <= 0:
+                transaction.set_rollback(True)
                 return Response(
                     {
                         "detail": (
@@ -939,12 +972,14 @@ class TeacherSaveExamMarksAPIView(APIView):
                 )
 
             if marks_value < 0:
+                transaction.set_rollback(True)
                 return Response(
                     {"detail": "Marks cannot be negative."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
             if marks_value > maximum_value:
+                transaction.set_rollback(True)
                 return Response(
                     {
                         "detail": (
@@ -1007,7 +1042,8 @@ class TeacherExamListAPIView(APIView):
             organization=user.organization,
             section_id__in=assignment_ids,
             online_teacher_assignment__isnull=True,
-        ).select_related(
+        ).filter(Q(teacher_assignment__isnull=True) | Q(teacher_assignment__teacher=teacher_profile, teacher_assignment__is_active=True)).select_related(
+            "teacher_assignment__subject",
             "section",
             "section__classroom",
         ).order_by(
@@ -1021,6 +1057,10 @@ class TeacherExamListAPIView(APIView):
             data.append({
                 "id": exam.id,
                 "name": exam.name,
+                "teacher_assignment_id": exam.teacher_assignment_id,
+                "subject_name": exam.teacher_assignment.subject.name if exam.teacher_assignment_id else None,
+                "maximum_marks": str(exam.paper_maximum_marks) if exam.paper_maximum_marks is not None else None,
+                "can_manage": bool(exam.teacher_assignment_id and not exam.is_published and not exam.results.exists() and not exam.questions.exists() and not exam.attempts.exists()),
                 "exam_date": exam.exam_date,
                 "is_published": exam.is_published,
                 "section_id": exam.section.id,
@@ -1032,6 +1072,62 @@ class TeacherExamListAPIView(APIView):
             "exams": data
         })
         
+class TeacherPaperExamManageAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _get_exam(self, user, exam_id):
+        return Exam.objects.select_for_update().filter(
+            pk=exam_id, organization=user.organization, section__organization=user.organization,
+            teacher_assignment__teacher__user=user, teacher_assignment__is_active=True,
+            teacher_assignment__section__organization=user.organization,
+            teacher_assignment__subject__organization=user.organization,
+            online_teacher_assignment__isnull=True,
+        ).first()
+
+    @transaction.atomic
+    def patch(self, request, exam_id):
+        if request.user.role != "teacher" or not request.user.is_active:
+            return Response({"detail": "Only teachers can manage paper exams."}, status=403)
+        exam = self._get_exam(request.user, exam_id)
+        if not exam:
+            return Response({"detail": "Exam not found."}, status=404)
+        if exam.is_published or exam.results.exists() or exam.questions.exists() or exam.attempts.exists():
+            return Response({"detail": "Published exams or exams with recorded work cannot be edited."}, status=409)
+        name = str(request.data.get("name", exam.name)).strip()
+        if not name or len(name) > 150:
+            return Response({"detail": "Enter a valid exam name (up to 150 characters)."}, status=400)
+        try:
+            exam_date = datetime.strptime(str(request.data.get("exam_date", exam.exam_date)), "%Y-%m-%d").date()
+        except ValueError:
+            return Response({"detail": "Invalid exam date."}, status=400)
+        raw = request.data.get("maximum_marks", exam.paper_maximum_marks)
+        maximum = _parse_paper_maximum_marks(raw) if raw is not None else None
+        if raw is not None and maximum is None:
+            return Response({"detail": "Enter valid maximum marks."}, status=400)
+        other = Exam.objects.filter(organization=exam.organization, section=exam.section).exclude(pk=exam.pk)
+        if other.filter(name__iexact=name).exists() or other.filter(exam_date=exam_date, teacher_assignment__subject=exam.teacher_assignment.subject).exists():
+            return Response({"detail": "A conflicting exam already exists."}, status=400)
+        exam.name, exam.exam_date, exam.paper_maximum_marks = name, exam_date, maximum
+        try:
+            with transaction.atomic():
+                exam.save(update_fields=["name", "exam_date", "paper_maximum_marks", "updated_at"])
+        except IntegrityError:
+            return Response({"detail": "A conflicting exam already exists."}, status=400)
+        return Response({"message": "Exam updated."})
+
+    @transaction.atomic
+    def delete(self, request, exam_id):
+        if request.user.role != "teacher" or not request.user.is_active:
+            return Response({"detail": "Only teachers can manage paper exams."}, status=403)
+        exam = self._get_exam(request.user, exam_id)
+        if not exam:
+            return Response({"detail": "Exam not found."}, status=404)
+        if exam.is_published or exam.results.exists() or exam.questions.exists() or exam.attempts.exists():
+            return Response({"detail": "Published exams or exams with recorded work cannot be deleted."}, status=409)
+        exam.delete()
+        return Response(status=204)
+
+
 class TeacherPublishExamAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -1078,6 +1174,9 @@ class TeacherPublishExamAPIView(APIView):
                 {"detail": "You do not have access to this exam."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+
+        if exam.teacher_assignment_id and (exam.teacher_assignment.teacher_id != teacher_profile.id or not exam.teacher_assignment.is_active):
+            return Response({"detail": "Only the assigned teacher can publish this exam."}, status=403)
 
         # Legacy manual exams retain their original workflow.
         # Online exams require their own teacher and complete evaluation.
