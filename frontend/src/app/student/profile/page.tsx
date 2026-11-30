@@ -29,6 +29,8 @@ interface StudentProfile {
   admission_number: string;
   phone: string;
   address: string;
+  postal_code?: string;
+  institution_region?: {region: string; country_name: string; locale: string; display_currency: string};
   date_of_birth: string | null;
   date_review_warning?: string;
   admission_date: string | null;
@@ -504,11 +506,13 @@ export default function StudentProfilePage() {
 
                       <div className="col-md-6 col-xl-4">
                         <div className="text-muted small">
-                          Address
+                          Residential Address
                         </div>
 
                         <div className="fw-semibold">
-                          {formatValue(profile?.address)}
+                          <div style={{whiteSpace:"pre-line"}}>{formatValue(profile?.address)}</div>
+                          {profile?.postal_code && <div className="small">Postal / ZIP / PIN code: {profile.postal_code}</div>}
+                          {profile?.institution_region && <div className="small text-muted mt-2">Institution region: {profile.institution_region.country_name} ({profile.institution_region.display_currency}). Your residential address is independent of institution location.</div>}
                         </div>
                       </div>
 
