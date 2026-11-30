@@ -401,6 +401,58 @@ class CollegeAdminResultDetailAPIView(APIView):
             "students": students,
         })
 
+    def patch(self, request, exam_id):
+        user = request.user
+        if not _college_admin_required(user):
+            return Response({"detail": "College Admin access required."}, status=403)
+        exam = _college_exam_queryset(user).filter(pk=exam_id).first()
+        if not exam:
+            return Response({"detail": "Exam not found."}, status=404)
+        publish = request.data.get("is_published")
+        if not isinstance(publish, bool):
+            return Response({"detail": "is_published must be true or false."}, status=400)
+        if publish and not exam.is_published:
+            if exam.online_teacher_assignment_id:
+                if exam.online_ends_at and timezone.now() < exam.online_ends_at:
+                    return Response({"detail": "Wait until the exam window has closed."}, status=400)
+                if not exam.attempts.exists() or exam.attempts.exclude(state="graded").exists():
+                    return Response({"detail": "All online exam attempts must be graded before publishing."}, status=400)
+            else:
+                eligible_ids = set(StudentEnrollment.objects.filter(
+                    section=exam.section, is_active=True,
+                    student__user__organization=user.organization,
+                ).values_list("student_id", flat=True))
+                graded_ids = set(StudentResult.objects.filter(
+                    exam=exam, student_id__in=eligible_ids,
+                    subject__organization=user.organization,
+                    teacher__user__organization=user.organization,
+                ).values_list("student_id", flat=True))
+                if not eligible_ids or eligible_ids - graded_ids:
+                    return Response({
+                        "detail": "Publish only after every actively enrolled student has marks.",
+                        "pending_students": len(eligible_ids - graded_ids),
+                    }, status=400)
+        exam.is_published = publish
+        exam.save(update_fields=["is_published", "updated_at"])
+        if publish:
+            notify_exam_published(exam)
+        return Response({"exam": _exam_summary(exam)})
+
+    def delete(self, request, exam_id):
+        user = request.user
+        if not _college_admin_required(user):
+            return Response({"detail": "College Admin access required."}, status=403)
+        exam = _college_exam_queryset(user).filter(pk=exam_id).first()
+        if not exam:
+            return Response({"detail": "Exam not found."}, status=404)
+        if (exam.is_published or exam.results.exists() or exam.attempts.exists()
+                or exam.questions.exists()):
+            return Response({
+                "detail": "This exam has published or historical results/attempts/questions and cannot be deleted."
+            }, status=400)
+        exam.delete()
+        return Response({"message": "Unused draft exam deleted."})
+
 
 class TeacherResultsSetupAPIView(APIView):
     permission_classes = [IsAuthenticated]
