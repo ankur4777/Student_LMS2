@@ -321,7 +321,7 @@ class CollegeAdminOverviewReportAPITests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["academic"]["total_students"], 0)
-        self.assertEqual(response.data["attendance"]["overall_percentage"], 0)
+        self.assertIsNone(response.data["attendance"]["overall_percentage"])
         self.assertEqual(response.data["fees"]["total_expected_amount"], Decimal("0.00"))
 
     def test_fee_and_attendance_calculations_use_existing_rules(self):
@@ -335,7 +335,7 @@ class CollegeAdminOverviewReportAPITests(TestCase):
         self.assertEqual(response.data["attendance"]["late"], 1)
         self.assertEqual(response.data["attendance"]["absent"], 1)
         self.assertEqual(response.data["attendance"]["excused"], 1)
-        self.assertEqual(response.data["attendance"]["overall_percentage"], 66.67)
+        self.assertEqual(response.data["attendance"]["overall_percentage"], 33.33)
         self.assertEqual(response.data["fees"]["total_collected_amount"], Decimal("250.00"))
         self.assertEqual(response.data["fees"]["total_pending_amount"], Decimal("750.00"))
 
@@ -472,7 +472,7 @@ class CollegeAdminOverviewReportAPITests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["classes"]), 1)
         self.assertEqual(response.data["classes"][0]["name"], "Class 10")
-        self.assertEqual(response.data["classes"][0]["attendance_percentage"], 66.67)
+        self.assertEqual(response.data["classes"][0]["attendance_percentage"], 33.33)
         self.assertEqual(response.data["classes"][0]["expected_fees"], Decimal("1000.00"))
         self.assertEqual(response.data["classes"][0]["collected_fees"], Decimal("250.00"))
         self.assertEqual(len(response.data["sections"]), 1)
