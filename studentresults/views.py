@@ -28,6 +28,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from studentresults.models import Exam, StudentResult
+from studentresults.integrity import historical_exam_results, valid_exam_assignment, exam_metadata_state
 from academics.duplicate_checks import lock_college, exam_conflicts
 from notifications.services import notify_exam_created, notify_exam_published
 
@@ -83,7 +84,7 @@ def _exam_summary(exam):
     teacher_ids = set()
     maximum_marks = None
 
-    for result in results:
+    for result in historical_exam_results(exam).select_related("subject", "teacher__user"):
         if result.subject_id not in subject_ids:
             subject_ids.add(result.subject_id)
             subjects.append({
@@ -102,8 +103,8 @@ def _exam_summary(exam):
     # Paper exams created before marks are entered still have a
     # subject and a responsible teacher. Legacy rows without this link
     # retain their historical result-derived metadata.
-    if exam.teacher_assignment_id:
-        assignment = exam.teacher_assignment
+    assignment = exam.teacher_assignment or exam.online_teacher_assignment
+    if valid_exam_assignment(exam, assignment):
         if assignment.subject_id not in subject_ids:
             subjects.append({"id": assignment.subject_id, "name": assignment.subject.name})
         if assignment.teacher_id not in teacher_ids:
@@ -130,7 +131,8 @@ def _exam_summary(exam):
         "subject_names": ", ".join(item["name"] for item in subjects),
         "teachers": teachers,
         "teacher_names": ", ".join(item["name"] for item in teachers),
-        "maximum_marks": maximum_marks,
+        "maximum_marks": exam.paper_maximum_marks if exam.paper_maximum_marks is not None else maximum_marks,
+        "metadata_state": exam_metadata_state(exam),
         "eligible_students": eligible_students,
         "results_entered": entered_count,
         "pending_students": eligible_students - entered_count,
@@ -164,13 +166,15 @@ class CollegeAdminResultsAPIView(APIView):
 
         if teacher:
             exams = exams.filter(
-                results__teacher_id=teacher,
-                results__teacher__user__organization=user.organization,
+                Q(results__teacher_id=teacher, results__teacher__user__organization=user.organization)
+                | Q(teacher_assignment__teacher_id=teacher, teacher_assignment__teacher__user__organization=user.organization)
+                | Q(online_teacher_assignment__teacher_id=teacher, online_teacher_assignment__teacher__user__organization=user.organization)
             )
         if subject:
             exams = exams.filter(
-                results__subject_id=subject,
-                results__subject__organization=user.organization,
+                Q(results__subject_id=subject, results__subject__organization=user.organization)
+                | Q(teacher_assignment__subject_id=subject, teacher_assignment__subject__organization=user.organization)
+                | Q(online_teacher_assignment__subject_id=subject, online_teacher_assignment__subject__organization=user.organization)
             )
         if classroom:
             exams = exams.filter(
@@ -204,6 +208,8 @@ class CollegeAdminResultsAPIView(APIView):
             _exam_summary(exam)
             for exam in exams.distinct().order_by("-exam_date", "-created_at")
         ]
+        if status_filter == "review_required":
+            data = [item for item in data if item["metadata_state"] == "review_required"]
 
         return Response({
             "count": len(data),
@@ -416,6 +422,8 @@ class CollegeAdminResultDetailAPIView(APIView):
         if not isinstance(publish, bool):
             return Response({"detail": "is_published must be true or false."}, status=400)
         if publish and not exam.is_published:
+            if exam_metadata_state(exam) == "review_required":
+                return Response({"detail": "The exam subject and teacher must be reviewed before publication."}, status=409)
             if exam.online_teacher_assignment_id:
                 if exam.online_ends_at and timezone.now() < exam.online_ends_at:
                     return Response({"detail": "Wait until the exam window has closed."}, status=400)
@@ -889,6 +897,9 @@ class TeacherSaveExamMarksAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if exam_metadata_state(exam) == "review_required":
+            return Response({"detail": "This exam has missing or inconsistent subject/teacher information. Ask your college administrator to review it first."}, status=409)
+
         saved_count = 0
 
         for item in marks_data:
@@ -1208,6 +1219,9 @@ class TeacherPublishExamAPIView(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        if is_published and exam_metadata_state(exam) == "review_required":
+            return Response({"detail": "The exam subject and teacher must be reviewed before publication."}, status=409)
 
         if is_published and not exam.online_teacher_assignment_id:
             # Manual results must cover every actively enrolled student in
