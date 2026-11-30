@@ -2980,7 +2980,7 @@ class CollegeAdminTeachersAPIView(APIView):
         if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
             return Response({"detail": "Enter valid teacher first and last names."}, status=400)
         if not valid_phone(phone, required=True):
-            return Response({"detail": "Active teachers require a valid 10-digit or +country-code phone number."}, status=400)
+            return Response({"detail": "Active teachers require a valid phone number (10–15 digits, including country code if needed)."}, status=400)
         if not valid_qualification(qualification):
             return Response({"detail": "Enter a valid qualification."}, status=400)
 
@@ -3540,7 +3540,7 @@ class CollegeAdminStudentsAPIView(APIView):
         if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
         if not valid_phone(phone):
-            return Response({"detail": "Enter a valid 10-digit or +country-code student phone number."}, status=400)
+            return Response({"detail": "Enter a valid student phone number (10–15 digits, including country code if needed)."}, status=400)
         if postal_code and not valid_postal_code(postal_code):
             return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
         if address and not postal_code:
