@@ -133,7 +133,7 @@ export default function CollegeAdminProfilePage() {
     setInstitutionName(result.organization?.name || "");
     setInstitutionCode(result.organization?.code || "");
     setInstitutionEmail(result.organization?.email || "");
-    setInstitutionPhone(result.organization?.phone || "");
+    setInstitutionPhone((result.organization?.phone || "").replace(/[+\s().-]/g, ""));
     setInstitutionAddress(result.organization?.address || "");
     setInstitutionWebsite(result.organization?.website || "");
     setPrimaryColor(result.organization?.primary_color || "#ef4444");
@@ -669,9 +669,9 @@ export default function CollegeAdminProfilePage() {
                             <label className="form-label">Phone</label>
                             <input
                               className="form-control"
-                              value={institutionPhone}
+                              type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={institutionPhone}
                               onChange={(event) =>
-                                setInstitutionPhone(event.target.value)
+                                setInstitutionPhone(event.target.value.replace(/[^0-9]/g, ""))
                               }
                             />
                           </div>
