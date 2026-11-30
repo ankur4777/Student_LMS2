@@ -294,6 +294,47 @@ class RecordedCoursePurchaseAccessSecurityTests(APITestCase):
             organization=self.org_b, title="Purchase Data", price="3500.00", access_duration_days=90
         )
 
+    def test_payment_proof_upload_and_preview_are_private_and_do_not_grant_access(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.storage import FileSystemStorage
+        from unittest.mock import patch
+        purchase = RecordedCoursePurchase.objects.create(
+            organization=self.org_a, course=self.course_a, student=self.student_a,
+            buyer_type="student", purchased_by_student=self.student_a, amount=self.course_a.price,
+        )
+        url = f"/api/recorded-courses/purchase-proofs/course/{purchase.pk}/"
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2)).save(buffer, format="PNG")
+        payload = buffer.getvalue()
+
+        def upload():
+            return self.client.post(url, {"proof_document": SimpleUploadedFile("proof.png", payload, content_type="image/png")}, format="multipart")
+
+        field = RecordedCoursePurchase._meta.get_field("proof_document")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(field, "storage", FileSystemStorage(location=tmp)):
+            self.client.force_authenticate(self.other_student_user_a)
+            self.assertEqual(upload().status_code, 404)
+            self.client.force_authenticate(self.student_user_a)
+            bad = self.client.post(url, {"proof_document": SimpleUploadedFile("fake.png", b"<html>bad</html>", content_type="image/png")}, format="multipart")
+            self.assertEqual(bad.status_code, 400)
+            self.assertEqual(upload().status_code, 200)
+            self.assertEqual(upload().status_code, 409)
+            purchase.refresh_from_db()
+            self.assertTrue(purchase.proof_document)
+            self.assertEqual(purchase.status, "pending")
+            self.assertFalse(RecordedCourseAccess.objects.filter(purchase=purchase).exists())
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.client.force_authenticate(self.admin_b)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.client.force_authenticate(self.admin_a)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response["Content-Type"], "image/png")
+            self.assertEqual(response["Cache-Control"], "private, no-store")
+            self.assertEqual(b"".join(response.streaming_content), payload)
+            response.close()
+
     def test_reject_pending_course_purchase_preserves_records_and_tenant_isolation(self):
         purchase = RecordedCoursePurchase.objects.create(
             organization=self.org_a,
