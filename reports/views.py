@@ -654,13 +654,15 @@ class CollegeAdminExcelExportAPIView(APIView):
             teacher_live = live.filter(teacher_assignment__teacher=teacher)
             teacher_rows.append([
                 teacher.user.get_full_name() or teacher.user.username,
-                teacher_live.filter(status=LiveClass.Status.SCHEDULED).count(),
+                teacher_live.filter(status=LiveClass.Status.SCHEDULED).exclude(expired_live_classes()).count(),
+                teacher_live.filter(status=LiveClass.Status.LIVE).exclude(expired_live_classes()).count(),
                 teacher_live.filter(status=LiveClass.Status.COMPLETED).count(),
                 teacher_live.filter(status=LiveClass.Status.CANCELLED).count(),
+                teacher_live.filter(expired_live_classes()).count(),
             ])
         add_sheet(
             "Teacher Activity",
-            ["Teacher", "Scheduled", "Completed", "Cancelled"],
+            ["Teacher", "Scheduled", "Live", "Completed", "Cancelled", "Expired"],
             teacher_rows,
         )
 
