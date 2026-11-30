@@ -36,6 +36,10 @@ interface Exam {
   name: string;
   exam_date: string;
   is_published: boolean;
+  teacher_assignment_id?: number | null;
+  subject_name?: string | null;
+  maximum_marks?: string | null;
+  can_manage?: boolean;
   section_id: number;
   section_name: string;
   classroom_name: string;
@@ -65,6 +69,8 @@ export default function TeacherResultsPage() {
 
   const [examName, setExamName] = useState("");
   const [examDate, setExamDate] = useState("");
+  const [examMaximum, setExamMaximum] = useState("100");
+  const [editingExam, setEditingExam] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [loadingStudents, setLoadingStudents] = useState(false);
@@ -172,7 +178,7 @@ export default function TeacherResultsPage() {
 
     return exams.filter(
       (exam) =>
-        exam.section_id === selectedAssignment.section_id
+        exam.section_id === selectedAssignment.section_id && (!exam.teacher_assignment_id || exam.teacher_assignment_id === selectedAssignment.teacher_assignment_id)
     );
   }, [exams, selectedAssignment]);
   const selectedExam = useMemo(() => {
@@ -257,6 +263,10 @@ export default function TeacherResultsPage() {
       setError("Exam date is required.");
       return;
     }
+    if (!/^\d{1,4}(\.\d{1,2})?$/.test(examMaximum) || Number(examMaximum) <= 0 || Number(examMaximum) > 9999.99) {
+      setError("Enter valid maximum marks (0.01–9999.99).");
+      return;
+    }
 
     const token = localStorage.getItem("teacher_access_token");
 
@@ -271,9 +281,9 @@ export default function TeacherResultsPage() {
       setMessage("");
 
       const response = await fetch(
-        `${API_BASE}/api/results/teacher/exams/create/`,
+        editingExam ? `${API_BASE}/api/results/teacher/exams/${editingExam}/manage/` : `${API_BASE}/api/results/teacher/exams/create/`,
         {
-          method: "POST",
+          method: editingExam ? "PATCH" : "POST",
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
@@ -282,6 +292,7 @@ export default function TeacherResultsPage() {
             teacher_assignment_id: Number(selectedAssignmentId),
             name: examName.trim(),
             exam_date: examDate,
+            maximum_marks: examMaximum,
           }),
         }
       );
@@ -300,9 +311,12 @@ export default function TeacherResultsPage() {
         );
       }
 
-      setMessage("Exam created successfully.");
+      setMessage(editingExam ? "Exam updated successfully." : "Exam created successfully.");
       setExamName("");
       setExamDate("");
+      setExamMaximum("100");
+      setEditingExam(null);
+      setStudents([]);
 
       await loadInitialData(token);
 
@@ -318,6 +332,28 @@ export default function TeacherResultsPage() {
     } finally {
       setCreatingExam(false);
     }
+  };
+
+  const deleteExam = async (exam: Exam) => {
+    if (!exam.can_manage || !window.confirm("Delete this unused draft exam?")) return;
+    const token = localStorage.getItem("teacher_access_token");
+    if (!token) { router.replace("/teacher/login"); return; }
+    try {
+      setCreatingExam(true);
+      setError("");
+      const response = await fetch(`${API_BASE}/api/results/teacher/exams/${exam.id}/manage/`, {
+        method: "DELETE", headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.detail || "Unable to delete exam.");
+      }
+      if (selectedExamId === String(exam.id)) { setSelectedExamId(""); setStudents([]); }
+      if (editingExam === exam.id) { setEditingExam(null); setExamName(""); setExamDate(""); setExamMaximum("100"); }
+      await loadInitialData(token);
+      setMessage("Draft exam deleted.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to delete exam."); }
+    finally { setCreatingExam(false); }
   };
 
   const updateStudentField = (
@@ -423,6 +459,7 @@ export default function TeacherResultsPage() {
       }
 
       setMessage("Exam marks saved successfully.");
+      setExams(current => current.map(exam => exam.id === Number(selectedExamId) ? {...exam, can_manage: false} : exam));
 
       await loadStudents();
     } catch (err) {
@@ -488,6 +525,7 @@ export default function TeacherResultsPage() {
             ? {
               ...exam,
               is_published: isPublished,
+              can_manage: false,
             }
             : exam
         )
@@ -685,7 +723,7 @@ export default function TeacherResultsPage() {
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
                     <h5 className="fw-bold mb-4">
-                      Create Exam
+                      {editingExam ? "Edit Draft Exam" : "Create Exam"}
                     </h5>
 
                     <div className="row g-3">
@@ -720,7 +758,11 @@ export default function TeacherResultsPage() {
                         />
                       </div>
 
-                      <div className="col-md-3 d-flex align-items-end">
+                      <div className="col-md-3">
+                        <label className="form-label" htmlFor="exam-max">Maximum Marks</label>
+                        <input id="exam-max" type="number" min="0.01" max="9999.99" step="0.01" className="form-control" value={examMaximum} onChange={(e) => setExamMaximum(e.target.value)} />
+                      </div>
+                      <div className="col-12 d-flex gap-2">
                         <button
                           type="button"
                           className="btn btn-primary w-100"
@@ -732,9 +774,25 @@ export default function TeacherResultsPage() {
                         >
                           {creatingExam
                             ? "Creating..."
-                            : "Create Exam"}
+                            : editingExam ? "Save Changes" : "Create Exam"}
                         </button>
+                        {editingExam && <button type="button" className="btn btn-outline-secondary" onClick={() => { setEditingExam(null); setExamName(""); setExamDate(""); setExamMaximum("100"); }}>Cancel</button>}
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card border-0 shadow-sm mb-4">
+                  <div className="card-body p-4">
+                    <h5 className="fw-bold">Paper Exams</h5>
+                    <p className="small text-muted">Only unused, unpublished exams belonging to your assignment can be edited or deleted.</p>
+                    <div className="table-responsive">
+                      <table className="table align-middle"><thead><tr><th>Exam</th><th>Class / Subject</th><th>Date</th><th>Maximum Marks</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+                        {exams.map(exam => <tr key={exam.id}><td>{exam.name}</td><td>{exam.classroom_name} / {exam.section_name} / {exam.subject_name || "Legacy"}</td><td>{exam.exam_date}</td><td>{exam.maximum_marks ?? "Per student"}</td><td>{exam.is_published ? "Published" : "Draft"}</td><td>
+                          {exam.can_manage ? <div className="d-flex gap-2"><button type="button" className="btn btn-sm btn-outline-primary" disabled={creatingExam} onClick={() => { handleAssignmentChange(String(exam.teacher_assignment_id)); setEditingExam(exam.id); setExamName(exam.name); setExamDate(exam.exam_date); setExamMaximum(exam.maximum_marks || "100"); }}>Edit</button><button type="button" className="btn btn-sm btn-outline-danger" disabled={creatingExam} onClick={() => deleteExam(exam)}>Delete</button></div> : <span className="text-muted">Protected</span>}
+                        </td></tr>)}
+                        {!exams.length && <tr><td colSpan={6} className="text-muted">No exams created yet.</td></tr>}
+                      </tbody></table>
                     </div>
                   </div>
                 </div>
@@ -808,6 +866,7 @@ export default function TeacherResultsPage() {
                                     step="0.01"
                                     className="form-control"
                                     value={student.maximum_marks}
+                                    readOnly={selectedExam?.maximum_marks != null}
                                     onChange={(e) =>
                                       updateStudentField(
                                         student.student_profile_id,
