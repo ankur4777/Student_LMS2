@@ -131,9 +131,27 @@ def college_admin_session_queryset(organization):
 
 
 def apply_college_admin_session_filters(queryset, request):
-    date = parse_date(request.query_params.get('date', ''))
-    date_from = parse_date(request.query_params.get('date_from', ''))
-    date_to = parse_date(request.query_params.get('date_to', ''))
+    from rest_framework.exceptions import ValidationError
+
+    def read_date(key):
+        raw = request.query_params.get(key, "").strip()
+        if not raw:
+            return None
+        try:
+            value = parse_date(raw)
+        except ValueError:
+            value = None
+        if value is None:
+            raise ValidationError({"detail": f"{key} must be a valid date (YYYY-MM-DD)."})
+        return value
+
+    date = read_date("date")
+    date_from = read_date("date_from")
+    date_to = read_date("date_to")
+    if date_from and date_to and date_from > date_to:
+        raise ValidationError({"detail": "From date cannot be later than To date."})
+    if date and (date_from or date_to):
+        raise ValidationError({"detail": "Choose a single date or a date range, not both."})
     academic_session = request.query_params.get('academic_session', '').strip()
     classroom = request.query_params.get('class', '').strip()
     section = request.query_params.get('section', '').strip()
