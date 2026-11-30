@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import LiveClass, LiveClassRecording
+from academics.expiry import live_effective_status, session_has_expired
 
 
 class LiveClassSerializer(serializers.ModelSerializer):
@@ -20,6 +21,10 @@ class LiveClassSerializer(serializers.ModelSerializer):
     )
 
     meeting_link = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+
+    def get_status(self, obj):
+        return live_effective_status(obj)
 
     # Unique ID of uploaded recording
     recording_public_id = serializers.UUIDField(
@@ -42,7 +47,7 @@ class LiveClassSerializer(serializers.ModelSerializer):
     can_join = serializers.SerializerMethodField()
 
     def get_meeting_link(self, obj):
-        if obj.status != LiveClass.Status.LIVE:
+        if not self.get_can_join(obj):
             return ""
 
         return obj.meeting_link
@@ -50,7 +55,8 @@ class LiveClassSerializer(serializers.ModelSerializer):
     def get_can_join(self, obj):
         return bool(
             obj.meeting_link
-            and obj.status == LiveClass.Status.LIVE
+            and live_effective_status(obj) == LiveClass.Status.LIVE
+            and not session_has_expired(obj.teacher_assignment.section.classroom.academic_session)
         )
 
     def _recording(self, obj):
