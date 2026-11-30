@@ -12,7 +12,8 @@ import "./profile.css";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 const API_BASE = getApiBaseUrl();
-type SettingsSection = "details" | "branding" | "roll";
+type SettingsSection = "details" | "branding" | "roll" | "region";
+const regionalOptions = [["IN","India","INR"],["AU","Australia","AUD"],["CA","Canada","CAD"],["US","United States","USD"],["GB","United Kingdom","GBP"]] as const;
 function colorValue(value: string | null | undefined, fallback: string) {
   const input = (value || "").trim();
   if (/^#[0-9a-f]{6}$/i.test(input)) return input.toLowerCase();
@@ -38,6 +39,10 @@ interface AccountInfo {
 }
 
 interface OrganizationInfo {
+  region?: string;
+  country_name?: string;
+  display_currency?: string;
+  locale?: string;
   name: string;
   code: string;
   primary_color: string;
@@ -104,6 +109,7 @@ export default function CollegeAdminProfilePage() {
   const [institutionPhone, setInstitutionPhone] = useState("");
   const [institutionAddress, setInstitutionAddress] = useState("");
   const [institutionWebsite, setInstitutionWebsite] = useState("");
+  const [region, setRegion] = useState("IN");
   const [primaryColor, setPrimaryColor] = useState("#ff3b30");
   const [secondaryColor, setSecondaryColor] = useState("#111827");
   const [rollNumberPrefix, setRollNumberPrefix] = useState("");
@@ -146,6 +152,7 @@ export default function CollegeAdminProfilePage() {
     setInstitutionPhone((result.organization?.phone || "").replace(/[+\s().-]/g, ""));
     setInstitutionAddress(result.organization?.address || "");
     setInstitutionWebsite(result.organization?.website || "");
+    setRegion(result.organization?.region || "IN");
     setPrimaryColor(colorValue(result.organization?.primary_color, "#ff3b30"));
     setSecondaryColor(colorValue(result.organization?.secondary_color, "#111827"));
     setRollNumberPrefix(result.organization?.roll_number_prefix || "");
@@ -310,6 +317,7 @@ export default function CollegeAdminProfilePage() {
     setInstitutionPhone((org.phone || "").replace(/[^0-9]/g, ""));
     setInstitutionAddress(org.address || "");
     setInstitutionWebsite(org.website || "");
+    setRegion(org.region || "IN");
     setPrimaryColor(colorValue(org.primary_color, "#ff3b30"));
     setSecondaryColor(colorValue(org.secondary_color, "#111827"));
     setRollNumberPrefix(org.roll_number_prefix || "");
@@ -341,6 +349,8 @@ export default function CollegeAdminProfilePage() {
         payload.append("phone", institutionPhone);
         payload.append("address", institutionAddress);
         payload.append("website", institutionWebsite);
+      } else if (settingsSection === "region") {
+        payload.append("region", region);
       } else if (settingsSection === "branding") {
         payload.append("primary_color", primaryColor);
         payload.append("secondary_color", secondaryColor);
@@ -455,7 +465,7 @@ export default function CollegeAdminProfilePage() {
                         <button type="button" className="btn btn-outline-primary btn-sm" disabled={savingInstitution} onClick={() => { resetInstitutionDraft(organization); setEditingInstitution(!editingInstitution); }}>{editingInstitution ? "Cancel" : "Edit Settings"}</button>
                       </div>
                       <div className="cad-profile-tabs mb-4" aria-label="Institution settings sections">
-                        {([["details", "Institution Details"], ["branding", "Branding"], ["roll", "Roll Number Settings"]] as const).map(([key, label]) => <button type="button" key={key} disabled={savingInstitution} aria-pressed={settingsSection === key} className={settingsSection === key ? "active" : ""} onClick={() => selectSection(key)}>{label}</button>)}
+                        {([["details", "Institution Details"], ["branding", "Branding"], ["roll", "Roll Number Settings"], ["region", "Regional Settings"]] as const).map(([key, label]) => <button type="button" key={key} disabled={savingInstitution} aria-pressed={settingsSection === key} className={settingsSection === key ? "active" : ""} onClick={() => selectSection(key)}>{label}</button>)}
                       </div>
                       <form onSubmit={handleInstitutionSubmit}>
                         {settingsSection === "details" && (
@@ -470,6 +480,7 @@ export default function CollegeAdminProfilePage() {
                             </> : [["Name", organization.name], ["Code", organization.code], ["Email", organization.email], ["Phone", organization.phone], ["Website", organization.website], ["Domain", organization.domain], ["Status", organization.is_active ? "Active" : "Inactive"], ["Address", organization.address]].map(([label, value]) => <div className={label === "Address" ? "col-12" : "col-sm-6 col-lg-4"} key={label}><div className="text-muted small">{label}</div><div className="fw-semibold text-break">{formatValue(value)}</div></div>)}
                           </div>
                         )}
+                        {settingsSection === "region" && <div className="row g-3"><div className="col-md-6"><label htmlFor="region" className="form-label">Institution region</label>{editingInstitution ? <select id="region" className="form-select" value={region} onChange={e=>setRegion(e.target.value)}>{regionalOptions.map(([code,name,currency])=><option key={code} value={code}>{name} ({currency})</option>)}</select> : <div className="fw-semibold">{organization.country_name || regionalOptions.find(item=>item[0]===region)?.[1]}</div>}</div><div className="col-md-6"><div className="text-muted small">Student and parent display currency</div><div className="fw-semibold">{regionalOptions.find(item=>item[0]===region)?.[2]}</div></div><div className="col-12 small text-muted">This changes regional display preferences, not saved ledger amounts or the residential addresses of students.</div></div>}
                         {settingsSection === "branding" && (
                           <div className="row g-4">
                             <div className="col-md-6"><label className="form-label" htmlFor="institution-logo">Institution Logo</label><div className="mb-3">{organization.logo ? <img alt={organization.name + " logo"} className="cad-profile-logo" src={organization.logo} /> : <span className="text-muted">No logo uploaded</span>}</div>{editingInstitution && <input id="institution-logo" type="file" accept="image/*" className="form-control" onChange={e => setLogoFile(e.target.files?.[0] || null)} />}</div>
@@ -488,7 +499,7 @@ export default function CollegeAdminProfilePage() {
                             <div className="col-12"><div className="alert alert-light border mb-0">Preview: <strong>{rollNumberPrefix.trim() || organization.code.toUpperCase()}-{String(Math.max(1, Number(rollNumberStart) || 1)).padStart(Math.max(1, Math.min(10, Number(rollNumberDigits) || 4)), "0")}</strong></div></div>
                           </div>
                         )}
-                        {editingInstitution && <button type="submit" className="btn btn-primary mt-4" disabled={savingInstitution}>{savingInstitution ? "Saving..." : settingsSection === "branding" ? "Save Branding" : settingsSection === "roll" ? "Save Roll Number Settings" : "Save Institution Details"}</button>}
+                        {editingInstitution && <button type="submit" className="btn btn-primary mt-4" disabled={savingInstitution}>{savingInstitution ? "Saving..." : settingsSection === "branding" ? "Save Branding" : settingsSection === "roll" ? "Save Roll Number Settings" : settingsSection === "region" ? "Save Regional Settings" : "Save Institution Details"}</button>}
                       </form>
                     </div>
                   </section>
