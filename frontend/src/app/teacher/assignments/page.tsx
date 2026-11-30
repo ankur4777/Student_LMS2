@@ -219,6 +219,7 @@ const [deletingId, setDeletingId] = useState<number | null>(null);
       return;
     }
 
+    if (attachment && attachment.size > 20 * 1024 * 1024) { setError("Assignment attachment must be 20 MB or smaller."); return; }
     try {
       setCreating(true);
       setMessage("");
@@ -675,6 +676,7 @@ const handleDeleteAssignment = async (
                       <input
                         id="assignment-attachment"
                         type="file"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip"
                         className="form-control"
                         onChange={(e) =>
                           setAttachment(
@@ -684,7 +686,7 @@ const handleDeleteAssignment = async (
                       />
 
                       <small className="text-muted">
-                        Optional assignment file.
+                        Optional: PDF, Office documents, TXT, CSV, JPG, PNG, WEBP or ZIP. Maximum 20 MB.
                       </small>
                     </div>
 
@@ -986,6 +988,7 @@ const handleDeleteAssignment = async (
                               </label>
                               <input
                                 type="file"
+                                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip"
                                 className="form-control"
                                 onChange={(e) =>
                                   setEditAttachment(
@@ -994,7 +997,7 @@ const handleDeleteAssignment = async (
                                 }
                               />
                               <small className="text-muted">
-                                Leave empty to keep the current attachment.
+                                Leave empty to keep the current attachment. Maximum 20 MB.
                               </small>
                             </div>
 
