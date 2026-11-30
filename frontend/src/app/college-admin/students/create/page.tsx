@@ -438,11 +438,11 @@ export default function CollegeAdminCreateStudentPage() {
 
                     <div className="student-form-group">
                       <label htmlFor="address">Address</label>
-                      <input id="address" value={address} onChange={(event) => setAddress(event.target.value)} />
+                      <textarea id="address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} />
                     </div>
                     <div className="col-md-6">
                       <label htmlFor="postal-code">Postal / PIN Code</label>
-                      <input id="postal-code" maxLength={12} value={postalCode} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} />
+                      <input id="postal-code" maxLength={12} value={postalCode} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
                     </div>
                     <div className="student-form-group">
                       <label htmlFor="dob">Date of Birth</label>
