@@ -253,6 +253,51 @@ class CollegeAdminOverviewReportAPITests(TestCase):
             maximum_marks=Decimal("100.00"),
         )
 
+    def test_dashboard_and_reports_reconcile_enrollment_rows_and_accounts(self):
+        self.make_user("registered-without-profile", "student", self.org_a)
+        other_section = Section.objects.create(
+            organization=self.org_a, classroom=self.classroom, name="B",
+        )
+        StudentEnrollment.objects.create(student=self.student, section=other_section)
+        self.add_other_org_data()
+        self.authenticate(self.admin_a)
+        dashboard = self.client.get("/api/accounts/college-admin/dashboard/")
+        overview = self.client.get(self.endpoint)
+        details = self.client.get("/api/reports/college-admin/details/")
+        for response in (dashboard, overview, details):
+            self.assertEqual(response.status_code, 200, response.data)
+        summary = dashboard.data["summary"]
+        academic = overview.data["academic"]
+        self.assertEqual(summary["total_students"], 2)
+        self.assertEqual(summary["total_students"], academic["registered_students"])
+        self.assertEqual(summary["active_enrollments"], academic["active_enrollments"])
+        self.assertEqual(academic["active_enrollments"], 2)
+        self.assertEqual(summary["unique_enrolled_students"], academic["unique_enrolled_students"])
+        self.assertEqual(academic["unique_enrolled_students"], 1)
+        self.assertEqual(sum(row["active_enrollments"] for row in details.data["classes"]), 2)
+        self.assertIsNone(details.data["classes"][0]["attendance_percentage"])
+        filtered = self.client.get(self.endpoint, {"section": self.section.pk})
+        self.assertEqual(filtered.status_code, 200, filtered.data)
+        self.assertEqual(filtered.data["academic"]["active_enrollments"], 1)
+        self.assertEqual(filtered.data["academic"]["registered_students"], 2)
+
+    def test_live_status_included_in_overview_and_teacher_breakdown(self):
+        LiveClass.objects.create(
+            organization=self.org_a, teacher_assignment=self.teacher_assignment,
+            title="Live session", class_date=date(2026, 9, 21),
+            start_time=time(10, 0), end_time=time(11, 0),
+            status=LiveClass.Status.LIVE,
+        )
+        self.authenticate(self.admin_a)
+        overview = self.client.get(self.endpoint)
+        details = self.client.get("/api/reports/college-admin/details/")
+        self.assertEqual(overview.status_code, 200, overview.data)
+        self.assertEqual(details.status_code, 200, details.data)
+        counts = overview.data["live_classes"]
+        self.assertEqual(counts["live"], 1)
+        self.assertEqual(counts["total_live_classes"], sum(counts[key] for key in ("scheduled", "live", "completed", "cancelled")))
+        self.assertEqual(details.data["teacher_activity"][0]["live"], 1)
+
     def test_college_admin_can_access_overview(self):
         self.authenticate(self.admin_a)
 
