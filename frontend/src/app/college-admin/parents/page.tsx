@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -100,7 +101,8 @@ export default function CollegeAdminParentsPage() {
 
   const loadParents = useCallback(async (query = search) => {
     const url = new URL(
-      `${API_BASE}/api/accounts/college-admin/parents/`
+      `${API_BASE}/api/accounts/college-admin/parents/`,
+      window.location.origin
     );
     if (query.trim()) {
       url.searchParams.set("search", query.trim());
@@ -204,22 +206,19 @@ export default function CollegeAdminParentsPage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
                 <div className="row g-2">
-                  <div className="col-md-10">
+                  <div className="col-md-8">
                     <input
                       className="form-control"
-                      placeholder="Search by name, username, or email"
+                      placeholder="Search by name, username, email, or phone"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
                   <div className="col-md-2 d-grid">
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      onClick={handleSearch}
-                    >
-                      Search
-                    </button>
+                    <button type="button" className="btn btn-outline-primary" onClick={handleSearch}>Search</button>
+                  </div>
+                  <div className="col-md-2 d-grid">
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => { setSearch(""); void loadParents(""); }}>Clear</button>
                   </div>
                 </div>
               </div>

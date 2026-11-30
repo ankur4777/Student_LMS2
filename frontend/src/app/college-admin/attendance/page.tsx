@@ -39,7 +39,7 @@ interface Summary {
   absent: number;
   late: number;
   excused: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 interface AttendanceSession {
@@ -60,7 +60,7 @@ interface AttendanceSession {
   absent: number;
   late: number;
   excused: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 function getSavedAdmin() {
@@ -302,7 +302,7 @@ export default function CollegeAdminAttendancePage() {
                 ["Present", summary?.present ?? 0],
                 ["Absent", summary?.absent ?? 0],
                 ["Late", summary?.late ?? 0],
-                ["Attendance %", `${summary?.attendance_percentage ?? 0}%`],
+                ["On-time Attendance", summary?.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`],
               ].map(([label, value]) => (
                 <div key={label} className="col-xl-2 col-md-4 col-6">
                   <div className="card border-0 shadow-sm h-100">
@@ -443,7 +443,7 @@ export default function CollegeAdminAttendancePage() {
                   </div>
                 ) : (
                   <div className="table-responsive">
-                    <table className="table align-middle">
+                    <table className="table align-middle college-admin-attendance-table">
                       <thead>
                         <tr>
                           <th>Date</th>
@@ -462,10 +462,8 @@ export default function CollegeAdminAttendancePage() {
                         {sessions.map((session) => (
                           <tr key={session.id}>
                             <td>
-                              {session.date}
-                              <div className="small text-muted">
-                                {formatTime(session.start_time)}
-                              </div>
+                              <span className="text-nowrap">{new Date(`${session.date}T12:00:00`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                              {session.start_time && <div className="small text-muted text-nowrap">{formatTime(session.start_time)}</div>}
                             </td>
                             <td>
                               <Link
@@ -502,7 +500,7 @@ export default function CollegeAdminAttendancePage() {
                             <td>{session.present}</td>
                             <td>{session.absent}</td>
                             <td>{session.late}</td>
-                            <td>{session.attendance_percentage}%</td>
+                            <td>{session.attendance_percentage == null ? "N/A" : `${session.attendance_percentage}%`}</td>
                             <td>
                               <Link
                                 href={`/college-admin/attendance/sessions/${session.id}`}

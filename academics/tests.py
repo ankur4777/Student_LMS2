@@ -241,6 +241,25 @@ class CollegeAdminAcademicsSecurityTests(TestCase):
         session = AcademicSession.objects.get(name="A 2027")
         self.assertEqual(session.organization, self.org_a)
 
+    def test_class_delete_preserves_used_records_and_removes_unused_class(self):
+        self.authenticate(self.admin_a)
+        used = self.client.delete(
+            f"/api/academics/college-admin/classes/{self.classroom_a.id}/"
+        )
+        self.assertEqual(used.status_code, 400)
+        self.assertTrue(ClassRoom.objects.filter(pk=self.classroom_a.pk).exists())
+
+        unused = ClassRoom.objects.create(
+            organization=self.org_a,
+            academic_session=self.session_a,
+            name="Unallocated Class",
+        )
+        deleted = self.client.delete(
+            f"/api/academics/college-admin/classes/{unused.id}/"
+        )
+        self.assertEqual(deleted.status_code, 200)
+        self.assertFalse(ClassRoom.objects.filter(pk=unused.id).exists())
+
     def test_duplicate_subject_code_in_same_class_is_rejected(self):
         self.authenticate(self.admin_a)
         response = self.client.post(

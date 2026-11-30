@@ -21,6 +21,9 @@ interface DocumentItem {
   id: number;
   title: string;
   document_type: string;
+  file_type?: string;
+  file_size_bytes?: number | null;
+  filename?: string;
   teacher_id: number;
   teacher_name: string;
   subject_id: number;
@@ -85,6 +88,7 @@ export default function CollegeAdminDocumentsPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
 
   const teachers = useMemo(
     () => uniqueOptions(documents, "teacher_id", "teacher_name"),
@@ -222,6 +226,27 @@ export default function CollegeAdminDocumentsPage() {
     }
   };
 
+  const downloadDocument = async (item: DocumentItem) => {
+    const token = localStorage.getItem("college_admin_access_token");
+    if (!token) { router.replace("/college-admin/login"); return; }
+    setDownloadingId(item.id);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/api/documents/college-admin/${item.id}/download/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error("Unable to download the document.");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = window.document.createElement("a");
+      a.href = url;
+      a.download = item.filename || item.title;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : "Download failed."); }
+    finally { setDownloadingId(null); }
+  };
+
   return (
     <div className="teacher-dashboard">
       <CollegeAdminSidebar />
@@ -354,6 +379,7 @@ export default function CollegeAdminDocumentsPage() {
                         <th>Academic Session</th>
                         <th>Status</th>
                         <th>Uploaded Date</th>
+                        <th>File</th>
                         <th>Action</th>
                       </tr>
                     </thead>
@@ -383,6 +409,7 @@ export default function CollegeAdminDocumentsPage() {
                           <td>{document.created_at && !Number.isNaN(Date.parse(document.created_at))
                             ? new Date(document.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
                             : "—"}</td>
+                          <td>{document.file_type || "Unknown"} · {typeof document.file_size_bytes === "number" ? `${(document.file_size_bytes / 1024).toFixed(1)} KB` : "Size unknown"}</td>
                           <td>
                             <Link
                               className="btn btn-outline-primary btn-sm"
@@ -390,6 +417,9 @@ export default function CollegeAdminDocumentsPage() {
                             >
                               View
                             </Link>
+                            <button type="button" className="btn btn-outline-secondary btn-sm ms-2" disabled={downloadingId === document.id} onClick={() => void downloadDocument(document)}>
+                              {downloadingId === document.id ? "Downloading..." : "Download"}
+                            </button>
                           </td>
                         </tr>
                       ))}

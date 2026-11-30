@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from academics.feature_access import get_student_profile_active_enrollment
+from academics.feature_access import get_student_profile_active_enrollment, ParentChildFeaturePermission, parent_child_feature_is_enabled
 from academics.models import ParentStudent
 from academics.subject_access import allowed_subject_ids_for_student
 from accounts.models import User
@@ -210,7 +210,8 @@ def _notify_review(leave):
 
 
 class ParentLeaveRequestsAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ParentChildFeaturePermission]
+    parent_feature_key = "leave_requests"
 
     def get(self, request):
         user = _authorized_user(request, User.Role.PARENT)
@@ -221,6 +222,8 @@ class ParentLeaveRequestsAPIView(APIView):
         children = []
         available = []
         for link in links:
+            if parent_child_feature_is_enabled(user, link.student_id, "leave_requests") is not True:
+                continue
             enrollment = get_student_profile_active_enrollment(link.student, user.organization)
             if not enrollment:
                 continue

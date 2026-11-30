@@ -1,6 +1,7 @@
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.dateparse import parse_date
+from django.utils import timezone
 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -40,7 +41,9 @@ def serialize_academic_session(session):
         "name": session.name,
         "start_date": session.start_date,
         "end_date": session.end_date,
-        "is_active": session.is_active,
+        "is_active": session.is_active and session.end_date >= timezone.localdate(),
+        "is_expired": session.end_date < timezone.localdate(),
+        "stored_is_active": session.is_active,
     }
 
 
@@ -80,6 +83,8 @@ def validate_session_payload(data, organization, session=None):
             {"detail": "End date must not be before start date."},
             400,
         )
+    if (not session or "start_date" in data or "end_date" in data) and (end_date - start_date).days < 29:
+        return None, {"detail": "Academic sessions must last at least 30 calendar days."}, 400
 
     if "is_active" in data:
         value = data.get("is_active")
@@ -408,6 +413,21 @@ def validate_classroom_payload(data, organization, classroom=None):
                 400,
             )
 
+    # Explicit class-specific roll prefixes must be unique within a
+    # session. Shared organization defaults are allowed for compatibility.
+    if "roll_number_prefix" in data and str(data.get("roll_number_prefix") or "").strip():
+        duplicate_prefix = ClassRoom.objects.filter(
+            organization=organization,
+            academic_session=academic_session,
+            roll_number_prefix__iexact=roll_number_prefix,
+        )
+        if classroom:
+            duplicate_prefix = duplicate_prefix.exclude(pk=classroom.pk)
+        if duplicate_prefix.exists():
+            return None, {
+                "detail": "This class-specific roll prefix is already used in the selected academic session."
+            }, 400
+
     duplicate = ClassRoom.objects.filter(
         organization=organization,
         name=name,
@@ -685,6 +705,35 @@ class CollegeAdminClassDetailAPIView(APIView):
             "message": "Class updated successfully.",
             "class": serialize_classroom(classroom),
         })
+
+    def delete(self, request, classroom_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can remove classes."}, status=403)
+        classroom = self.get_classroom(request.user, classroom_id)
+        if not classroom:
+            return Response({"detail": "Class not found."}, status=404)
+
+        # Never cascade-delete student attendance, subject, course or fee data.
+        blockers = []
+        for relation, label in (
+            ("sections", "sections/enrollments"),
+            ("subjects", "subjects/results"),
+            ("fee_structures", "fee structures/payments"),
+            ("notices", "notices"),
+        ):
+            manager = getattr(classroom, relation, None)
+            if manager is not None and manager.exists():
+                blockers.append(label)
+        if blockers:
+            return Response({
+                "detail": "This class has " + ", ".join(blockers)
+                + ". Only unused classes can be deleted."
+            }, status=400)
+
+        name = classroom.name
+        classroom.delete()
+        return Response({"message": f'Unused class "{name}" deleted successfully.'})
 
 
 def serialize_section(section):

@@ -1092,3 +1092,18 @@
     width: 100%;
   }
 }
+/* QA-023/024: stable date/time columns and permission colors. */
+.college-admin-ui-scope .college-admin-feature-access input[role="switch"]:checked {
+  background-color: #198754;
+  border-color: #198754;
+}
+.college-admin-ui-scope .college-admin-feature-access input[role="switch"]:not(:checked) {
+  background-color: #e5e7eb;
+  border-color: #9ca3af;
+}
+.college-admin-ui-scope .college-admin-attendance-table td:first-child,
+.college-admin-ui-scope .college-admin-live-classes-table td:nth-child(5),
+.college-admin-ui-scope .college-admin-live-classes-table td:nth-child(6) {
+  white-space: nowrap;
+  min-width: 110px;
+}

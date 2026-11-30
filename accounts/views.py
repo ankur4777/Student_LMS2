@@ -17,6 +17,14 @@ from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
+from .qa_validators import (
+    valid_phone,
+    valid_person_name,
+    valid_qualification,
+    valid_admission_number,
+    valid_new_account_password,
+    valid_postal_code,
+)
 from .models import (
     StudentProfile,
     User,
@@ -27,6 +35,7 @@ from attendance.models import AttendanceSession, StudentAttendance
 from assignments.models import Assignment, AssignmentSubmission
 from documents.models import Document
 from fees.models import FeePayment
+from institutions.models import Organization
 from liveclasses.models import LiveClass, LiveClassRecording
 from liveclasses.serializers import LiveClassSerializer
 from notifications.models import Notification
@@ -651,6 +660,7 @@ class StudentProfileAPIView(APIView):
                 ),
                 "phone": student_profile.phone,
                 "address": student_profile.address,
+                "postal_code": student_profile.postal_code,
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
                 "profile_picture": uploaded_file_url(
@@ -1730,9 +1740,9 @@ class CollegeAdminDashboardAPIView(APIView):
         )
         counted_attendance = present_count + late_count + absent_count
         attendance_percentage = (
-            round(((present_count + late_count) / counted_attendance) * 100, 2)
+            round((present_count / counted_attendance) * 100, 2)
             if counted_attendance
-            else 0
+            else None
         )
 
         assignments = Assignment.objects.filter(
@@ -2369,7 +2379,20 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
         else:
             roll_number_start = organization.roll_number_start
 
+        if "name" in request.data:
+            next_name = str(request.data.get("name") or "").strip()
+            if len(next_name) < 3 or len(next_name) > 150:
+                return Response({"detail": "Institution name must contain 3–150 characters."}, status=400)
+        if "code" in request.data:
+            next_code = str(request.data.get("code") or "").strip()
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{1,49}", next_code):
+                return Response({"detail": "Institution code must begin with a letter and contain 2–50 letters, numbers, hyphens or underscores."}, status=400)
+            if Organization.objects.filter(code__iexact=next_code).exclude(pk=organization.pk).exists():
+                return Response({"detail": "Institution code is already in use."}, status=400)
+
         editable_fields = [
+            "name",
+            "code",
             "primary_color",
             "secondary_color",
             "email",
@@ -2954,11 +2977,20 @@ class CollegeAdminTeachersAPIView(APIView):
         qualification = request.data.get("qualification", "").strip()
         joining_date = request.data.get("joining_date") or None
 
+        if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
+            return Response({"detail": "Enter valid teacher first and last names."}, status=400)
+        if not valid_phone(phone, required=True):
+            return Response({"detail": "Active teachers require a valid 10-digit or +country-code phone number."}, status=400)
+        if not valid_qualification(qualification):
+            return Response({"detail": "Enter a valid qualification."}, status=400)
+
         if not password:
             return Response(
                 {"detail": "Password is required."},
                 status=400
             )
+        if not valid_new_account_password(password):
+            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
 
         if username and User.objects.filter(
             username__iexact=username
@@ -3164,6 +3196,16 @@ class CollegeAdminTeacherDetailAPIView(APIView):
                 request.data.get("joining_date") or None
             )
 
+        if ("first_name" in request.data or "last_name" in request.data) and (
+            not valid_person_name(teacher.first_name, required=True)
+            or not valid_person_name(teacher.last_name)
+        ):
+            return Response({"detail": "Enter valid teacher first and last names."}, status=400)
+        if ("phone" in request.data or request.data.get("is_active") is True) and not valid_phone(profile.phone, required=teacher.is_active):
+            return Response({"detail": "Active teachers require a valid phone number; deactivated teachers may leave it blank."}, status=400)
+        if "qualification" in request.data and not valid_qualification(profile.qualification):
+            return Response({"detail": "Enter a valid qualification."}, status=400)
+
         with transaction.atomic():
             teacher.save(
                 update_fields=[
@@ -3270,6 +3312,7 @@ class CollegeAdminStudentsAPIView(APIView):
         ).strip()
         phone = request.data.get("phone", "").strip()
         address = request.data.get("address", "").strip()
+        postal_code = str(request.data.get("postal_code") or "").strip()
         date_of_birth = request.data.get("date_of_birth") or None
         admission_date = request.data.get("admission_date") or None
         parents_payload = request.data.get("parents", [])
@@ -3414,6 +3457,11 @@ class CollegeAdminStudentsAPIView(APIView):
                     status=400,
                 )
 
+            if not valid_person_name(parent_first_name, required=True) or not valid_person_name(parent_last_name):
+                return Response({"detail": f"Parent {index} has an invalid name."}, status=400)
+            if not valid_phone(parent_phone):
+                return Response({"detail": f"Parent {index} has an invalid phone number."}, status=400)
+
             normalized_parent_email = parent_email.lower()
 
             if normalized_parent_email in seen_new_parent_emails:
@@ -3443,6 +3491,8 @@ class CollegeAdminStudentsAPIView(APIView):
                     {"detail": f"Parent {index} password is required."},
                     status=400,
                 )
+            if not valid_new_account_password(parent_password):
+                return Response({"detail": f"Parent {index} password must contain 8+ characters with letters and numbers."}, status=400)
 
             if parent_username and User.objects.filter(
                 username__iexact=parent_username
@@ -3477,12 +3527,27 @@ class CollegeAdminStudentsAPIView(APIView):
                 {"detail": "Password is required."},
                 status=400
             )
+        if not valid_new_account_password(password):
+            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
 
         if not admission_number:
             return Response(
                 {"detail": "Admission number is required."},
                 status=400
             )
+        if not valid_admission_number(admission_number):
+            return Response({"detail": "Admission number may contain only letters, numbers, hyphens, underscores or slashes (minimum 3 characters)."}, status=400)
+        if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
+            return Response({"detail": "Enter valid student first and last names."}, status=400)
+        if not valid_phone(phone):
+            return Response({"detail": "Enter a valid 10-digit or +country-code student phone number."}, status=400)
+        if postal_code and not valid_postal_code(postal_code):
+            return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
+        if address and not postal_code:
+            return Response({"detail": "A postal or PIN code is required when providing a student address."}, status=400)
+        if User.objects.filter(organization=organization, email__iexact=email).exclude(role="student").exists():
+            return Response({"detail": "This email already belongs to an account with another portal role."}, status=400)
+
 
         if username and User.objects.filter(
             username__iexact=username
@@ -3516,6 +3581,7 @@ class CollegeAdminStudentsAPIView(APIView):
                 admission_number=admission_number,
                 phone=phone,
                 address=address,
+                postal_code=postal_code,
                 date_of_birth=date_of_birth,
                 admission_date=admission_date,
             )
@@ -3717,6 +3783,13 @@ class CollegeAdminStudentDetailAPIView(APIView):
 
         if "address" in request.data:
             profile.address = request.data.get("address", "").strip()
+        if "postal_code" in request.data:
+            profile.postal_code = str(request.data.get("postal_code") or "").strip()
+        if ("address" in request.data or "postal_code" in request.data):
+            if profile.postal_code and not valid_postal_code(profile.postal_code):
+                return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
+            if profile.address and not profile.postal_code:
+                return Response({"detail": "Enter a postal or PIN code when changing a student's address."}, status=400)
 
         if "date_of_birth" in request.data:
             profile.date_of_birth = (
@@ -3727,6 +3800,18 @@ class CollegeAdminStudentDetailAPIView(APIView):
             profile.admission_date = (
                 request.data.get("admission_date") or None
             )
+
+        if ("first_name" in request.data or "last_name" in request.data) and (
+            not valid_person_name(student.first_name, required=True)
+            or not valid_person_name(student.last_name)
+        ):
+            return Response({"detail": "Enter valid student first and last names."}, status=400)
+        if "phone" in request.data and not valid_phone(profile.phone):
+            return Response({"detail": "Enter a valid student phone number."}, status=400)
+        if "admission_number" in request.data and not valid_admission_number(profile.admission_number):
+            return Response({"detail": "Admission number contains invalid characters."}, status=400)
+        if "email" in request.data and User.objects.filter(organization=student.organization, email__iexact=student.email).exclude(pk=student.pk).exclude(role="student").exists():
+            return Response({"detail": "This email belongs to a different portal role."}, status=400)
 
         with transaction.atomic():
             student.save(
@@ -3743,6 +3828,7 @@ class CollegeAdminStudentDetailAPIView(APIView):
                     "admission_number",
                     "phone",
                     "address",
+                    "postal_code",
                     "date_of_birth",
                     "admission_date",
                 ]
@@ -3785,6 +3871,7 @@ class CollegeAdminParentsAPIView(APIView):
                 | Q(first_name__icontains=search)
                 | Q(last_name__icontains=search)
                 | Q(email__icontains=search)
+                | Q(parent_profile__phone__icontains=search)
             )
 
         return Response({
@@ -3840,12 +3927,19 @@ class CollegeAdminParentsAPIView(APIView):
             )
         phone = request.data.get("phone", "").strip()
         occupation = request.data.get("occupation", "").strip()
+        if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
+            return Response({"detail": "Enter valid parent first and last names."}, status=400)
+        if not valid_phone(phone):
+            return Response({"detail": "Enter a valid parent phone number."}, status=400)
+
 
         if not password:
             return Response(
                 {"detail": "Password is required."},
                 status=400
             )
+        if not valid_new_account_password(password):
+            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
 
         if username and User.objects.filter(
             username__iexact=username
@@ -4013,6 +4107,14 @@ class CollegeAdminParentDetailAPIView(APIView):
                 "occupation",
                 ""
             ).strip()
+
+        if ("first_name" in request.data or "last_name" in request.data) and (
+            not valid_person_name(parent.first_name, required=True)
+            or not valid_person_name(parent.last_name)
+        ):
+            return Response({"detail": "Enter valid parent first and last names."}, status=400)
+        if "phone" in request.data and not valid_phone(profile.phone):
+            return Response({"detail": "Enter a valid parent phone number."}, status=400)
 
         with transaction.atomic():
             parent.save(

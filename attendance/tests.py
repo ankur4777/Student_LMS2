@@ -347,7 +347,7 @@ class CollegeAdminAttendanceAPITests(TestCase):
             [self.session_a.id],
         )
 
-    def test_summary_uses_existing_attendance_percentage_rule(self):
+    def test_summary_excludes_late_from_on_time_attendance(self):
         StudentAttendance.objects.create(
             attendance_session=self.attendance_session_a,
             student=StudentProfile.objects.create(
@@ -372,7 +372,7 @@ class CollegeAdminAttendanceAPITests(TestCase):
         self.assertEqual(response.data["present"], 1)
         self.assertEqual(response.data["absent"], 0)
         self.assertEqual(response.data["late"], 1)
-        self.assertEqual(response.data["attendance_percentage"], 100)
+        self.assertEqual(response.data["attendance_percentage"], 50.0)
 
     def test_non_admin_roles_cannot_access_college_admin_endpoints(self):
         endpoints = [

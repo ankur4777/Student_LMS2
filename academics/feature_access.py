@@ -9,6 +9,8 @@ FEATURE_DEFINITIONS = [
 ]
 
 PARENT_FEATURE_KEYS = {
+    "leave_requests",
+    "notices",
     "attendance",
     "assignments",
     "results",

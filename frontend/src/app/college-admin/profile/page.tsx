@@ -89,12 +89,14 @@ export default function CollegeAdminProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [institutionName, setInstitutionName] = useState("");
+  const [institutionCode, setInstitutionCode] = useState("");
   const [institutionEmail, setInstitutionEmail] = useState("");
   const [institutionPhone, setInstitutionPhone] = useState("");
   const [institutionAddress, setInstitutionAddress] = useState("");
   const [institutionWebsite, setInstitutionWebsite] = useState("");
-  const [primaryColor, setPrimaryColor] = useState("#0d6efd");
-  const [secondaryColor, setSecondaryColor] = useState("#6c757d");
+  const [primaryColor, setPrimaryColor] = useState("#ef4444");
+  const [secondaryColor, setSecondaryColor] = useState("#111827");
   const [rollNumberPrefix, setRollNumberPrefix] = useState("");
   const [rollNumberDigits, setRollNumberDigits] = useState("4");
   const [rollNumberStart, setRollNumberStart] = useState("1");
@@ -126,12 +128,14 @@ export default function CollegeAdminProfilePage() {
     setFirstName(result.account.first_name || "");
     setLastName(result.account.last_name || "");
     setEmail(result.account.email || "");
+    setInstitutionName(result.organization?.name || "");
+    setInstitutionCode(result.organization?.code || "");
     setInstitutionEmail(result.organization?.email || "");
     setInstitutionPhone(result.organization?.phone || "");
     setInstitutionAddress(result.organization?.address || "");
     setInstitutionWebsite(result.organization?.website || "");
-    setPrimaryColor(result.organization?.primary_color || "#0d6efd");
-    setSecondaryColor(result.organization?.secondary_color || "#6c757d");
+    setPrimaryColor(result.organization?.primary_color || "#ef4444");
+    setSecondaryColor(result.organization?.secondary_color || "#111827");
     setRollNumberPrefix(result.organization?.roll_number_prefix || "");
     setRollNumberDigits(
       String(result.organization?.roll_number_digits || 4)
@@ -296,6 +300,8 @@ export default function CollegeAdminProfilePage() {
       setSuccess("");
 
       const payload = new FormData();
+      payload.append("name", institutionName);
+      payload.append("code", institutionCode);
       payload.append("primary_color", primaryColor);
       payload.append("secondary_color", secondaryColor);
       payload.append("email", institutionEmail);
@@ -569,6 +575,15 @@ export default function CollegeAdminProfilePage() {
                       </h5>
                       <form onSubmit={handleInstitutionSubmit}>
                         <div className="row g-3">
+                          <div className="col-md-6">
+                            <label className="form-label" htmlFor="institution-name">Institution Name</label>
+                            <input id="institution-name" className="form-control" required minLength={3} maxLength={150} value={institutionName} onChange={e => setInstitutionName(e.target.value)} />
+                          </div>
+                          <div className="col-md-6">
+                            <label className="form-label" htmlFor="institution-code">Institution Code</label>
+                            <input id="institution-code" className="form-control" required pattern="[A-Za-z][A-Za-z0-9_-]{1,49}" value={institutionCode} onChange={e => setInstitutionCode(e.target.value)} />
+                            <div className="form-text">Changing this unique code may affect external references and printed documents.</div>
+                          </div>
                           <div className="col-md-6">
                             {organization.logo && (
                               <div className="mb-3">

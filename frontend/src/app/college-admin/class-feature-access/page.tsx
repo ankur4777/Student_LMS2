@@ -264,7 +264,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-feature-access">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">

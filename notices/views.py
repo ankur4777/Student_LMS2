@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from academics.models import ParentStudent, StudentEnrollment
+from academics.feature_access import student_feature_is_enabled, parent_child_feature_is_enabled
 from notifications.services import notify_notice_published, notify_notice_user
 from .models import Notice
 from .serializers import NoticeSerializer
@@ -26,6 +27,8 @@ def current_notice_queryset(user):
     ).filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
 
     if user.role == "student":
+        if not student_feature_is_enabled(user, "notices"):
+            return base.none()
         section_ids = StudentEnrollment.objects.filter(
             student__user=user,
             is_active=True,
@@ -48,11 +51,23 @@ def current_notice_queryset(user):
         )
 
     if user.role == "parent":
+        permitted_ids = [
+            student_id
+            for student_id in ParentStudent.objects.filter(
+                parent__user=user,
+                student__user__organization=user.organization,
+            ).values_list("student_id", flat=True)
+            if parent_child_feature_is_enabled(user, student_id, "notices") is True
+        ]
+        if not permitted_ids:
+            return base.none()
         linked_section_ids = StudentEnrollment.objects.filter(
+            student_id__in=permitted_ids,
             student__parent_links__parent__user=user,
             is_active=True,
         ).values_list("section_id", flat=True)
         linked_class_ids = StudentEnrollment.objects.filter(
+            student_id__in=permitted_ids,
             student__parent_links__parent__user=user,
             is_active=True,
         ).values_list("section__classroom_id", flat=True)

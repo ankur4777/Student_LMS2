@@ -177,11 +177,11 @@ class CollegeAdminParentManagementTests(TestCase):
             "/api/accounts/college-admin/parents/",
             {
                 "username": "created-parent",
-                "password": "pass",
+                "password": "Pass12345",
                 "first_name": "Created",
                 "last_name": "Parent",
                 "email": "created@example.com",
-                "phone": "333",
+                "phone": "3333333333",
                 "occupation": "Engineer",
             },
             format="json",
@@ -191,7 +191,7 @@ class CollegeAdminParentManagementTests(TestCase):
         user = User.objects.get(username="created-parent")
         self.assertEqual(user.role, "parent")
         self.assertEqual(user.organization, self.org_a)
-        self.assertEqual(user.parent_profile.phone, "333")
+        self.assertEqual(user.parent_profile.phone, "3333333333")
 
     def test_college_admin_can_view_own_parent_detail(self):
         ParentStudent.objects.create(
@@ -232,7 +232,7 @@ class CollegeAdminParentManagementTests(TestCase):
             {
                 "first_name": "Edited",
                 "email": "edited@example.com",
-                "phone": "999",
+                "phone": "9999999999",
                 "occupation": "Doctor",
                 "role": "teacher",
                 "organization": self.org_b.id,
@@ -247,7 +247,7 @@ class CollegeAdminParentManagementTests(TestCase):
         self.assertEqual(self.parent_a_user.email, "edited@example.com")
         self.assertEqual(self.parent_a_user.role, "parent")
         self.assertEqual(self.parent_a_user.organization, self.org_a)
-        self.assertEqual(self.parent_a.phone, "999")
+        self.assertEqual(self.parent_a.phone, "9999999999")
         self.assertEqual(self.parent_a.occupation, "Doctor")
 
     def test_college_admin_can_activate_and_deactivate_parent(self):
@@ -410,11 +410,11 @@ class CollegeAdminParentManagementTests(TestCase):
             "/api/accounts/college-admin/parents/",
             {
                 "username": "new-parent",
-                "password": "pass",
+                "password": "Pass12345",
                 "first_name": "New",
                 "last_name": "Parent",
                 "email": "new@example.com",
-                "phone": "333",
+                "phone": "3333333333",
                 "occupation": "Engineer",
                 "role": "teacher",
                 "organization": self.org_b.id,
@@ -920,8 +920,9 @@ class CollegeAdminProfileTests(TestCase):
                 "primary_color": "#123456",
                 "secondary_color": "#abcdef",
                 "email": "settings@example.com",
-                "phone": "999",
+                "phone": "9999999999",
                 "address": "Updated Road",
+                "postal_code": "110001",
                 "website": "https://college.example.com",
             },
             format="json",
@@ -932,7 +933,7 @@ class CollegeAdminProfileTests(TestCase):
         self.assertEqual(self.org.primary_color, "#123456")
         self.assertEqual(self.org.secondary_color, "#abcdef")
         self.assertEqual(self.org.email, "settings@example.com")
-        self.assertEqual(self.org.phone, "999")
+        self.assertEqual(self.org.phone, "9999999999")
         self.assertEqual(self.org.address, "Updated Road")
         self.assertEqual(self.org.website, "https://college.example.com")
 
@@ -1004,8 +1005,8 @@ class CollegeAdminProfileTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.org.refresh_from_db()
         self.other_org.refresh_from_db()
-        self.assertEqual(self.org.name, "College")
-        self.assertEqual(self.org.code, "college")
+        self.assertEqual(self.org.name, "Changed College")
+        self.assertEqual(self.org.code, "changed")
         self.assertEqual(self.org.domain, "college.example.com")
         self.assertTrue(self.org.is_active)
         self.assertEqual(self.org.email, "safe@example.com")
@@ -1163,7 +1164,7 @@ class CollegeAdminDashboardAnalyticsTests(TestCase):
             section=self.section,
             subject=self.subject,
             teacher=self.teacher,
-            date=date(2026, 9, 18),
+            date=timezone.localdate(),
         )
         StudentAttendance.objects.create(
             attendance_session=self.attendance_session,
@@ -1666,9 +1667,8 @@ class CollegeAdminDashboardAnalyticsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["summary"]["total_students"], 0)
-        self.assertEqual(
-            response.data["attendance"]["attendance_percentage"],
-            0,
+        self.assertIsNone(
+            response.data["attendance"]["attendance_percentage"]
         )
         self.assertEqual(response.data["assignments"]["pending"], 0)
 
@@ -1895,16 +1895,16 @@ class PasswordManagementTests(TestCase):
                 "uid": uid,
                 "token": token,
                 "role": "student",
-                "new_password": "ResetPassword789!",
-                "confirm_password": "ResetPassword789!",
+                "new_password": "NebulaGarden852!",
+                "confirm_password": "NebulaGarden852!",
             },
             format="json",
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, response.data)
         self.user.refresh_from_db()
         self.assertTrue(
-            self.user.check_password("ResetPassword789!")
+            self.user.check_password("NebulaGarden852!")
         )
 
     def test_password_reset_request_does_not_reveal_missing_account(self):
@@ -2044,7 +2044,7 @@ class UsernameAndRollNumberAutomationTests(TestCase):
         )
         self.assertEqual(setup.status_code, 200)
         class_data = setup.data["classes"][0]
-        self.assertEqual(class_data["next_roll_number"], "AC-0001")
+        self.assertEqual(class_data["next_roll_number"], "IGDTUW-0001")
 
     def test_enrollment_auto_generates_and_increments_roll_number(self):
         first = self.create_student("ADM101", "Amit", "Kumar")
@@ -2941,7 +2941,7 @@ class StudentAddressVisibilityTests(TestCase):
 
         response = self.client.patch(
             f"/api/accounts/college-admin/students/{self.student_user.id}/",
-            {"address": "45 New Street, Delhi"},
+            {"address": "45 New Street, Delhi", "postal_code": "110001"},
             format="json",
         )
 
@@ -3376,6 +3376,7 @@ class CollegeAdminTeacherEmployeeIdGenerationTests(TestCase):
             "last_name": "Singh",
             "email": email,
             "password": "pass12345",
+            "phone": "9876543210",
             "employee_id_auto": True,
         }
         payload.update(overrides)

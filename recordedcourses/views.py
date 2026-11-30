@@ -56,6 +56,8 @@ def serialize_course(course, include_lessons=False):
         "id": course.id,
         "title": course.title,
         "description": course.description,
+        "instructor_name": course.instructor_name,
+        "thumbnail_url": course.thumbnail_url,
         "price": course.price,
         "access_duration_days": course.access_duration_days,
         "is_active": course.is_active,
@@ -184,6 +186,37 @@ def validate_recorded_purchase_payment_reference(payment_method, payment_referen
     return None
 
 
+class CollegeAdminRejectRecordedPurchaseAPIView(APIView):
+    """Reject an unverified purchase without deleting its financial trail."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, purchase_type, purchase_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "College Admin access required."}, status=403)
+        model = (
+            RecordedCoursePurchase if purchase_type == "course"
+            else RecordedClassPurchase if purchase_type == "class" else None
+        )
+        if model is None:
+            return Response({"detail": "Unknown purchase type."}, status=400)
+
+        with transaction.atomic():
+            purchase = model.objects.select_for_update().filter(
+                pk=purchase_id,
+                organization=organization,
+            ).first()
+            if not purchase:
+                return Response({"detail": "Purchase not found."}, status=404)
+            if purchase.status != model.Status.PENDING:
+                return Response({
+                    "detail": "Only unverified pending purchases can be rejected. Paid history is immutable."
+                }, status=400)
+            purchase.status = model.Status.FAILED
+            purchase.save(update_fields=["status"])
+        return Response({"message": "Pending purchase rejected.", "status": "failed"})
+
+
 class CollegeAdminRecordedCoursesAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -225,6 +258,8 @@ class CollegeAdminRecordedCoursesAPIView(APIView):
                 organization=organization,
                 title=title,
                 description=str(request.data.get("description", "")).strip(),
+                instructor_name=str(request.data.get("instructor_name", "")).strip(),
+                thumbnail_url=str(request.data.get("thumbnail_url", "")).strip(),
                 price=price,
                 access_duration_days=duration,
                 is_active=False,
@@ -268,6 +303,10 @@ class CollegeAdminRecordedCourseDetailAPIView(APIView):
             course.title = title
         if "description" in request.data:
             course.description = str(request.data.get("description", "")).strip()
+        if "instructor_name" in request.data:
+            course.instructor_name = str(request.data.get("instructor_name", "")).strip()
+        if "thumbnail_url" in request.data:
+            course.thumbnail_url = str(request.data.get("thumbnail_url", "")).strip()
         if "price" in request.data:
             price = parse_price(request.data.get("price"))
             if price is None:

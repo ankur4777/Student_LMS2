@@ -47,10 +47,16 @@ def attendance_summary(queryset):
         excused=Count("id", filter=Q(status=StudentAttendance.Status.EXCUSED)),
     )
     counted = counts["present"] + counts["absent"] + counts["late"]
+    # On-time attendance differs from participation: "Late" is not "Present".
+    # A denominator of zero has no measurable percentage, not zero attendance.
     counts["overall_percentage"] = (
-        round(((counts["present"] + counts["late"]) / counted) * 100, 2)
-        if counted else 0
+        round((counts["present"] / counted) * 100, 2) if counted else None
     )
+    counts["participation_percentage"] = (
+        round(((counts["present"] + counts["late"]) / counted) * 100, 2)
+        if counted else None
+    )
+    counts["record_count"] = counted
     return counts
 
 
@@ -76,6 +82,10 @@ def parse_filters(request, organization):
         return None, "Section does not belong to the selected class."
     if result["subject"] and result["classroom"] and result["subject"].classroom_id != result["classroom"].id:
         return None, "Subject does not belong to the selected class."
+    if result["section"] and result["session"] and result["section"].classroom.academic_session_id != result["session"].id:
+        return None, "Section does not belong to the selected session."
+    if result["subject"] and result["session"] and result["subject"].classroom.academic_session_id != result["session"].id:
+        return None, "Subject does not belong to the selected session."
     start = parse_date(params.get("date_from", "")) if params.get("date_from") else None
     end = parse_date(params.get("date_to", "")) if params.get("date_to") else None
     if params.get("date_from") and not start:
@@ -161,8 +171,8 @@ class CollegeAdminFilterOptionsAPIView(APIView):
         return Response({
             "academic_sessions": list(AcademicSession.objects.filter(organization=org).values("id", "name", "is_active")),
             "classes": list(ClassRoom.objects.filter(organization=org).values("id", "name", "academic_session_id")),
-            "sections": list(Section.objects.filter(organization=org).values("id", "name", "classroom_id")),
-            "subjects": list(Subject.objects.filter(organization=org).values("id", "name", "code", "classroom_id")),
+            "sections": list(Section.objects.filter(organization=org).values("id", "name", "classroom_id", "classroom__academic_session_id")),
+            "subjects": list(Subject.objects.filter(organization=org).values("id", "name", "code", "classroom_id", "classroom__academic_session_id")),
         })
 
 
@@ -215,6 +225,10 @@ class CollegeAdminOverviewAPIView(APIView):
         return Response({
             "academic": {
                 "total_students": student_qs.distinct().count(),
+                "registered_students": StudentProfile.objects.filter(user__organization=org, user__role="student").count(),
+                "active_enrollments": StudentEnrollment.objects.filter(
+                    student__user__organization=org, is_active=True,
+                ).count(),
                 "total_teachers": TeacherProfile.objects.filter(user__organization=org, user__role="teacher").count(),
                 "total_classes": classroom_qs.count(), "total_sections": section_qs.count(), "total_subjects": subject_qs.count(),
             },
@@ -253,7 +267,7 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
             expected = decimal_or_zero(cf.aggregate(t=Sum("payable_amount"))["t"])
             collected = decimal_or_zero(cp.aggregate(t=Sum("amount"))["t"])
             class_rows.append({"id": classroom.id, "name": classroom.name, "academic_session": classroom.academic_session.name,
-                "students": enrollments.count(), "sections": Section.objects.filter(classroom=classroom).count(),
+                "students": enrollments.values("student_id").distinct().count(), "sections": Section.objects.filter(classroom=classroom).count(),
                 "attendance_percentage": attendance_summary(ca)["overall_percentage"],
                 "assignments": assignments.filter(teacher_assignment__section__classroom=classroom).count(),
                 "published_results": results.filter(exam__section__classroom=classroom).count(),
@@ -264,7 +278,7 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
         for enrollment in StudentEnrollment.objects.filter(student_id__in=student_ids, is_active=True).select_related("student__user", "section__classroom"):
             sa = attendance.filter(student=enrollment.student)
             summary = attendance_summary(sa)
-            if summary["overall_percentage"] < 75:
+            if summary["overall_percentage"] is not None and summary["overall_percentage"] < 75:
                 user = enrollment.student.user
                 low_students.append({"student": user.get_full_name() or user.username, "roll_number": enrollment.roll_number,
                     "class": enrollment.section.classroom.name, "section": enrollment.section.name,
@@ -299,7 +313,7 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
             sr = results.filter(subject=sub)
             total_obtained = decimal_or_zero(sr.aggregate(t=Sum("marks_obtained"))["t"])
             total_max = decimal_or_zero(sr.aggregate(t=Sum("maximum_marks"))["t"])
-            avg = round(float(total_obtained / total_max * 100), 2) if total_max else 0
+            avg = round(float(total_obtained / total_max * 100), 2) if total_max else None
             subject_rows.append({"id": sub.id, "subject": sub.name,
                 "attendance_percentage": attendance_summary(attendance.filter(attendance_session__subject=sub))["overall_percentage"],
                 "assignments": assignments.filter(teacher_assignment__subject=sub).count(),
@@ -602,7 +616,7 @@ class CollegeAdminExcelExportAPIView(APIView):
             is_active=True,
         ).select_related("student__user", "section__classroom"):
             summary = attendance_summary(attendance.filter(student=enrollment.student))
-            if summary["overall_percentage"] < 75:
+            if summary["overall_percentage"] is not None and summary["overall_percentage"] < 75:
                 user = enrollment.student.user
                 low_attendance_rows.append([
                     user.get_full_name() or user.username,

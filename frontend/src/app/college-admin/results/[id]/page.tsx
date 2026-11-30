@@ -6,10 +6,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -83,6 +84,7 @@ export default function CollegeAdminResultDetailPage() {
   const [students, setStudents] = useState<StudentResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -149,6 +151,34 @@ export default function CollegeAdminResultDetailPage() {
     };
   }, [fetchJson, params.id]);
 
+  const updateExam = async (action: "publish" | "unpublish" | "delete") => {
+    if (!exam || saving) return;
+    const isDelete = action === "delete";
+    if (!window.confirm(isDelete
+      ? "Delete this unused draft exam? Exams with historical results or questions cannot be deleted."
+      : `${action === "publish" ? "Publish" : "Unpublish"} results for ${exam.name}?`)) return;
+    const token = localStorage.getItem("college_admin_access_token");
+    if (!token) { router.replace("/college-admin/login"); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/api/results/college-admin/${exam.id}/`, {
+        method: isDelete ? "DELETE" : "PATCH",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        ...(!isDelete ? { body: JSON.stringify({ is_published: action === "publish" }) } : {}),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || "Unable to update the exam.");
+      if (isDelete) { router.push("/college-admin/results"); return; }
+      const fresh = await fetchJson(`${API_BASE}/api/results/college-admin/${exam.id}/`);
+      setExam(fresh.exam);
+      setSummary(fresh.summary);
+      setStudents(fresh.students || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update exam.");
+    } finally { setSaving(false); }
+  };
+
   return (
     <div className="teacher-dashboard">
       <CollegeAdminSidebar />
@@ -163,15 +193,22 @@ export default function CollegeAdminResultDetailPage() {
               <div>
                 <h2 className="fw-bold mb-1">Result Detail</h2>
                 <p className="text-muted mb-0">
-                  Read-only exam result monitoring.
+                  Review results, publish completed marks, or remove unused drafts.
                 </p>
               </div>
-              <Link
-                className="btn btn-outline-secondary"
-                href="/college-admin/results"
-              >
-                Back
-              </Link>
+              <div className="d-flex gap-2 flex-wrap">
+                {exam && (
+                  <>
+                    <button type="button" className="btn btn-outline-primary" disabled={saving || (exam.status !== "published" && (summary?.pending_students !== 0 || summary?.eligible_students === 0))} onClick={() => void updateExam(exam.status === "published" ? "unpublish" : "publish")}>
+                      {exam.status === "published" ? "Unpublish" : "Publish Results"}
+                    </button>
+                    {exam.status !== "published" && (
+                      <button type="button" className="btn btn-outline-danger" disabled={saving} onClick={() => void updateExam("delete")}>Delete Unused Draft</button>
+                    )}
+                  </>
+                )}
+                <Link className="btn btn-outline-secondary" href="/college-admin/results">Back</Link>
+              </div>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}

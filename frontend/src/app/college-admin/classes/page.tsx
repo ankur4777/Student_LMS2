@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -105,7 +106,8 @@ export default function CollegeAdminClassesPage() {
 
   const loadClasses = useCallback(async (query = search) => {
     const url = new URL(
-      `${API_BASE}/api/academics/college-admin/classes/`
+      `${API_BASE}/api/academics/college-admin/classes/`,
+      window.location.origin
     );
 
     if (query.trim()) {
@@ -143,6 +145,17 @@ export default function CollegeAdminClassesPage() {
       isMounted = false;
     };
   }, [loadClasses]);
+
+  const removeClass = async (item: ClassRoom) => {
+    if (!window.confirm(`Delete unused class "${item.name}"? This is blocked if it has sections, subjects, or fee records.`)) return;
+    setError("");
+    try {
+      await fetchJson(`${API_BASE}/api/academics/college-admin/classes/${item.id}/`, { method: "DELETE" });
+      await loadClasses(search);
+    } catch (err) {
+      if (err instanceof Error && err.message !== "Unauthorized") setError(err.message);
+    }
+  };
 
   const handleSearch = async () => {
     setLoading(true);
@@ -276,6 +289,9 @@ export default function CollegeAdminClassesPage() {
                             >
                               Edit
                             </Link>
+                            <button type="button" className="btn btn-outline-danger btn-sm ms-2" onClick={() => void removeClass(item)}>
+                              Delete
+                            </button>
                           </td>
                         </tr>
                       ))}

@@ -10,6 +10,7 @@ from .views import (
     CollegeAdminRecordedCoursePurchasesAPIView,
     CollegeAdminVerifyRecordedClassPurchaseAPIView,
     CollegeAdminVerifyRecordedCoursePurchaseAPIView,
+    CollegeAdminRejectRecordedPurchaseAPIView,
     ParentRecordedCourseCatalogAPIView,
     ParentRecordedCoursePurchasesAPIView,
     StudentRecordedClassPurchasesAPIView,
@@ -42,6 +43,8 @@ urlpatterns = [
         name="college-admin-verify-recorded-class-purchase",
     ),
     path("college-admin/purchases/<int:purchase_id>/verify/", CollegeAdminVerifyRecordedCoursePurchaseAPIView.as_view(), name="college-admin-verify-recorded-purchase"),
+    path("college-admin/purchases/<int:purchase_id>/reject/", CollegeAdminRejectRecordedPurchaseAPIView.as_view(), {"purchase_type": "course"}, name="college-admin-reject-recorded-purchase"),
+    path("college-admin/recorded-class-purchases/<int:purchase_id>/reject/", CollegeAdminRejectRecordedPurchaseAPIView.as_view(), {"purchase_type": "class"}, name="college-admin-reject-recorded-class-purchase"),
     path("student/catalog/", StudentRecordedCourseCatalogAPIView.as_view(), name="student-recorded-course-catalog"),
     path("student/purchases/", StudentRecordedCoursePurchasesAPIView.as_view(), name="student-recorded-course-purchases"),
     path(
