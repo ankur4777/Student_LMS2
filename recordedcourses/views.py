@@ -93,6 +93,7 @@ def serialize_recorded_class_purchase(purchase):
         "status": purchase.status,
         "payment_method": purchase.payment_method,
         "payment_reference": purchase.payment_reference,
+        "has_payment_proof": bool(purchase.proof_document),
         "paid_at": purchase.paid_at,
         "created_at": purchase.created_at,
     }
@@ -478,6 +479,7 @@ def serialize_purchase(purchase):
         "status": purchase.status,
         "payment_method": purchase.payment_method,
         "payment_reference": purchase.payment_reference,
+        "has_payment_proof": bool(purchase.proof_document),
         "paid_at": purchase.paid_at,
         "created_at": purchase.created_at,
     }
