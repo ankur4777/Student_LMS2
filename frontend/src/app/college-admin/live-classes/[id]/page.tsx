@@ -10,7 +10,8 @@ import { formatTime12Hour } from "@/utils/time";
 
 import "../../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
