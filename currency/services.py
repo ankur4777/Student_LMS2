@@ -185,6 +185,32 @@ def get_currency_context(request, override_ip: str | None = None) -> dict[str, A
         _setting("CURRENCY_DEFAULT_CODE", base_currency)
     ) or base_currency
 
+    user = getattr(request, 'user', None)
+    organization = getattr(user, 'organization', None) if getattr(user, 'is_authenticated', False) else None
+    if organization and organization.is_active:
+        from institutions.regions import organization_region
+        region = organization_region(organization)
+        target = region['display_currency']
+        rate_data = {}
+        rate = Decimal('1')
+        source = 'institution'
+        if target != base_currency:
+            try:
+                rate_data = get_exchange_rates(base_currency)
+                rate = Decimal(str(rate_data['rates'].get(target)))
+                if not rate.is_finite() or rate <= 0:
+                    raise CurrencyServiceError('Invalid exchange rate.')
+            except (CurrencyServiceError, InvalidOperation, TypeError, ValueError, KeyError):
+                target, rate, rate_data, source = base_currency, Decimal('1'), {}, 'institution_fallback'
+        return {
+            'base_currency': base_currency, 'currency': target,
+            'currency_symbol': CURRENCY_SYMBOLS.get(target, target), 'rate': rate,
+            'country_code': region['region'], 'country_name': region['country_name'],
+            'locale': region['locale'], 'preferred_currency': region['display_currency'],
+            'source': source, 'rate_last_update_utc': rate_data.get('last_update_utc'),
+            'rate_next_update_utc': rate_data.get('next_update_utc'),
+        }
+
     client_ip = override_ip or get_client_ip(request)
     location = None
     source = "ip"
