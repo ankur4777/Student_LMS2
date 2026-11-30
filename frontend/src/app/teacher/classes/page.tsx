@@ -276,10 +276,10 @@ export default function TeacherClassesPage() {
               filteredClasses.length === 0 && (
                 <div className="card border-0 shadow-sm">
                   <div className="card-body text-center py-5">
-                    <h5>No classes found</h5>
+                    <h5>{filter === "all" ? "No classes assigned yet" : "No classes in this category"}</h5>
 
                     <p className="text-muted mb-0">
-                      There are no classes in this category.
+                      {filter === "all" ? "Contact your college administrator to assign your classes. Your classes will appear here." : "Choose another category or the All tab to see your classes."}
                     </p>
                   </div>
                 </div>
