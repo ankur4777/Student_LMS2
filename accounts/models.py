@@ -193,6 +193,11 @@ class StudentProfile(models.Model):
         return self.user.get_full_name() or self.user.username
 
 
+def parent_picture_path(instance, filename):
+    from uuid import uuid4
+    return f"parents/profile_pictures/{uuid4().hex}.jpg"
+
+
 class ParentProfile(models.Model):
     user = models.OneToOneField(
         User,
@@ -209,6 +214,8 @@ class ParentProfile(models.Model):
         max_length=100,
         blank=True
     )
+
+    profile_picture = models.ImageField(upload_to=parent_picture_path, null=True, blank=True)
 
     def __str__(self):
         return self.user.get_full_name() or self.user.username
