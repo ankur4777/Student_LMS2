@@ -489,6 +489,7 @@ export default function TeacherAttendancePage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
 
+                <p className="form-text mt-0">Students load automatically when you select a class and date.</p>
                 <div className="row g-3">
 
                   <div className="col-lg-8">
@@ -498,6 +499,9 @@ export default function TeacherAttendancePage() {
 
                     <select
                       className="form-select"
+                      style={{ appearance: "auto" }}
+                      aria-label="Class or subject"
+                      disabled={loading || assignments.length === 0}
                       value={
                         selectedAssignment ?? ""
                       }
@@ -547,6 +551,7 @@ export default function TeacherAttendancePage() {
                       type="date"
                       className="form-control"
                       value={attendanceDate}
+                      disabled={loading || assignments.length === 0}
                       onChange={(e) =>
                         handleDateChange(
                           e.target.value
@@ -559,6 +564,7 @@ export default function TeacherAttendancePage() {
               </div>
             </div>
 
+            {!loading && !error && !activeAssignment && <div className="alert alert-info">{assignments.length === 0 ? "No classes assigned yet. Contact your college administrator." : "Select a class and date. Students load automatically."}</div>}
             {loading && (
               <div className="card border-0 shadow-sm">
                 <div className="card-body">
