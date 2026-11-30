@@ -641,6 +641,7 @@ class StudentAttendanceSummaryAPIView(APIView):
             status=StudentAttendance.Status.EXCUSED
         ).count()
 
+        attended_classes = present + late
         counted_classes = present + late + absent
         attendance_percentage = round((present / counted_classes) * 100, 2) if counted_classes else None
 
@@ -1130,6 +1131,7 @@ class ParentStudentAttendanceAPIView(APIView):
             status=StudentAttendance.Status.EXCUSED
         ).count()
 
+        attended_classes = present + late
         counted_classes = present + late + absent
         attendance_percentage = round((present / counted_classes) * 100, 2) if counted_classes else None
 
