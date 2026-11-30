@@ -3,6 +3,8 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from django.test import SimpleTestCase
+from types import SimpleNamespace
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -787,3 +789,13 @@ class SubjectSpecificAssignmentAccessTests(APITestCase):
             student_ids,
             {self.included_student.id},
         )
+
+
+class TeacherAttachmentValidationTests(SimpleTestCase):
+    def test_attachment_types_and_size(self):
+        from .views import TEACHER_ATTACHMENT_MAX_BYTES, _teacher_attachment_error
+
+        self.assertIsNone(_teacher_attachment_error(None))
+        self.assertIsNone(_teacher_attachment_error(SimpleNamespace(name="worksheet.PDF", size=TEACHER_ATTACHMENT_MAX_BYTES)))
+        self.assertIsNotNone(_teacher_attachment_error(SimpleNamespace(name="worksheet.pdf", size=TEACHER_ATTACHMENT_MAX_BYTES + 1)))
+        self.assertIsNotNone(_teacher_attachment_error(SimpleNamespace(name="script.exe", size=1)))
