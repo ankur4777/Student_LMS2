@@ -1,5 +1,7 @@
 "use client";
 
+import { avatarInitials } from "@/utils/avatarInitials";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -27,15 +29,6 @@ function savedProfilePicture() {
   } catch {
     return "";
   }
-}
-
-function initials(name: string) {
-  const value = (name || "S").trim();
-  const parts = value.split(/\s+/).filter(Boolean);
-  return (parts.length > 1
-    ? `${parts[0][0]}${parts[1][0]}`
-    : value.slice(0, 2)
-  ).toUpperCase();
 }
 
 export default function StudentTopbar({
@@ -115,7 +108,7 @@ export default function StudentTopbar({
               />
             ) : (
               <span className="student-portal-avatar">
-                {initials(name)}
+                {avatarInitials(name)}
               </span>
             )}
             <div>
