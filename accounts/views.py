@@ -3883,6 +3883,11 @@ class CollegeAdminParentsAPIView(APIView):
             )
         phone = request.data.get("phone", "").strip()
         occupation = request.data.get("occupation", "").strip()
+        if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
+            return Response({"detail": "Enter valid parent first and last names."}, status=400)
+        if not valid_phone(phone):
+            return Response({"detail": "Enter a valid parent phone number."}, status=400)
+
 
         if not password:
             return Response(
@@ -4056,6 +4061,11 @@ class CollegeAdminParentDetailAPIView(APIView):
                 "occupation",
                 ""
             ).strip()
+
+        if not valid_person_name(parent.first_name, required=True) or not valid_person_name(parent.last_name):
+            return Response({"detail": "Enter valid parent first and last names."}, status=400)
+        if not valid_phone(profile.phone):
+            return Response({"detail": "Enter a valid parent phone number."}, status=400)
 
         with transaction.atomic():
             parent.save(
