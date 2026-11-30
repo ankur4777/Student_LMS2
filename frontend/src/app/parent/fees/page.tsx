@@ -595,7 +595,7 @@ export default function ParentFeesPage() {
                       <div className="modal-body">
                         <div className="mb-3">
                           <label className="form-label">
-                            Amount Paid
+                            Amount Paid ({base_currency})
                           </label>
                           <input
                             type="number"
