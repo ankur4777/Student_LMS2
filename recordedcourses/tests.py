@@ -259,6 +259,30 @@ class RecordedCoursePurchaseAccessSecurityTests(APITestCase):
         self.teacher_a = User.objects.create_user(
             username="purchase_teacher_a", password="pass12345", role="teacher", organization=self.org_a
         )
+        # Catalog/playback permissions require an active enrollment. Without
+        # these fixtures every request fails 403 before tenant checks run.
+        for org, students in (
+            (self.org_a, [self.student_a, self.other_student_a]),
+            (self.org_b, [self.student_b]),
+        ):
+            academic_session = AcademicSession.objects.create(
+                organization=org,
+                name="Purchase Session",
+                start_date=timezone.localdate(),
+                end_date=timezone.localdate() + timedelta(days=365),
+            )
+            classroom = ClassRoom.objects.create(
+                organization=org,
+                academic_session=academic_session,
+                name="Purchase Class",
+            )
+            section = Section.objects.create(
+                organization=org, classroom=classroom, name="A",
+            )
+            for index, student in enumerate(students, start=1):
+                StudentEnrollment.objects.create(
+                    student=student, section=section, roll_number=str(index),
+                )
 
         self.course_a = RecordedCourse.objects.create(
             organization=self.org_a, title="Purchase Python", price="2500.00", access_duration_days=90
