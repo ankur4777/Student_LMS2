@@ -74,6 +74,7 @@ jobs:
           python -u manage.py test \
             accounts.tests \
             academics.tests \
+            academics.test_qa_audit \
             studentresults.tests \
             recordedcourses.tests \
             liveclasses.tests \
@@ -81,6 +82,7 @@ jobs:
             reports.tests \
             notices.tests \
             documents.tests \
+            fees.tests \
             --noinput --verbosity 1
 
   frontend-build:

@@ -9,6 +9,7 @@ from .views import (
     CollegeAdminStudentFeeDetailAPIView,
     CollegeAdminStudentFeeInstallmentsAPIView,
     CollegeAdminStudentFeePaymentsAPIView,
+    CollegeAdminStudentFeeReminderAPIView,
     CollegeAdminStudentFeesAPIView,
     StudentFeesAPIView,
     ParentStudentFeesAPIView,
@@ -85,6 +86,11 @@ urlpatterns = [
         "college-admin/student-fees/<int:student_fee_id>/installments/",
         CollegeAdminStudentFeeInstallmentsAPIView.as_view(),
         name="college-admin-student-fee-installments",
+    ),
+    path(
+        "college-admin/student-fees/<int:student_fee_id>/remind/",
+        CollegeAdminStudentFeeReminderAPIView.as_view(),
+        name="college-admin-student-fee-reminder",
     ),
     path(
         "college-admin/student-fees/<int:student_fee_id>/payments/",

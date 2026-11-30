@@ -4,9 +4,10 @@ import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import "../../../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 const money = (value: string | number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(Number(value || 0));
 
 export default function StudentFeeDetailPage() {
@@ -14,6 +15,8 @@ export default function StudentFeeDetailPage() {
   const router = useRouter();
   const [fee, setFee] = useState<any>(null);
   const [error, setError] = useState("");
+  const [reminderSending, setReminderSending] = useState(false);
+  const [reminderMessage, setReminderMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [installment, setInstallment] = useState({ name: "", amount: "", due_date: "", sequence: "1" });
   const [payment, setPayment] = useState({ amount: "", payment_date: new Date().toISOString().slice(0,10), payment_method: "cash", installment_id: "", reference_number: "", notes: "" });
@@ -66,6 +69,28 @@ export default function StudentFeeDetailPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to download document."); }
   };
 
+  const sendReminder = async () => {
+    if (reminderSending || !fee || Number(fee.outstanding_amount) <= 0) return;
+    if (!window.confirm("Send a fee reminder to this student and eligible linked parents?")) return;
+    const token = localStorage.getItem("college_admin_access_token");
+    if (!token) { router.replace("/college-admin/login"); return; }
+    setError("");
+    setReminderMessage("");
+    setReminderSending(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/remind/`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || "Unable to send fee reminder.");
+      setReminderMessage(`${result.message} New reminders: ${result.sent_count}; already notified: ${result.skipped_count}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to send reminder.");
+    } finally {
+      setReminderSending(false);
+    }
+  };
+
   const addInstallment = async (e: FormEvent) => {
     e.preventDefault();
     await submit("installments", { ...installment, sequence: Number(installment.sequence) });
@@ -82,8 +107,9 @@ export default function StudentFeeDetailPage() {
   return <div className="teacher-dashboard"><CollegeAdminSidebar/><main className="teacher-dashboard-main">
     <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""}/>
     <div className="teacher-dashboard-content"><div className="container-fluid">
-      <div className="d-flex justify-content-between flex-wrap gap-2 mb-4"><div><h2 className="fw-bold">Student Fee Detail</h2><p className="text-muted mb-0">{fee?.student?.name} • {fee?.enrollment?.class_room} / {fee?.enrollment?.section}</p></div><div className="d-flex gap-2"><button className="btn btn-outline-primary" onClick={() => downloadPdf(`/api/fees/documents/invoice/${id}/`, `fee-invoice-${id}.pdf`)}>Download Invoice</button><button className="btn btn-outline-secondary" onClick={() => router.push("/college-admin/fees")}>Back to Fees</button></div></div>
+      <div className="d-flex justify-content-between flex-wrap gap-2 mb-4"><div><h2 className="fw-bold">Student Fee Detail</h2><p className="text-muted mb-0">{fee?.student?.name} • {fee?.enrollment?.class_room} / {fee?.enrollment?.section}</p></div><div className="d-flex gap-2"><button className="btn btn-outline-primary" onClick={() => downloadPdf(`/api/fees/documents/invoice/${id}/`, `fee-invoice-${id}.pdf`)}>Download Invoice</button><button type="button" className="btn btn-outline-warning" disabled={reminderSending || !fee || Number(fee.outstanding_amount) <= 0} onClick={() => void sendReminder()}>{reminderSending ? "Sending..." : "Send Fee Reminder"}</button><button className="btn btn-outline-secondary" onClick={() => router.push("/college-admin/fees")}>Back to Fees</button></div></div>
       {error && <div className="alert alert-danger">{error}</div>}
+      {reminderMessage && <div className="alert alert-success" role="status">{reminderMessage}</div>}
       {fee && <>
         <div className="row g-3 mb-4">{[["Original",fee.original_amount],["Discount",fee.discount_amount],["Fine",fee.fine_amount],["Payable",fee.payable_amount],["Paid",fee.paid_amount],["Pending",fee.outstanding_amount]].map(([label,value]) => <div className="col-6 col-md-4 col-xl-2" key={label}><div className="card border-0 shadow-sm h-100"><div className="card-body"><small className="text-muted">{label}</small><div className="fw-bold fs-5">{money(value)}</div></div></div></div>)}</div>
 
