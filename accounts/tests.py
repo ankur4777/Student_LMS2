@@ -922,6 +922,7 @@ class CollegeAdminProfileTests(TestCase):
                 "email": "settings@example.com",
                 "phone": "9999999999",
                 "address": "Updated Road",
+                "postal_code": "110001",
                 "website": "https://college.example.com",
             },
             format="json",
@@ -2941,7 +2942,7 @@ class StudentAddressVisibilityTests(TestCase):
 
         response = self.client.patch(
             f"/api/accounts/college-admin/students/{self.student_user.id}/",
-            {"address": "45 New Street, Delhi"},
+            {"address": "45 New Street, Delhi", "postal_code": "110001"},
             format="json",
         )
 
