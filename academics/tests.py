@@ -396,6 +396,32 @@ class ClassFeatureAccessTests(TestCase):
             name="Foreign Class",
         )
 
+    def test_reported_feature_keys_and_backend_restrictions(self):
+        from notices.models import Notice
+        self.client.force_authenticate(self.admin_a)
+        url = "/api/academics/college-admin/class-feature-access/"
+        response = self.client.get(url, {"class_id": self.classroom_a.pk})
+        self.assertEqual(response.status_code, 200)
+        features = {item["key"]: item for item in response.data["features"]}
+        self.assertTrue({"live_classes", "leave_requests", "notices"}.issubset(features))
+        self.assertTrue(features["leave_requests"]["parent_supported"])
+        self.assertTrue(features["notices"]["parent_supported"])
+        response = self.client.patch(url, {"class_id": self.classroom_a.pk, "features": {
+            "live_classes": {"student_enabled": False},
+            "leave_requests": {"parent_enabled": False},
+            "notices": {"student_enabled": False, "parent_enabled": False},
+        }}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        Notice.objects.create(organization=self.org_a, created_by=self.admin_a, title="Feature notice", message="Restricted test notice")
+        self.client.force_authenticate(self.student_user)
+        self.assertEqual(self.client.get("/api/live-classes/student/classes/").status_code, 403)
+        self.assertEqual(self.client.get("/api/notices/feed/").data, [])
+        self.client.force_authenticate(self.parent_user)
+        self.assertEqual(self.client.get("/api/notices/feed/").data, [])
+        response = self.client.get("/api/leave-requests/parent/")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["children"], [])
+
     def test_features_default_to_enabled_for_enrolled_class(self):
         self.client.force_authenticate(user=self.student_user)
 
