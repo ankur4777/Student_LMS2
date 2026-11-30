@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminMoney as money } from "@/utils/adminFormat";
+
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -146,13 +148,6 @@ function dueDateHasPassed(value: string) {
   return dueDate.getTime() < today.getTime();
 }
 
-function money(value: string | number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 2,
-  }).format(Number(value || 0));
-}
 
 export default function AssignFeePage() {
   const router = useRouter();
