@@ -20,7 +20,8 @@ interface ParentUser {
 interface Child {
   student_profile_id: number;
   name: string;
-  username: string;
+  admission_number: string;
+  relationship_label: string;
   address: string;
   roll_number: string;
   classroom_name: string;
@@ -187,13 +188,13 @@ export default function ParentChildrenPage() {
                                 className="lms-entity-link lms-entity-link-muted"
                                 href={`/parent/children/${child.student_profile_id}`}
                               >
-                                @{child.username}
+                                {child.admission_number ? "Student ID: "+child.admission_number : "Student ID: "+child.student_profile_id}
                               </Link>
                             </div>
                           </div>
 
                           <span className="badge bg-primary">
-                            {child.relationship}
+                            {child.relationship_label || "Unspecified"}
                           </span>
                         </div>
 
@@ -239,7 +240,7 @@ export default function ParentChildrenPage() {
                             </div>
 
                             <div className="fw-semibold">
-                              {child.relationship || "-"}
+                              {child.relationship_label || "Unspecified"}
                             </div>
                           </div>
 
