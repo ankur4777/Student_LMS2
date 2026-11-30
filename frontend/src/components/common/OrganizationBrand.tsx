@@ -32,8 +32,8 @@ function readSavedBranding(
     );
 
     return {
-      name: saved.organization || fallbackName,
-      logo: saved.organization_logo || "",
+      name: typeof saved?.organization === "string" && saved.organization.trim() ? saved.organization : fallbackName,
+      logo: typeof saved?.organization_logo === "string" ? saved.organization_logo : "",
     };
   } catch {
     return {
@@ -89,8 +89,8 @@ export default function OrganizationBrand({
       const result = await response.json();
 
       const nextBranding = {
-        name: result.name || fallbackName,
-        logo: result.logo || "",
+        name: typeof result?.name === "string" && result.name.trim() ? result.name : fallbackName,
+        logo: typeof result?.logo === "string" ? result.logo : "",
       };
 
       setBranding(nextBranding);
