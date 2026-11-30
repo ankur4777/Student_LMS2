@@ -2397,6 +2397,10 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
         if "phone" in request.data and not valid_phone(request.data.get("phone")):
             return Response({"detail": "Enter 10 local digits or a supported India (91), Canada/US (1), or Australia (61) country-code number."}, status=400)
 
+        for field in ("primary_color", "secondary_color"):
+            if field in request.data and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(request.data.get(field) or "").strip()):
+                return Response({"detail": f"{field.replace(chr(95), chr(32)).capitalize()} must be a six-digit hexadecimal color (for example #FF3B30)."}, status=400)
+
         editable_fields = [
             "name",
             "code",
