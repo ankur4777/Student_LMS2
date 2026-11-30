@@ -167,6 +167,22 @@ class CollegeAdminParentManagementTests(TestCase):
         self.assertEqual(self.client.delete(url).status_code, 403)
         self.assertTrue(User.objects.filter(pk=self.student_b_user.pk).exists())
 
+    def test_parent_phone_and_status_search_is_institution_scoped(self):
+        self.parent_a.phone = "+1 (416) 555-1234"
+        self.parent_a.save(update_fields=["phone"])
+        self.parent_b.phone = "14165551234"
+        self.parent_b.save(update_fields=["phone"])
+        self.authenticate(self.admin_a)
+        url = "/api/accounts/college-admin/parents/"
+        for query in ("14165551234", "416555", "+1 (416) 555-1234"):
+            response = self.client.get(url, {"search": query, "status": "active"})
+            self.assertEqual(response.status_code, 200, response.data)
+            self.assertEqual([p["id"] for p in response.data["parents"]], [self.parent_a_user.pk])
+        response = self.client.get(url, {"search": "416555", "status": "inactive"})
+        self.assertEqual(response.data["parents"], [])
+        response = self.client.get(url)
+        self.assertEqual([p["id"] for p in response.data["parents"]], [self.parent_a_user.pk])
+
     def test_college_admin_lists_only_own_organization_parents(self):
         self.authenticate(self.admin_a)
 
