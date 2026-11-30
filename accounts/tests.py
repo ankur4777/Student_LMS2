@@ -136,6 +136,37 @@ class CollegeAdminParentManagementTests(TestCase):
     def authenticate(self, user):
         self.client.force_authenticate(user=user)
 
+    def test_college_admin_can_delete_unused_student_but_keep_parent(self):
+        unused_user = User.objects.create_user(
+            username="unused-student", password="pass", role="student", organization=self.org_a,
+        )
+        unused_profile = StudentProfile.objects.create(user=unused_user, admission_number="UNUSED-01")
+        ParentStudent.objects.create(parent=self.parent_a, student=unused_profile)
+        user_id, profile_id = unused_user.pk, unused_profile.pk
+        self.authenticate(self.admin_a)
+        response = self.client.delete(f"/api/accounts/college-admin/students/{user_id}/")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertFalse(User.objects.filter(pk=user_id).exists())
+        self.assertFalse(StudentProfile.objects.filter(pk=profile_id).exists())
+        self.assertTrue(ParentProfile.objects.filter(pk=self.parent_a.pk).exists())
+
+    def test_student_deletion_protects_enrollment_history(self):
+        self.authenticate(self.admin_a)
+        self.enrollment.is_active = False
+        self.enrollment.save(update_fields=["is_active"])
+        response = self.client.delete(f"/api/accounts/college-admin/students/{self.student_a_user.pk}/")
+        self.assertEqual(response.status_code, 409, response.data)
+        self.assertTrue(StudentEnrollment.objects.filter(pk=self.enrollment.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.student_a_user.pk).exists())
+
+    def test_student_deletion_denies_other_colleges_and_roles(self):
+        url = f"/api/accounts/college-admin/students/{self.student_b_user.pk}/"
+        self.authenticate(self.admin_a)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.authenticate(self.teacher_user)
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.student_b_user.pk).exists())
+
     def test_college_admin_lists_only_own_organization_parents(self):
         self.authenticate(self.admin_a)
 
