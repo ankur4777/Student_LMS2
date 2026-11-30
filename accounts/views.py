@@ -26,6 +26,8 @@ from .qa_validators import (
     valid_new_account_password,
     valid_postal_code,
     valid_student_address,
+    valid_identity_name, valid_identity_username, valid_identity_email,
+    valid_identity_phone, valid_guardian_occupation, identity_review_fields, is_placeholder,
 )
 from .models import (
     StudentProfile,
@@ -650,6 +652,7 @@ class StudentProfileAPIView(APIView):
                 "email": link.parent.user.email,
                 "phone": link.parent.phone,
                 "occupation": link.parent.occupation,
+                "identity_review_fields": identity_review_fields(link.parent.user, link.parent),
             }
             for link in parent_links
         ]
@@ -677,6 +680,7 @@ class StudentProfileAPIView(APIView):
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
                 "institution_region": organization_region(user.organization),
+                "identity_review_fields": identity_review_fields(user, student_profile),
                 "date_review_warning": student_date_warning(student_profile, student_profile.enrollments.order_by("enrolled_at").values_list("enrolled_at", flat=True).first()),
                 "minimum_admission_age": student_minimum_age(),
                 "profile_picture": uploaded_file_url(
@@ -3335,6 +3339,11 @@ class CollegeAdminStudentsAPIView(APIView):
                 status=400,
             )
 
+        if not valid_identity_email(email):
+            return Response({"detail": "Enter a valid student email address with a domain."}, status=400)
+        if username and not valid_identity_username(username):
+            return Response({"detail": "Enter a valid non-placeholder student username."}, status=400)
+
         if email_in_use_for_role(email, "student"):
             return Response(
                 {"detail": "This email is already used by another student account."},
@@ -3487,16 +3496,21 @@ class CollegeAdminStudentsAPIView(APIView):
                     {"detail": f"Parent {index} email is required."},
                     status=400,
                 )
-            if not valid_parent_email(parent_email):
+            if not valid_identity_email(parent_email):
                 return Response(
                     {"detail": f"Parent {index} email address is invalid."},
                     status=400,
                 )
 
-            if not valid_person_name(parent_first_name, required=True) or not valid_person_name(parent_last_name):
+            if not valid_identity_name(parent_first_name, required=True) or not valid_identity_name(parent_last_name):
                 return Response({"detail": f"Parent {index} has an invalid name."}, status=400)
-            if not valid_phone(parent_phone):
+            if not valid_identity_phone(parent_phone):
                 return Response({"detail": f"Parent {index} has an invalid phone number."}, status=400)
+
+            if not valid_guardian_occupation(parent_occupation):
+                return Response({"detail": f"Parent {index}: enter a valid occupation or leave it blank."}, status=400)
+            if parent_username and not valid_identity_username(parent_username):
+                return Response({"detail": f"Parent {index}: enter a valid non-placeholder username."}, status=400)
 
             normalized_parent_email = parent_email.lower()
 
@@ -3571,11 +3585,11 @@ class CollegeAdminStudentsAPIView(APIView):
                 {"detail": "Admission number is required."},
                 status=400
             )
-        if not valid_admission_number(admission_number):
+        if not valid_admission_number(admission_number) or is_placeholder(admission_number):
             return Response({"detail": "Admission number may contain only letters, numbers, hyphens, underscores or slashes (minimum 3 characters)."}, status=400)
-        if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
+        if not valid_identity_name(first_name, required=True) or not valid_identity_name(last_name):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
-        if not valid_phone(phone):
+        if not valid_identity_phone(phone):
             return Response({"detail": "Enter a valid student phone number (10 local digits or a supported India, Canada/US or Australia country-code number)."}, status=400)
         if not valid_student_address(address):
             return Response({"detail": "Enter a complete address (5–1000 characters) or leave it blank."}, status=400)
@@ -3748,14 +3762,14 @@ class CollegeAdminStudentDetailAPIView(APIView):
         if "username" in request.data:
             username = request.data.get("username", "").strip()
 
-            if not username:
+            if not valid_identity_username(username):
                 return Response(
-                    {"detail": "Username cannot be empty."},
+                    {"detail": "Enter a valid non-placeholder username."},
                     status=400
                 )
 
             if User.objects.filter(
-                username=username
+                username__iexact=username
             ).exclude(id=student.id).exists():
                 return Response(
                     {"detail": "Username already exists."},
@@ -3795,10 +3809,12 @@ class CollegeAdminStudentDetailAPIView(APIView):
                     status=400,
                 )
 
+            if not valid_identity_email(email):
+                return Response({"detail": "Enter a valid student email address."}, status=400)
             student.email = email
 
         if "is_active" in request.data:
-            student.is_active = bool(request.data.get("is_active"))
+            student.is_active = request_boolean(request.data.get("is_active"))
 
         if "admission_number" in request.data:
             admission_number = request.data.get(
@@ -3855,13 +3871,13 @@ class CollegeAdminStudentDetailAPIView(APIView):
                 return Response({"detail": str(exc)}, status=400)
 
         if ("first_name" in request.data or "last_name" in request.data) and (
-            not valid_person_name(student.first_name, required=True)
-            or not valid_person_name(student.last_name)
+            not valid_identity_name(student.first_name, required=True)
+            or not valid_identity_name(student.last_name)
         ):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
-        if "phone" in request.data and not valid_phone(profile.phone):
+        if "phone" in request.data and not valid_identity_phone(profile.phone):
             return Response({"detail": "Enter a valid student phone number."}, status=400)
-        if "admission_number" in request.data and not valid_admission_number(profile.admission_number):
+        if "admission_number" in request.data and (not valid_admission_number(profile.admission_number) or is_placeholder(profile.admission_number)):
             return Response({"detail": "Admission number contains invalid characters."}, status=400)
         if "email" in request.data and User.objects.filter(organization=student.organization, email__iexact=student.email).exclude(pk=student.pk).exclude(role="student").exists():
             return Response({"detail": "This email belongs to a different portal role."}, status=400)
@@ -3870,6 +3886,9 @@ class CollegeAdminStudentDetailAPIView(APIView):
             student.organization, student.first_name, student.last_name, profile.address, profile.date_of_birth, exclude_user_id=student.pk,
         ):
             return Response({"detail": "A student with the same name and address already exists. Review the existing account before saving."}, status=409)
+
+        if "is_active" in request.data and student.is_active and identity_review_fields(student, profile):
+            return Response({"detail": "Review these fields before activating the account: " + ", ".join(identity_review_fields(student, profile))}, status=400)
 
         with transaction.atomic():
             student.save(
@@ -4043,7 +4062,7 @@ class CollegeAdminParentsAPIView(APIView):
                 {"detail": "Email is required for parent accounts."},
                 status=400,
             )
-        if not valid_parent_email(email):
+        if not valid_identity_email(email):
             return Response(
                 {"detail": "Enter a valid parent email address with a domain (example@domain.com)."},
                 status=400,
@@ -4056,9 +4075,13 @@ class CollegeAdminParentsAPIView(APIView):
             )
         phone = request.data.get("phone", "").strip()
         occupation = request.data.get("occupation", "").strip()
-        if not valid_person_name(first_name, required=True) or not valid_person_name(last_name):
+        if not valid_guardian_occupation(occupation):
+            return Response({"detail": "Enter a valid occupation or leave it blank."}, status=400)
+        if username and not valid_identity_username(username):
+            return Response({"detail": "Enter a valid non-placeholder parent username."}, status=400)
+        if not valid_identity_name(first_name, required=True) or not valid_identity_name(last_name):
             return Response({"detail": "Enter valid parent first and last names."}, status=400)
-        if not valid_phone(phone):
+        if not valid_identity_phone(phone):
             return Response({"detail": "Enter a valid parent phone number."}, status=400)
 
 
@@ -4165,14 +4188,14 @@ class CollegeAdminParentDetailAPIView(APIView):
         if "username" in request.data:
             username = request.data.get("username", "").strip()
 
-            if not username:
+            if not valid_identity_username(username):
                 return Response(
-                    {"detail": "Username cannot be empty."},
+                    {"detail": "Enter a valid non-placeholder username."},
                     status=400
                 )
 
             if User.objects.filter(
-                username=username
+                username__iexact=username
             ).exclude(id=parent.id).exists():
                 return Response(
                     {"detail": "Username already exists."},
@@ -4202,7 +4225,7 @@ class CollegeAdminParentDetailAPIView(APIView):
                     status=400,
                 )
 
-            if not valid_parent_email(email):
+            if not valid_identity_email(email):
                 return Response(
                     {"detail": "Enter a valid parent email address with a domain."},
                     status=400,
@@ -4237,13 +4260,18 @@ class CollegeAdminParentDetailAPIView(APIView):
                 ""
             ).strip()
 
+        if "occupation" in request.data and not valid_guardian_occupation(profile.occupation):
+            return Response({"detail": "Enter a valid occupation or leave it blank."}, status=400)
         if ("first_name" in request.data or "last_name" in request.data) and (
-            not valid_person_name(parent.first_name, required=True)
-            or not valid_person_name(parent.last_name)
+            not valid_identity_name(parent.first_name, required=True)
+            or not valid_identity_name(parent.last_name)
         ):
             return Response({"detail": "Enter valid parent first and last names."}, status=400)
-        if "phone" in request.data and not valid_phone(profile.phone):
+        if "phone" in request.data and not valid_identity_phone(profile.phone):
             return Response({"detail": "Enter a valid parent phone number."}, status=400)
+
+        if "is_active" in request.data and parent.is_active and identity_review_fields(parent, profile):
+            return Response({"detail": "Review these fields before activating the account: " + ", ".join(identity_review_fields(parent, profile))}, status=400)
 
         with transaction.atomic():
             parent.save(
