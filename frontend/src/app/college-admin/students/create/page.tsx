@@ -36,7 +36,7 @@ type ParentMode = "new" | "existing";
 interface ParentDraft {
   key: number;
   mode: ParentMode;
-  relationship: "father" | "mother" | "guardian" | "other";
+  relationship: "father" | "mother" | "guardian" | "legal_guardian" | "other";
   firstName: string;
   lastName: string;
   username: string;
@@ -630,6 +630,7 @@ export default function CollegeAdminCreateStudentPage() {
                                 <option value="father">Father</option>
                                 <option value="mother">Mother</option>
                                 <option value="guardian">Guardian</option>
+                                 <option value="legal_guardian">Legal Guardian</option>
                                 <option value="other">Other</option>
                               </select>
                             </div>
