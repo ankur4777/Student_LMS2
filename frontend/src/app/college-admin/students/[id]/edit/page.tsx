@@ -24,6 +24,8 @@ interface StudentProfile {
   address: string;
   postal_code?: string;
   date_of_birth: string | null;
+  date_review_warning?: string;
+  minimum_admission_age?: number;
   admission_date: string | null;
 }
 
@@ -289,12 +291,12 @@ export default function CollegeAdminEditStudentPage() {
                           <input id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
                         </div>
                         <div className="student-form-group">
-                          <label htmlFor="dob">Date of Birth</label>
-                          <input id="dob" type="date" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
+                          <label htmlFor="dob">Date of Birth</label><small className="text-muted">Must precede admission by the required minimum age.</small>
+                          <input id="dob" type="date" max={admissionDate || undefined} value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="admission-date">Admission Date</label>
-                          <input id="admission-date" type="date" value={admissionDate} onChange={(event) => setAdmissionDate(event.target.value)} />
+                          <input id="admission-date" type="date" min={dateOfBirth || undefined} value={admissionDate} onChange={(event) => setAdmissionDate(event.target.value)} />
                         </div>
                       </div>
                     </section>
