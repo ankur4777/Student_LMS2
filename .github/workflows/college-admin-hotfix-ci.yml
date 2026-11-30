@@ -15,7 +15,7 @@ permissions:
 jobs:
   college-admin-regressions:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       mysql:
         image: mysql:8.0
@@ -69,6 +69,19 @@ jobs:
             recordedcourses.tests.RecordedCoursePurchaseAccessSecurityTests.test_upi_purchase_requires_valid_12_digit_reference \
             recordedcourses.tests.RecordedClassPurchaseAccessSecurityTests.test_invalid_upi_recorded_class_reference_does_not_grant_access \
             --noinput --verbosity 2
+      - name: Run affected College Admin app tests
+        run: |
+          python -u manage.py test \
+            accounts.tests \
+            academics.tests \
+            studentresults.tests \
+            recordedcourses.tests \
+            liveclasses.tests \
+            attendance.tests \
+            reports.tests \
+            notices.tests \
+            documents.tests \
+            --noinput --verbosity 1
 
   frontend-build:
     runs-on: ubuntu-24.04
