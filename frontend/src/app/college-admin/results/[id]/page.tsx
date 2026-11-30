@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -229,7 +231,7 @@ export default function CollegeAdminResultDetailPage() {
                       <div className="card-body">
                         <h5 className="fw-bold">Exam Information</h5>
                         <div className="fw-semibold">{exam.name}</div>
-                        <div className="mt-2">Exam Date: {exam.exam_date}</div>
+                        <div className="mt-2">Exam Date: {formatAdminDate(exam.exam_date)}</div>
                         <span className={statusClass(exam.status)}>
                           {exam.status}
                         </span>
