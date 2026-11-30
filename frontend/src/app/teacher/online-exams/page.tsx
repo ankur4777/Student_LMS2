@@ -44,8 +44,10 @@ export default function TeacherOnlineExamsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [localZone, setLocalZone] = useState("Local time");
 
   useEffect(() => {
+    setLocalZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time");
     const token = localStorage.getItem("teacher_access_token");
     if (!token) {
       router.replace("/teacher/login");
@@ -84,6 +86,11 @@ export default function TeacherOnlineExamsPage() {
   const createExam = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!start || !end || !assignmentId || !title.trim()) return;
+    const windowMinutes = (new Date(end).getTime() - new Date(start).getTime()) / 60000;
+    if (!Number.isFinite(windowMinutes) || windowMinutes <= 0 || minutes < 1 || minutes > 360 || minutes > windowMinutes) {
+      setError("Choose a valid exam window and a time limit within that window.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -118,13 +125,15 @@ export default function TeacherOnlineExamsPage() {
           <div className="container-fluid">
             <div className="mb-4">
               <h2 className="fw-bold mb-1">Online Exams</h2>
-              <p className="text-muted mb-0">Create objective, subjective or mixed exams. Publish final results after marking.</p>
+              <p className="text-muted mb-0">Create an exam draft, then choose objective, subjective or mixed question types on the next page. Publish final results after marking.</p>
             </div>
             {error && <div className="alert alert-danger">{error}</div>}
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
                 <h5 className="fw-bold mb-3">Create Online Exam</h5>
+                {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator.</div>}
                 <form onSubmit={createExam}>
+                  <fieldset disabled={loading || saving || assignments.length === 0}>
                   <div className="row g-3">
                     <div className="col-md-6">
                       <label className="form-label">Class / Section / Subject</label>
@@ -138,11 +147,11 @@ export default function TeacherOnlineExamsPage() {
                       <input className="form-control" maxLength={150} value={title} onChange={e => setTitle(e.target.value)} placeholder="Science Unit Test" required />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">Start Date and Time</label>
+                      <label className="form-label">Start Date and Time ({localZone})</label>
                       <input type="datetime-local" className="form-control" value={start} onChange={e => setStart(e.target.value)} required />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">End Date and Time</label>
+                      <label className="form-label">End Date and Time ({localZone})</label>
                       <input type="datetime-local" className="form-control" value={end} onChange={e => setEnd(e.target.value)} required />
                     </div>
                     <div className="col-md-4">
@@ -150,8 +159,9 @@ export default function TeacherOnlineExamsPage() {
                       <input type="number" min={1} max={360} className="form-control" value={minutes} onChange={e => setMinutes(Number(e.target.value))} required />
                     </div>
                   </div>
-                  <p className="form-text mt-3">You will add questions on the next page. Exams remain drafts until you release them.</p>
+                  <p className="form-text mt-3">Start and end define the availability window in your local timezone. Each student gets the time limit from their start, capped at the exam end. Choose question types on the next page. Exams remain drafts until released.</p>
                   <button className="btn btn-primary" disabled={saving}>{saving ? "Creating..." : "Create Draft & Add Questions"}</button>
+                  </fieldset>
                 </form>
               </div>
             </div>
