@@ -70,7 +70,7 @@ function formatTime(value: string | null) {
 function statusClass(statusValue: string) {
   return statusValue === "published"
     ? "badge bg-success"
-    : "badge bg-secondary";
+    : statusValue === "overdue" ? "badge bg-warning text-dark" : "badge bg-secondary";
 }
 
 export default function CollegeAdminAssignmentsPage() {
@@ -315,6 +315,8 @@ export default function CollegeAdminAssignmentsPage() {
                       <option value="">All statuses</option>
                       <option value="published">Published</option>
                       <option value="draft">Draft</option>
+                      <option value="overdue">Overdue</option>
+                      <option value="closed">Closed</option>
                     </select>
                   </div>
                   <div className="col-lg-2 col-md-4">
