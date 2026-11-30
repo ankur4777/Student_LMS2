@@ -1,5 +1,5 @@
 import mimetypes
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
@@ -112,6 +112,10 @@ def college_admin_live_class_queryset(organization):
 
 def serialize_college_admin_live_class(live_class):
     assignment = live_class.teacher_assignment
+    expired = (
+        live_class.status in (LiveClass.Status.LIVE, LiveClass.Status.SCHEDULED)
+        and live_class_has_ended(live_class)
+    )
     assignment_data = serialize_college_admin_assignment(assignment)
 
     try:
@@ -128,8 +132,10 @@ def serialize_college_admin_live_class(live_class):
         'start_time': live_class.start_time,
         'end_time': live_class.end_time,
         'meeting_link': live_class.meeting_link,
-        'status': live_class.status,
-        'can_edit': live_class.status not in [
+        'status': 'expired' if expired else live_class.status,
+        'stored_status': live_class.status,
+        'is_expired': expired,
+        'can_edit': not expired and live_class.status not in [
             LiveClass.Status.CANCELLED,
             LiveClass.Status.COMPLETED,
         ],
@@ -319,6 +325,14 @@ def validate_college_admin_live_class_payload(data, organization, instance=None)
     if start_time and end_time and start_time >= end_time:
         return None, {'detail': 'Start time must be before end time.'}, 400
 
+    if (is_create or 'start_time' in data or 'end_time' in data) and start_time and end_time:
+        duration_minutes = (
+            datetime.combine(datetime.min.date(), end_time)
+            - datetime.combine(datetime.min.date(), start_time)
+        ).total_seconds() / 60
+        if duration_minutes < 15:
+            return None, {'detail': 'Live classes must be at least 15 minutes long.'}, 400
+
     if 'meeting_link' in data:
         values['meeting_link'] = data.get('meeting_link', '').strip()
 
@@ -492,9 +506,9 @@ class CollegeAdminLiveClassDetailAPIView(APIView):
                 status=400
             )
 
-        if live_class.status == LiveClass.Status.COMPLETED:
+        if live_class.status == LiveClass.Status.COMPLETED or live_class_has_ended(live_class):
             return Response(
-                {'detail': 'Completed live classes are read-only.'},
+                {'detail': 'Completed or expired live class schedules are read-only.'},
                 status=400,
             )
 
