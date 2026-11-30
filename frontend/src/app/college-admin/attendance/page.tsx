@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -81,9 +83,6 @@ function getSavedAdmin() {
   }
 }
 
-function formatTime(value: string | null) {
-  return value ? value.slice(0, 5) : "-";
-}
 
 export default function CollegeAdminAttendancePage() {
   const router = useRouter();
@@ -462,7 +461,7 @@ export default function CollegeAdminAttendancePage() {
                         {sessions.map((session) => (
                           <tr key={session.id}>
                             <td>
-                              <span className="text-nowrap">{new Date(`${session.date}T12:00:00`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                              <span className="text-nowrap">{formatAdminDate(session.date)}</span>
                               {session.start_time && <div className="small text-muted text-nowrap">{formatTime(session.start_time)}</div>}
                             </td>
                             <td>
