@@ -22,6 +22,7 @@ from .qa_validators import (
     valid_person_name,
     valid_qualification,
     valid_admission_number,
+    valid_new_account_password,
 )
 from .models import (
     StudentProfile,
@@ -2972,6 +2973,8 @@ class CollegeAdminTeachersAPIView(APIView):
                 {"detail": "Password is required."},
                 status=400
             )
+        if not valid_new_account_password(password):
+            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
 
         if username and User.objects.filter(
             username__iexact=username
@@ -3468,6 +3471,8 @@ class CollegeAdminStudentsAPIView(APIView):
                     {"detail": f"Parent {index} password is required."},
                     status=400,
                 )
+            if not valid_new_account_password(parent_password):
+                return Response({"detail": f"Parent {index} password must contain 8+ characters with letters and numbers."}, status=400)
 
             if parent_username and User.objects.filter(
                 username__iexact=parent_username
@@ -3502,6 +3507,8 @@ class CollegeAdminStudentsAPIView(APIView):
                 {"detail": "Password is required."},
                 status=400
             )
+        if not valid_new_account_password(password):
+            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
 
         if not admission_number:
             return Response(
@@ -3895,6 +3902,8 @@ class CollegeAdminParentsAPIView(APIView):
                 {"detail": "Password is required."},
                 status=400
             )
+        if not valid_new_account_password(password):
+            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
 
         if username and User.objects.filter(
             username__iexact=username
