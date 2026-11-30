@@ -2,7 +2,7 @@ import logging
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
-from django.http import HttpResponse
+from django.http import FileResponse, HttpResponse
 from django.db.models import Prefetch, Sum
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -54,10 +54,11 @@ def college_admin_organization(user):
 def parse_money(value, field_name):
     try:
         amount = Decimal(str(value))
+        if not amount.is_finite():
+            raise InvalidOperation
+        amount = amount.quantize(Decimal("0.01"))
     except (InvalidOperation, TypeError, ValueError):
         return None, {field_name: "Enter a valid amount."}
-
-    amount = amount.quantize(Decimal("0.01"))
 
     if amount < Decimal("0.00"):
         return None, {field_name: "Amount cannot be negative."}
@@ -1502,7 +1503,7 @@ class FeeReceiptPDFAPIView(APIView):
         return pdf_response(f"fee-receipt-{payment.id}.pdf", "Payment Receipt", fee.organization, rows)
 
 
-def serialize_payment_proof(proof):
+def serialize_payment_proof(proof, *, admin_preview=False):
     return {
         "id": proof.id,
         "amount": proof.amount,
@@ -1511,7 +1512,8 @@ def serialize_payment_proof(proof):
         "created_at": proof.created_at,
         "reviewed_at": proof.reviewed_at,
         "proof_document": (
-            proof.proof_document.url
+            (f"/api/fees/college-admin/payment-proofs/{proof.id}/preview/"
+             if admin_preview else proof.proof_document.url)
             if proof.proof_document
             else ""
         ),
@@ -1844,11 +1846,60 @@ class CollegeAdminFeePaymentProofsAPIView(APIView):
         return Response(
             {
                 "payment_proofs": [
-                    serialize_payment_proof(proof)
+                    serialize_payment_proof(proof, admin_preview=True)
                     for proof in proofs
                 ]
             }
         )
+
+
+class CollegeAdminFeePaymentProofPreviewAPIView(APIView):
+    """Serve only supported proof file types to the owning college admin."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, proof_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can view payment proofs."}, status=403)
+
+        proof = FeePaymentProof.objects.filter(
+            pk=proof_id, organization=organization,
+            student_fee__organization=organization,
+        ).first()
+        if not proof or not proof.proof_document:
+            return Response({"detail": "Payment proof not found."}, status=404)
+
+        stream = None
+        try:
+            stream = proof.proof_document.storage.open(proof.proof_document.name, "rb")
+            signature = stream.read(16)
+            stream.seek(0)
+        except (OSError, ValueError):
+            if stream is not None:
+                stream.close()
+            return Response({"detail": "Payment proof file is unavailable."}, status=404)
+
+        # Never trust an uploaded filename or a client-declared MIME type.
+        if signature.startswith(b"%PDF-"):
+            mime, extension = "application/pdf", "pdf"
+        elif signature.startswith(b"\x89PNG\r\n\x1a\n"):
+            mime, extension = "image/png", "png"
+        elif signature.startswith(b"\xff\xd8\xff"):
+            mime, extension = "image/jpeg", "jpg"
+        elif signature.startswith(b"RIFF") and signature[8:12] == b"WEBP":
+            mime, extension = "image/webp", "webp"
+        else:
+            stream.close()
+            return Response({"detail": "This file is not a supported payment proof."}, status=415)
+
+        response = FileResponse(
+            stream, content_type=mime, filename=f"payment-proof-{proof.id}.{extension}",
+        )
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "sandbox; default-src 'none'"
+        return response
 
 
 class CollegeAdminFeePaymentProofReviewAPIView(APIView):
