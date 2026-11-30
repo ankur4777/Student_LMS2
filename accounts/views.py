@@ -5876,7 +5876,7 @@ class ParentChildrenAPIView(APIView):
     def get(self, request):
         user = request.user
 
-        if user.role != "parent":
+        if user.role != "parent" or not user.is_active or not user.organization_id or not user.organization.is_active:
             return Response(
                 {"detail": "Only parents can access linked students."},
                 status=403
@@ -5895,6 +5895,7 @@ class ParentChildrenAPIView(APIView):
         links = ParentStudent.objects.filter(
             parent=parent_profile,
             student__user__organization=user.organization,
+            student__user__role="student",
         ).select_related(
             "student",
             "student__user",
@@ -5910,6 +5911,8 @@ class ParentChildrenAPIView(APIView):
                 student=student,
                 is_active=True,
                 section__organization=user.organization,
+                section__classroom__organization=user.organization,
+                section__classroom__academic_session__organization=user.organization,
             ).select_related(
                 "section",
                 "section__classroom",
@@ -5920,9 +5923,8 @@ class ParentChildrenAPIView(APIView):
                 "student_user_id": student_user.id,
                 "name": (
                     student_user.get_full_name().strip()
-                    or student_user.username
+                    or f"Student {student.admission_number or student.pk}"
                 ),
-                "username": student_user.username,
                 "email": student_user.email,
                 "phone": student.phone,
                 "address": student.address,
@@ -5967,7 +5969,9 @@ class ParentChildrenAPIView(APIView):
                     if enrollment
                     else ""
                 ),
-                "relationship": link.relationship,
+                "relationship": link.relationship if link.relationship in ParentStudent.Relationship.values else "other",
+                "relationship_label": link.get_relationship_display() if link.relationship in ParentStudent.Relationship.values else "Unspecified",
+                "identity_review_fields": identity_review_fields(student_user, student),
             })
 
         return Response({
@@ -5977,46 +5981,102 @@ class ParentChildrenAPIView(APIView):
 
 class ParentProfileAPIView(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def allowed(self, user):
+        return bool(user.role == "parent" and user.is_active and user.organization_id and user.organization.is_active)
+
+    def serialize(self, request, profile):
+        user = profile.user
+        return {
+            "name": user.get_full_name().strip() or user.username,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "username": user.username,
+            "email": user.email,
+            "phone": profile.phone,
+            "occupation": profile.occupation,
+            "organization": user.organization.name,
+            "profile_picture": uploaded_file_url(request, profile.profile_picture),
+            "identity_review_fields": identity_review_fields(user, profile),
+        }
 
     def get(self, request):
-        user = request.user
+        if not self.allowed(request.user):
+            return Response({"detail": "Parent access required."}, status=403)
+        profile = ParentProfile.objects.filter(user=request.user).first()
+        if not profile:
+            return Response({"detail": "Parent profile not found."}, status=404)
+        return Response({"profile": self.serialize(request, profile)})
 
-        if user.role != "parent":
-            return Response(
-                {"detail": "Only parents can access profile details."},
-                status=403
-            )
-
-        parent_profile = ParentProfile.objects.filter(
-            user=user
-        ).first()
-
-        if not parent_profile:
-            return Response(
-                {"detail": "Parent profile not found."},
-                status=404
-            )
-
-        if parent_profile.user.organization_id != user.organization_id:
-            return Response(
-                {"detail": "Profile organization mismatch."},
-                status=403
-            )
-
-        return Response({
-            "profile": {
-                "name": (
-                    user.get_full_name().strip()
-                    or user.username
-                ),
-                "username": user.username,
-                "email": user.email,
-                "phone": parent_profile.phone,
-                "occupation": parent_profile.occupation,
-                "organization": (
-                    user.organization.name
-                    if user.organization
-                    else None
-                ),
-            }
-        })
+    @transaction.atomic
+    def patch(self, request):
+        if not self.allowed(request.user):
+            return Response({"detail": "Parent access required."}, status=403)
+        allowed = {"first_name", "last_name", "phone", "occupation", "profile_picture", "remove_picture"}
+        if not request.data or set(request.data) - allowed:
+            return Response({"detail": "Only your name, phone, occupation and profile picture can be updated here. Contact your college administrator for email, account or child details."}, status=400)
+        user = User.objects.select_for_update().get(pk=request.user.pk)
+        profile = ParentProfile.objects.select_for_update().filter(user=user).first()
+        if not profile:
+            return Response({"detail": "Parent profile not found."}, status=404)
+        user_fields, profile_fields = [], []
+        for field, validator in (
+            ("first_name", lambda value: valid_identity_name(value, required=True)),
+            ("last_name", valid_identity_name),
+            ("phone", valid_identity_phone),
+            ("occupation", valid_guardian_occupation),
+        ):
+            if field not in request.data:
+                continue
+            raw = request.data[field]
+            if not isinstance(raw, str) or not validator(raw.strip()):
+                return Response({"detail": f"Enter a valid {field.replace('_', ' ')}."}, status=400)
+            if field in ("first_name", "last_name"):
+                setattr(user, field, raw.strip())
+                user_fields.append(field)
+            else:
+                setattr(profile, field, raw.strip())
+                profile_fields.append(field)
+        picture = request.FILES.get("profile_picture")
+        remove = request_boolean(request.data.get("remove_picture", False))
+        if "profile_picture" in request.data and not picture:
+            return Response({"detail": "Choose a valid image file."}, status=400)
+        if picture and remove:
+            return Response({"detail": "Choose upload or removal, not both."}, status=400)
+        old_name = profile.profile_picture.name if profile.profile_picture else ""
+        storage = profile.profile_picture.storage
+        if picture:
+            from io import BytesIO
+            from PIL import Image, ImageOps
+            from django.core.files.base import ContentFile
+            if picture.size < 1 or picture.size > 5 * 1024 * 1024:
+                return Response({"detail": "Choose a picture up to 5 MB."}, status=400)
+            try:
+                with Image.open(picture) as image:
+                    if image.format not in {"JPEG", "PNG", "WEBP"} or image.width * image.height > 25_000_000:
+                        raise ValueError("Unsupported image")
+                    image = ImageOps.exif_transpose(image)
+                    image.thumbnail((800, 800))
+                    buffer = BytesIO()
+                    image.convert("RGB").save(buffer, "JPEG", quality=88)
+                    profile.profile_picture = ContentFile(buffer.getvalue(), name="avatar.jpg")
+            except (OSError, ValueError, Image.DecompressionBombError):
+                return Response({"detail": "Upload a valid JPG, PNG or WebP image."}, status=400)
+            profile_fields.append("profile_picture")
+        elif remove:
+            profile.profile_picture = None
+            profile_fields.append("profile_picture")
+        profile.user = user
+        if user_fields:
+            user.save(update_fields=user_fields)
+        if profile_fields:
+            profile.save(update_fields=profile_fields)
+        if old_name and "profile_picture" in profile_fields:
+            def remove_old():
+                try:
+                    storage.delete(old_name)
+                except OSError:
+                    logging.getLogger(__name__).warning("Could not remove previous parent avatar.")
+            transaction.on_commit(remove_old)
+        return Response({"message": "Profile updated successfully.", "profile": self.serialize(request, profile)})
