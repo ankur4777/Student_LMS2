@@ -58,6 +58,7 @@ export default function CollegeAdminEnrollmentsPage() {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [roleConflicts, setRoleConflicts] = useState<(Enrollment & {reason: string})[]>([]);
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState({query:""});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -114,7 +115,8 @@ export default function CollegeAdminEnrollmentsPage() {
     return result;
   }, [clearSession, getToken, router]);
 
-  const loadEnrollments = useCallback(async (query = search) => {
+  const loadEnrollments = useCallback(async () => {
+    const query = appliedSearch.query;
     const url = new URL(
       `${API_BASE}/api/accounts/college-admin/enrollments/`, window.location.origin
     );
@@ -124,16 +126,21 @@ export default function CollegeAdminEnrollmentsPage() {
     }
 
     const result = await fetchJson(url.toString());
-    setEnrollments(result.enrollments || []);
-    setRoleConflicts(Array.isArray(result.role_conflicts) ? result.role_conflicts : []);
-  }, [fetchJson, search]);
+    return result;
+  }, [fetchJson, appliedSearch]);
 
   useEffect(() => {
     let isMounted = true;
 
     const load = async () => {
       try {
-        await loadEnrollments("");
+        setLoading(true);
+        setError("");
+        const result = await loadEnrollments();
+        if (isMounted) {
+          setEnrollments(result.enrollments || []);
+          setRoleConflicts(Array.isArray(result.role_conflicts) ? result.role_conflicts : []);
+        }
       } catch (err) {
         if (
           isMounted &&
@@ -172,7 +179,7 @@ export default function CollegeAdminEnrollmentsPage() {
           }),
         }
       );
-      await loadEnrollments(search);
+      setAppliedSearch(current=>({...current}));
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);
@@ -182,19 +189,8 @@ export default function CollegeAdminEnrollmentsPage() {
     }
   };
 
-  const handleSearch = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      await loadEnrollments(search);
-    } catch (err) {
-      if (err instanceof Error && err.message !== "Unauthorized") {
-        setError(err.message);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleSearch = () => setAppliedSearch({query:search});
+  const resetFilters = () => { setSearch(""); setAppliedSearch({query:""}); };
 
   return (
     <div className="teacher-dashboard">
@@ -232,7 +228,7 @@ export default function CollegeAdminEnrollmentsPage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
                 <div className="row g-2">
-                  <div className="col-md-10">
+                  <div className="col-md-8">
                     <input
                       className="form-control"
                       placeholder="Search student or roll number"
@@ -251,6 +247,7 @@ export default function CollegeAdminEnrollmentsPage() {
                       Search
                     </button>
                   </div>
+                  <div className="col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={resetFilters}>Reset Filters</button></div>
                 </div>
               </div>
             </div>
