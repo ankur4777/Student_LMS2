@@ -291,6 +291,7 @@ class ParentStudent(models.Model):
         FATHER = 'father', 'Father'
         MOTHER = 'mother', 'Mother'
         GUARDIAN = 'guardian', 'Guardian'
+        LEGAL_GUARDIAN = 'legal_guardian', 'Legal Guardian'
         OTHER = 'other', 'Other'
 
     parent = models.ForeignKey(
