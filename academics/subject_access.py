@@ -25,6 +25,9 @@ def eligible_enrollments_for_subject(
 ):
     enrollments = StudentEnrollment.objects.filter(
         is_active=True,
+        student__user__role="student",
+        student__user__is_staff=False,
+        student__user__is_superuser=False,
         section__classroom=subject.classroom,
     )
 
