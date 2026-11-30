@@ -20,6 +20,7 @@ from academics.feature_access import (
     get_active_student_enrollment,
 )
 from academics.models import TeacherAssignment
+from academics.duplicate_checks import lock_college, exam_conflicts
 from academics.subject_access import student_studies_subject
 from .models import (
     Exam, ExamAnswer, ExamAttempt, ExamChoice, ExamQuestion, StudentResult,
@@ -348,6 +349,10 @@ class TeacherOnlineExamListCreateAPIView(APIView):
         start, end, duration = schedule
         try:
             with transaction.atomic():
+                lock_college(request.user.organization_id)
+                conflict = exam_conflicts(request.user.organization, assignment.section, assignment.subject, timezone.localtime(start).date(), title)
+                if conflict:
+                    return _bad(conflict)
                 exam = Exam.objects.create(
                     organization=request.user.organization,
                     section=assignment.section,
@@ -396,9 +401,13 @@ class TeacherOnlineExamDetailAPIView(APIView):
         start, end, duration = schedule
         try:
             with transaction.atomic():
+                lock_college(request.user.organization_id)
                 locked = Exam.objects.select_for_update().get(pk=exam.pk)
                 if locked.online_is_open or locked.attempts.exists():
                     return _bad("Exam has already been released.")
+                conflict = exam_conflicts(locked.organization, locked.section, locked.online_teacher_assignment.subject, timezone.localtime(start).date(), title, exclude_id=locked.pk)
+                if conflict:
+                    return _bad(conflict)
                 locked.name = title
                 locked.exam_date = timezone.localtime(start).date()
                 locked.online_starts_at = start
