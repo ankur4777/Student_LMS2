@@ -3828,6 +3828,7 @@ class CollegeAdminParentsAPIView(APIView):
                 | Q(first_name__icontains=search)
                 | Q(last_name__icontains=search)
                 | Q(email__icontains=search)
+                | Q(parent_profile__phone__icontains=search)
             )
 
         return Response({
