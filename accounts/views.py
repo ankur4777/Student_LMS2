@@ -38,6 +38,7 @@ from assignments.models import Assignment, AssignmentSubmission
 from documents.models import Document
 from fees.models import FeePayment
 from institutions.models import Organization
+from institutions.regions import organization_region, REGIONS
 from liveclasses.models import LiveClass, LiveClassRecording
 from liveclasses.serializers import LiveClassSerializer
 from notifications.models import Notification
@@ -675,6 +676,7 @@ class StudentProfileAPIView(APIView):
                 "postal_code": student_profile.postal_code,
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
+                "institution_region": organization_region(user.organization),
                 "date_review_warning": student_date_warning(student_profile, student_profile.enrollments.order_by("enrolled_at").values_list("enrolled_at", flat=True).first()),
                 "minimum_admission_age": student_minimum_age(),
                 "profile_picture": uploaded_file_url(
@@ -2253,6 +2255,7 @@ class CollegeAdminProfileAPIView(APIView):
 
 def serialize_college_admin_institution(organization, request):
     return {
+        **organization_region(organization),
         "name": organization.name,
         "code": organization.code,
         "logo": (
@@ -2410,7 +2413,11 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
             if field in request.data and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(request.data.get(field) or "").strip()):
                 return Response({"detail": f"{field.replace(chr(95), chr(32)).capitalize()} must be a six-digit hexadecimal color (for example #FF3B30)."}, status=400)
 
+        if "region" in request.data and request.data.get("region") not in REGIONS:
+            return Response({"detail": "Choose a supported institution region."}, status=400)
+
         editable_fields = [
+            "region",
             "name",
             "code",
             "primary_color",
