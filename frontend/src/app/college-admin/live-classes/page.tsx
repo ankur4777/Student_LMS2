@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate as formatClassDate } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -77,11 +79,6 @@ function statusClass(status: string) {
   return "badge bg-danger";
 }
 
-function formatClassDate(value: string) {
-  if (!value) return "—";
-  const parsed = new Date(`${value.slice(0,10)}T00:00:00`);
-  return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
-}
 
 function formatStatus(status: string) {
   return status.charAt(0).toUpperCase() + status.slice(1);
