@@ -54,7 +54,7 @@ export default function CollegeAdminAcademicSessionsPage() {
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
-  const visibleSessions = sessions.filter(session => (!filter || (filter === "active" ? session.is_active : !session.is_active)) && `${session.name} ${session.start_date} ${session.end_date}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const visibleSessions = sessions.filter(session => (!filter || (filter === "expired" ? session.is_expired : filter === "active" ? session.is_active && !session.is_expired : !session.is_active && !session.is_expired)) && `${session.name} ${session.start_date} ${session.end_date} ${formatAdminDate(session.start_date)} ${formatAdminDate(session.end_date)}`.toLowerCase().includes(query.trim().toLowerCase()));
   const [error, setError] = useState("");
 
   const clearSession = useCallback(() => {
@@ -198,7 +198,7 @@ export default function CollegeAdminAcademicSessionsPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="card border-0 shadow-sm mb-3"><div className="card-body d-flex flex-wrap gap-2"><input className="form-control flex-grow-1 w-auto" aria-label="Search academic sessions" placeholder="Search sessions" value={query} onChange={e=>setQuery(e.target.value)}/><select className="form-select w-auto" aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="button" className="btn btn-outline-secondary" onClick={()=>{setQuery("");setFilter("");}}>Reset</button></div></div>
+            <div className="card border-0 shadow-sm mb-3"><div className="card-body d-flex flex-wrap gap-2"><input className="form-control flex-grow-1 w-auto" aria-label="Search academic sessions" placeholder="Search sessions" value={query} onChange={e=>setQuery(e.target.value)}/><select className="form-select w-auto" aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select><button type="button" className="btn btn-outline-secondary" onClick={()=>{setQuery("");setFilter("");}}>Reset Filters</button></div></div>
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">
