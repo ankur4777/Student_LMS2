@@ -426,7 +426,7 @@ export default function TeacherDocumentsPage() {
 
             {error && (
               <div className="alert alert-danger">
-                {error}
+                {error} <button type="button" className="btn btn-outline-danger btn-sm ms-2" onClick={async () => { setLoading(true); setError(""); try { await loadDocuments(); } catch (err) { setError(err instanceof Error ? err.message : "Unable to load documents."); } finally { setLoading(false); } }}>Retry</button>
               </div>
             )}
 
@@ -439,7 +439,7 @@ export default function TeacherDocumentsPage() {
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">
-                  Loading documents...
+                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-label="Loading" /> Loading documents...
                 </div>
               </div>
             ) : (
