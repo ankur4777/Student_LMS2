@@ -38,3 +38,17 @@ def valid_qualification(value):
 
 def valid_admission_number(value):
     return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_/-]{2,49}", str(value or "").strip()) is not None
+
+
+def valid_new_account_password(value):
+    """Minimum guard for newly issued portal credentials.
+
+    Legacy passwords remain valid so that an upgrade does not lock users out.
+    """
+    if not isinstance(value, str) or len(value) < 8 or len(value) > 128:
+        return False
+    if any(char.isspace() for char in value):
+        return False
+    if not (any(char.isalpha() for char in value) and any(char.isdigit() for char in value)):
+        return False
+    return value.casefold() not in {"password123", "password1", "12345678"}
