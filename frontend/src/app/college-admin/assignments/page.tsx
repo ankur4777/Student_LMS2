@@ -124,7 +124,7 @@ export default function CollegeAdminAssignmentsPage() {
   }, [clearSession, router]);
 
   const buildUrl = useCallback(() => {
-    const url = new URL(`${API_BASE}/api/assignments/college-admin/`);
+    const url = new URL(`${API_BASE}/api/assignments/college-admin/`, window.location.origin);
     if (teacher) {
       url.searchParams.set("teacher", teacher);
     }
@@ -326,14 +326,15 @@ export default function CollegeAdminAssignmentsPage() {
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="col-12">
+                  <div className="col-12 d-flex gap-2 flex-wrap">
                     <button
                       type="button"
                       className="btn btn-outline-primary"
                       onClick={applyFilters}
                     >
-                      Filter
+                      Apply Filters
                     </button>
+                    <button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setStatusFilter("");setSearch("");setError("");}}>Reset Filters</button>
                   </div>
                 </div>
               </div>
