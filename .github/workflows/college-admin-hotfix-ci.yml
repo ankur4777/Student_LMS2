@@ -81,6 +81,7 @@ jobs:
             reports.tests \
             notices.tests \
             documents.tests \
+            fees.tests \
             --noinput --verbosity 1
 
   frontend-build:
