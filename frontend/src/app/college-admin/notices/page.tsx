@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDateTime } from "@/utils/adminFormat";
+
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -714,10 +716,10 @@ export default function CollegeAdminNoticesPage() {
                             </td>
                             <td>{audienceLabel(notice.audience)}</td>
                             <td>{target}</td>
-                            <td>{new Date(notice.publish_at).toLocaleString()}</td>
+                            <td>{formatAdminDateTime(notice.publish_at)}</td>
                             <td>
                               {notice.expires_at
-                                ? new Date(notice.expires_at).toLocaleString()
+                                ? formatAdminDateTime(notice.expires_at)
                                 : "No expiry"}
                             </td>
                             <td>
