@@ -243,6 +243,43 @@ class CollegeAdminResultsAPITests(APITestCase):
         self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("already scheduled", duplicate.data["detail"])
 
+    def test_incomplete_exam_review_and_explicit_repair(self):
+        from io import StringIO
+        from django.core.management import call_command, CommandError
+        exam = Exam.objects.create(
+            organization=self.org, section=self.section, name="Incomplete",
+            exam_date=date(2026, 10, 19),
+        )
+        self.authenticate(self.admin)
+        url = reverse("college-admin-result-detail", kwargs={"exam_id": exam.pk})
+        self.assertEqual(self.client.get(url).data["exam"]["metadata_state"], "review_required")
+        self.assertEqual(self.client.patch(url, {"is_published": True}, format="json").status_code, 409)
+        output = StringIO()
+        call_command("review_incomplete_records", organization_id=self.org.pk, stdout=output)
+        self.assertIn(f"Exam ID: {exam.pk}", output.getvalue())
+        exam.refresh_from_db()
+        self.assertIsNone(exam.teacher_assignment_id)
+        with self.assertRaises(CommandError):
+            call_command("review_incomplete_records", organization_id=self.org.pk, apply=True)
+        call_command("review_incomplete_records", organization_id=self.org.pk,
+                     exam_id=exam.pk, assignment_id=self.teacher_assignment.pk,
+                     apply=True, stdout=StringIO())
+        response = self.client.get(url)
+        self.assertEqual(response.data["exam"]["metadata_state"], "complete")
+        self.assertIn(self.subject.name, response.data["exam"]["subject_names"])
+
+    def test_online_draft_has_subject_and_teacher_before_results(self):
+        exam = Exam.objects.create(
+            organization=self.org, section=self.section, name="Online Draft",
+            exam_date=date(2026, 10, 20), online_teacher_assignment=self.teacher_assignment,
+        )
+        self.authenticate(self.admin)
+        response = self.client.get(reverse("college-admin-results"), {"subject": self.subject.pk, "teacher": self.teacher.pk})
+        row = next(item for item in response.data["exams"] if item["id"] == exam.pk)
+        self.assertEqual(row["metadata_state"], "complete")
+        self.assertIn(self.subject.name, row["subject_names"])
+        self.assertTrue(row["teacher_names"])
+
     def test_teacher_manages_only_unused_owned_paper_exam(self):
         self.authenticate(self.teacher_user)
         response = self.client.post(reverse("teacher-exam-create"), {
