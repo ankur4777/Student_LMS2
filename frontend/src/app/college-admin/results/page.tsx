@@ -34,6 +34,7 @@ interface SetupData {
 interface Exam {
   id: number;
   name: string;
+  metadata_state?: string;
   subject_names: string;
   teacher_names: string;
   classroom_name: string;
@@ -344,6 +345,7 @@ export default function CollegeAdminResultsPage() {
                       <option value="">All statuses</option>
                       <option value="published">Published</option>
                       <option value="unpublished">Unpublished</option>
+                      <option value="review_required">Needs metadata review</option>
                     </select>
                   </div>
                   <div className="col-lg-10 col-md-8">
@@ -395,9 +397,9 @@ export default function CollegeAdminResultsPage() {
                     <tbody>
                       {exams.map((exam) => (
                         <tr key={exam.id}>
-                          <td className="fw-semibold">{exam.name}</td>
-                          <td>{exam.subject_names || "-"}</td>
-                          <td>{exam.teacher_names || "-"}</td>
+                          <td className="fw-semibold">{exam.name}{exam.metadata_state === "review_required" && <div className="small text-danger">Incomplete exam metadata</div>}</td>
+                          <td>{exam.subject_names || "Needs review"}</td>
+                          <td>{exam.teacher_names || "Needs review"}</td>
                           <td>
                             {exam.classroom_name} / {exam.section_name}
                           </td>
