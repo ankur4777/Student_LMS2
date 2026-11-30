@@ -1,4 +1,6 @@
-from datetime import date, time
+from datetime import date, datetime, time
+from unittest.mock import patch
+from django.utils import timezone
 from decimal import Decimal
 
 from django.test import TestCase
@@ -282,6 +284,10 @@ class CollegeAdminOverviewReportAPITests(TestCase):
         self.assertEqual(filtered.data["academic"]["registered_students"], 2)
 
     def test_live_status_included_in_overview_and_teacher_breakdown(self):
+        current = timezone.make_aware(datetime(2026, 9, 21, 10, 30))
+        clock = patch("django.utils.timezone.now", return_value=current)
+        clock.start()
+        self.addCleanup(clock.stop)
         LiveClass.objects.create(
             organization=self.org_a, teacher_assignment=self.teacher_assignment,
             title="Live session", class_date=date(2026, 9, 21),
@@ -295,7 +301,7 @@ class CollegeAdminOverviewReportAPITests(TestCase):
         self.assertEqual(details.status_code, 200, details.data)
         counts = overview.data["live_classes"]
         self.assertEqual(counts["live"], 1)
-        self.assertEqual(counts["total_live_classes"], sum(counts[key] for key in ("scheduled", "live", "completed", "cancelled")))
+        self.assertEqual(counts["total_live_classes"], sum(counts[key] for key in ("scheduled", "live", "completed", "cancelled", "expired")))
         self.assertEqual(details.data["teacher_activity"][0]["live"], 1)
 
     def test_college_admin_can_access_overview(self):
