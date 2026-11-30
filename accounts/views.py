@@ -35,6 +35,7 @@ from attendance.models import AttendanceSession, StudentAttendance
 from assignments.models import Assignment, AssignmentSubmission
 from documents.models import Document
 from fees.models import FeePayment
+from institutions.models import Organization
 from liveclasses.models import LiveClass, LiveClassRecording
 from liveclasses.serializers import LiveClassSerializer
 from notifications.models import Notification
