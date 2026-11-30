@@ -19,6 +19,7 @@ from .views import (
     StudentFeePaymentProofAPIView,
     CollegeAdminFeePaymentProofsAPIView,
     CollegeAdminFeePaymentProofReviewAPIView,
+    CollegeAdminFeePaymentProofPreviewAPIView,
 )
 
 
@@ -35,6 +36,11 @@ urlpatterns = [
         "college-admin/payment-proofs/",
         CollegeAdminFeePaymentProofsAPIView.as_view(),
         name="college-admin-fee-payment-proofs",
+    ),
+    path(
+        "college-admin/payment-proofs/<int:proof_id>/preview/",
+        CollegeAdminFeePaymentProofPreviewAPIView.as_view(),
+        name="college-admin-fee-payment-proof-preview",
     ),
     path(
         "college-admin/payment-proofs/<int:proof_id>/review/",
