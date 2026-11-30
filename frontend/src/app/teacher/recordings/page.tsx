@@ -158,6 +158,7 @@ export default function TeacherRecordingsPage() {
       return;
     }
 
+    if (video.size > 500 * 1024 * 1024) { setError("Video must be 500 MB or smaller."); return; }
     try {
       setUploading(true);
       setError("");
@@ -310,6 +311,7 @@ export default function TeacherRecordingsPage() {
     return;
   }
 
+  if (replaceVideo && replaceVideo.size > 500 * 1024 * 1024) { setError("Video must be 500 MB or smaller."); return; }
   try {
     setSavingId(publicId);
     setMessage("");
@@ -487,7 +489,7 @@ export default function TeacherRecordingsPage() {
                           )
                         }
                       />
-                      <small className="form-text">Accepted formats: MP4, WEBM and MOV.</small>
+                      <small className="form-text">Accepted formats: MP4, WEBM and MOV. Maximum size: 500 MB (server limits may be lower).</small>
                     </div>
 
                   </div>
@@ -617,7 +619,7 @@ export default function TeacherRecordingsPage() {
         <input
           type="file"
           className="form-control"
-          accept="video/*"
+          accept=".mp4,.webm,.mov"
           onChange={(e) =>
             setReplaceVideo(
               e.target.files?.[0] || null
@@ -626,7 +628,7 @@ export default function TeacherRecordingsPage() {
         />
 
         <small className="text-muted">
-          Leave empty if you only want to change the title.
+          Leave empty to retain the video. MP4, WEBM or MOV; maximum 500 MB.
         </small>
       </div>
 
