@@ -7,10 +7,11 @@ import { useRouter } from "next/navigation";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import { formatTime12Hour } from "@/utils/time";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -74,6 +75,12 @@ function statusClass(status: string) {
     return "badge bg-secondary";
   }
   return "badge bg-danger";
+}
+
+function formatClassDate(value: string) {
+  if (!value) return "—";
+  const parsed = new Date(`${value.slice(0,10)}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
 }
 
 function formatStatus(status: string) {
@@ -161,7 +168,7 @@ export default function CollegeAdminLiveClassesPage() {
 
   const loadClasses = useCallback(async () => {
     const url = new URL(
-      `${API_BASE}/api/live-classes/college-admin/classes/`
+      `${API_BASE}/api/live-classes/college-admin/classes/`, window.location.origin
     );
     if (status) {
       url.searchParams.set("status", status);
@@ -225,6 +232,7 @@ export default function CollegeAdminLiveClassesPage() {
   };
 
   const cancelClass = async (item: LiveClass) => {
+    if (!window.confirm(`Cancel "${item.title}"?`)) return;
     setSaving(true);
     setError("");
     try {
@@ -323,7 +331,7 @@ export default function CollegeAdminLiveClassesPage() {
                       ))}
                     </select>
                   </div>
-                  <div className="col-md-3">
+                  <div className="col-md-2">
                     <input
                       className="form-control"
                       placeholder="Search title"
@@ -331,13 +339,16 @@ export default function CollegeAdminLiveClassesPage() {
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="col-md-1 d-grid">
+                  <div className="col-md-2 d-flex gap-2 flex-wrap">
                     <button
                       type="button"
                       className="btn btn-outline-primary"
                       onClick={applyFilters}
                     >
                       Filter
+                    </button>
+                    <button type="button" className="btn btn-outline-secondary" disabled={!status && !date && !teacher && !subject && !search} onClick={() => {setStatus(""); setDate(""); setTeacher(""); setSubject(""); setSearch(""); setError("");}}>
+                      Clear
                     </button>
                   </div>
                 </div>
@@ -353,9 +364,9 @@ export default function CollegeAdminLiveClassesPage() {
             ) : classes.length === 0 ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center">
-                  <h5 className="fw-bold">No Live Classes</h5>
+                  <h5 className="fw-bold">{status || date || teacher || subject || search ? "No Matching Live Classes" : "No Live Classes"}</h5>
                   <p className="text-muted mb-0">
-                    Scheduled live classes will appear here.
+                    {status || date || teacher || subject || search ? "Try changing or clearing the filters." : "Scheduled live classes will appear here."}
                   </p>
                 </div>
               </div>
@@ -392,10 +403,9 @@ export default function CollegeAdminLiveClassesPage() {
                           <td>
                             {item.class_name} / {item.section_name}
                           </td>
-                          <td>{item.class_date}</td>
-                          <td>
-                            {formatTime12Hour(item.start_time)} -{" "}
-                            {formatTime12Hour(item.end_time)}
+                          <td className="text-nowrap">{formatClassDate(item.class_date)}</td>
+                          <td className="text-nowrap">
+                            {item.start_time && item.end_time ? `${formatTime12Hour(item.start_time)} – ${formatTime12Hour(item.end_time)}` : "—"}
                           </td>
                           <td>
                             <span className={statusClass(item.status)}>
