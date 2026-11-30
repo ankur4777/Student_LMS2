@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { avatarInitials } from "@/utils/avatarInitials";
 import { useRouter } from "next/navigation";
 
 import RoleSessionKeeper from "@/components/auth/RoleSessionKeeper";
@@ -12,20 +14,21 @@ interface ParentTopbarProps {
   organization?: string;
 }
 
-function initials(name: string) {
-  const value = (name || "P").trim();
-  const parts = value.split(/\s+/).filter(Boolean);
-  return (parts.length > 1
-    ? `${parts[0][0]}${parts[1][0]}`
-    : value.slice(0, 2)
-  ).toUpperCase();
-}
 
 export default function ParentTopbar({
   name,
   organization,
 }: ParentTopbarProps) {
   const router = useRouter();
+  const [picture, setPicture] = useState("");
+  useEffect(() => {
+    function refresh() {
+      try { setPicture(JSON.parse(localStorage.getItem("parent_user") || "{}").profile_picture || ""); } catch { setPicture(""); }
+    }
+    refresh();
+    window.addEventListener("parent:profile-updated", refresh);
+    return () => window.removeEventListener("parent:profile-updated", refresh);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("parent_access_token");
@@ -66,7 +69,7 @@ export default function ParentTopbar({
 
           <div className="parent-topbar-user">
             <span className="parent-topbar-avatar">
-              {initials(name)}
+              {picture ? <img src={picture} alt="Parent profile" style={{width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover"}} onError={()=>setPicture("")} /> : avatarInitials(name)}
             </span>
             <div>
               <strong>{name}</strong>
