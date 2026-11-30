@@ -1,4 +1,5 @@
 from academics.feature_access import ParentChildFeaturePermission, StudentClassFeaturePermission
+from academics.expiry import assignment_effective_status, session_has_expired
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -106,15 +107,7 @@ def _assignment_summary(assignment):
         status=AssignmentSubmission.Status.GRADED,
     ).distinct().count()
 
-    today = timezone.localdate()
-    expired = (
-        assignment.is_published and
-        (assignment.due_date < today or (
-            assignment.due_date == today and
-            assignment.due_time is not None and
-            timezone.localtime().time().replace(tzinfo=None) > assignment.due_time
-        ))
-    )
+    effective_status = assignment_effective_status(assignment)
 
     return {
         "id": assignment.id,
@@ -133,8 +126,8 @@ def _assignment_summary(assignment):
         "due_date": assignment.due_date,
         "due_time": assignment.due_time,
         "is_published": assignment.is_published,
-        "status": ("overdue" if expired else "published") if assignment.is_published else "draft",
-        "is_overdue": expired,
+        "status": effective_status,
+        "is_overdue": effective_status == "overdue",
         "created_at": assignment.created_at,
         "updated_at": assignment.updated_at,
         "has_attachment": bool(assignment.attachment),
@@ -190,10 +183,10 @@ class CollegeAdminAssignmentsAPIView(APIView):
             assignments = assignments.filter(
                 is_published=str(published).lower() in ["true", "1", "yes"]
             )
-        if status_filter in ["published", "draft"]:
-            assignments = assignments.filter(
-                is_published=status_filter == "published"
-            )
+        if status_filter == "draft":
+            assignments = assignments.filter(is_published=False)
+        elif status_filter in ("published", "overdue", "closed"):
+            assignments = assignments.filter(is_published=True)
         if search:
             assignments = assignments.filter(title__icontains=search)
 
@@ -202,6 +195,8 @@ class CollegeAdminAssignmentsAPIView(APIView):
             for assignment in assignments.order_by("-created_at")
         ]
 
+        if status_filter in ("published", "overdue", "closed"):
+            data = [item for item in data if item["status"] == status_filter]
         return Response({
             "count": len(data),
             "assignments": data,
@@ -404,6 +399,7 @@ class TeacherAssignmentsAPIView(APIView):
                 "due_date": assignment.due_date,
                 "due_time": assignment.due_time,
                 "is_published": assignment.is_published,
+                "status": assignment_effective_status(assignment),
                 "created_at": assignment.created_at,
 
                 "assignment_id": teacher_assignment.id,
@@ -502,6 +498,9 @@ class TeacherAssignmentCreateAPIView(APIView):
                 },
                 status=status.HTTP_404_NOT_FOUND
             )
+
+        if session_has_expired(teacher_assignment.section.classroom.academic_session):
+            return Response({"detail": "Cannot create assignments in an expired academic session."}, status=409)
 
         if isinstance(is_published_value, str):
             is_published = (
@@ -660,6 +659,9 @@ class TeacherAssignmentDetailAPIView(APIView):
                 {"detail": "Assignment not found."},
                 status=status.HTTP_404_NOT_FOUND
             )
+
+        if session_has_expired(assignment.teacher_assignment.section.classroom.academic_session):
+            return Response({"detail": "This academic session has ended; assignment details are read-only."}, status=409)
 
         was_published = assignment.is_published
 
@@ -896,6 +898,8 @@ class StudentAssignmentsAPIView(APIView):
                     else None
                 ),
 
+                "status": assignment_effective_status(assignment),
+                "can_submit": submission is None and assignment_effective_status(assignment) != "closed",
                 "submitted":
                     submission is not None,
 
@@ -1085,6 +1089,9 @@ class StudentAssignmentSubmitAPIView(APIView):
                 {"detail": "You are not enrolled in this subject."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+
+        if session_has_expired(assignment.teacher_assignment.section.classroom.academic_session):
+            return Response({"detail": "This academic session has ended. Assignment submissions are closed."}, status=409)
 
         # Prevent duplicate submission
         existing_submission = AssignmentSubmission.objects.filter(
