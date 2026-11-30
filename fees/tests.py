@@ -451,6 +451,7 @@ class CollegeAdminFeeStructureAPITests(APITestCase):
         response = self.assign_student_fee(
             discount_amount="100.00",
             fine_amount="25.00",
+            due_date=(timezone.localdate() - timedelta(days=1)).isoformat(),
             organization=self.other_org.id,
             organization_id=self.other_org.id,
         )
