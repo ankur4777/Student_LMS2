@@ -7,7 +7,8 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import "../../../teacher/dashboard/dashboard.css";
 
-const API_BASE=process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+const API_BASE = getApiBaseUrl();
 interface Admin{username?:string;name?:string;organization?:string}
 interface Structure{id:number;name:string;description:string;total_amount:string;due_date:string|null;is_active:boolean;academic_session:{name:string};class_room:{name:string}}
 function admin():Admin{if(typeof window==="undefined")return{};try{return JSON.parse(localStorage.getItem("college_admin_user")||"{}")}catch{return{}}}
