@@ -26,6 +26,11 @@ def recorded_lesson_upload_path(instance, filename):
     return f"purchased_recorded_courses/{instance.course.organization_id}/{instance.course_id}/{uuid.uuid4()}_{filename}"
 
 
+def recorded_purchase_proof_path(instance, filename):
+    suffix = Path(filename).suffix.lower()
+    return f"recorded_purchase_proofs/{instance.organization_id}/{instance._meta.model_name}/{uuid.uuid4().hex}{suffix}"
+
+
 class RecordedCourse(models.Model):
     organization = models.ForeignKey("institutions.Organization", on_delete=models.CASCADE, related_name="recorded_courses")
     title = models.CharField(max_length=180)
@@ -95,6 +100,7 @@ class RecordedCoursePurchase(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     payment_method = models.CharField(max_length=40, blank=True)
     payment_reference = models.CharField(max_length=120, blank=True)
+    proof_document = models.FileField(upload_to=recorded_purchase_proof_path, storage=private_recorded_course_storage, max_length=500, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -247,6 +253,7 @@ class RecordedClassPurchase(models.Model):
     )
     payment_method = models.CharField(max_length=40, blank=True)
     payment_reference = models.CharField(max_length=120, blank=True)
+    proof_document = models.FileField(upload_to=recorded_purchase_proof_path, storage=private_recorded_course_storage, max_length=500, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
