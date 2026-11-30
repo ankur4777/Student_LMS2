@@ -379,7 +379,7 @@ class CollegeAdminResultsAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_college_admin_endpoints_reject_write_methods(self):
+    def test_college_admin_rejects_unrecognized_detail_changes(self):
         self.authenticate()
 
         list_response = self.client.post(
@@ -400,7 +400,7 @@ class CollegeAdminResultsAPITests(APITestCase):
         )
         self.assertEqual(
             detail_response.status_code,
-            status.HTTP_405_METHOD_NOT_ALLOWED,
+            status.HTTP_400_BAD_REQUEST,
         )
         self.published_exam.refresh_from_db()
         self.assertEqual(self.published_exam.name, "Midterm")
