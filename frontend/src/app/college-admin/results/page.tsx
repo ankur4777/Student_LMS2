@@ -342,7 +342,7 @@ export default function CollegeAdminResultsPage() {
                       <option value="review_required">Needs metadata review</option>
                     </select>
                   </div>
-                  <div className="col-lg-10 col-md-8">
+                  <div className="col-lg-8 col-md-6">
                     <input
                       className="form-control"
                       placeholder="Search exam"
@@ -356,9 +356,10 @@ export default function CollegeAdminResultsPage() {
                       className="btn btn-outline-primary"
                       onClick={applyFilters}
                     >
-                      Filter
+                      Apply Filters
                     </button>
                   </div>
+                  <div className="col-lg-2 col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setAcademicSession("");setStatusFilter("");setSearch("");setError("");}}>Reset Filters</button></div>
                 </div>
               </div>
             </div>
