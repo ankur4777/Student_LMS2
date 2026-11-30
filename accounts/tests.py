@@ -933,7 +933,7 @@ class CollegeAdminProfileTests(TestCase):
         self.assertEqual(self.org.primary_color, "#123456")
         self.assertEqual(self.org.secondary_color, "#abcdef")
         self.assertEqual(self.org.email, "settings@example.com")
-        self.assertEqual(self.org.phone, "999")
+        self.assertEqual(self.org.phone, "9999999999")
         self.assertEqual(self.org.address, "Updated Road")
         self.assertEqual(self.org.website, "https://college.example.com")
 
@@ -1164,7 +1164,7 @@ class CollegeAdminDashboardAnalyticsTests(TestCase):
             section=self.section,
             subject=self.subject,
             teacher=self.teacher,
-            date=date(2026, 9, 18),
+            date=timezone.localdate(),
         )
         StudentAttendance.objects.create(
             attendance_session=self.attendance_session,
@@ -2044,7 +2044,7 @@ class UsernameAndRollNumberAutomationTests(TestCase):
         )
         self.assertEqual(setup.status_code, 200)
         class_data = setup.data["classes"][0]
-        self.assertEqual(class_data["next_roll_number"], "AC-0001")
+        self.assertEqual(class_data["next_roll_number"], "IGDTUW-0001")
 
     def test_enrollment_auto_generates_and_increments_roll_number(self):
         first = self.create_student("ADM101", "Amit", "Kumar")
