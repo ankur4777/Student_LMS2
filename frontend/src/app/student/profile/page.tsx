@@ -28,6 +28,7 @@ interface StudentProfile {
   phone: string;
   address: string;
   date_of_birth: string | null;
+  date_review_warning?: string;
   admission_date: string | null;
   profile_picture: string;
 }
@@ -522,6 +523,7 @@ export default function StudentProfilePage() {
 
                         <div className="fw-semibold">
                           {formatValue(profile?.date_of_birth)}
+                          {profile?.date_review_warning && <div className="small text-danger mt-1">Date information requires review. Contact your college administrator.</div>}
                         </div>
                       </div>
 
@@ -636,11 +638,12 @@ export default function StudentProfilePage() {
 
                         <div className="col-md-6 col-xl-4">
                           <div className="text-muted small">
-                            Enrolled At
+                            Class Enrollment Recorded On
                           </div>
 
                           <div className="fw-semibold">
                             {formatValue(enrollment.enrolled_at)}
+                            <div className="small text-muted mt-1">Class enrollment may be recorded after institution admission.</div>
                           </div>
                         </div>
                       </div>
