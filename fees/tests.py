@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
+from io import BytesIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -446,6 +448,14 @@ class CollegeAdminFeeStructureAPITests(APITestCase):
         self.assertNotIn(self.other_student.id, student_ids)
         self.assertNotIn(self.other_enrollment.id, enrollment_ids)
         self.assertNotIn(other_structure.id, structure_ids)
+
+    def test_invalid_nonfinite_or_oversized_fee_amount_is_rejected(self):
+        from fees.views import parse_money
+        for value in ("NaN", "Infinity", "-Infinity", "1e999"):
+            with self.subTest(value=value):
+                amount, error = parse_money(value, "amount")
+                self.assertIsNone(amount)
+                self.assertIn("amount", error)
 
     def test_student_fee_creation_and_payable_calculation(self):
         response = self.assign_student_fee(
@@ -1513,6 +1523,51 @@ class ParentFeesAndDocumentsSecurityTests(APITestCase):
         response = self.client.get(f"/api/fees/documents/receipt/{payment.id}/")
 
         self.assert_denied(response)
+
+    def test_admin_payment_proof_preview_is_tenant_scoped(self):
+        fee = self.make_fee()
+        proof = FeePaymentProof.objects.create(
+            organization=self.org, student_fee=fee, submitted_by=self.parent_user,
+            amount=Decimal("100.00"), proof_document="fee_payment_proofs/example.png",
+        )
+        url = f"/api/fees/college-admin/payment-proofs/{proof.id}/preview/"
+        payload = b"\x89PNG\r\n\x1a\nexample"
+        storage = FeePaymentProof._meta.get_field("proof_document").storage
+
+        self.authenticate(self.admin)
+        listing = self.client.get("/api/fees/college-admin/payment-proofs/")
+        self.assertEqual(listing.data["payment_proofs"][0]["proof_document"], url)
+        with patch.object(storage, "open", return_value=BytesIO(payload)):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response["Content-Type"], "image/png")
+            self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+            self.assertIn("no-store", response["Cache-Control"])
+            self.assertEqual(b"".join(response.streaming_content), payload)
+            response.close()
+
+        for user in [self.other_admin, self.teacher_user, self.student_user, self.parent_user]:
+            with self.subTest(role=user.role, username=user.username):
+                self.authenticate(user)
+                with patch.object(storage, "open") as open_file:
+                    self.assert_denied(self.client.get(url))
+                    open_file.assert_not_called()
+
+        self.client.force_authenticate(user=None)
+        self.assert_denied(self.client.get(url))
+
+    def test_admin_payment_proof_preview_rejects_unsafe_or_missing_file(self):
+        proof = FeePaymentProof.objects.create(
+            organization=self.org, student_fee=self.make_fee(), submitted_by=self.parent_user,
+            amount=Decimal("100.00"), proof_document="fee_payment_proofs/example.png",
+        )
+        self.authenticate(self.admin)
+        url = f"/api/fees/college-admin/payment-proofs/{proof.id}/preview/"
+        storage = FeePaymentProof._meta.get_field("proof_document").storage
+        with patch.object(storage, "open", return_value=BytesIO(b"<html>unsafe</html>")):
+            self.assertEqual(self.client.get(url).status_code, 415)
+        with patch.object(storage, "open", side_effect=FileNotFoundError):
+            self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_linked_parent_can_submit_fee_payment_proof(self):
         fee = self.make_fee()
