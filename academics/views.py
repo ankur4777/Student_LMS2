@@ -14,6 +14,7 @@ from .feature_access import (
     get_student_feature_map,
 )
 from .subject_access import eligible_enrollments_for_subject
+from .duplicate_checks import lock_college
 from .models import (
     AcademicSession,
     ClassFeatureAccess,
@@ -420,7 +421,7 @@ def validate_classroom_payload(data, organization, classroom=None):
 
     # Explicit class-specific roll prefixes must be unique within a
     # session. Shared organization defaults are allowed for compatibility.
-    if "roll_number_prefix" in data and str(data.get("roll_number_prefix") or "").strip():
+    if roll_number_prefix and (not classroom or "roll_number_prefix" in data or classroom.academic_session_id != academic_session.pk):
         duplicate_prefix = ClassRoom.objects.filter(
             organization=organization,
             academic_session=academic_session,
@@ -435,7 +436,7 @@ def validate_classroom_payload(data, organization, classroom=None):
 
     duplicate = ClassRoom.objects.filter(
         organization=organization,
-        name=name,
+        name__iexact=name,
         academic_session=academic_session,
     )
 
@@ -524,6 +525,7 @@ class CollegeAdminClassesAPIView(APIView):
             },
         })
 
+    @transaction.atomic
     def post(self, request):
         organization = college_admin_organization(request.user)
 
@@ -533,6 +535,7 @@ class CollegeAdminClassesAPIView(APIView):
                 status=403
             )
 
+        lock_college(organization.pk)
         values, error, status_code = validate_classroom_payload(
             request.data,
             organization,
@@ -653,6 +656,7 @@ class CollegeAdminClassDetailAPIView(APIView):
             "class": serialize_classroom(classroom)
         })
 
+    @transaction.atomic
     def patch(self, request, classroom_id):
         organization = college_admin_organization(request.user)
 
@@ -662,6 +666,7 @@ class CollegeAdminClassDetailAPIView(APIView):
                 status=403
             )
 
+        lock_college(organization.pk)
         classroom = self.get_classroom(request.user, classroom_id)
 
         if not classroom:
@@ -814,7 +819,7 @@ def validate_section_payload(data, organization, section=None):
 
     duplicate = Section.objects.filter(
         organization=organization,
-        name=name,
+        name__iexact=name,
         classroom=classroom,
     )
 
@@ -1237,6 +1242,7 @@ class CollegeAdminSubjectsAPIView(APIView):
             ]
         })
 
+    @transaction.atomic
     def post(self, request):
         organization = college_admin_organization(request.user)
 
@@ -1246,6 +1252,7 @@ class CollegeAdminSubjectsAPIView(APIView):
                 status=403
             )
 
+        lock_college(organization.pk)
         values, error, status_code = validate_subject_payload(
             request.data,
             organization,
@@ -1307,6 +1314,7 @@ class CollegeAdminSubjectDetailAPIView(APIView):
             "subject": serialize_subject(subject)
         })
 
+    @transaction.atomic
     def patch(self, request, subject_id):
         organization = college_admin_organization(request.user)
 
@@ -1316,6 +1324,7 @@ class CollegeAdminSubjectDetailAPIView(APIView):
                 status=403
             )
 
+        lock_college(organization.pk)
         subject = self.get_subject(request.user, subject_id)
 
         if not subject:
