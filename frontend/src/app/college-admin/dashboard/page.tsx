@@ -142,7 +142,8 @@ const API_BASE = getApiBaseUrl();
 function getSavedCollegeAdmin(): CollegeAdminUser {
   if (typeof window === "undefined") return {};
   try {
-    return JSON.parse(localStorage.getItem("college_admin_user") || "{}");
+    const saved = JSON.parse(localStorage.getItem("college_admin_user") || "{}");
+    return { name: typeof saved?.name === "string" ? saved.name : "", username: typeof saved?.username === "string" ? saved.username : "", organization: typeof saved?.organization === "string" ? saved.organization : "" };
   } catch {
     return {};
   }
@@ -202,6 +203,7 @@ export default function CollegeAdminDashboardPage() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("college_admin_access_token");
@@ -223,16 +225,19 @@ export default function CollegeAdminDashboardPage() {
     };
 
     const fetchOptional = async (path: string) => {
-      const response = await fetch(`${API_BASE}${path}`, {
-        headers: authHeaders,
-      });
-      if (response.status === 401) {
-        clearSession();
-        router.replace("/college-admin/login");
-        throw new Error("Unauthorized");
+      try {
+        const response = await fetch(`${API_BASE}${path}`, { headers: authHeaders, cache: "no-store" });
+        if (response.status === 401) {
+          clearSession();
+          router.replace("/college-admin/login");
+          throw new Error("Unauthorized");
+        }
+        if (!response.ok) return null;
+        return await response.json();
+      } catch (err) {
+        if (err instanceof Error && err.message === "Unauthorized") throw err;
+        return null;
       }
-      if (!response.ok) return null;
-      return response.json();
     };
 
     const loadDashboard = async () => {
@@ -248,7 +253,7 @@ export default function CollegeAdminDashboardPage() {
           return;
         }
 
-        const dashboardResult = await dashboardResponse.json();
+        const dashboardResult = await dashboardResponse.json().catch(() => null);
         if (!dashboardResponse.ok) {
           throw new Error(
             dashboardResult?.detail ||
@@ -277,10 +282,21 @@ export default function CollegeAdminDashboardPage() {
 
         if (!mounted) return;
 
-        setData(dashboardResult);
-        if (reportsResult) setReports(reportsResult);
-        if (detailsResult) setDetails(detailsResult);
-        if (Array.isArray(noticesResult)) setNotices(noticesResult);
+        const rows = (value: unknown) => Array.isArray(value) ? value.filter(item => item && typeof item === "object" && !Array.isArray(item)) : [];
+        setData({
+          ...dashboardResult,
+          recent_live_classes: rows(dashboardResult.recent_live_classes),
+          recent_assignments: rows(dashboardResult.recent_assignments),
+          recent_documents: rows(dashboardResult.recent_documents),
+          recent_exams: rows(dashboardResult.recent_exams),
+          recent_payments: rows(dashboardResult.recent_payments),
+        });
+        if (reportsResult && typeof reportsResult === "object") setReports(reportsResult);
+        if (detailsResult && typeof detailsResult === "object") setDetails({ ...detailsResult, classes: rows(detailsResult.classes) });
+        setNotices(rows(Array.isArray(noticesResult) ? noticesResult : noticesResult?.notices));
+        if (!reportsResult || !detailsResult || !noticesResult) {
+          setWarning("Some dashboard reports or notices are temporarily unavailable. Retry to load the missing information.");
+        }
       } catch (err) {
         if (mounted && err instanceof Error && err.message !== "Unauthorized") {
           setError(err.message);
@@ -317,7 +333,7 @@ export default function CollegeAdminDashboardPage() {
       ? clampPercent((collectedFees / expectedFees) * 100)
       : 0;
 
-  const classRows = details?.classes || [];
+  const classRows = Array.isArray(details?.classes) ? details.classes : [];
   const recentNotices = useMemo(
     () =>
       [...notices]
@@ -362,14 +378,14 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Fees Collected",
-          value: money(collectedFees),
+          value: reports?.fees ? money(collectedFees) : "Unavailable",
           hint: "Current academic year",
           href: "/college-admin/fees",
           icon: "fees" as IconName,
         },
         {
           label: "Pending Fees",
-          value: money(pendingFees),
+          value: reports?.fees ? money(pendingFees) : "Unavailable",
           hint: "Outstanding amount",
           href: "/college-admin/fees",
           icon: "pending" as IconName,
@@ -431,12 +447,13 @@ export default function CollegeAdminDashboardPage() {
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
-          organization={data?.organization?.name || admin.organization || ""}
+          organization={typeof data?.organization?.name === "string" ? data.organization.name : admin.organization || ""}
         />
 
         <div className="teacher-dashboard-content cad-page">
           <div className="container-fluid">
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error} <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => window.location.reload()}>Retry</button></div>}
+            {warning && <div className="alert alert-warning" role="status">{warning} <button type="button" className="btn btn-sm btn-outline-secondary ms-2" onClick={() => window.location.reload()}>Retry</button></div>}
 
             {data && (
               <>
@@ -543,7 +560,7 @@ export default function CollegeAdminDashboardPage() {
                         }
                       >
                         <div>
-                          <strong>{money(expectedFees)}</strong>
+                          <strong>{reports?.fees ? money(expectedFees) : "Unavailable"}</strong>
                           <span>Total Fees</span>
                         </div>
                       </div>
@@ -552,14 +569,14 @@ export default function CollegeAdminDashboardPage() {
                         <div>
                           <span className="cad-legend-dot collected" />
                           <span>Collected Fees</span>
-                          <strong>{money(collectedFees)}</strong>
-                          <small>{feeCollectionPercent.toFixed(1)}%</small>
+                          <strong>{reports?.fees ? money(collectedFees) : "Unavailable"}</strong>
+                          <small>{reports?.fees && expectedFees > 0 ? `${feeCollectionPercent.toFixed(1)}%` : "N/A"}</small>
                         </div>
                         <div>
                           <span className="cad-legend-dot pending" />
                           <span>Pending Fees</span>
-                          <strong>{money(pendingFees)}</strong>
-                          <small>{(100 - feeCollectionPercent).toFixed(1)}%</small>
+                          <strong>{reports?.fees ? money(pendingFees) : "Unavailable"}</strong>
+                          <small>{reports?.fees && expectedFees > 0 ? `${(100 - feeCollectionPercent).toFixed(1)}%` : "N/A"}</small>
                         </div>
                       </div>
                     </div>
@@ -744,9 +761,9 @@ export default function CollegeAdminDashboardPage() {
                     </div>
                     <div className="cad-mini-chart">
                       <span>Fee Collection</span>
-                      <strong>{Math.round(feeCollectionPercent)}%</strong>
+                      <strong>{reports?.fees && expectedFees > 0 ? `${Math.round(feeCollectionPercent)}%` : "N/A"}</strong>
                       <div className="cad-bar-track"><i style={{ width: `${feeCollectionPercent}%` }} /></div>
-                      <small>{money(collectedFees)} collected</small>
+                      <small>{reports?.fees ? `${money(collectedFees)} collected` : "Fee report unavailable"}</small>
                     </div>
                     <div className="cad-mini-chart">
                       <span>Classes</span>
@@ -790,7 +807,7 @@ export default function CollegeAdminDashboardPage() {
                       data.recent_live_classes.slice(0, 3).map((item) => (
                         <div className="cad-activity-row" key={`${item.title}-${item.class_date}-${item.start_time}`}>
                           <div><strong>{item.title}</strong><small>{contextLine(item)}</small></div>
-                          <span>{formatDate(item.class_date)} {formatTime12Hour(item.start_time)}</span>
+                          <span>{formatDate(item.class_date)} {formatTime12Hour(typeof item.start_time === "string" ? item.start_time : null)}</span>
                         </div>
                       ))
                     ) : <div className="cad-empty-state compact">No recent live classes.</div>}
@@ -819,7 +836,7 @@ export default function CollegeAdminDashboardPage() {
                     {data.recent_documents.length ? (
                       data.recent_documents.slice(0, 3).map((item) => (
                         <div className="cad-activity-row" key={`${item.title}-${item.created_at}`}>
-                          <div><strong>{item.title}</strong><small>{item.document_type.replace("_", " ")}</small></div>
+                          <div><strong>{item.title}</strong><small>{typeof item.document_type === "string" ? item.document_type.replace(/_/g, " ") : "Document"}</small></div>
                           <span>{formatDate(item.published_at || item.created_at)}</span>
                         </div>
                       ))
