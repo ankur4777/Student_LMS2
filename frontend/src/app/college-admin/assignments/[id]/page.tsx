@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -74,9 +76,6 @@ function getSavedAdmin() {
   }
 }
 
-function formatTime(value: string | null) {
-  return value ? value.slice(0, 5) : "-";
-}
 
 function statusClass(statusValue: string) {
   if (statusValue === "graded") {
@@ -211,7 +210,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                           {assignment.instructions || "-"}
                         </div>
                         <div className="mt-3">
-                          Due: {assignment.due_date}{" "}
+                          Due: {formatAdminDate(assignment.due_date)}{" "}
                           {formatTime(assignment.due_time)}
                         </div>
                         <span className="badge bg-info text-dark mt-2">
