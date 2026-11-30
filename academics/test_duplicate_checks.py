@@ -3,6 +3,7 @@ from io import StringIO
 
 from django.core.management import call_command
 from django.test import TestCase
+from rest_framework.test import APIClient
 
 from accounts.models import User, StudentProfile, TeacherProfile
 from academics.models import AcademicSession, ClassRoom, Section, Subject, TeacherAssignment
@@ -41,6 +42,20 @@ class DuplicateChecksTests(TestCase):
         self.assertEqual(student_duplicate_candidates(self.other, *args), [])
         self.assertEqual(student_duplicate_candidates(self.org, *args, date(2012, 1, 1)), [])
         self.assertEqual(student_duplicate_candidates(self.org, *args, exclude_user_id=student.user_id), [])
+
+    def test_student_create_blocks_duplicate_name_address(self):
+        self.student("existing-dup", date(2011, 1, 1))
+        admin = User.objects.create_user(username="dup-admin", role="college_admin", organization=self.org)
+        client = APIClient()
+        client.force_authenticate(admin)
+        response = client.post("/api/accounts/college-admin/students/", {
+            "username": "new-dup", "first_name": "Aarav", "last_name": "Singh",
+            "email": "new-dup@example.com", "password": "StrongPass123!",
+            "admission_number": "DUP-NEW", "address": "12 main road", "postal_code": "110001",
+            "date_of_birth": "2011-01-01",
+        }, format="json")
+        self.assertEqual(response.status_code, 409, response.data)
+        self.assertFalse(User.objects.filter(username="new-dup").exists())
 
     def test_cross_format_exam_conflict_and_self_exclusion(self):
         exam = Exam.objects.create(
