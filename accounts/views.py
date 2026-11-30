@@ -48,6 +48,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.models import TeacherProfile, ParentProfile
 from academics.feature_access import get_student_feature_map
 from academics.reporting import active_reporting_enrollments
+from academics.expiry import live_effective_status, expired_live_classes
 from academics.subject_access import eligible_enrollments_for_subject, subject_access_filter
 from academics.models import (
     AcademicSession,
@@ -1008,7 +1009,7 @@ class TeacherDashboardView(APIView):
                 "start_time": live_class.start_time,
                 "end_time": live_class.end_time,
                 "meeting_link": live_class.meeting_link,
-                "status": live_class.status,
+                "status": live_effective_status(live_class),
                 "subject_name": (
                     live_class.teacher_assignment.subject.name
                 ),
@@ -1912,7 +1913,7 @@ class CollegeAdminDashboardAPIView(APIView):
                 "class_date": live_class.class_date,
                 "start_time": live_class.start_time,
                 "end_time": live_class.end_time,
-                "status": live_class.status,
+                "status": live_effective_status(live_class),
                 **assignment_context(live_class.teacher_assignment),
             }
             for live_class in live_classes.order_by(
@@ -2036,7 +2037,7 @@ class CollegeAdminDashboardAPIView(APIView):
                 "upcoming_live_classes": live_classes.filter(
                     class_date__gte=today,
                     status=LiveClass.Status.SCHEDULED,
-                ).count(),
+                ).exclude(expired_live_classes()).count(),
                 "total_assignments": assignments.count(),
                 "total_documents": documents.count(),
                 "total_exams": exams.count(),
