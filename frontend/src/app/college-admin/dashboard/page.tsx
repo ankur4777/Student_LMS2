@@ -39,7 +39,7 @@ interface Summary {
   total_assignments: number;
   total_documents: number;
   total_exams: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 interface RecentItemBase {
@@ -355,8 +355,8 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Overall Attendance",
-          value: `${Math.round(attendance)}%`,
-          hint: "Current attendance",
+          value: reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`,
+          hint: "On-time attendance",
           href: "/college-admin/attendance",
           icon: "attendance" as IconName,
         },
@@ -494,7 +494,7 @@ export default function CollegeAdminDashboardPage() {
                         }
                       >
                         <div className="cad-ring-inner">
-                          <strong>{Math.round(attendance)}%</strong>
+                          <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
                           <span>Overall Attendance</span>
                         </div>
                       </div>
