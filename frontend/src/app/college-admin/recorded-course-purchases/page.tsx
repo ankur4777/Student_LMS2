@@ -1,11 +1,13 @@
 "use client";
 
+import { formatAdminDate, formatAdminMoney as money } from "@/utils/adminFormat";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
-import { useCurrency } from "@/hooks/useCurrency";
+
 
 import "../../teacher/dashboard/dashboard.css";
 
@@ -101,7 +103,7 @@ export default function RecordedContentPurchasesPage() {
   const [method, setMethod] = useState("cash");
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
-  const { formatCurrency: money } = useCurrency();
+
 
   const load = useCallback(async () => {
     const token = localStorage.getItem("college_admin_access_token");
@@ -321,9 +323,7 @@ export default function RecordedContentPurchasesPage() {
                           </td>
                           <td>{money(purchase.amount)}</td>
                           <td>
-                            {new Date(
-                              purchase.created_at
-                            ).toLocaleDateString()}
+                            {formatAdminDate(purchase.created_at)}
                           </td>
                           <td>
                             <span className={purchaseBadge(purchase.status)}>
@@ -416,14 +416,12 @@ export default function RecordedContentPurchasesPage() {
                           <td>
                             <div>{purchase.recording.subject_name}</div>
                             <small className="text-muted">
-                              {purchase.recording.class_date}
+                              {formatAdminDate(purchase.recording.class_date)}
                             </small>
                           </td>
                           <td>{money(purchase.amount)}</td>
                           <td>
-                            {new Date(
-                              purchase.created_at
-                            ).toLocaleDateString()}
+                            {formatAdminDate(purchase.created_at)}
                           </td>
                           <td>
                             <span className={purchaseBadge(purchase.status)}>
