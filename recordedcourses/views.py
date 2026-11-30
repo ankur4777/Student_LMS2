@@ -186,6 +186,37 @@ def validate_recorded_purchase_payment_reference(payment_method, payment_referen
     return None
 
 
+class CollegeAdminRejectRecordedPurchaseAPIView(APIView):
+    """Reject an unverified purchase without deleting its financial trail."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, purchase_type, purchase_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "College Admin access required."}, status=403)
+        model = (
+            RecordedCoursePurchase if purchase_type == "course"
+            else RecordedClassPurchase if purchase_type == "class" else None
+        )
+        if model is None:
+            return Response({"detail": "Unknown purchase type."}, status=400)
+
+        with transaction.atomic():
+            purchase = model.objects.select_for_update().filter(
+                pk=purchase_id,
+                organization=organization,
+            ).first()
+            if not purchase:
+                return Response({"detail": "Purchase not found."}, status=404)
+            if purchase.status != model.Status.PENDING:
+                return Response({
+                    "detail": "Only unverified pending purchases can be rejected. Paid history is immutable."
+                }, status=400)
+            purchase.status = model.Status.FAILED
+            purchase.save(update_fields=["status"])
+        return Response({"message": "Pending purchase rejected.", "status": "failed"})
+
+
 class CollegeAdminRecordedCoursesAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
