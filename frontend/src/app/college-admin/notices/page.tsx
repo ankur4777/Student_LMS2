@@ -193,6 +193,8 @@ export default function CollegeAdminNoticesPage() {
     );
   }, [form.classroom, sections]);
 
+  const [statusClock, setStatusClock] = useState(0);
+  useEffect(() => { const interval = window.setInterval(() => setStatusClock(v=>v+1), 30000); return () => window.clearInterval(interval); }, []);
   const visibleNotices = useMemo(() => {
     const query = search.trim().toLowerCase();
     return notices.filter((notice) => {
@@ -206,7 +208,7 @@ export default function CollegeAdminNoticesPage() {
         noticeStatus(notice).label.toLowerCase() === statusFilter;
       return matchesSearch && matchesAudience && matchesStatus;
     });
-  }, [notices, search, audienceFilter, statusFilter]);
+  }, [notices, search, audienceFilter, statusFilter, statusClock]);
 
   const resetForm = () => {
     setForm(emptyForm());
@@ -661,7 +663,7 @@ export default function CollegeAdminNoticesPage() {
                     </select>
                   </div>
                   <div className="col-12 col-md-2 d-grid">
-                    <button type="button" className="btn btn-outline-secondary" onClick={() => { setSearch(""); setAudienceFilter(""); setStatusFilter(""); }}>Clear Filters</button>
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => { setSearch(""); setAudienceFilter(""); setStatusFilter(""); }}>Reset Filters</button>
                   </div>
                 </div>
               </div>
@@ -669,7 +671,7 @@ export default function CollegeAdminNoticesPage() {
 
             <div className="card border-0 shadow-sm">
               <div className="card-body border-bottom">
-                <h5 className="fw-bold mb-0">Published Notices</h5>
+                <h5 className="fw-bold mb-0">Notices</h5>
               </div>
 
               {loading ? (
