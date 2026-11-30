@@ -23,6 +23,7 @@ interface StudentProfile {
   admission_number: string;
   phone: string;
   address: string;
+  postal_code?: string;
   date_of_birth: string | null;
   admission_date: string | null;
 }
@@ -276,7 +277,7 @@ export default function CollegeAdminStudentDetailPage() {
                           </div>
                           <div className="student-detail-item">
                             <span><AdminIcon name="documents" size={14} />Address</span>
-                            <strong>{formatValue(student.profile?.address)}</strong>
+                            <strong>{formatValue(student.profile?.address)}{student.profile?.postal_code ? ` · ${student.profile.postal_code}` : ""}</strong>
                           </div>
                           <div className="student-detail-item">
                             <span><AdminIcon name="calendar" size={14} />Date of Birth</span>
