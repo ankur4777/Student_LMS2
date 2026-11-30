@@ -104,6 +104,8 @@ export default function CollegeAdminProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingInstitution, setSavingInstitution] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [editingInstitution, setEditingInstitution] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -280,6 +282,7 @@ export default function CollegeAdminProfilePage() {
       });
       applyProfile(result);
       setSuccess(result.message || "Profile updated successfully.");
+      setEditingProfile(false);
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);
@@ -345,6 +348,7 @@ export default function CollegeAdminProfilePage() {
       setSuccess(
         result.message || "Institution settings updated successfully."
       );
+      setEditingInstitution(false);
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);
@@ -386,7 +390,12 @@ export default function CollegeAdminProfilePage() {
               <>
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">My Profile</h5>
+                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+                      <h5 className="fw-bold mb-0">My Profile</h5>
+                      <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setEditingProfile(value => !value)}>
+                        {editingProfile ? "Cancel Edit" : "Edit Profile"}
+                      </button>
+                    </div>
                     <div className="row g-4">
                       <div className="col-md-4">
                         <div className="text-muted small">Name</div>
@@ -426,11 +435,10 @@ export default function CollegeAdminProfilePage() {
                   </div>
                 </div>
 
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Edit Profile
-                    </h5>
+                {editingProfile && (
+                  <div className="card border-0 shadow-sm mb-4">
+                    <div className="card-body p-4">
+                      <h5 className="fw-bold mb-4">Edit Profile</h5>
                     <form onSubmit={handleSubmit}>
                       <div className="row g-3">
                         <div className="col-md-4">
@@ -477,12 +485,18 @@ export default function CollegeAdminProfilePage() {
                     </form>
                   </div>
                 </div>
+                )}
 
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Institution Information
-                    </h5>
+                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+                      <h5 className="fw-bold mb-0">Institution Information</h5>
+                      {organization && (
+                        <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setEditingInstitution(value => !value)}>
+                          {editingInstitution ? "Cancel Settings" : "Edit Settings"}
+                        </button>
+                      )}
+                    </div>
                     {organization ? (
                       <div className="row g-4">
                         {organization.logo && (
@@ -567,7 +581,7 @@ export default function CollegeAdminProfilePage() {
                   </div>
                 </div>
 
-                {organization && (
+                {organization && editingInstitution && (
                   <div className="card border-0 shadow-sm">
                     <div className="card-body p-4">
                       <h5 className="fw-bold mb-4">

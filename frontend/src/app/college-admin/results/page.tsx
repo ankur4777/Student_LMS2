@@ -66,6 +66,15 @@ function statusClass(statusValue: string) {
     : "badge bg-secondary";
 }
 
+function formatExamDate(value: string) {
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T12:00:00`)
+    : new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : parsed.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 export default function CollegeAdminResultsPage() {
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -392,16 +401,20 @@ export default function CollegeAdminResultsPage() {
                             {exam.classroom_name} / {exam.section_name}
                           </td>
                           <td>{exam.academic_session_name}</td>
-                          <td>{exam.exam_date}</td>
+                          <td className="text-nowrap">{formatExamDate(exam.exam_date)}</td>
                           <td>
                             <span className={statusClass(exam.status)}>
                               {exam.status}
                             </span>
                           </td>
                           <td>
-                            {exam.results_entered} / {exam.eligible_students}
+                            {exam.eligible_students > 0
+                              ? `${exam.results_entered} / ${exam.eligible_students}`
+                              : "N/A"}
                             <div className="small text-muted">
-                              {exam.pending_students} pending
+                              {exam.eligible_students === 0
+                                ? "No enrolled students"
+                                : `${exam.pending_students} ${exam.pending_students === 1 ? "result" : "results"} pending`}
                             </div>
                           </td>
                           <td>
