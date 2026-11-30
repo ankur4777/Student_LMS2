@@ -47,6 +47,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts.models import TeacherProfile, ParentProfile
 from academics.feature_access import get_student_feature_map
+from academics.reporting import active_reporting_enrollments
 from academics.subject_access import eligible_enrollments_for_subject, subject_access_filter
 from academics.models import (
     AcademicSession,
@@ -1824,12 +1825,7 @@ class CollegeAdminDashboardAPIView(APIView):
             "teacher_assignment__section",
             "teacher_assignment__section__classroom",
         )
-        active_enrollments = StudentEnrollment.objects.filter(
-            is_active=True,
-            student__user__organization=organization,
-            section__organization=organization,
-            section__classroom__organization=organization,
-        )
+        active_enrollments = active_reporting_enrollments(organization)
         active_teacher_assignments = TeacherAssignment.objects.filter(
             is_active=True,
             teacher__user__organization=organization,
@@ -2030,6 +2026,7 @@ class CollegeAdminDashboardAPIView(APIView):
                     organization=organization
                 ).count(),
                 "active_enrollments": active_enrollments.count(),
+                "unique_enrolled_students": active_enrollments.values("student_id").distinct().count(),
                 "total_teacher_assignments": (
                     active_teacher_assignments.count()
                 ),
