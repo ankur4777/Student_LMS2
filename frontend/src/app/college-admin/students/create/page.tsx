@@ -431,8 +431,8 @@ export default function CollegeAdminCreateStudentPage() {
                       <label htmlFor="phone">Phone</label>
                       <input
                         id="phone"
-                        type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={phone}
-                        onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, "").slice(0, 15))}
+                        type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone}
+                        onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))}
                       />
                     </div>
 
@@ -756,10 +756,10 @@ export default function CollegeAdminCreateStudentPage() {
                               <div className="student-form-group">
                                 <label>Phone</label>
                                 <input
-                                  type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={parent.phone}
+                                  type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={parent.phone}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
-                                      phone: event.target.value.replace(/[^0-9]/g, "").slice(0, 15),
+                                      phone: event.target.value.replace(/[^0-9]/g, ""),
                                     })
                                   }
                                 />
