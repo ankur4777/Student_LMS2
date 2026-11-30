@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDateTime } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -244,7 +246,7 @@ export default function CollegeAdminDocumentDetailPage() {
                       <div>Format: {document.file_type || "Unknown"}</div>
                       <div>File size: {typeof document.file_size_bytes === "number" ? `${(document.file_size_bytes / 1024).toFixed(1)} KB` : "Unknown"}</div>
                       <div>Uploaded: {document.created_at && !Number.isNaN(Date.parse(document.created_at))
-                        ? new Date(document.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                        ? formatAdminDateTime(document.created_at)
                         : "—"}</div>
                       <span className={statusClass(document.status)}>
                         {document.status}
