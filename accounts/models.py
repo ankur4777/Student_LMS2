@@ -181,6 +181,7 @@ class StudentProfile(models.Model):
     )
 
     address = models.TextField(blank=True)
+    postal_code = models.CharField(max_length=12, blank=True)
 
     profile_picture = models.ImageField(
         upload_to="students/profile_pictures/",
