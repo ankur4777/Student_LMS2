@@ -68,7 +68,7 @@ export default function ParentFeesPage() {
   const [proofAmount, setProofAmount] = useState("");
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [submittingProof, setSubmittingProof] = useState(false);
-  const { formatCurrency: money } = useCurrency();
+  const { formatCurrency: money, base_currency, currency, preferred_currency, loading: currencyLoading } = useCurrency("parent");
 
   const clearSession = () => {
     localStorage.removeItem("parent_access_token");
@@ -324,7 +324,7 @@ export default function ParentFeesPage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid">{!currencyLoading && currency !== base_currency && <div className="alert alert-light small">Displayed amounts are estimates in {currency}. Payments and ledger amounts are recorded in {base_currency}.</div>}{!currencyLoading && preferred_currency && currency !== preferred_currency && <div className="alert alert-warning small">Exchange rate unavailable. Showing {base_currency} amounts instead.</div>}
             <div className="dashboard-panel mb-4">
               <div className="panel-heading">
                 <h5>Child Fees</h5>
