@@ -10,8 +10,9 @@ def valid_phone(value, *, required=False):
     text = str(value or "").strip()
     if not text:
         return not required
-    # Store digits only; international numbers include their country code without +.
-    return re.fullmatch(r"[0-9]{10,15}", text) is not None
+    # Local 10-digit numbers, or explicit country-code forms for the supported markets.
+    # This validates format/length, not whether a number has been assigned.
+    return re.fullmatch(r"(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})", text) is not None
 
 
 def valid_person_name(value, *, required=False):
