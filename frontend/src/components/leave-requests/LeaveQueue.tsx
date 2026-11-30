@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -26,10 +28,7 @@ export type LeaveRequestRecord = {
 type Role = "teacher" | "college-admin";
 
 function classDate(record: LeaveRequestRecord) {
-  const datetime = new Date(record.live_class.class_date + "T12:00:00");
-  const date = Number.isNaN(datetime.getTime()) ? record.live_class.class_date :
-    datetime.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  return date + " · " + record.live_class.start_time.slice(0, 5);
+  return formatAdminDate(record.live_class.class_date) + " · " + formatAdminTime(record.live_class.start_time);
 }
 
 export default function LeaveQueue({ role }: { role: Role }) {
