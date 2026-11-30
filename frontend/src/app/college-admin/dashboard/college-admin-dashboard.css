@@ -1567,8 +1567,8 @@
 }
 
 
-/* Secondary dashboard grid containment: size tracks to the available content
-   width, not the intrinsic width of the payment/performance tables. */
+/* Give class performance its own row. Payments and notices share the
+   following row, so neither table competes with three narrow columns. */
 .college-admin-dashboard-redesign .teacher-dashboard-main,
 .college-admin-dashboard-redesign .cad-page,
 .college-admin-dashboard-redesign .cad-page > .container-fluid {
@@ -1583,7 +1583,8 @@
 .college-admin-dashboard-redesign .cad-secondary-grid {
   width: 100%;
   min-width: 0;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .8fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
 }
 
 .college-admin-dashboard-redesign .cad-secondary-grid > .cad-panel {
@@ -1591,10 +1592,48 @@
   max-width: 100%;
 }
 
+.college-admin-dashboard-redesign .cad-secondary-grid > .cad-table-panel {
+  grid-column: 1 / -1;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid > .cad-recent-payments,
+.college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
+  grid-column: auto;
+  align-self: stretch;
+}
+
 .college-admin-dashboard-redesign .cad-secondary-grid .table-responsive {
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  padding: 0 12px 12px;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .table th,
+.college-admin-dashboard-redesign .cad-secondary-grid .table td {
+  min-width: 0;
+  padding: 10px 8px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  font-size: .75rem;
+}
+
+.college-admin-dashboard-redesign .cad-table-panel .table th:first-child {
+  width: 30%;
+}
+
+.college-admin-dashboard-redesign .cad-recent-payments .table th:first-child {
+  width: 30%;
+}
+
+.college-admin-dashboard-redesign .cad-recent-payments .table th:last-child {
+  width: 25%;
 }
 
 .college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading > div,
@@ -1615,6 +1654,7 @@
 
 .college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading a {
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .college-admin-dashboard-redesign .cad-notice-item {
@@ -1627,25 +1667,23 @@
   overflow-wrap: anywhere;
 }
 
-/* Use actual dashboard width after the sidebar and browser zoom are applied. */
-.college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
-  grid-column: auto;
-}
-
-@container cad-content (max-width: 1100px) {
+@container cad-content (max-width: 760px) {
   .college-admin-dashboard-redesign .cad-secondary-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
-  .college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
+
+  .college-admin-dashboard-redesign .cad-secondary-grid > .cad-panel {
     grid-column: 1 / -1;
   }
 }
 
-@container cad-content (max-width: 700px) {
-  .college-admin-dashboard-redesign .cad-secondary-grid {
-    grid-template-columns: minmax(0, 1fr);
+/* Keep tiny-screen tables readable; scrolling stays inside the card. */
+@container cad-content (max-width: 480px) {
+  .college-admin-dashboard-redesign .cad-table-panel .table {
+    min-width: 440px;
   }
-  .college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
-    grid-column: auto;
+
+  .college-admin-dashboard-redesign .cad-recent-payments .table {
+    min-width: 340px;
   }
 }
