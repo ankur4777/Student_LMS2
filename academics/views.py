@@ -94,6 +94,11 @@ def validate_session_payload(data, organization, session=None):
             else bool(value)
         )
 
+    if is_active and end_date < timezone.localdate():
+        if "is_active" in data and (not session or not session.is_active):
+            return None, {"detail": "An expired academic session cannot be activated."}, 400
+        is_active = False
+
     duplicate = AcademicSession.objects.filter(
         organization=organization,
         name=name,
