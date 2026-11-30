@@ -51,6 +51,7 @@ from accounts.models import TeacherProfile, ParentProfile
 from academics.feature_access import get_student_feature_map
 from academics.reporting import active_reporting_enrollments
 from academics.duplicate_checks import lock_college, student_duplicate_candidates
+from accounts.student_dates import validate_student_dates, student_date_warning, student_minimum_age
 from academics.expiry import live_effective_status, expired_live_classes
 from academics.subject_access import eligible_enrollments_for_subject, subject_access_filter
 from academics.models import (
@@ -674,6 +675,8 @@ class StudentProfileAPIView(APIView):
                 "postal_code": student_profile.postal_code,
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
+                "date_review_warning": student_date_warning(student_profile, student_profile.enrollments.order_by("enrolled_at").values_list("enrolled_at", flat=True).first()),
+                "minimum_admission_age": student_minimum_age(),
                 "profile_picture": uploaded_file_url(
                     request,
                     student_profile.profile_picture,
@@ -2651,6 +2654,8 @@ def serialize_college_student(user):
                 "address_review_required": bool(student_profile.address and (not valid_student_address(student_profile.address) or not valid_postal_code(student_profile.postal_code))),
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
+                "date_review_warning": student_date_warning(student_profile),
+                "minimum_admission_age": student_minimum_age(),
                 "profile_picture": (
                     student_profile.profile_picture.url
                     if student_profile.profile_picture
@@ -3334,8 +3339,10 @@ class CollegeAdminStudentsAPIView(APIView):
         phone = request.data.get("phone", "").strip()
         address = request.data.get("address", "").strip()
         postal_code = str(request.data.get("postal_code") or "").strip()
-        date_of_birth = request.data.get("date_of_birth") or None
-        admission_date = request.data.get("admission_date") or None
+        try:
+            date_of_birth, admission_date = validate_student_dates(request.data.get("date_of_birth"), request.data.get("admission_date"))
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=400)
         parents_payload = request.data.get("parents", [])
 
         if parents_payload is None:
@@ -3831,6 +3838,13 @@ class CollegeAdminStudentDetailAPIView(APIView):
             profile.admission_date = (
                 request.data.get("admission_date") or None
             )
+
+        if {"date_of_birth", "admission_date"} & set(request.data):
+            first_enrolled = profile.enrollments.order_by("enrolled_at").values_list("enrolled_at", flat=True).first()
+            try:
+                profile.date_of_birth, profile.admission_date = validate_student_dates(profile.date_of_birth, profile.admission_date, first_enrolled=first_enrolled)
+            except ValueError as exc:
+                return Response({"detail": str(exc)}, status=400)
 
         if ("first_name" in request.data or "last_name" in request.data) and (
             not valid_person_name(student.first_name, required=True)
@@ -5410,6 +5424,7 @@ class CollegeAdminEnrollmentsAPIView(APIView):
             ]
         })
 
+    @transaction.atomic
     def post(self, request):
         organization = college_admin_organization(request.user)
 
@@ -5419,6 +5434,7 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                 status=403
             )
 
+        lock_college(organization.pk)
         student_id = request.data.get("student_id")
         section_id = request.data.get("section_id")
         roll_number = str(
@@ -5467,6 +5483,11 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                 student=student,
                 section=section,
             ).first()
+
+            first_enrolled = student.enrollments.order_by("enrolled_at").values_list("enrolled_at", flat=True).first()
+            date_warning = student_date_warning(student, first_enrolled or timezone.localdate())
+            if date_warning:
+                return Response({"detail": date_warning}, status=409)
 
             if roll_number_auto:
                 if (
@@ -5622,6 +5643,7 @@ class CollegeAdminEnrollmentDetailAPIView(APIView):
             "enrollment": serialize_college_enrollment(enrollment)
         })
 
+    @transaction.atomic
     def patch(self, request, enrollment_id):
         organization = college_admin_organization(request.user)
 
@@ -5642,6 +5664,8 @@ class CollegeAdminEnrollmentDetailAPIView(APIView):
                 status=404
             )
 
+        lock_college(organization.pk)
+        enrollment.refresh_from_db()
         section = enrollment.section
 
         if "section_id" in request.data:
@@ -5704,6 +5728,10 @@ class CollegeAdminEnrollmentDetailAPIView(APIView):
             )
 
         if is_active:
+            first_enrolled = enrollment.student.enrollments.order_by("enrolled_at").values_list("enrolled_at", flat=True).first()
+            date_warning = student_date_warning(enrollment.student, first_enrolled)
+            if date_warning:
+                return Response({"detail": date_warning}, status=409)
             conflict = student_enrollment_conflict(enrollment.student.user)
             if conflict:
                 return Response({"detail": conflict}, status=409)
