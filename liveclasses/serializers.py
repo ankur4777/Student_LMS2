@@ -182,7 +182,19 @@ class LiveClassSerializer(serializers.ModelSerializer):
         ]
 
 
+TEACHER_RECORDING_MAX_BYTES = 500 * 1024 * 1024
+
+
+def validate_teacher_recording_size(video):
+    if video.size > TEACHER_RECORDING_MAX_BYTES:
+        raise serializers.ValidationError("Video must be 500 MB or smaller.")
+    return video
+
+
 class TeacherRecordingUploadSerializer(serializers.ModelSerializer):
+    def validate_video(self, video):
+        return validate_teacher_recording_size(video)
+
 
     class Meta:
         model = LiveClassRecording
@@ -194,6 +206,9 @@ class TeacherRecordingUploadSerializer(serializers.ModelSerializer):
         ]
         
 class TeacherRecordingUpdateSerializer(serializers.ModelSerializer):
+    def validate_video(self, video):
+        return validate_teacher_recording_size(video)
+
 
     class Meta:
         model = LiveClassRecording
