@@ -431,8 +431,8 @@ export default function CollegeAdminCreateStudentPage() {
                       <label htmlFor="phone">Phone</label>
                       <input
                         id="phone"
-                        value={phone}
-                        onChange={(event) => setPhone(event.target.value)}
+                        type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={phone}
+                        onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, "").slice(0, 15))}
                       />
                     </div>
 
@@ -756,10 +756,10 @@ export default function CollegeAdminCreateStudentPage() {
                               <div className="student-form-group">
                                 <label>Phone</label>
                                 <input
-                                  value={parent.phone}
+                                  type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={parent.phone}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
-                                      phone: event.target.value,
+                                      phone: event.target.value.replace(/[^0-9]/g, "").slice(0, 15),
                                     })
                                   }
                                 />
