@@ -6,6 +6,7 @@ from .views import (
     TeacherExamStudentsAPIView,
     TeacherSaveExamMarksAPIView,
     TeacherExamListAPIView,
+    TeacherPaperExamManageAPIView,
     TeacherPublishExamAPIView,
     StudentResultsAPIView,
     ParentStudentResultsAPIView,
@@ -106,6 +107,7 @@ path(
     TeacherExamListAPIView.as_view(),
     name="teacher-exam-list",
 ),
+path("teacher/exams/<int:exam_id>/manage/", TeacherPaperExamManageAPIView.as_view(), name="teacher-paper-exam-manage"),
 path(
     "teacher/exams/<int:exam_id>/publish/",
     TeacherPublishExamAPIView.as_view(),
