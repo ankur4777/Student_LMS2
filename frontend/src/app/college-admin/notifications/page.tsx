@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDateTime as formatDate } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -51,13 +53,6 @@ function formatType(type: string) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function formatDate(value: string) {
-  if (!value) {
-    return "-";
-  }
-
-  return new Date(value).toLocaleString();
-}
 
 function isValidCollegeAdminRoute(url: string | null) {
   return Boolean(
