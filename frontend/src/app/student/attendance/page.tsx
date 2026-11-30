@@ -25,7 +25,7 @@ interface AttendanceSummary {
   absent: number;
   late: number;
   excused: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 interface AttendanceRecord {
@@ -157,6 +157,9 @@ export default function StudentAttendancePage() {
   }, [router]);
 
   const featureRestricted = isClassFeatureRestricted(error);
+  const rawPercentage = summary?.attendance_percentage;
+  const percentage = summary && summary.total_classes > 0 && typeof rawPercentage === "number" && Number.isFinite(rawPercentage) ? Math.min(100, Math.max(0, rawPercentage)) : null;
+  const percentageLabel = percentage === null ? "N/A" : `${percentage}%`;
 
   return (
     <div className="student-dashboard">
@@ -207,22 +210,19 @@ export default function StudentAttendancePage() {
                     <article className="student-attendance-overall-card">
                       <div className="student-attendance-overall-copy">
                         <span>Overall Attendance</span>
-                        <strong>{summary.attendance_percentage}%</strong>
+                        <strong>{percentageLabel}</strong>
                         <small>
-                          Present and late classes count toward attendance.
+                          {percentage === null ? "No counted classes yet." : "Percentage of counted classes marked present; excused classes are excluded."}
                         </small>
                       </div>
 
                       <div
                         className="student-attendance-progress"
-                        aria-label={`Overall attendance ${summary.attendance_percentage}%`}
+                        aria-label={`Overall attendance ${percentageLabel}`}
                       >
                         <span
                           style={{
-                            width: `${Math.min(
-                              100,
-                              Math.max(0, summary.attendance_percentage)
-                            )}%`,
+                            width: `${percentage ?? 0}%`,
                           }}
                         />
                       </div>
