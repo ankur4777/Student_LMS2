@@ -1151,10 +1151,19 @@ class CollegeAdminStudentFeeReminderAPIView(APIView):
             return Response({"detail": "College Admin access required."}, status=403)
 
         with transaction.atomic():
+            # Use only required relations in a locking query. The general
+            # fee serializer joins optional tables and is not suitable for
+            # SELECT FOR UPDATE on all database backends.
             fee = (
-                student_fee_queryset(organization)
-                .select_for_update()
-                .filter(pk=student_fee_id)
+                StudentFee.objects.select_for_update()
+                .filter(
+                    pk=student_fee_id,
+                    organization=organization,
+                    student__user__organization=organization,
+                    academic_session__organization=organization,
+                    fee_structure__organization=organization,
+                )
+                .select_related("student__user", "academic_session")
                 .first()
             )
             if fee is None:
