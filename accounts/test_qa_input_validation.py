@@ -10,10 +10,10 @@ from accounts.qa_validators import (
 
 class CollegeAdminInputValidationTests(SimpleTestCase):
     def test_phone_validation_indian_and_international(self):
-        for raw in ("12345", "123456789", "12345678", "1234567890123456", "abc1234567", "+14165551234", "98765-43210", "98765 43210"):
+        for raw in ("12345", "123456789", "12345678", "1234567890123456", "22222222222", "12345678901", "91987654321", "614123456789", "999999999999", "abc1234567", "+14165551234", "98765-43210", "98765 43210"):
             with self.subTest(raw=raw):
                 self.assertFalse(valid_phone(raw))
-        for raw in ("9876543210", "14165551234", "61412345678", "0123456789"):
+        for raw in ("9876543210", "14165551234", "61412345678", "919876543210", "61298765432", "0412345678", "0123456789"):
             with self.subTest(raw=raw):
                 self.assertTrue(valid_phone(raw))
         self.assertFalse(valid_phone("", required=True))
