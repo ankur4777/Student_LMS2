@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate as formatDate } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -65,14 +67,6 @@ function formatValue(value?: string | null) {
   return value || "-";
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return "-";
-  return new Date(value).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 function initials(name: string, username: string) {
   const value = (name || username || "S").trim();
