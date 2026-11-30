@@ -560,7 +560,8 @@
   font-weight: 600;
 }
 
-.student-form-group input {
+.student-form-group input,
+.student-form-group textarea {
   width: 100%;
   min-height: 41px;
   padding: 9px 11px;
@@ -572,7 +573,8 @@
   outline: none;
 }
 
-.student-form-group input:focus {
+.student-form-group input:focus,
+.student-form-group textarea:focus {
   border-color: #f0a2a2;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, .08);
 }
