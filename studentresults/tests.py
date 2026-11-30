@@ -206,6 +206,43 @@ class CollegeAdminResultsAPITests(APITestCase):
     def authenticate(self, user=None):
         self.client.force_authenticate(user=user or self.admin)
 
+    def test_paper_exam_keeps_subject_and_teacher_before_marks(self):
+        self.authenticate(self.teacher_user)
+        response = self.client.post(
+            reverse("teacher-exam-create"),
+            {
+                "teacher_assignment_id": self.teacher_assignment.id,
+                "name": "Science and Numbers",
+                "exam_date": "2026-10-08",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        exam_id = response.data["exam"]["id"]
+        exam = Exam.objects.get(pk=exam_id)
+        self.assertEqual(exam.teacher_assignment_id, self.teacher_assignment.id)
+
+        self.authenticate(self.admin)
+        detail = self.client.get(
+            reverse("college-admin-result-detail", kwargs={"exam_id": exam_id})
+        )
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        summary = detail.data.get("exam", detail.data)
+        self.assertIn(self.subject.name, str(summary))
+
+        self.authenticate(self.teacher_user)
+        duplicate = self.client.post(
+            reverse("teacher-exam-create"),
+            {
+                "teacher_assignment_id": self.teacher_assignment.id,
+                "name": "Another Mathematics Test",
+                "exam_date": "2026-10-08",
+            },
+            format="json",
+        )
+        self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("already scheduled", duplicate.data["detail"])
+
     def test_college_admin_can_list_own_organization_exams(self):
         self.authenticate()
 
