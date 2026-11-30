@@ -1565,3 +1565,87 @@
     grid-column: 1 / -1;
   }
 }
+
+
+/* Secondary dashboard grid containment: size tracks to the available content
+   width, not the intrinsic width of the payment/performance tables. */
+.college-admin-dashboard-redesign .teacher-dashboard-main,
+.college-admin-dashboard-redesign .cad-page,
+.college-admin-dashboard-redesign .cad-page > .container-fluid {
+  min-width: 0;
+}
+
+.college-admin-dashboard-redesign .cad-page > .container-fluid {
+  container-name: cad-content;
+  container-type: inline-size;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .8fr);
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid > .cad-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .table-responsive {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading > div,
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading > div > div,
+.college-admin-dashboard-redesign .cad-notice-item > div {
+  min-width: 0;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading h2,
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading p {
+  overflow-wrap: anywhere;
+}
+
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-panel-heading a {
+  flex-shrink: 0;
+}
+
+.college-admin-dashboard-redesign .cad-notice-item {
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+}
+
+.college-admin-dashboard-redesign .cad-notice-item strong {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Use actual dashboard width after the sidebar and browser zoom are applied. */
+.college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
+  grid-column: auto;
+}
+
+@container cad-content (max-width: 1100px) {
+  .college-admin-dashboard-redesign .cad-secondary-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
+    grid-column: 1 / -1;
+  }
+}
+
+@container cad-content (max-width: 700px) {
+  .college-admin-dashboard-redesign .cad-secondary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .college-admin-dashboard-redesign .cad-secondary-grid > .cad-notices {
+    grid-column: auto;
+  }
+}
