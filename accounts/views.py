@@ -3950,13 +3950,29 @@ class CollegeAdminParentsAPIView(APIView):
 
         search = request.query_params.get("search", "").strip()
 
+        status_filter = request.query_params.get("status", "").strip()
+        if status_filter in ("active", "inactive"):
+            parents = parents.filter(is_active=status_filter == "active")
+
         if search:
+            from django.db.models import Value
+            from django.db.models.functions import Concat, Replace
+            phone = re.sub(r"[+\s().-]", "", search)
+            parents = parents.annotate(full_search_name=Concat("first_name", Value(" "), "last_name"))
+            phone_condition = Q(parent_profile__phone__icontains=search)
+            if phone.isascii() and phone.isdigit():
+                normalized = "parent_profile__phone"
+                for char in ("+", " ", "-", "(", ")", "."):
+                    normalized = Replace(normalized, Value(char), Value(""))
+                parents = parents.annotate(search_phone=normalized)
+                phone_condition |= Q(search_phone__icontains=phone)
             parents = parents.filter(
                 Q(username__icontains=search)
                 | Q(first_name__icontains=search)
                 | Q(last_name__icontains=search)
                 | Q(email__icontains=search)
-                | Q(parent_profile__phone__icontains=search)
+                | Q(full_search_name__icontains=search)
+                | phone_condition
             )
 
         return Response({
