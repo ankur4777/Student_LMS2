@@ -223,6 +223,26 @@ export default function RecordedContentPurchasesPage() {
     }
   }
 
+  async function rejectPending(type: "course" | "class", id: number, title: string) {
+    if (!window.confirm(`Reject pending purchase for "${title}"? No payment will be verified or deleted.`)) return;
+    const token = localStorage.getItem("college_admin_access_token");
+    if (!token) { router.replace("/college-admin/login"); return; }
+    setBusy(true);
+    setError("");
+    try {
+      const endpoint = type === "course"
+        ? `${API_BASE}/api/recorded-courses/college-admin/purchases/${id}/reject/`
+        : `${API_BASE}/api/recorded-courses/college-admin/recorded-class-purchases/${id}/reject/`;
+      const response = await fetch(endpoint, {
+        method: "POST", headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Unable to reject purchase.");
+      await load();
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to reject purchase."); }
+    finally { setBusy(false); }
+  }
+
   const pending =
     coursePurchases.filter((item) => item.status === "pending").length +
     classPurchases.filter((item) => item.status === "pending").length;
@@ -326,6 +346,7 @@ export default function RecordedContentPurchasesPage() {
                               >
                                 Verify Payment
                               </button>
+                              <button type="button" className="btn btn-outline-danger btn-sm ms-2" disabled={busy} onClick={() => void rejectPending("course", purchase.id, purchase.course.title)}>Reject</button>
                             ) : (
                               <div>
                                 <small>
@@ -423,6 +444,7 @@ export default function RecordedContentPurchasesPage() {
                               >
                                 Verify Payment
                               </button>
+                              <button type="button" className="btn btn-outline-danger btn-sm ms-2" disabled={busy} onClick={() => void rejectPending("class", purchase.id, purchase.recording.title)}>Reject</button>
                             ) : (
                               <div>
                                 <small>
