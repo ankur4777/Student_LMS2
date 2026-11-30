@@ -56,6 +56,8 @@ def serialize_course(course, include_lessons=False):
         "id": course.id,
         "title": course.title,
         "description": course.description,
+        "instructor_name": course.instructor_name,
+        "thumbnail_url": course.thumbnail_url,
         "price": course.price,
         "access_duration_days": course.access_duration_days,
         "is_active": course.is_active,
@@ -225,6 +227,8 @@ class CollegeAdminRecordedCoursesAPIView(APIView):
                 organization=organization,
                 title=title,
                 description=str(request.data.get("description", "")).strip(),
+                instructor_name=str(request.data.get("instructor_name", "")).strip(),
+                thumbnail_url=str(request.data.get("thumbnail_url", "")).strip(),
                 price=price,
                 access_duration_days=duration,
                 is_active=False,
@@ -268,6 +272,10 @@ class CollegeAdminRecordedCourseDetailAPIView(APIView):
             course.title = title
         if "description" in request.data:
             course.description = str(request.data.get("description", "")).strip()
+        if "instructor_name" in request.data:
+            course.instructor_name = str(request.data.get("instructor_name", "")).strip()
+        if "thumbnail_url" in request.data:
+            course.thumbnail_url = str(request.data.get("thumbnail_url", "")).strip()
         if "price" in request.data:
             price = parse_price(request.data.get("price"))
             if price is None:
