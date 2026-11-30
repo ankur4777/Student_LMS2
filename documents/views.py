@@ -129,9 +129,16 @@ def serialize_college_admin_document(document):
     classroom = assignment.section.classroom
     academic_session = classroom.academic_session
     filename = Path(document.file.name).name if document.file else ""
+    try:
+        file_size_bytes = document.file.size if document.file else None
+    except (OSError, ValueError, FileNotFoundError):
+        file_size_bytes = None
+    extension = Path(filename).suffix.lower().lstrip(".") if filename else ""
 
     return {
         "id": document.id,
+        "file_type": extension.upper() if extension else "Unknown",
+        "file_size_bytes": file_size_bytes,
         "title": document.title,
         "description": document.description,
         "document_type": document.document_type,
