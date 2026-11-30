@@ -616,7 +616,7 @@ class CollegeAdminExcelExportAPIView(APIView):
             is_active=True,
         ).select_related("student__user", "section__classroom"):
             summary = attendance_summary(attendance.filter(student=enrollment.student))
-            if summary["overall_percentage"] < 75:
+            if summary["overall_percentage"] is not None and summary["overall_percentage"] < 75:
                 user = enrollment.student.user
                 low_attendance_rows.append([
                     user.get_full_name() or user.username,
