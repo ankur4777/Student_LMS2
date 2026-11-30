@@ -2,6 +2,15 @@ from django.db import models
 
 
 class Organization(models.Model):
+    class Region(models.TextChoices):
+        INDIA = 'IN', 'India'
+        AUSTRALIA = 'AU', 'Australia'
+        CANADA = 'CA', 'Canada'
+        UNITED_STATES = 'US', 'United States'
+        UNITED_KINGDOM = 'GB', 'United Kingdom'
+
+    region = models.CharField(max_length=2, choices=Region.choices, default='IN')
+
     name = models.CharField(max_length=150)
 
     code = models.CharField(
