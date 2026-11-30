@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminMoney as money } from "@/utils/adminFormat";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -80,13 +82,6 @@ function percentValue(value: number | null | undefined) {
   return `${Number(value).toFixed(2).replace(/\.00$/, "")}%`;
 }
 
-function money(value: string | number | null | undefined) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 2,
-  }).format(Number(value || 0));
-}
 
 function labelize(value: string) {
   return value
