@@ -1739,9 +1739,9 @@ class CollegeAdminDashboardAPIView(APIView):
         )
         counted_attendance = present_count + late_count + absent_count
         attendance_percentage = (
-            round(((present_count + late_count) / counted_attendance) * 100, 2)
+            round((present_count / counted_attendance) * 100, 2)
             if counted_attendance
-            else 0
+            else None
         )
 
         assignments = Assignment.objects.filter(
