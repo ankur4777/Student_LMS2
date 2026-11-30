@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 interface OrganizationBranding {
   name: string;
@@ -72,7 +73,7 @@ export default function OrganizationBrand({
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/accounts/organization-branding/`,
+        `${getApiBaseUrl()}/api/accounts/organization-branding/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -198,7 +199,7 @@ export default function OrganizationBrand({
           }}
           title={branding.name}
         >
-          {branding.name}
+          {branding.name.trim().toLowerCase() === "kpu" ? "KPU" : branding.name}
         </div>
         <small
           style={{
