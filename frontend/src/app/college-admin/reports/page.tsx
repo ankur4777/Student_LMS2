@@ -419,13 +419,13 @@ export default function CollegeAdminReportsPage() {
                 <div className="d-flex gap-2 mt-3 flex-wrap">
                   <button className="btn btn-primary" onClick={()=>setAppliedFilters({...filters})}>Apply Filters</button>
                   <button className="btn btn-outline-secondary" onClick={()=>{const empty={academic_session:"",classroom:"",section:"",subject:"",date_from:"",date_to:""};setFilters(empty);setAppliedFilters(empty)}}>Reset</button>
-                  <button className="btn btn-outline-success" onClick={exportCsv} disabled={exportingCsv || loading}>
+                  <button className="btn btn-outline-primary" onClick={exportCsv} disabled={exportingCsv || loading}>
                     {exportingCsv ? "Exporting CSV..." : "Download CSV"}
                   </button>
                   <button className="btn btn-outline-primary" onClick={exportExcel} disabled={exportingExcel || loading}>
                     {exportingExcel ? "Exporting Excel..." : "Download Excel"}
                   </button>
-                  <button className="btn btn-outline-danger" onClick={exportPdf} disabled={exportingPdf || loading}>
+                  <button className="btn btn-outline-primary" onClick={exportPdf} disabled={exportingPdf || loading}>
                     {exportingPdf ? "Exporting PDF..." : "Download PDF"}
                   </button>
                 </div>
