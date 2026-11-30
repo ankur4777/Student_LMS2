@@ -8,8 +8,17 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
 
 import "../../teacher/dashboard/dashboard.css";
+import "./profile.css";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
+type SettingsSection = "details" | "branding" | "roll";
+function colorValue(value: string | null | undefined, fallback: string) {
+  const input = (value || "").trim();
+  if (/^#[0-9a-f]{6}$/i.test(input)) return input.toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(input)) return "#" + input.slice(1).split("").map(c => c + c).join("").toLowerCase();
+  return fallback;
+}
 
 interface AdminUser {
   username?: string;
@@ -95,7 +104,7 @@ export default function CollegeAdminProfilePage() {
   const [institutionPhone, setInstitutionPhone] = useState("");
   const [institutionAddress, setInstitutionAddress] = useState("");
   const [institutionWebsite, setInstitutionWebsite] = useState("");
-  const [primaryColor, setPrimaryColor] = useState("#ef4444");
+  const [primaryColor, setPrimaryColor] = useState("#ff3b30");
   const [secondaryColor, setSecondaryColor] = useState("#111827");
   const [rollNumberPrefix, setRollNumberPrefix] = useState("");
   const [rollNumberDigits, setRollNumberDigits] = useState("4");
@@ -105,6 +114,7 @@ export default function CollegeAdminProfilePage() {
   const [saving, setSaving] = useState(false);
   const [savingInstitution, setSavingInstitution] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>("details");
   const [editingInstitution, setEditingInstitution] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -136,8 +146,8 @@ export default function CollegeAdminProfilePage() {
     setInstitutionPhone((result.organization?.phone || "").replace(/[+\s().-]/g, ""));
     setInstitutionAddress(result.organization?.address || "");
     setInstitutionWebsite(result.organization?.website || "");
-    setPrimaryColor(result.organization?.primary_color || "#ef4444");
-    setSecondaryColor(result.organization?.secondary_color || "#111827");
+    setPrimaryColor(colorValue(result.organization?.primary_color, "#ff3b30"));
+    setSecondaryColor(colorValue(result.organization?.secondary_color, "#111827"));
     setRollNumberPrefix(result.organization?.roll_number_prefix || "");
     setRollNumberDigits(
       String(result.organization?.roll_number_digits || 4)
@@ -292,6 +302,26 @@ export default function CollegeAdminProfilePage() {
     }
   };
 
+  const resetInstitutionDraft = (org: OrganizationInfo) => {
+    setInstitutionName(org.name || "");
+    setInstitutionCode(org.code || "");
+    setInstitutionEmail(org.email || "");
+    setInstitutionPhone((org.phone || "").replace(/[^0-9]/g, ""));
+    setInstitutionAddress(org.address || "");
+    setInstitutionWebsite(org.website || "");
+    setPrimaryColor(colorValue(org.primary_color, "#ff3b30"));
+    setSecondaryColor(colorValue(org.secondary_color, "#111827"));
+    setRollNumberPrefix(org.roll_number_prefix || "");
+    setRollNumberDigits(String(org.roll_number_digits || 4));
+    setRollNumberStart(String(org.roll_number_start || 1));
+    setLogoFile(null);
+  };
+  const selectSection = (section: SettingsSection) => {
+    if (organization) resetInstitutionDraft(organization);
+    setEditingInstitution(false);
+    setSettingsSection(section);
+  };
+
   const handleInstitutionSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
@@ -303,19 +333,21 @@ export default function CollegeAdminProfilePage() {
       setSuccess("");
 
       const payload = new FormData();
-      payload.append("name", institutionName);
-      payload.append("code", institutionCode);
-      payload.append("primary_color", primaryColor);
-      payload.append("secondary_color", secondaryColor);
-      payload.append("email", institutionEmail);
-      payload.append("phone", institutionPhone);
-      payload.append("address", institutionAddress);
-      payload.append("website", institutionWebsite);
-      payload.append("roll_number_prefix", rollNumberPrefix);
-      payload.append("roll_number_digits", rollNumberDigits);
-      payload.append("roll_number_start", rollNumberStart);
-      if (logoFile) {
-        payload.append("logo", logoFile);
+      if (settingsSection === "details") {
+        payload.append("name", institutionName);
+        payload.append("code", institutionCode);
+        payload.append("email", institutionEmail);
+        payload.append("phone", institutionPhone);
+        payload.append("address", institutionAddress);
+        payload.append("website", institutionWebsite);
+      } else if (settingsSection === "branding") {
+        payload.append("primary_color", primaryColor);
+        payload.append("secondary_color", secondaryColor);
+        if (logoFile) payload.append("logo", logoFile);
+      } else {
+        payload.append("roll_number_prefix", rollNumberPrefix);
+        payload.append("roll_number_digits", rollNumberDigits);
+        payload.append("roll_number_start", rollNumberStart);
       }
 
       const result = await fetchInstitutionSettings({
@@ -324,6 +356,7 @@ export default function CollegeAdminProfilePage() {
       });
       const updatedInstitution = result.institution || result;
       setOrganization(updatedInstitution);
+      resetInstitutionDraft(updatedInstitution);
 
       setAdmin((currentAdmin) => {
         const nextAdmin = {
@@ -388,409 +421,76 @@ export default function CollegeAdminProfilePage() {
               </div>
             ) : account ? (
               <>
-                <div className="card border-0 shadow-sm mb-4">
+                <section className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
-                      <h5 className="fw-bold mb-0">My Profile</h5>
-                      <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setEditingProfile(value => !value)}>
-                        {editingProfile ? "Cancel Edit" : "Edit Profile"}
-                      </button>
+                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                      <div><h5 className="fw-bold mb-1">My Profile</h5><span className="text-muted small">Your personal account details</span></div>
+                      <button type="button" className="btn btn-outline-primary btn-sm" disabled={saving} onClick={() => {
+                        setFirstName(account.first_name || ""); setLastName(account.last_name || ""); setEmail(account.email || "");
+                        setEditingProfile(!editingProfile);
+                      }}>{editingProfile ? "Cancel" : "Edit Profile"}</button>
                     </div>
-                    <div className="row g-4">
-                      <div className="col-md-4">
-                        <div className="text-muted small">Name</div>
-                        <div className="fw-semibold">{account.name}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Username</div>
-                        <div className="fw-semibold">
-                          {account.username}
+                    {editingProfile ? (
+                      <form onSubmit={handleSubmit}>
+                        <div className="row g-3">
+                          <div className="col-md-4"><label htmlFor="profile-first" className="form-label">First Name</label><input id="profile-first" className="form-control" value={firstName} onChange={e => setFirstName(e.target.value)} /></div>
+                          <div className="col-md-4"><label htmlFor="profile-last" className="form-label">Last Name</label><input id="profile-last" className="form-control" value={lastName} onChange={e => setLastName(e.target.value)} /></div>
+                          <div className="col-md-4"><label htmlFor="profile-email" className="form-label">Email</label><input id="profile-email" required type="email" className="form-control" value={email} onChange={e => setEmail(e.target.value)} /></div>
+                          <div className="col-12"><button className="btn btn-primary" disabled={saving}>{saving ? "Saving..." : "Save Profile"}</button></div>
                         </div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Email</div>
-                        <div className="fw-semibold">
-                          {formatValue(account.email)}
-                        </div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Role</div>
-                        <div className="fw-semibold">
-                          {formatRole(account.role)}
-                        </div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Status</div>
-                        <span
-                          className={
-                            account.is_active
-                              ? "badge bg-success"
-                              : "badge bg-secondary"
-                          }
-                        >
-                          {account.is_active ? "Active" : "Inactive"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {editingProfile && (
-                  <div className="card border-0 shadow-sm mb-4">
-                    <div className="card-body p-4">
-                      <h5 className="fw-bold mb-4">Edit Profile</h5>
-                    <form onSubmit={handleSubmit}>
-                      <div className="row g-3">
-                        <div className="col-md-4">
-                          <label className="form-label">First Name</label>
-                          <input
-                            className="form-control"
-                            value={firstName}
-                            onChange={(event) =>
-                              setFirstName(event.target.value)
-                            }
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label">Last Name</label>
-                          <input
-                            className="form-control"
-                            value={lastName}
-                            onChange={(event) =>
-                              setLastName(event.target.value)
-                            }
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label">Email</label>
-                          <input
-                            className="form-control"
-                            type="email"
-                            value={email}
-                            onChange={(event) =>
-                              setEmail(event.target.value)
-                            }
-                          />
-                        </div>
-                        <div className="col-12">
-                          <button
-                            type="submit"
-                            className="btn btn-primary"
-                            disabled={saving}
-                          >
-                            {saving ? "Saving..." : "Save Changes"}
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-                )}
-
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
-                      <h5 className="fw-bold mb-0">Institution Information</h5>
-                      {organization && (
-                        <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setEditingInstitution(value => !value)}>
-                          {editingInstitution ? "Cancel Settings" : "Edit Settings"}
-                        </button>
-                      )}
-                    </div>
-                    {organization ? (
-                      <div className="row g-4">
-                        {organization.logo && (
-                          <div className="col-12">
-                            <div className="text-muted small mb-2">
-                              Current Logo
-                            </div>
-                            <img
-                              alt={`${organization.name} logo`}
-                              className="rounded border bg-white p-2"
-                              src={organization.logo}
-                              style={{
-                                height: 90,
-                                maxWidth: 180,
-                                objectFit: "contain",
-                              }}
-                            />
-                          </div>
-                        )}
-                        <div className="col-md-4">
-                          <div className="text-muted small">Name</div>
-                          <div className="fw-semibold">
-                            {organization.name}
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="text-muted small">Code</div>
-                          <div className="fw-semibold">
-                            {organization.code}
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="text-muted small">Email</div>
-                          <div className="fw-semibold">
-                            {formatValue(organization.email)}
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="text-muted small">Phone</div>
-                          <div className="fw-semibold">
-                            {formatValue(organization.phone)}
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="text-muted small">Website</div>
-                          <div className="fw-semibold">
-                            {formatValue(organization.website)}
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="text-muted small">Domain</div>
-                          <div className="fw-semibold">
-                            {formatValue(organization.domain)}
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="text-muted small">Status</div>
-                          <span
-                            className={
-                              organization.is_active
-                                ? "badge bg-success"
-                                : "badge bg-secondary"
-                            }
-                          >
-                            {organization.is_active
-                              ? "Active"
-                              : "Inactive"}
-                          </span>
-                        </div>
-                        <div className="col-12">
-                          <div className="text-muted small">Address</div>
-                          <div className="fw-semibold">
-                            {formatValue(organization.address)}
-                          </div>
-                        </div>
-                      </div>
+                      </form>
                     ) : (
-                      <div className="text-muted">
-                        Organization information is not available.
+                      <div className="row g-3">
+                        {[["Name", account.name], ["Username", account.username], ["Email", account.email], ["Role", formatRole(account.role)], ["Status", account.is_active ? "Active" : "Inactive"]].map(([label, value]) => <div className="col-sm-6 col-lg-4" key={label}><div className="text-muted small">{label}</div><div className="fw-semibold text-break">{formatValue(value)}</div></div>)}
                       </div>
                     )}
                   </div>
-                </div>
-
-                {organization && editingInstitution && (
-                  <div className="card border-0 shadow-sm">
+                </section>
+                {organization && (
+                  <section className="card border-0 shadow-sm mb-4">
                     <div className="card-body p-4">
-                      <h5 className="fw-bold mb-4">
-                        Edit Institution Settings
-                      </h5>
+                      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h5 className="fw-bold mb-0">Institution Settings</h5>
+                        <button type="button" className="btn btn-outline-primary btn-sm" disabled={savingInstitution} onClick={() => { resetInstitutionDraft(organization); setEditingInstitution(!editingInstitution); }}>{editingInstitution ? "Cancel" : "Edit Settings"}</button>
+                      </div>
+                      <div className="cad-profile-tabs mb-4" aria-label="Institution settings sections">
+                        {([["details", "Institution Details"], ["branding", "Branding"], ["roll", "Roll Number Settings"]] as const).map(([key, label]) => <button type="button" key={key} disabled={savingInstitution} aria-pressed={settingsSection === key} className={settingsSection === key ? "active" : ""} onClick={() => selectSection(key)}>{label}</button>)}
+                      </div>
                       <form onSubmit={handleInstitutionSubmit}>
-                        <div className="row g-3">
-                          <div className="col-md-6">
-                            <label className="form-label" htmlFor="institution-name">Institution Name</label>
-                            <input id="institution-name" className="form-control" required minLength={3} maxLength={150} value={institutionName} onChange={e => setInstitutionName(e.target.value)} />
+                        {settingsSection === "details" && (
+                          <div className="row g-3">
+                            {editingInstitution ? <>
+                              <div className="col-md-6"><label className="form-label" htmlFor="institution-name">Institution Name</label><input id="institution-name" className="form-control" required minLength={3} maxLength={150} value={institutionName} onChange={e => setInstitutionName(e.target.value)} /></div>
+                              <div className="col-md-6"><label className="form-label" htmlFor="institution-code">Institution Code</label><input id="institution-code" className="form-control" required pattern="[A-Za-z][A-Za-z0-9_\\-]{1,49}" value={institutionCode} onChange={e => setInstitutionCode(e.target.value)} /><div className="form-text">Changing this code may affect external references.</div></div>
+                              <div className="col-md-4"><label className="form-label" htmlFor="institution-email">Email</label><input id="institution-email" type="email" className="form-control" value={institutionEmail} onChange={e => setInstitutionEmail(e.target.value)} /></div>
+                              <div className="col-md-4"><label className="form-label" htmlFor="institution-phone">Phone</label><input id="institution-phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} className="form-control" value={institutionPhone} onChange={e => setInstitutionPhone(e.target.value.replace(/[^0-9]/g, ""))} /></div>
+                              <div className="col-md-4"><label className="form-label" htmlFor="institution-website">Website</label><input id="institution-website" type="url" className="form-control" value={institutionWebsite} onChange={e => setInstitutionWebsite(e.target.value)} /></div>
+                              <div className="col-12"><label className="form-label" htmlFor="institution-address">Address</label><textarea id="institution-address" className="form-control" rows={3} value={institutionAddress} onChange={e => setInstitutionAddress(e.target.value)} /></div>
+                            </> : [["Name", organization.name], ["Code", organization.code], ["Email", organization.email], ["Phone", organization.phone], ["Website", organization.website], ["Domain", organization.domain], ["Status", organization.is_active ? "Active" : "Inactive"], ["Address", organization.address]].map(([label, value]) => <div className={label === "Address" ? "col-12" : "col-sm-6 col-lg-4"} key={label}><div className="text-muted small">{label}</div><div className="fw-semibold text-break">{formatValue(value)}</div></div>)}
                           </div>
-                          <div className="col-md-6">
-                            <label className="form-label" htmlFor="institution-code">Institution Code</label>
-                            <input id="institution-code" className="form-control" required pattern="[A-Za-z][A-Za-z0-9_-]{1,49}" value={institutionCode} onChange={e => setInstitutionCode(e.target.value)} />
-                            <div className="form-text">Changing this unique code may affect external references and printed documents.</div>
+                        )}
+                        {settingsSection === "branding" && (
+                          <div className="row g-4">
+                            <div className="col-md-6"><label className="form-label" htmlFor="institution-logo">Institution Logo</label><div className="mb-3">{organization.logo ? <img alt={organization.name + " logo"} className="cad-profile-logo" src={organization.logo} /> : <span className="text-muted">No logo uploaded</span>}</div>{editingInstitution && <input id="institution-logo" type="file" accept="image/*" className="form-control" onChange={e => setLogoFile(e.target.files?.[0] || null)} />}</div>
+                            {([["Primary Color", primaryColor, setPrimaryColor], ["Secondary Color", secondaryColor, setSecondaryColor]] as const).map(([label, value, change], i) => <div className="col-sm-6 col-md-3" key={label}><label className="form-label" htmlFor={"institution-color-" + i}>{label}</label><div className="cad-profile-color">{editingInstitution ? <input id={"institution-color-" + i} type="color" value={value} onChange={e => change(e.target.value)} /> : <span className="cad-profile-swatch" style={{backgroundColor: value}} />}<code>{value.toUpperCase()}</code></div></div>)}
+                            <div className="col-12"><p className="text-muted small mb-0">Saved institution branding colors. The portal currently uses its shared MySLS theme.</p>{(!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test((organization.primary_color || "").trim()) || !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test((organization.secondary_color || "").trim())) && <div className="form-text">Missing or invalid saved colors are previewed using default theme colors. Save Branding to store the displayed colors.</div>}</div>
                           </div>
-                          <div className="col-md-6">
-                            {organization.logo && (
-                              <div className="mb-3">
-                                <div className="text-muted small mb-2">
-                                  Current Logo
-                                </div>
-                                <img
-                                  alt={`${organization.name} logo`}
-                                  className="rounded border bg-white p-2"
-                                  src={organization.logo}
-                                  style={{
-                                    height: 80,
-                                    maxWidth: 160,
-                                    objectFit: "contain",
-                                  }}
-                                />
-                              </div>
-                            )}
-                            <label className="form-label">Logo</label>
-                            <input
-                              className="form-control"
-                              type="file"
-                              accept="image/*"
-                              onChange={(event) =>
-                                setLogoFile(
-                                  event.target.files?.[0] || null
-                                )
-                              }
-                            />
+                        )}
+                        {settingsSection === "roll" && (
+                          <div className="row g-3">
+                            <div className="col-12"><p className="text-muted small mb-0">Defaults for new classes only. Existing class settings and roll numbers are not changed.</p></div>
+                            {editingInstitution ? <>
+                              <div className="col-md-4"><label htmlFor="roll-prefix" className="form-label">Roll Number Prefix</label><input id="roll-prefix" className="form-control" maxLength={20} value={rollNumberPrefix} onChange={e => setRollNumberPrefix(e.target.value)} /></div>
+                              <div className="col-md-4"><label htmlFor="roll-digits" className="form-label">Number Digits</label><input id="roll-digits" required className="form-control" type="number" min={1} max={10} value={rollNumberDigits} onChange={e => setRollNumberDigits(e.target.value)} /></div>
+                              <div className="col-md-4"><label htmlFor="roll-start" className="form-label">Starting Number</label><input id="roll-start" required className="form-control" type="number" min={1} value={rollNumberStart} onChange={e => setRollNumberStart(e.target.value)} /></div>
+                            </> : [["Roll Number Prefix", rollNumberPrefix], ["Number Digits", rollNumberDigits], ["Starting Number", rollNumberStart]].map(([label, value]) => <div className="col-md-4" key={label}><div className="text-muted small">{label}</div><div className="fw-semibold">{value}</div></div>)}
+                            <div className="col-12"><div className="alert alert-light border mb-0">Preview: <strong>{rollNumberPrefix.trim() || organization.code.toUpperCase()}-{String(Math.max(1, Number(rollNumberStart) || 1)).padStart(Math.max(1, Math.min(10, Number(rollNumberDigits) || 4)), "0")}</strong></div></div>
                           </div>
-                          <div className="col-md-3">
-                            <label className="form-label">
-                              Primary Color
-                            </label>
-                            <input
-                              className="form-control form-control-color"
-                              type="color"
-                              value={primaryColor}
-                              onChange={(event) =>
-                                setPrimaryColor(event.target.value)
-                              }
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">
-                              Secondary Color
-                            </label>
-                            <input
-                              className="form-control form-control-color"
-                              type="color"
-                              value={secondaryColor}
-                              onChange={(event) =>
-                                setSecondaryColor(event.target.value)
-                              }
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Email</label>
-                            <input
-                              className="form-control"
-                              type="email"
-                              value={institutionEmail}
-                              onChange={(event) =>
-                                setInstitutionEmail(event.target.value)
-                              }
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Phone</label>
-                            <input
-                              className="form-control"
-                              type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={institutionPhone}
-                              onChange={(event) =>
-                                setInstitutionPhone(event.target.value.replace(/[^0-9]/g, ""))
-                              }
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Website</label>
-                            <input
-                              className="form-control"
-                              type="url"
-                              value={institutionWebsite}
-                              onChange={(event) =>
-                                setInstitutionWebsite(event.target.value)
-                              }
-                            />
-                          </div>
-                          <div className="col-12">
-                            <label className="form-label">Address</label>
-                            <textarea
-                              className="form-control"
-                              rows={3}
-                              value={institutionAddress}
-                              onChange={(event) =>
-                                setInstitutionAddress(event.target.value)
-                              }
-                            />
-                          </div>
-                          <div className="col-12">
-                            <hr className="my-2" />
-                            <h6 className="fw-bold mb-1">
-                              Default Roll Number Settings
-                            </h6>
-                            <p className="text-muted small mb-3">
-                              These values are used as defaults when creating a new class. Each class can select or create its own roll number prefix. Existing class settings and roll numbers are not changed.
-                            </p>
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Roll Number Prefix
-                            </label>
-                            <input
-                              className="form-control"
-                              value={rollNumberPrefix}
-                              onChange={(event) =>
-                                setRollNumberPrefix(event.target.value)
-                              }
-                              placeholder={organization.code.toUpperCase()}
-                              maxLength={20}
-                            />
-                            <div className="form-text">
-                              Example: IGDTUW
-                            </div>
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Number Digits
-                            </label>
-                            <input
-                              className="form-control"
-                              type="number"
-                              min="1"
-                              max="10"
-                              value={rollNumberDigits}
-                              onChange={(event) =>
-                                setRollNumberDigits(event.target.value)
-                              }
-                              required
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Starting Number
-                            </label>
-                            <input
-                              className="form-control"
-                              type="number"
-                              min="1"
-                              value={rollNumberStart}
-                              onChange={(event) =>
-                                setRollNumberStart(event.target.value)
-                              }
-                              required
-                            />
-                          </div>
-                          <div className="col-12">
-                            <div className="alert alert-light border mb-0">
-                              Preview:{" "}
-                              <strong>
-                                {(rollNumberPrefix.trim() ||
-                                  organization.code.toUpperCase())}
-                                -
-                                {String(
-                                  Math.max(1, Number(rollNumberStart) || 1)
-                                ).padStart(
-                                  Math.max(
-                                    1,
-                                    Math.min(
-                                      10,
-                                      Number(rollNumberDigits) || 4
-                                    )
-                                  ),
-                                  "0"
-                                )}
-                              </strong>
-                            </div>
-                          </div>
-                          <div className="col-12">
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={savingInstitution}
-                            >
-                              {savingInstitution
-                                ? "Saving..."
-                                : "Save Institution Settings"}
-                            </button>
-                          </div>
-                        </div>
+                        )}
+                        {editingInstitution && <button type="submit" className="btn btn-primary mt-4" disabled={savingInstitution}>{savingInstitution ? "Saving..." : settingsSection === "branding" ? "Save Branding" : settingsSection === "roll" ? "Save Roll Number Settings" : "Save Institution Details"}</button>}
                       </form>
                     </div>
-                  </div>
+                  </section>
                 )}
               </>
             ) : null}
