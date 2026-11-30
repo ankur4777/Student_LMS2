@@ -723,7 +723,7 @@ export default function TeacherResultsPage() {
                       <div className="col-md-3 d-flex align-items-end">
                         <button
                           type="button"
-                          className="btn btn-outline-primary w-100"
+                          className="btn btn-primary w-100"
                           disabled={
                             creatingExam ||
                             !selectedAssignmentId
