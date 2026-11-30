@@ -189,8 +189,8 @@ export default function CollegeAdminCreateParentPage() {
                       <label className="form-label">Phone</label>
                       <input
                         className="form-control"
-                        value={phone}
-                        onChange={(event) => setPhone(event.target.value)}
+                        type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={phone}
+                        onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, "").slice(0, 15))}
                       />
                     </div>
                     <div className="col-md-6">
