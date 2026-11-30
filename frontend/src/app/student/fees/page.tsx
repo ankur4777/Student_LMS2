@@ -111,7 +111,7 @@ export default function StudentFeesPage() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [submittingProof, setSubmittingProof] = useState(false);
   const [proofMessage, setProofMessage] = useState("");
-  const { formatCurrency: money } = useCurrency();
+  const { formatCurrency: money, base_currency, currency, preferred_currency, loading: currencyLoading } = useCurrency("student");
 
   useEffect(() => {
     const token = localStorage.getItem("student_access_token");
@@ -343,7 +343,7 @@ export default function StudentFeesPage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid">{!currencyLoading && currency !== base_currency && <div className="alert alert-light small">Displayed amounts are estimates in {currency}. Payments and ledger amounts are recorded in {base_currency}.</div>}{!currencyLoading && preferred_currency && currency !== preferred_currency && <div className="alert alert-warning small">Exchange rate unavailable. Showing {base_currency} amounts instead.</div>}
             {featureRestricted ? (
               <StudentFeatureRestricted featureName="Fees" />
             ) : (
@@ -741,7 +741,7 @@ export default function StudentFeesPage() {
                       </div>
                       <div className="modal-body">
                         <div className="mb-3">
-                          <label className="form-label">Amount Paid</label>
+                          <label className="form-label">Amount Paid ({base_currency})</label>
                           <input
                             type="number"
                             min="0.01"
