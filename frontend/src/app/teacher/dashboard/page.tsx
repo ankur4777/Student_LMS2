@@ -192,7 +192,6 @@ export default function TeacherDashboard() {
           <div className="container-fluid">
             <section className="teacher-welcome">
               <div>
-                <div className="teacher-welcome-kicker">TEACHER PORTAL</div>
                 <h1>Welcome back, {data.teacher.name || data.teacher.username}</h1>
                 <p>
                   Manage today&apos;s teaching work, upcoming classes, attendance and academic tasks.
@@ -270,7 +269,7 @@ export default function TeacherDashboard() {
 
               {data.assigned_classes.length === 0 ? (
                 <div className="text-muted small p-3">
-                  No assigned classes found.
+                  No classes assigned yet. Contact your college administrator.
                 </div>
               ) : (
                 <div className="teacher-assigned-class-grid">
@@ -381,13 +380,13 @@ export default function TeacherDashboard() {
             </section>
 
             <section className="teacher-dashboard-grid">
-              <article className="teacher-panel">
+              {(data.assignments.length > 0 || data.assigned_classes.length > 0) && <article className="teacher-panel">
                 <div className="teacher-panel-header">
                   <div>
                     <h2>Teaching Assignments</h2>
                     <p>Subjects and sections currently assigned to you.</p>
                   </div>
-                  <Link href="/teacher/profile">View profile</Link>
+                  <Link href="/teacher/classes">My Classes</Link>
                 </div>
 
                 <div className="teacher-assignment-list">
@@ -404,7 +403,7 @@ export default function TeacherDashboard() {
                     ))
                   )}
                 </div>
-              </article>
+              </article>}
 
               <article className="teacher-panel">
                 <div className="teacher-panel-header">
@@ -418,7 +417,7 @@ export default function TeacherDashboard() {
                 <div className="teacher-assignment-list">
                   {data.recordings.length === 0 ? (
                     <div className="text-muted small p-3">
-                      No recordings uploaded.
+                      No recordings uploaded. <Link className="btn btn-outline-primary btn-sm ms-2" href="/teacher/recordings">Upload Recording</Link>
                     </div>
                   ) : (
                     data.recordings.slice(0, 4).map((recording) => (
