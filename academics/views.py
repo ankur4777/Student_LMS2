@@ -706,6 +706,35 @@ class CollegeAdminClassDetailAPIView(APIView):
             "class": serialize_classroom(classroom),
         })
 
+    def delete(self, request, classroom_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can remove classes."}, status=403)
+        classroom = self.get_classroom(request.user, classroom_id)
+        if not classroom:
+            return Response({"detail": "Class not found."}, status=404)
+
+        # Never cascade-delete student attendance, subject, course or fee data.
+        blockers = []
+        for relation, label in (
+            ("sections", "sections/enrollments"),
+            ("subjects", "subjects/results"),
+            ("fee_structures", "fee structures/payments"),
+            ("notices", "notices"),
+        ):
+            manager = getattr(classroom, relation, None)
+            if manager is not None and manager.exists():
+                blockers.append(label)
+        if blockers:
+            return Response({
+                "detail": "This class has " + ", ".join(blockers)
+                + ". Only unused classes can be deleted."
+            }, status=400)
+
+        name = classroom.name
+        classroom.delete()
+        return Response({"message": f'Unused class "{name}" deleted successfully.'})
+
 
 def serialize_section(section):
     classroom = section.classroom
