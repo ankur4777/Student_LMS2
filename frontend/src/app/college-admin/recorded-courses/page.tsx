@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminMoney as money } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,7 +21,7 @@ export default function RecordedCoursesPage(){
  async function create(e:FormEvent){e.preventDefault();const token=localStorage.getItem("college_admin_access_token");if(!token)return;setError("");
   const r=await fetch(`${API_BASE}/api/recorded-courses/college-admin/courses/`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({...form,access_duration_days:Number(form.access_duration_days)})});
   const j=await r.json();if(!r.ok){setError(j.detail||Object.values(j).join(", "));return}setForm({title:"",description:"",instructor_name:"",thumbnail_url:"",price:"",access_duration_days:"180",is_active:false});await load();}
- const money=(v:string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(v));
+
  return <div className="teacher-dashboard"><CollegeAdminSidebar/><main className="teacher-dashboard-main"><CollegeAdminTopbar name={admin.name||admin.username||"College Admin"} organization={admin.organization||""}/>
  <div className="teacher-dashboard-content"><div className="container-fluid"><div className="mb-4"><h2 className="fw-bold mb-1">Recorded Courses</h2><p className="text-muted mb-0">Create paid recorded courses and manage their lessons.</p></div>
  {error&&<div className="alert alert-danger">{error}</div>}
