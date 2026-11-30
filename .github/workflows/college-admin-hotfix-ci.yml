@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - hotfix/college-admin-qa-2026-11-28
+      - main
   pull_request:
     branches:
       - main
