@@ -121,7 +121,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
   return (
     <div className="container-fluid">
       <div className="lms-leave-intro">
-        <h2>{role === "teacher" ? "Student Leave Notifications" : "Leave Requests & Approvals"}</h2>
+        <h2>{role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
         <p>{role === "teacher"
           ? "Read absence requests submitted by parents for your assigned classes. Only the college admin can approve or reject requests."
           : "Review parent-submitted requests for upcoming scheduled classes, and inform parents and teachers of your decision."}
@@ -132,7 +132,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
       <div className="lms-leave-stat-row" aria-label="Leave request totals">
         {(["all","pending","approved","rejected"] as const).map(key=>(
           <div className="lms-leave-stat" key={key}>
-            <strong>{counts[key]}</strong> {key === "all" ? "Total requests" : key}
+            <strong>{counts[key]}</strong> {key === "all" ? "Total Requests" : key.charAt(0).toUpperCase() + key.slice(1)}
           </div>
         ))}
       </div>
@@ -208,7 +208,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
         }
       </section>
       <div className="alert alert-light border mt-4 small">
-        Leave approval records a college decision; attendance must still be marked separately by the assigned teacher.
+        Approved leave is recorded as excused when the relevant attendance is marked absent; teachers must still record attendance for the class.
       </div>
     </div>
   );
