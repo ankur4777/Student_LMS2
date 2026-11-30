@@ -3196,11 +3196,14 @@ class CollegeAdminTeacherDetailAPIView(APIView):
                 request.data.get("joining_date") or None
             )
 
-        if not valid_person_name(teacher.first_name, required=True) or not valid_person_name(teacher.last_name):
+        if ("first_name" in request.data or "last_name" in request.data) and (
+            not valid_person_name(teacher.first_name, required=True)
+            or not valid_person_name(teacher.last_name)
+        ):
             return Response({"detail": "Enter valid teacher first and last names."}, status=400)
-        if not valid_phone(profile.phone, required=teacher.is_active):
+        if ("phone" in request.data or request.data.get("is_active") is True) and not valid_phone(profile.phone, required=teacher.is_active):
             return Response({"detail": "Active teachers require a valid phone number; deactivated teachers may leave it blank."}, status=400)
-        if not valid_qualification(profile.qualification):
+        if "qualification" in request.data and not valid_qualification(profile.qualification):
             return Response({"detail": "Enter a valid qualification."}, status=400)
 
         with transaction.atomic():
@@ -3798,13 +3801,16 @@ class CollegeAdminStudentDetailAPIView(APIView):
                 request.data.get("admission_date") or None
             )
 
-        if not valid_person_name(student.first_name, required=True) or not valid_person_name(student.last_name):
+        if ("first_name" in request.data or "last_name" in request.data) and (
+            not valid_person_name(student.first_name, required=True)
+            or not valid_person_name(student.last_name)
+        ):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
-        if not valid_phone(profile.phone):
+        if "phone" in request.data and not valid_phone(profile.phone):
             return Response({"detail": "Enter a valid student phone number."}, status=400)
-        if not valid_admission_number(profile.admission_number):
+        if "admission_number" in request.data and not valid_admission_number(profile.admission_number):
             return Response({"detail": "Admission number contains invalid characters."}, status=400)
-        if User.objects.filter(organization=student.organization, email__iexact=student.email).exclude(pk=student.pk).exclude(role="student").exists():
+        if "email" in request.data and User.objects.filter(organization=student.organization, email__iexact=student.email).exclude(pk=student.pk).exclude(role="student").exists():
             return Response({"detail": "This email belongs to a different portal role."}, status=400)
 
         with transaction.atomic():
@@ -4102,9 +4108,12 @@ class CollegeAdminParentDetailAPIView(APIView):
                 ""
             ).strip()
 
-        if not valid_person_name(parent.first_name, required=True) or not valid_person_name(parent.last_name):
+        if ("first_name" in request.data or "last_name" in request.data) and (
+            not valid_person_name(parent.first_name, required=True)
+            or not valid_person_name(parent.last_name)
+        ):
             return Response({"detail": "Enter valid parent first and last names."}, status=400)
-        if not valid_phone(profile.phone):
+        if "phone" in request.data and not valid_phone(profile.phone):
             return Response({"detail": "Enter a valid parent phone number."}, status=400)
 
         with transaction.atomic():
