@@ -1006,3 +1006,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Keep the new destructive action distinct and let actions wrap if needed. */
+.student-row-actions {
+  flex-wrap: wrap;
+}
+.student-status-action.student-delete-action {
+  border-color: #fecaca;
+  background: #fff;
+  color: #b42318;
+}
+.student-status-action.student-delete-action:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fff1f2;
+  color: #991b1b;
+}
