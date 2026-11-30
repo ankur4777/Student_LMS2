@@ -24,6 +24,9 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from academics.models import AcademicSession, ClassRoom, ParentStudent, Section, StudentEnrollment
 from accounts.models import ParentProfile, StudentProfile
 
+from notifications.models import Notification
+from notifications.services import create_notification
+
 from .models import (
     ZERO,
     FeeComponent,
@@ -1135,6 +1138,87 @@ class CollegeAdminStudentFeeDetailAPIView(APIView):
             return validation_error_response(exc)
 
         return Response({"student_fee": serialize_student_fee(student_fee, True)})
+
+
+class CollegeAdminStudentFeeReminderAPIView(APIView):
+    """Send one reminder per recipient and fee per local day, without posting payments."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, student_fee_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "College Admin access required."}, status=403)
+
+        with transaction.atomic():
+            fee = (
+                student_fee_queryset(organization)
+                .select_for_update()
+                .filter(pk=student_fee_id)
+                .first()
+            )
+            if fee is None:
+                return Response({"detail": "Student fee not found."}, status=404)
+
+            remaining = fee.outstanding_amount
+            if remaining <= ZERO:
+                return Response({"detail": "This fee is fully paid; no reminder is needed."}, status=400)
+
+            recipients = [fee.student.user]
+            links = ParentStudent.objects.filter(
+                student=fee.student,
+                parent__user__organization=organization,
+            ).select_related("parent__user")
+            for link in links:
+                parent_user = link.parent.user
+                if parent_child_feature_is_enabled(parent_user, fee.student_id, "fees") is False:
+                    continue
+                recipients.append(parent_user)
+
+            title = f"Fee payment reminder - {timezone.localdate().isoformat()}"
+            message = (
+                f"An outstanding fee balance of {remaining:.2f} is due for "
+                f"{fee.student.user.get_full_name().strip() or fee.student.user.username} "
+                f"({fee.academic_session.name}). "
+                f"Due date: {fee.due_date.isoformat() if fee.due_date else 'not specified'}. "
+                "Please review your MySLS fees."
+            )
+            created_count = 0
+            skipped_count = 0
+            for recipient in {user.id: user for user in recipients if user.is_active}.values():
+                exists = Notification.objects.filter(
+                    organization=organization,
+                    user=recipient,
+                    title=title,
+                    related_url=(
+                        f"/student/fees?fee_id={fee.id}" if recipient.role == "student"
+                        else "/parent/dashboard"
+                    ),
+                ).exists()
+                if exists:
+                    skipped_count += 1
+                    continue
+                notice = create_notification(
+                    organization=organization,
+                    user=recipient,
+                    title=title,
+                    message=message,
+                    notification_type=Notification.Type.GENERAL,
+                    related_url=f"/student/fees?fee_id={fee.id}" if recipient.role == "student"
+                        else "/parent/dashboard",
+                )
+                if notice:
+                    created_count += 1
+
+        return Response({
+            "message": (
+                "Fee reminder notifications queued."
+                if created_count else
+                "Reminders have already been sent to these recipients today."
+            ),
+            "sent_count": created_count,
+            "skipped_count": skipped_count,
+        })
 
 
 class CollegeAdminStudentFeeInstallmentsAPIView(APIView):
