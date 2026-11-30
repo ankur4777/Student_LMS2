@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDateTime } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -408,7 +410,7 @@ export default function CollegeAdminDocumentsPage() {
                             </span>
                           </td>
                           <td>{document.created_at && !Number.isNaN(Date.parse(document.created_at))
-                            ? new Date(document.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+                            ? formatAdminDateTime(document.created_at)
                             : "—"}</td>
                           <td>{document.file_type || "Unknown"} · {typeof document.file_size_bytes === "number" ? `${(document.file_size_bytes / 1024).toFixed(1)} KB` : "Size unknown"}</td>
                           <td>
