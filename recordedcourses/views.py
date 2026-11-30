@@ -795,6 +795,7 @@ class CollegeAdminRecordedClassPurchasesAPIView(APIView):
 class CollegeAdminVerifyRecordedClassPurchaseAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, purchase_id):
         organization = college_admin_organization(request.user)
         if not organization:
@@ -803,7 +804,7 @@ class CollegeAdminVerifyRecordedClassPurchaseAPIView(APIView):
                 status=403,
             )
 
-        purchase = RecordedClassPurchase.objects.select_related(
+        purchase = RecordedClassPurchase.objects.select_for_update().select_related(
             "recording",
             "recording__live_class",
             "recording__live_class__teacher_assignment__subject",
@@ -819,9 +820,9 @@ class CollegeAdminVerifyRecordedClassPurchaseAPIView(APIView):
                 status=404,
             )
 
-        if purchase.status == RecordedClassPurchase.Status.PAID:
+        if purchase.status != RecordedClassPurchase.Status.PENDING:
             return Response(
-                {"detail": "Purchase is already verified."},
+                {"detail": "Only pending purchases can be verified."},
                 status=400,
             )
 
@@ -981,17 +982,18 @@ class CollegeAdminRecordedCoursePurchasesAPIView(APIView):
 class CollegeAdminVerifyRecordedCoursePurchaseAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, purchase_id):
         organization = college_admin_organization(request.user)
         if not organization:
             return Response({"detail": "Only college admins can verify purchases."}, status=403)
-        purchase = RecordedCoursePurchase.objects.select_related("course", "student__user").filter(
+        purchase = RecordedCoursePurchase.objects.select_for_update().select_related("course", "student__user").filter(
             id=purchase_id, organization=organization
         ).first()
         if not purchase:
             return Response({"detail": "Purchase not found."}, status=404)
-        if purchase.status == RecordedCoursePurchase.Status.PAID:
-            return Response({"detail": "Purchase is already verified."}, status=400)
+        if purchase.status != RecordedCoursePurchase.Status.PENDING:
+            return Response({"detail": "Only pending purchases can be verified."}, status=400)
 
         payment_method = str(request.data.get("payment_method", "")).strip()
         payment_reference = str(request.data.get("payment_reference", "")).strip()
