@@ -281,7 +281,7 @@ export default function CollegeAdminDocumentsPage() {
                   documents.filter((item) => item.status === "draft").length,
                 ],
               ].map(([label, value]) => (
-                <div key={label} className="col-12 col-sm-6 col-lg-4">
+                <div key={label} className="col-12 col-md-4">
                   <div className="card border-0 shadow-sm h-100">
                     <div className="card-body">
                       <div className="text-muted small">{label}</div>
