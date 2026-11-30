@@ -32,6 +32,7 @@ interface Assignment {
   due_date: string;
   due_time: string | null;
   is_published: boolean;
+  status?: string;
   created_at: string;
   assignment_id: number;
   subject_name: string;
@@ -750,7 +751,7 @@ const handleDeleteAssignment = async (
                     <strong>
                       {
                         assignments.filter(
-                          (assignment) => assignment.is_published
+                          (assignment) => (assignment.status ?? (assignment.is_published ? "published" : "draft")) === "published"
                         ).length
                       }
                     </strong>
@@ -804,9 +805,7 @@ const handleDeleteAssignment = async (
                                     : "teacher-assignment-status draft"
                                 }
                               >
-                                {assignment.is_published
-                                  ? "Published"
-                                  : "Draft"}
+                                {assignment.status === "closed" ? "Closed" : assignment.status === "overdue" ? "Overdue" : assignment.is_published ? "Published" : "Draft"}
                               </span>
                             </div>
 
