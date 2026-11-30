@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -315,7 +317,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                       <div className="col-md-4">
                         <div className="text-muted small">Date</div>
                         <div className="fw-semibold">
-                          {liveClass.class_date}
+                          {formatAdminDate(liveClass.class_date)}
                         </div>
                       </div>
                       <div className="col-md-4">
