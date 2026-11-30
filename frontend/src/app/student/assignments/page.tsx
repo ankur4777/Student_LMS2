@@ -42,6 +42,8 @@ interface Assignment {
   attachment_filename: string | null;
 
   submitted: boolean;
+  can_submit?: boolean;
+  status?: string;
   submission: Submission | null;
 }
 
@@ -651,11 +653,12 @@ export default function StudentAssignmentsPage() {
                           <button
                             type="button"
                             className="btn btn-primary"
+                            disabled={assignment.can_submit === false}
                             onClick={() =>
                               openSubmitForm(assignment)
                             }
                           >
-                            Submit Assignment
+                            {assignment.can_submit === false ? "Session closed" : assignment.status === "overdue" ? "Submit Late" : "Submit Assignment"}
                           </button>
                         ) : (
                           <button
