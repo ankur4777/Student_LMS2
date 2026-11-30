@@ -23,6 +23,7 @@ interface Exam {
   name: string;
   exam_date: string;
   status: string;
+  metadata_state?: string;
   subject_names: string;
   teacher_names: string;
   classroom_name: string;
@@ -199,7 +200,7 @@ export default function CollegeAdminResultDetailPage() {
               <div className="d-flex gap-2 flex-wrap">
                 {exam && (
                   <>
-                    <button type="button" className="btn btn-outline-primary" disabled={saving || (exam.status !== "published" && (summary?.pending_students !== 0 || summary?.eligible_students === 0))} onClick={() => void updateExam(exam.status === "published" ? "unpublish" : "publish")}>
+                    <button type="button" className="btn btn-outline-primary" disabled={saving || (exam.status !== "published" && (exam.metadata_state === "review_required" || summary?.pending_students !== 0 || summary?.eligible_students === 0))} onClick={() => void updateExam(exam.status === "published" ? "unpublish" : "publish")}>
                       {exam.status === "published" ? "Unpublish" : "Publish Results"}
                     </button>
                     {exam.status !== "published" && (
@@ -221,6 +222,7 @@ export default function CollegeAdminResultDetailPage() {
               </div>
             ) : exam ? (
               <>
+                {exam.metadata_state === "review_required" && <div className="alert alert-warning">The subject or responsible teacher is missing or inconsistent. Review the original exam records before publishing. Contact your administrator to correct the metadata.</div>}
                 <div className="row g-3 mb-4">
                   <div className="col-lg-4">
                     <div className="card border-0 shadow-sm h-100">
@@ -238,7 +240,7 @@ export default function CollegeAdminResultDetailPage() {
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
                         <h5 className="fw-bold">Academic Information</h5>
-                        <div>Subject: {exam.subject_names || "-"}</div>
+                        <div>Subject: {exam.subject_names || "Needs review"}</div>
                         <div>
                           Class / Section: {exam.classroom_name} /{" "}
                           {exam.section_name}
@@ -251,7 +253,7 @@ export default function CollegeAdminResultDetailPage() {
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
                         <h5 className="fw-bold">Teacher Information</h5>
-                        <div>{exam.teacher_names || "-"}</div>
+                        <div>{exam.teacher_names || "Needs review"}</div>
                       </div>
                     </div>
                   </div>
