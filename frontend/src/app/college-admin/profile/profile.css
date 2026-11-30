@@ -1,0 +1,60 @@
+.cad-profile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+}
+.cad-profile-tabs button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.cad-profile-tabs button.active {
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+.cad-profile-tabs button:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+.cad-profile-color {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 46px;
+}
+.cad-profile-color input[type=color], .cad-profile-swatch {
+  display: inline-block;
+  width: 56px;
+  height: 42px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px;
+  background-clip: content-box;
+  flex-shrink: 0;
+}
+.cad-profile-color input[type=color] { cursor: pointer; background: white; }
+.cad-profile-color code { color: var(--text-primary); font-size: .875rem; }
+.cad-profile-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 96px;
+  object-fit: contain;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px;
+}
+@media (max-width: 575px) {
+  .cad-profile-tabs { display: grid; grid-template-columns: 1fr; }
+  .cad-profile-tabs button { text-align: left; }
+}
