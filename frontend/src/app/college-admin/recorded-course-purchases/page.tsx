@@ -1,4 +1,5 @@
 "use client";
+import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
 import { formatAdminDate, formatAdminMoney as money } from "@/utils/adminFormat";
 
@@ -31,6 +32,7 @@ type CoursePurchase = {
   status: string;
   payment_method: string;
   payment_reference: string;
+  has_payment_proof?: boolean;
   paid_at: string | null;
   created_at: string;
 };
@@ -51,6 +53,7 @@ type ClassPurchase = {
   status: string;
   payment_method: string;
   payment_reference: string;
+  has_payment_proof?: boolean;
   paid_at: string | null;
   created_at: string;
 };
@@ -331,6 +334,7 @@ export default function RecordedContentPurchasesPage() {
                             </span>
                           </td>
                           <td>
+                            <RecordedPurchaseProof type="course" purchaseId={purchase.id} hasProof={purchase.has_payment_proof} role="college-admin" />
                             {purchase.status === "pending" ? (
                               <div className="d-flex gap-2 flex-wrap">
                               <button
@@ -341,8 +345,8 @@ export default function RecordedContentPurchasesPage() {
                                     id: purchase.id,
                                     title: purchase.course.title,
                                   });
-                                  setMethod("cash");
-                                  setReference("");
+                                  setMethod(purchase.payment_method || "cash");
+                                  setReference(purchase.payment_reference || "");
                                 }}
                               >
                                 Verify Payment
@@ -352,7 +356,7 @@ export default function RecordedContentPurchasesPage() {
                             ) : (
                               <div>
                                 <small>
-                                  {purchase.payment_method || "Verified"}
+                                  {purchase.payment_method || (purchase.status === "paid" ? "Verified" : purchase.status === "failed" ? "Rejected" : purchase.status)}
                                 </small>
                                 {purchase.payment_reference && (
                                   <div className="text-muted small">
@@ -429,6 +433,7 @@ export default function RecordedContentPurchasesPage() {
                             </span>
                           </td>
                           <td>
+                            <RecordedPurchaseProof type="class" purchaseId={purchase.id} hasProof={purchase.has_payment_proof} role="college-admin" />
                             {purchase.status === "pending" ? (
                               <div className="d-flex gap-2 flex-wrap">
                               <button
@@ -439,8 +444,8 @@ export default function RecordedContentPurchasesPage() {
                                     id: purchase.id,
                                     title: purchase.recording.title,
                                   });
-                                  setMethod("cash");
-                                  setReference("");
+                                  setMethod(purchase.payment_method || "cash");
+                                  setReference(purchase.payment_reference || "");
                                 }}
                               >
                                 Verify Payment
@@ -450,7 +455,7 @@ export default function RecordedContentPurchasesPage() {
                             ) : (
                               <div>
                                 <small>
-                                  {purchase.payment_method || "Verified"}
+                                  {purchase.payment_method || (purchase.status === "paid" ? "Verified" : purchase.status === "failed" ? "Rejected" : purchase.status)}
                                 </small>
                                 {purchase.payment_reference && (
                                   <div className="text-muted small">
