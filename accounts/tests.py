@@ -2996,6 +2996,19 @@ class StudentAddressVisibilityTests(TestCase):
             "45 New Street, Delhi",
         )
 
+    def test_student_postal_code_round_trip_and_review_warning(self):
+        self.client.force_authenticate(user=self.admin)
+        url = f"/api/accounts/college-admin/students/{self.student_user.id}/"
+        response = self.client.get(url)
+        self.assertTrue(response.data["student"]["profile"]["address_review_required"])
+        response = self.client.patch(url, {"postal_code": "unknown"}, format="json")
+        self.assertEqual(response.status_code, 400, response.data)
+        response = self.client.patch(url, {"postal_code": "110001"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        response = self.client.get(url)
+        self.assertEqual(response.data["student"]["profile"]["postal_code"], "110001")
+        self.assertFalse(response.data["student"]["profile"]["address_review_required"])
+
     def test_college_admin_can_search_student_by_address(self):
         self.client.force_authenticate(user=self.admin)
 
