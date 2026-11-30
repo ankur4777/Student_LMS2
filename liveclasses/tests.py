@@ -241,6 +241,11 @@ class CollegeAdminLiveClassManagementTests(TestCase):
         )
 
     def test_cancel_sets_status_without_deleting_class(self):
+        current = timezone.make_aware(datetime(2026, 9, 19, 10, 0))
+        with mock.patch("django.utils.timezone.now", return_value=current):
+            self._assert_cancel_sets_status()
+
+    def _assert_cancel_sets_status(self):
         self.authenticate(self.admin_a)
 
         response = self.client.post(
@@ -614,26 +619,41 @@ class LiveClassTeacherStudentIntegrationTests(TestCase):
         live_class.save(update_fields=["class_date"])
 
     def test_assigned_teacher_can_start_and_complete_class(self):
-        self.complete_class_date(self.live_class)
+        self.live_class.class_date = date(2026, 9, 20)
+        self.live_class.save(update_fields=["class_date"])
         self.authenticate(self.teacher_user)
-
-        start_response = self.client.patch(
-            f"/api/live-classes/teacher/classes/{self.live_class.id}/status/",
-            {"status": LiveClass.Status.LIVE},
-            format="json",
-        )
-        complete_response = self.client.patch(
-            f"/api/live-classes/teacher/classes/{self.live_class.id}/status/",
-            {"status": LiveClass.Status.COMPLETED},
-            format="json",
-        )
-
-        self.assertEqual(start_response.status_code, 200)
-        self.assertEqual(complete_response.status_code, 200)
+        url = f"/api/live-classes/teacher/classes/{self.live_class.id}/status/"
+        before_end = timezone.make_aware(datetime.combine(self.live_class.class_date, time(10, 30)))
+        after_end = timezone.make_aware(datetime.combine(self.live_class.class_date, time(11, 30)))
+        with mock.patch("django.utils.timezone.now", return_value=before_end):
+            start_response = self.client.patch(url, {"status": LiveClass.Status.LIVE}, format="json")
+        with mock.patch("django.utils.timezone.now", return_value=after_end):
+            complete_response = self.client.patch(url, {"status": LiveClass.Status.COMPLETED}, format="json")
+        self.assertEqual(start_response.status_code, 200, start_response.data)
+        self.assertEqual(complete_response.status_code, 200, complete_response.data)
         self.live_class.refresh_from_db()
         self.assertEqual(self.live_class.status, LiveClass.Status.COMPLETED)
 
+    def test_expired_class_cannot_start_or_expose_join_link(self):
+        self.complete_class_date(self.live_class)
+        self.authenticate(self.teacher_user)
+        url = f"/api/live-classes/teacher/classes/{self.live_class.id}/status/"
+        self.assertEqual(self.client.patch(url, {"status": LiveClass.Status.LIVE}, format="json").status_code, 400)
+        self.live_class.status = LiveClass.Status.LIVE
+        self.live_class.save(update_fields=["status"])
+        self.authenticate(self.student_profile.user)
+        response = self.client.get("/api/live-classes/student/classes/")
+        self.assertEqual(response.status_code, 200)
+        item = next(row for row in response.data if row["id"] == self.live_class.id)
+        self.assertEqual(item["status"], "expired")
+        self.assertFalse(item["can_join"])
+        self.assertEqual(item["meeting_link"], "")
+
     def test_student_join_becomes_available_only_after_teacher_starts(self):
+        current = timezone.make_aware(datetime(2026, 9, 20, 10, 30))
+        clock = mock.patch("django.utils.timezone.now", return_value=current)
+        clock.start()
+        self.addCleanup(clock.stop)
         self.live_class.class_date = timezone.localdate()
         self.live_class.save(update_fields=["class_date"])
 
