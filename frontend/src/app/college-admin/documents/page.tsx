@@ -279,7 +279,7 @@ export default function CollegeAdminDocumentsPage() {
                   documents.filter((item) => item.status === "draft").length,
                 ],
               ].map(([label, value]) => (
-                <div key={label} className="col-xl-4 col-md-6">
+                <div key={label} className="col-12 col-sm-6 col-lg-4">
                   <div className="card border-0 shadow-sm h-100">
                     <div className="card-body">
                       <div className="text-muted small">{label}</div>
@@ -337,7 +337,7 @@ export default function CollegeAdminDocumentsPage() {
                       <option value="draft">Draft</option>
                     </select>
                   </div>
-                  <div className="col-lg-10 col-md-8">
+                  <div className="col-lg-8 col-md-6">
                     <input
                       className="form-control"
                       placeholder="Search title"
@@ -354,6 +354,7 @@ export default function CollegeAdminDocumentsPage() {
                       Filter
                     </button>
                   </div>
+                  <div className="col-lg-2 col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setAcademicSession("");setStatusFilter("");setSearch("");}}>Reset</button></div>
                 </div>
               </div>
             </div>
