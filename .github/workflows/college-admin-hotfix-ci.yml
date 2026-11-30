@@ -76,6 +76,7 @@ jobs:
             accounts.tests \
             academics.tests \
             academics.test_qa_audit \
+            assignments.tests \
             studentresults.tests \
             recordedcourses.tests \
             liveclasses.tests \
