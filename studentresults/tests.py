@@ -243,6 +243,32 @@ class CollegeAdminResultsAPITests(APITestCase):
         self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("already scheduled", duplicate.data["detail"])
 
+    def test_teacher_manages_only_unused_owned_paper_exam(self):
+        self.authenticate(self.teacher_user)
+        response = self.client.post(reverse("teacher-exam-create"), {
+            "teacher_assignment_id": self.teacher_assignment.id,
+            "name": "Practice Paper", "exam_date": "2026-11-09",
+            "maximum_marks": "50.00",
+        }, format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        exam_id = response.data["exam"]["id"]
+        url = reverse("teacher-paper-exam-manage", kwargs={"exam_id": exam_id})
+        self.assertEqual(str(Exam.objects.get(pk=exam_id).paper_maximum_marks), "50.00")
+        self.assertEqual(self.client.patch(url, {"maximum_marks": "60.00"}, format="json").status_code, 200)
+        self.authenticate(self.other_teacher_user)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.authenticate(self.teacher_user)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertFalse(Exam.objects.filter(pk=exam_id).exists())
+
+    def test_teacher_cannot_delete_paper_exam_with_marks(self):
+        self.unpublished_exam.teacher_assignment = self.teacher_assignment
+        self.unpublished_exam.save(update_fields=["teacher_assignment"])
+        self.authenticate(self.teacher_user)
+        url = reverse("teacher-paper-exam-manage", kwargs={"exam_id": self.unpublished_exam.id})
+        self.assertEqual(self.client.delete(url).status_code, 409)
+        self.assertTrue(StudentResult.objects.filter(pk=self.unpublished_result.pk).exists())
+
     def test_college_admin_can_list_own_organization_exams(self):
         self.authenticate()
 
