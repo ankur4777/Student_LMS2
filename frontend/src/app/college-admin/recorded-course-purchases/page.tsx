@@ -332,6 +332,7 @@ export default function RecordedContentPurchasesPage() {
                           </td>
                           <td>
                             {purchase.status === "pending" ? (
+                              <div className="d-flex gap-2 flex-wrap">
                               <button
                                 className="btn btn-sm btn-primary"
                                 onClick={() => {
@@ -346,7 +347,8 @@ export default function RecordedContentPurchasesPage() {
                               >
                                 Verify Payment
                               </button>
-                              <button type="button" className="btn btn-outline-danger btn-sm ms-2" disabled={busy} onClick={() => void rejectPending("course", purchase.id, purchase.course.title)}>Reject</button>
+                              <button type="button" className="btn btn-outline-danger btn-sm" disabled={busy} onClick={() => void rejectPending("course", purchase.id, purchase.course.title)}>Reject</button>
+                              </div>
                             ) : (
                               <div>
                                 <small>
@@ -430,6 +432,7 @@ export default function RecordedContentPurchasesPage() {
                           </td>
                           <td>
                             {purchase.status === "pending" ? (
+                              <div className="d-flex gap-2 flex-wrap">
                               <button
                                 className="btn btn-sm btn-primary"
                                 onClick={() => {
@@ -444,7 +447,8 @@ export default function RecordedContentPurchasesPage() {
                               >
                                 Verify Payment
                               </button>
-                              <button type="button" className="btn btn-outline-danger btn-sm ms-2" disabled={busy} onClick={() => void rejectPending("class", purchase.id, purchase.recording.title)}>Reject</button>
+                              <button type="button" className="btn btn-outline-danger btn-sm" disabled={busy} onClick={() => void rejectPending("class", purchase.id, purchase.recording.title)}>Reject</button>
+                              </div>
                             ) : (
                               <div>
                                 <small>
