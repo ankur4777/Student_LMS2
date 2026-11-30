@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -229,8 +231,8 @@ export default function CollegeAdminAcademicSessionsPage() {
                       {visibleSessions.map((session) => (
                         <tr key={session.id}>
                           <td className="fw-semibold">{session.name}</td>
-                          <td>{session.start_date}</td>
-                          <td>{session.end_date}</td>
+                          <td>{formatAdminDate(session.start_date)}</td>
+                          <td>{formatAdminDate(session.end_date)}</td>
                           <td>
                             <span
                               className={
