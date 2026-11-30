@@ -53,6 +53,8 @@ export default function CollegeAdminParentsPage() {
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [parents, setParents] = useState<Parent[]>([]);
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [applied, setApplied] = useState({search:"",status:""});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -99,7 +101,8 @@ export default function CollegeAdminParentsPage() {
     return result;
   }, [clearSession, getToken, router]);
 
-  const loadParents = useCallback(async (query = search) => {
+  const loadParents = useCallback(async () => {
+    const query = applied.search;
     const url = new URL(
       `${API_BASE}/api/accounts/college-admin/parents/`,
       window.location.origin
@@ -107,15 +110,18 @@ export default function CollegeAdminParentsPage() {
     if (query.trim()) {
       url.searchParams.set("search", query.trim());
     }
-    const result = await fetchJson(url.toString());
-    setParents(result.parents || []);
-  }, [fetchJson, search]);
+    if (applied.status) url.searchParams.set("status", applied.status);
+    return fetchJson(url.toString());
+  }, [fetchJson, applied]);
 
   useEffect(() => {
     let isMounted = true;
     const load = async () => {
       try {
-        await loadParents("");
+        setLoading(true);
+        setError("");
+        const result = await loadParents();
+        if (isMounted) setParents(result.parents || []);
       } catch (err) {
         if (
           isMounted &&
@@ -136,18 +142,9 @@ export default function CollegeAdminParentsPage() {
     };
   }, [loadParents]);
 
-  const handleSearch = async () => {
-    try {
-      setError("");
-      setLoading(true);
-      await loadParents(search);
-    } catch (err) {
-      if (err instanceof Error && err.message !== "Unauthorized") {
-        setError(err.message);
-      }
-    } finally {
-      setLoading(false);
-    }
+  const handleSearch = () => setApplied({search,status});
+  const resetFilters = () => {
+    setSearch(""); setStatus(""); setApplied({search:"",status:""});
   };
 
   const toggleStatus = async (parent: Parent) => {
@@ -166,7 +163,7 @@ export default function CollegeAdminParentsPage() {
           }),
         }
       );
-      await loadParents(search);
+      setApplied(current => ({...current}));
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);
@@ -206,19 +203,21 @@ export default function CollegeAdminParentsPage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
                 <div className="row g-2">
-                  <div className="col-md-8">
+                  <div className="col-md-6">
                     <input
                       className="form-control"
-                      placeholder="Search by name, username, email, or phone"
+                      aria-label="Search parents" placeholder="Search by name, username, email, or phone"
+                      onKeyDown={e => {if (e.key === "Enter") handleSearch();}}
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
+                  <div className="col-md-2"><select className="form-select" aria-label="Parent status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
                   <div className="col-md-2 d-grid">
                     <button type="button" className="btn btn-outline-primary" onClick={handleSearch}>Search</button>
                   </div>
                   <div className="col-md-2 d-grid">
-                    <button type="button" className="btn btn-outline-secondary" onClick={() => { setSearch(""); void loadParents(""); }}>Clear</button>
+                    <button type="button" className="btn btn-outline-secondary" onClick={resetFilters}>Reset Filters</button>
                   </div>
                 </div>
               </div>
@@ -235,7 +234,7 @@ export default function CollegeAdminParentsPage() {
                 <div className="card-body py-5 text-center">
                   <h5 className="fw-bold">No Parents</h5>
                   <p className="text-muted mb-0">
-                    Parents created for this college will appear here.
+                    {applied.search || applied.status ? "No matching parents. Reset filters to see all parents." : "Parents created for this college will appear here."}
                   </p>
                 </div>
               </div>
