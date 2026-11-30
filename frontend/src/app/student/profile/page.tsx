@@ -1,5 +1,7 @@
 "use client";
 
+import { avatarInitials } from "@/utils/avatarInitials";
+
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -316,18 +318,15 @@ export default function StudentProfilePage() {
     }
   };
 
+  const displayName = profile?.name || student.name || student.username || "Student";
+
   return (
     <div className="student-dashboard">
       <StudentSidebar />
 
       <main className="student-dashboard-main">
         <StudentTopbar
-          name={
-            profile?.name ||
-            student.name ||
-            student.username ||
-            "Student"
-          }
+          name={displayName}
           organization={
             profile?.organization ||
             student.organization ||
@@ -392,10 +391,7 @@ export default function StudentProfilePage() {
                           />
                         ) : (
                           <span className="fw-bold fs-3 text-muted">
-                            {(profile?.name || "S")
-                              .trim()
-                              .slice(0, 2)
-                              .toUpperCase()}
+                            {avatarInitials(displayName)}
                           </span>
                         )}
                       </div>
