@@ -1,4 +1,5 @@
 "use client";
+import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -178,6 +179,7 @@ export default function StudentRecordedClassesPage() {
   const router = useRouter();
   const [student] = useState<StudentUser>(getSavedStudent);
   const [classes, setClasses] = useState<RecordedClass[]>([]);
+  const [classPurchases, setClassPurchases] = useState<{id:number; recording:{public_id:string}; status:string; has_payment_proof?:boolean}[]>([]);
   const [courses, setCourses] = useState<PurchasedCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -208,13 +210,14 @@ export default function StudentRecordedClassesPage() {
           Authorization: `Bearer ${token}`,
         };
 
-        const [recordingsResponse, coursesResponse] = await Promise.all([
+        const [recordingsResponse, coursesResponse, purchasesResponse] = await Promise.all([
           fetch(`${API_BASE}/api/live-classes/student/recorded/`, {
             headers,
           }),
           fetch(`${API_BASE}/api/recorded-courses/student/my-courses/`, {
             headers,
           }),
+          fetch(`${API_BASE}/api/recorded-courses/student/recorded-class-purchases/`, {headers}),
         ]);
 
         if (
@@ -235,6 +238,10 @@ export default function StudentRecordedClassesPage() {
         }
 
         setClasses(recordingsResult || []);
+        if (purchasesResponse.ok) {
+          const result = await purchasesResponse.json();
+          setClassPurchases(result.purchases || []);
+        } else { setClassPurchases([]); }
 
         const coursesResult = await coursesResponse.json();
 
@@ -494,9 +501,7 @@ export default function StudentRecordedClassesPage() {
                               </>
                             ) : recording.recording_purchase_status ===
                               "pending" ? (
-                              <div className="alert alert-warning py-2 mb-0">
-                                Purchase Pending Verification
-                              </div>
+                              <div><div className="alert alert-warning py-2 mb-0">Purchase Pending Verification</div>{classPurchases.filter(p => p.recording.public_id === recording.recording_public_id && p.status === "pending").slice(0,1).map(p => <RecordedPurchaseProof key={p.id} type="class" purchaseId={p.id} hasProof={p.has_payment_proof} role="student" onUploaded={() => setRefreshIndex(v=>v+1)} />)}</div>
                             ) : recording.recording_price_configured &&
                               recording.recording_public_id ? (
                               <div className="mt-auto">
