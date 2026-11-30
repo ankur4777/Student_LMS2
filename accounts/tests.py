@@ -980,6 +980,22 @@ class CollegeAdminProfileTests(TestCase):
         response = self.client.patch(url, {"phone": "61412345678"}, format="json")
         self.assertEqual(response.status_code, 200, response.data)
 
+    def test_branding_colors_are_validated_and_saved_independently(self):
+        self.authenticate(self.admin)
+        url = "/api/accounts/college-admin/institution-settings/"
+        for invalid in ("", "red", "#12345", "#12345z"):
+            response = self.client.patch(url, {"primary_color": invalid}, format="json")
+            self.assertEqual(response.status_code, 400, response.data)
+        self.org.refresh_from_db()
+        self.assertEqual(self.org.primary_color, "#111111")
+        response = self.client.patch(url, {"primary_color": "#ff3b30", "secondary_color": "#111827"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.org.refresh_from_db()
+        self.assertEqual(self.org.primary_color, "#ff3b30")
+        self.assertEqual(self.org.secondary_color, "#111827")
+        self.assertEqual(self.org.phone, "123")
+        self.assertEqual(self.org.name, "College")
+
     def test_college_admin_can_upload_own_institution_logo(self):
         self.authenticate(self.admin)
 
