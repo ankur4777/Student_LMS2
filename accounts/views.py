@@ -2135,6 +2135,7 @@ def serialize_college_admin_profile(user, request):
         },
         "organization": (
             {
+                **organization_region(organization),
                 "name": organization.name,
                 "code": organization.code,
                 "primary_color": organization.primary_color,
@@ -2413,7 +2414,7 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
             if field in request.data and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(request.data.get(field) or "").strip()):
                 return Response({"detail": f"{field.replace(chr(95), chr(32)).capitalize()} must be a six-digit hexadecimal color (for example #FF3B30)."}, status=400)
 
-        if "region" in request.data and request.data.get("region") not in REGIONS:
+        if "region" in request.data and str(request.data.get("region") or "") not in REGIONS:
             return Response({"detail": "Choose a supported institution region."}, status=400)
 
         editable_fields = [
