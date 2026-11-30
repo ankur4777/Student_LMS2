@@ -93,8 +93,8 @@ export default function CollegeAdminProfilePage() {
   const [institutionPhone, setInstitutionPhone] = useState("");
   const [institutionAddress, setInstitutionAddress] = useState("");
   const [institutionWebsite, setInstitutionWebsite] = useState("");
-  const [primaryColor, setPrimaryColor] = useState("#0d6efd");
-  const [secondaryColor, setSecondaryColor] = useState("#6c757d");
+  const [primaryColor, setPrimaryColor] = useState("#ef4444");
+  const [secondaryColor, setSecondaryColor] = useState("#111827");
   const [rollNumberPrefix, setRollNumberPrefix] = useState("");
   const [rollNumberDigits, setRollNumberDigits] = useState("4");
   const [rollNumberStart, setRollNumberStart] = useState("1");
@@ -130,8 +130,8 @@ export default function CollegeAdminProfilePage() {
     setInstitutionPhone(result.organization?.phone || "");
     setInstitutionAddress(result.organization?.address || "");
     setInstitutionWebsite(result.organization?.website || "");
-    setPrimaryColor(result.organization?.primary_color || "#0d6efd");
-    setSecondaryColor(result.organization?.secondary_color || "#6c757d");
+    setPrimaryColor(result.organization?.primary_color || "#ef4444");
+    setSecondaryColor(result.organization?.secondary_color || "#111827");
     setRollNumberPrefix(result.organization?.roll_number_prefix || "");
     setRollNumberDigits(
       String(result.organization?.roll_number_digits || 4)
