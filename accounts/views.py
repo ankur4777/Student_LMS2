@@ -2376,7 +2376,20 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
         else:
             roll_number_start = organization.roll_number_start
 
+        if "name" in request.data:
+            next_name = str(request.data.get("name") or "").strip()
+            if len(next_name) < 3 or len(next_name) > 150:
+                return Response({"detail": "Institution name must contain 3–150 characters."}, status=400)
+        if "code" in request.data:
+            next_code = str(request.data.get("code") or "").strip()
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{1,49}", next_code):
+                return Response({"detail": "Institution code must begin with a letter and contain 2–50 letters, numbers, hyphens or underscores."}, status=400)
+            if Organization.objects.filter(code__iexact=next_code).exclude(pk=organization.pk).exists():
+                return Response({"detail": "Institution code is already in use."}, status=400)
+
         editable_fields = [
+            "name",
+            "code",
             "primary_color",
             "secondary_color",
             "email",
