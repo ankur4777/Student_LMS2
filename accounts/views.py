@@ -17,6 +17,7 @@ from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
+from .role_integrity import student_enrollment_conflict, flagged_enrollments
 from .qa_validators import (
     valid_phone,
     valid_person_name,
@@ -2219,6 +2220,9 @@ class CollegeAdminProfileAPIView(APIView):
                     {"detail": "This email is already used by another college admin account."},
                     status=400,
                 )
+
+            if User.objects.filter(organization=organization, role="student", email__iexact=email).exists():
+                return Response({"detail": "This email already belongs to a student account in this institution."}, status=400)
 
             user.email = email
 
@@ -5188,7 +5192,7 @@ class CollegeAdminEnrollmentSetupAPIView(APIView):
 
         students = college_student_queryset(
             organization
-        ).order_by(
+        ).filter(is_staff=False, is_superuser=False, student_profile__isnull=False).order_by(
             "first_name",
             "username",
         )
@@ -5250,7 +5254,7 @@ class CollegeAdminEnrollmentSetupAPIView(APIView):
                         else None
                     ),
                 }
-                for student in students
+                for student in students if not student_enrollment_conflict(student)
             ],
             "academic_sessions": [
                 {
@@ -5341,7 +5345,18 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                 | Q(roll_number__icontains=search)
             )
 
+        conflicts = flagged_enrollments(StudentEnrollment.objects.filter(
+            student__user__organization=organization,
+            section__organization=organization,
+            section__classroom__organization=organization,
+            section__classroom__academic_session__organization=organization,
+        )).select_related("student__user", "section__classroom__academic_session").order_by("id")
+
         return Response({
+            "role_conflicts": [
+                {**serialize_college_enrollment(item), "reason": student_enrollment_conflict(item.student.user)}
+                for item in conflicts
+            ],
             "enrollments": [
                 serialize_college_enrollment(enrollment)
                 for enrollment in enrollments
@@ -5380,6 +5395,10 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                 {"detail": "Student not found."},
                 status=404
             )
+
+        conflict = student_enrollment_conflict(student.user)
+        if conflict:
+            return Response({"detail": conflict}, status=409)
 
         section = Section.objects.filter(
             id=section_id,
@@ -5636,6 +5655,11 @@ class CollegeAdminEnrollmentDetailAPIView(APIView):
                 if isinstance(value, str)
                 else bool(value)
             )
+
+        if is_active:
+            conflict = student_enrollment_conflict(enrollment.student.user)
+            if conflict:
+                return Response({"detail": conflict}, status=409)
 
         with transaction.atomic():
             if is_active:
