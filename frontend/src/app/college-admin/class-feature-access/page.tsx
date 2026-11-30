@@ -8,7 +8,8 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -109,7 +110,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
       }
 
       const url = new URL(
-        `${API_BASE}/api/academics/college-admin/class-feature-access/`
+        `${API_BASE}/api/academics/college-admin/class-feature-access/`, window.location.origin
       );
       url.searchParams.set("class_id", classId);
 
@@ -166,6 +167,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
 
   const handleClassChange = async (classId: string) => {
     setSelectedClassId(classId);
+    setFeatures([]);
     setError("");
     setMessage("");
     setLoading(true);
@@ -214,7 +216,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
   };
 
   const saveAccess = async () => {
-    if (!selectedClassId) {
+    if (!selectedClassId || !features.length || loading || saving) {
       return;
     }
 
@@ -316,7 +318,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                       event.target.value
                     )
                   }
-                  disabled={classes.length === 0}
+                  disabled={classes.length === 0 || loading || saving}
                 >
                   {classes.length === 0 ? (
                     <option value="">
@@ -376,7 +378,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                       type="button"
                       className="btn btn-primary"
                       onClick={() => void saveAccess()}
-                      disabled={saving}
+                      disabled={saving || loading || features.length === 0}
                     >
                       {saving
                         ? "Saving..."
@@ -384,6 +386,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                     </button>
                   </div>
 
+                  {features.length === 0 && <div className="alert alert-warning">Permissions could not be loaded. Select a class again to retry.</div>}
                   <div className="row g-3">
                     {features.map((feature) => (
                       <div
@@ -413,6 +416,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                                   className="form-check-input"
                                   type="checkbox"
                                   role="switch"
+                                  disabled={saving}
                                   aria-label={`Toggle student access for ${feature.label}`}
                                   checked={
                                     feature.student_enabled
@@ -444,6 +448,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                                     className="form-check-input"
                                     type="checkbox"
                                     role="switch"
+                                  disabled={saving}
                                     aria-label={`Toggle parent access for ${feature.label}`}
                                     checked={
                                       feature.parent_enabled
