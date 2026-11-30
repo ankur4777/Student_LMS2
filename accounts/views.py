@@ -23,6 +23,7 @@ from .qa_validators import (
     valid_qualification,
     valid_admission_number,
     valid_new_account_password,
+    valid_postal_code,
 )
 from .models import (
     StudentProfile,
@@ -658,6 +659,7 @@ class StudentProfileAPIView(APIView):
                 ),
                 "phone": student_profile.phone,
                 "address": student_profile.address,
+                "postal_code": student_profile.postal_code,
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
                 "profile_picture": uploaded_file_url(
@@ -3306,6 +3308,7 @@ class CollegeAdminStudentsAPIView(APIView):
         ).strip()
         phone = request.data.get("phone", "").strip()
         address = request.data.get("address", "").strip()
+        postal_code = str(request.data.get("postal_code") or "").strip()
         date_of_birth = request.data.get("date_of_birth") or None
         admission_date = request.data.get("admission_date") or None
         parents_payload = request.data.get("parents", [])
@@ -3534,6 +3537,10 @@ class CollegeAdminStudentsAPIView(APIView):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
         if not valid_phone(phone):
             return Response({"detail": "Enter a valid 10-digit or +country-code student phone number."}, status=400)
+        if postal_code and not valid_postal_code(postal_code):
+            return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
+        if address and not postal_code:
+            return Response({"detail": "A postal or PIN code is required when providing a student address."}, status=400)
         if User.objects.filter(organization=organization, email__iexact=email).exclude(role="student").exists():
             return Response({"detail": "This email already belongs to an account with another portal role."}, status=400)
 
@@ -3570,6 +3577,7 @@ class CollegeAdminStudentsAPIView(APIView):
                 admission_number=admission_number,
                 phone=phone,
                 address=address,
+                postal_code=postal_code,
                 date_of_birth=date_of_birth,
                 admission_date=admission_date,
             )
@@ -3771,6 +3779,13 @@ class CollegeAdminStudentDetailAPIView(APIView):
 
         if "address" in request.data:
             profile.address = request.data.get("address", "").strip()
+        if "postal_code" in request.data:
+            profile.postal_code = str(request.data.get("postal_code") or "").strip()
+        if ("address" in request.data or "postal_code" in request.data):
+            if profile.postal_code and not valid_postal_code(profile.postal_code):
+                return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
+            if profile.address and not profile.postal_code:
+                return Response({"detail": "Enter a postal or PIN code when changing a student's address."}, status=400)
 
         if "date_of_birth" in request.data:
             profile.date_of_birth = (
@@ -3806,6 +3821,7 @@ class CollegeAdminStudentDetailAPIView(APIView):
                     "admission_number",
                     "phone",
                     "address",
+                    "postal_code",
                     "date_of_birth",
                     "admission_date",
                 ]
