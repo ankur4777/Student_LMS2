@@ -1901,7 +1901,7 @@ class PasswordManagementTests(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, response.data)
         self.user.refresh_from_db()
         self.assertTrue(
             self.user.check_password("ResetPassword789!")
