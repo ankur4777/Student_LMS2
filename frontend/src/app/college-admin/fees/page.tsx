@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminMoney as money, formatAdminDate as formatDate, formatAdminDateTime } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,8 +21,8 @@ interface StudentFee {
   payable_amount:string; paid_amount:string; outstanding_amount:string; due_date:string; status:FeeStatus;
 }
 function savedAdmin():Admin { if(typeof window==="undefined") return {}; try{return JSON.parse(localStorage.getItem("college_admin_user")||"{}")}catch{return {}} }
-const money=(v:string|number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2}).format(Number(v||0));
-const formatDate=(value:string)=>{if(!value)return "-";const d=new Date(`${value.slice(0,10)}T00:00:00`);return Number.isNaN(d.getTime())?"-":d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})};
+
+
 const badge=(s:FeeStatus)=>s==="paid"?"bg-success":s==="overdue"?"bg-danger":s==="partially_paid"?"bg-info text-dark":"bg-warning text-dark";
 
 export default function FeesPage(){
@@ -54,7 +56,7 @@ export default function FeesPage(){
   {proofs.length>0&&<div className="card border-0 shadow-sm mb-4"><div className="card-body">
    <div className="d-flex justify-content-between align-items-center mb-3"><div><h5 className="fw-bold mb-1">Payment Proofs Awaiting Verification</h5><p className="text-muted mb-0">Review student payment proof before marking the fee as paid.</p></div><span className="badge bg-warning text-dark">{proofs.length} Pending</span></div>
    <div className="table-responsive"><table className="table align-middle mb-0"><thead><tr><th>Student</th><th>Amount</th><th>Submitted</th><th>Proof</th><th>Actions</th></tr></thead><tbody>
-    {proofs.map((p:any)=><tr key={p.id}><td>{p.student?.user_id?<Link className="lms-entity-link" href={`/college-admin/students/${p.student.user_id}`}>{p.student?.name||"-"}</Link>:(p.student?.name||"-")}</td><td>{money(p.amount)}</td><td>{p.created_at?new Date(p.created_at).toLocaleString("en-IN"):"-"}</td><td>{p.proof_document?<button type="button" className="btn btn-outline-secondary btn-sm" disabled={previewing!==null} onClick={()=>void openProof(p.id)}>{previewing===p.id?"Loading...":"View Proof"}</button>:"-"}</td><td><div className="d-flex gap-2"><button className="btn btn-success btn-sm" disabled={reviewing===p.id} onClick={()=>void reviewProof(p.id,"approve")}>Approve</button><button className="btn btn-outline-danger btn-sm" disabled={reviewing===p.id} onClick={()=>void reviewProof(p.id,"reject")}>Reject</button></div></td></tr>)}
+    {proofs.map((p:any)=><tr key={p.id}><td>{p.student?.user_id?<Link className="lms-entity-link" href={`/college-admin/students/${p.student.user_id}`}>{p.student?.name||"-"}</Link>:(p.student?.name||"-")}</td><td>{money(p.amount)}</td><td>{p.created_at?formatAdminDateTime(p.created_at):"-"}</td><td>{p.proof_document?<button type="button" className="btn btn-outline-secondary btn-sm" disabled={previewing!==null} onClick={()=>void openProof(p.id)}>{previewing===p.id?"Loading...":"View Proof"}</button>:"-"}</td><td><div className="d-flex gap-2"><button className="btn btn-success btn-sm" disabled={reviewing===p.id} onClick={()=>void reviewProof(p.id,"approve")}>Approve</button><button className="btn btn-outline-danger btn-sm" disabled={reviewing===p.id} onClick={()=>void reviewProof(p.id,"reject")}>Reject</button></div></td></tr>)}
    </tbody></table></div>
   </div></div>}
   <div className="row g-3 mb-4">{[["Total Payable",totals.payable],["Total Collected",totals.paid],["Total Pending",totals.pending],["Overdue Amount",totals.overdue]].map(([l,v])=><div className="col-12 col-sm-6 col-xl-3" key={String(l)}><div className="card border-0 shadow-sm h-100"><div className="card-body"><div className="text-muted small mb-2">{l}</div><h4 className="fw-bold mb-0">{money(Number(v))}</h4></div></div></div>)}</div>
