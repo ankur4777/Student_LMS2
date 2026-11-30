@@ -1,6 +1,7 @@
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.dateparse import parse_date
+from django.utils import timezone
 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -40,7 +41,9 @@ def serialize_academic_session(session):
         "name": session.name,
         "start_date": session.start_date,
         "end_date": session.end_date,
-        "is_active": session.is_active,
+        "is_active": session.is_active and session.end_date >= timezone.localdate(),
+        "is_expired": session.end_date < timezone.localdate(),
+        "stored_is_active": session.is_active,
     }
 
 
@@ -80,6 +83,8 @@ def validate_session_payload(data, organization, session=None):
             {"detail": "End date must not be before start date."},
             400,
         )
+    if (not session or "start_date" in data or "end_date" in data) and (end_date - start_date).days < 29:
+        return None, {"detail": "Academic sessions must last at least 30 calendar days."}, 400
 
     if "is_active" in data:
         value = data.get("is_active")
@@ -407,6 +412,21 @@ def validate_classroom_payload(data, organization, classroom=None):
                 {"detail": "Roll number starting value must be at least 1."},
                 400,
             )
+
+    # Explicit class-specific roll prefixes must be unique within a
+    # session. Shared organization defaults are allowed for compatibility.
+    if "roll_number_prefix" in data and str(data.get("roll_number_prefix") or "").strip():
+        duplicate_prefix = ClassRoom.objects.filter(
+            organization=organization,
+            academic_session=academic_session,
+            roll_number_prefix__iexact=roll_number_prefix,
+        )
+        if classroom:
+            duplicate_prefix = duplicate_prefix.exclude(pk=classroom.pk)
+        if duplicate_prefix.exists():
+            return None, {
+                "detail": "This class-specific roll prefix is already used in the selected academic session."
+            }, 400
 
     duplicate = ClassRoom.objects.filter(
         organization=organization,
