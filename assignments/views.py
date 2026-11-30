@@ -39,6 +39,21 @@ from notifications.services import (
 )
 
 
+TEACHER_ATTACHMENT_MAX_BYTES = 20 * 1024 * 1024
+TEACHER_ATTACHMENT_EXTENSIONS = {"pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "jpg", "jpeg", "png", "webp", "zip"}
+
+
+def _teacher_attachment_error(upload):
+    if upload is None:
+        return None
+    extension = upload.name.rsplit(".", 1)[-1].lower() if "." in upload.name else ""
+    if extension not in TEACHER_ATTACHMENT_EXTENSIONS:
+        return "Unsupported attachment format. Choose a document, image, spreadsheet, presentation or ZIP file."
+    if upload.size > TEACHER_ATTACHMENT_MAX_BYTES:
+        return "Assignment attachment must be 20 MB or smaller."
+    return None
+
+
 def _display_name(user):
     return user.get_full_name().strip() or user.username
 
@@ -496,6 +511,10 @@ class TeacherAssignmentCreateAPIView(APIView):
         else:
             is_published = bool(is_published_value)
 
+        attachment_error = _teacher_attachment_error(request.FILES.get("attachment"))
+        if attachment_error:
+            return Response({"detail": attachment_error}, status=400)
+
         assignment = Assignment.objects.create(
             organization=user.organization,
             teacher_assignment=teacher_assignment,
@@ -690,6 +709,9 @@ class TeacherAssignmentDetailAPIView(APIView):
 
         # Optional replacement attachment
         if "attachment" in request.FILES:
+            attachment_error = _teacher_attachment_error(request.FILES["attachment"])
+            if attachment_error:
+                return Response({"detail": attachment_error}, status=400)
             if assignment.attachment:
                 assignment.attachment.delete(
                     save=False
