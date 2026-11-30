@@ -270,6 +270,25 @@ class RecordedCoursePurchaseAccessSecurityTests(APITestCase):
             organization=self.org_b, title="Purchase Data", price="3500.00", access_duration_days=90
         )
 
+    def test_reject_pending_course_purchase_preserves_records_and_tenant_isolation(self):
+        purchase = RecordedCoursePurchase.objects.create(
+            organization=self.org_a,
+            course=self.course_a,
+            student=self.student_a,
+            buyer_type=RecordedCoursePurchase.BuyerType.STUDENT,
+            purchased_by_student=self.student_a,
+            amount=self.course_a.price,
+        )
+        url = f"/api/recorded-courses/college-admin/purchases/{purchase.id}/reject/"
+        self.client.force_authenticate(user=self.admin_b)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_authenticate(user=self.admin_a)
+        self.assertEqual(self.client.post(url).status_code, 200)
+        purchase.refresh_from_db()
+        self.assertEqual(purchase.status, RecordedCoursePurchase.Status.FAILED)
+        self.assertEqual(self.client.post(url).status_code, 400)
+        self.assertTrue(RecordedCoursePurchase.objects.filter(pk=purchase.id).exists())
+
     def test_student_catalog_contains_only_active_same_org_courses(self):
         self.client.force_authenticate(user=self.student_user_a)
         response = self.client.get("/api/recorded-courses/student/catalog/")
