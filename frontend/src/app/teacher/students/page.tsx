@@ -49,6 +49,9 @@ export default function TeacherStudentsPage() {
   const router = useRouter();
   const [teacher] = useState<TeacherUser>(getSavedTeacher);
   const [students, setStudents] = useState<TeacherStudent[]>([]);
+  const [allStudents, setAllStudents] = useState<TeacherStudent[]>([]);
+  const [classFilter, setClassFilter] = useState("");
+  const [subjectFilter, setSubjectFilter] = useState("");
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -110,7 +113,9 @@ export default function TeacherStudentsPage() {
           throw new Error(result?.detail || "Unable to load students.");
         }
 
-        setStudents(Array.isArray(result.students) ? result.students : []);
+        const rows: TeacherStudent[] = Array.isArray(result.students) ? result.students : [];
+        setStudents(rows);
+        if (!query.trim()) setAllStudents(rows);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Unable to load students."
@@ -135,8 +140,17 @@ export default function TeacherStudentsPage() {
   const clearSearch = () => {
     setSearch("");
     setSubmittedSearch("");
+    setClassFilter("");
+    setSubjectFilter("");
     void loadStudents("");
   };
+
+  const classKey = (student: TeacherStudent) => JSON.stringify([student.academic_session, student.classroom_name, student.section_name]);
+  const classOptions = Array.from(new Map(allStudents.map(student => [classKey(student), [student.classroom_name, student.section_name, student.academic_session].filter(Boolean).join(" / ")])).entries());
+  const subjectOptions = Array.from(new Set(allStudents.flatMap(student => student.subjects || []))).sort();
+  const visibleStudents = students.filter(student => (!classFilter || classKey(student) === classFilter) && (!subjectFilter || (student.subjects || []).includes(subjectFilter)));
+  const hasFilters = !!(search || submittedSearch || classFilter || subjectFilter);
+  const searchDisabled = loading || (!allStudents.length && !submittedSearch);
 
   return (
     <div className="teacher-dashboard">
@@ -159,7 +173,7 @@ export default function TeacherStudentsPage() {
               </div>
 
               <span className="badge bg-primary fs-6">
-                {students.length} Students
+                {visibleStudents.length} {visibleStudents.length === 1 ? "Student" : "Students"}
               </span>
             </div>
 
@@ -171,15 +185,17 @@ export default function TeacherStudentsPage() {
                 >
                   <input
                     className="form-control flex-grow-1"
-                    style={{ minWidth: "240px" }}
+                    style={{ flexBasis: "12rem", width: "auto", minWidth: 0 }}
+                    disabled={searchDisabled}
+                    aria-label="Search students"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search by student, username, address, admission no., roll no., class or subject"
+                    placeholder="Search name, admission or roll no."
                   />
-                  <button className="btn btn-primary" type="submit">
+                  <button className="btn btn-primary" type="submit" disabled={searchDisabled}>
                     Search
                   </button>
-                  {submittedSearch && (
+                  {hasFilters && (
                     <button
                       className="btn btn-outline-secondary"
                       type="button"
@@ -189,6 +205,7 @@ export default function TeacherStudentsPage() {
                     </button>
                   )}
                 </form>
+                <div className="row g-2 mt-1"><div className="col-md-6"><select aria-label="Filter by class" className="form-select" value={classFilter} disabled={searchDisabled} onChange={event => setClassFilter(event.target.value)}><option value="">All classes</option>{classOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div><div className="col-md-6"><select aria-label="Filter by subject" className="form-select" value={subjectFilter} disabled={searchDisabled} onChange={event => setSubjectFilter(event.target.value)}><option value="">All subjects</option>{subjectOptions.map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></div></div>
               </div>
             </div>
 
@@ -200,13 +217,12 @@ export default function TeacherStudentsPage() {
                   Loading students...
                 </div>
               </div>
-            ) : students.length === 0 ? (
+            ) : visibleStudents.length === 0 ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center">
-                  <h5 className="fw-bold mb-2">No Students Found</h5>
+                  <h5 className="fw-bold mb-2">{hasFilters ? "No Matching Students" : "No Students Found"}</h5>
                   <p className="text-muted mb-0">
-                    Students will appear here when you have an active subject
-                    assignment and eligible students are enrolled in that section.
+                    {hasFilters ? "Try another search or clear the filters." : "Students will appear when you have an active teaching assignment and eligible students are enrolled."}
                   </p>
                 </div>
               </div>
@@ -225,7 +241,7 @@ export default function TeacherStudentsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {students.map((student) => (
+                      {visibleStudents.map((student) => (
                         <tr key={student.student_profile_id}>
                           <td>
                             <Link
