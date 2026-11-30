@@ -91,6 +91,7 @@ export default function CollegeAdminCreateStudentPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [admissionNumber, setAdmissionNumber] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [admissionDate, setAdmissionDate] = useState("");
@@ -314,6 +315,7 @@ export default function CollegeAdminCreateStudentPage() {
             email,
             phone,
             address,
+            postal_code: postalCode,
             admission_number: admissionNumber,
             date_of_birth: dateOfBirth || null,
             admission_date: admissionDate || null,
@@ -437,6 +439,10 @@ export default function CollegeAdminCreateStudentPage() {
                     <div className="student-form-group">
                       <label htmlFor="address">Address</label>
                       <input id="address" value={address} onChange={(event) => setAddress(event.target.value)} />
+                    </div>
+                    <div className="col-md-6">
+                      <label htmlFor="postal-code">Postal / PIN Code</label>
+                      <input id="postal-code" maxLength={12} value={postalCode} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} />
                     </div>
                     <div className="student-form-group">
                       <label htmlFor="dob">Date of Birth</label>
