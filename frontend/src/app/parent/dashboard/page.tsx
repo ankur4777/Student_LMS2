@@ -22,7 +22,7 @@ interface ParentUser {
 interface Child {
   student_profile_id: number;
   name: string;
-  username: string;
+  relationship_label: string;
   roll_number: string;
   classroom_name: string;
   section_name: string;
@@ -528,7 +528,7 @@ export default function ParentDashboardPage() {
                               </div>
 
                               <span className="badge bg-primary">
-                                {child.relationship || "-"}
+                                {child.relationship_label || "Unspecified"}
                               </span>
                             </div>
 
