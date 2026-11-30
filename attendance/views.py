@@ -63,10 +63,7 @@ def attendance_counts(records):
     ).count()
     attended = present + late
     counted = present + late + absent
-    percentage = 0
-
-    if counted > 0:
-        percentage = round((attended / counted) * 100, 2)
+    percentage = round((present / counted) * 100, 2) if counted else None
 
     return {
         'total': total,
@@ -77,6 +74,7 @@ def attendance_counts(records):
         'attended': attended,
         'counted': counted,
         'attendance_percentage': percentage,
+        'participation_percentage': round((attended / counted) * 100, 2) if counted else None,
     }
 
 
@@ -643,17 +641,8 @@ class StudentAttendanceSummaryAPIView(APIView):
             status=StudentAttendance.Status.EXCUSED
         ).count()
 
-        attended_classes = present + late
-
         counted_classes = present + late + absent
-
-        attendance_percentage = 0
-
-        if counted_classes > 0:
-            attendance_percentage = round(
-                (attended_classes / counted_classes) * 100,
-                2
-        )
+        attendance_percentage = round((present / counted_classes) * 100, 2) if counted_classes else None
 
         return Response({
             'total_classes': total_classes,
@@ -1141,16 +1130,8 @@ class ParentStudentAttendanceAPIView(APIView):
             status=StudentAttendance.Status.EXCUSED
         ).count()
 
-        attended_classes = present + late
         counted_classes = present + late + absent
-
-        attendance_percentage = 0
-
-        if counted_classes > 0:
-            attendance_percentage = round(
-                (attended_classes / counted_classes) * 100,
-                2,
-            )
+        attendance_percentage = round((present / counted_classes) * 100, 2) if counted_classes else None
 
         attendance_data = []
 
