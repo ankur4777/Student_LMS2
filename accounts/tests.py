@@ -1918,6 +1918,16 @@ class PasswordManagementTests(TestCase):
             self.user.check_password("NewPassword456!")
         )
 
+    def test_password_change_requires_valid_password_format(self):
+        self.client.force_authenticate(self.user)
+        for candidate in ("short1", "onlyletters", "123456789", "Space Pass123", "A1" * 65):
+            response = self.client.post("/api/accounts/change-password/", {
+                "current_password": "OldPassword123!", "new_password": candidate, "confirm_password": candidate,
+            }, format="json")
+            self.assertEqual(response.status_code, 400, response.data)
+            self.user.refresh_from_db()
+            self.assertTrue(self.user.check_password("OldPassword123!"))
+
     def test_change_password_rejects_wrong_current_password(self):
         self.client.force_authenticate(user=self.user)
 
