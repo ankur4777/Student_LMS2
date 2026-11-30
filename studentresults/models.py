@@ -20,6 +20,16 @@ class Exam(models.Model):
 
     is_published = models.BooleanField(default=False)
 
+    # Retain the teacher and subject selected when creating a paper exam,
+    # even before any marks have been entered. Legacy rows remain nullable.
+    teacher_assignment = models.ForeignKey(
+        "academics.TeacherAssignment",
+        on_delete=models.PROTECT,
+        related_name="paper_exams",
+        null=True,
+        blank=True,
+    )
+
     # Legacy paper exams leave these fields empty. Online exams use the
     # existing Exam record and keep final-result publication separate.
     online_teacher_assignment = models.ForeignKey(
