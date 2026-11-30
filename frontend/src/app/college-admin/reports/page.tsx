@@ -47,6 +47,7 @@ interface OverviewData {
     live?: number | null;
     completed?: number | null;
     cancelled?: number | null;
+    expired?: number | null;
   };
   fees: {
     total_expected_amount?: string | number | null;
@@ -471,7 +472,7 @@ export default function CollegeAdminReportsPage() {
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Section-wise Attendance</h5>{reportTable(["Class","Section","Students","Attendance"],details.sections.map((x:any)=>[x.class,x.section,x.students,percentValue(x.attendance_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Subject-wise Academic Analytics</h5>{reportTable(["Subject","Attendance","Assignments","Published Results","Average Marks"],details.subjects.map((x:any)=>[x.subject,percentValue(x.attendance_percentage),x.assignments,x.published_results,percentValue(x.average_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Low Attendance Students <span className="badge bg-warning text-dark">&lt; 75%</span></h5>{reportTable(["Student","Roll No.","Class","Section","Present","Absent","Late","Attendance"],details.low_attendance_students.map((x:any)=>[x.student,x.roll_number||"-",x.class,x.section,x.present,x.absent,x.late,percentValue(x.attendance_percentage)]))}</div></div>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Teacher / Live Class Activity</h5>{reportTable(["Teacher","Scheduled","Live","Completed","Cancelled"],details.teacher_activity.map((x:any)=>[x.teacher,x.scheduled,x.live??"N/A",x.completed,x.cancelled]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Teacher / Live Class Activity</h5>{reportTable(["Teacher","Scheduled","Live","Completed","Cancelled","Expired"],details.teacher_activity.map((x:any)=>[x.teacher,x.scheduled,x.live??"N/A",x.completed,x.cancelled,x.expired??"N/A"]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Outstanding Fees</h5><p className="text-muted small">Student-level pending fee position.</p>{reportTable(["Student","Roll No.","Class","Section","Expected","Paid","Pending","Status"],details.outstanding_fees.map((x:any)=>[x.student,x.roll_number||"-",x.class||"-",x.section||"-",money(x.expected),money(x.paid),money(x.pending),String(x.status).replaceAll("_"," ")]))}</div></div>
                   </>
                 )}
@@ -547,13 +548,14 @@ export default function CollegeAdminReportsPage() {
                   <div className="col-xl-6">
                     {metricSection(
                       "Live Classes",
-                      "Scheduled, live, completed, and cancelled class activity.",
+                      "Scheduled, live, completed, cancelled and expired class activity.",
                       [
                         ["Total", numberValue(data.live_classes.total_live_classes)],
                         ["Scheduled", numberValue(data.live_classes.scheduled)],
                         ["Live", numberValue(data.live_classes.live)],
                         ["Completed", numberValue(data.live_classes.completed)],
                         ["Cancelled", numberValue(data.live_classes.cancelled)],
+                        ["Expired", numberValue(data.live_classes.expired)],
                       ],
                     )}
                   </div>
