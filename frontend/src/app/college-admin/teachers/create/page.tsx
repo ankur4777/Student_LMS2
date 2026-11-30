@@ -187,8 +187,8 @@ export default function CollegeAdminCreateTeacherPage() {
                       <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
                     </div>
                     <div className="teacher-form-group">
-                      <label htmlFor="phone">Phone</label>
-                      <input id="phone" type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, "").slice(0, 15))} />
+                      <label htmlFor="phone">Phone *</label>
+                      <input id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} required onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
                     </div>
                   </div>
                 </section>
