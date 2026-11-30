@@ -1,4 +1,5 @@
 "use client";
+import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,7 @@ type Course = {
 
 type Purchase = {
   id: number;
+  has_payment_proof?: boolean;
   course: {
     id: number;
     title: string;
@@ -315,9 +317,7 @@ export default function StudentRecordedCoursesPage() {
                                 <span aria-hidden="true">→</span>
                               </button>
                             ) : pending ? (
-                              <div className="recorded-status pending">
-                                Purchase Pending Verification
-                              </div>
+                              <div><div className="recorded-status pending">Purchase Pending Verification</div><RecordedPurchaseProof key={pending.id} type="course" purchaseId={pending.id} hasProof={pending.has_payment_proof} role="student" onUploaded={() => void load()} /></div>
                             ) : (
                               <button
                                 type="button"
