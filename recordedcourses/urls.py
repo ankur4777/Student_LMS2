@@ -1,4 +1,5 @@
 from django.urls import path
+from .proofs import RecordedPurchaseProofAPIView
 
 from .views import (
     CollegeAdminRecordedCourseDetailAPIView,
@@ -22,6 +23,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("purchase-proofs/<str:purchase_type>/<int:purchase_id>/", RecordedPurchaseProofAPIView.as_view(), name="recorded-purchase-proof"),
     path("college-admin/courses/", CollegeAdminRecordedCoursesAPIView.as_view(), name="college-admin-recorded-courses"),
     path("college-admin/courses/<int:course_id>/", CollegeAdminRecordedCourseDetailAPIView.as_view(), name="college-admin-recorded-course-detail"),
     path("college-admin/courses/<int:course_id>/lessons/", CollegeAdminRecordedCourseLessonsAPIView.as_view(), name="college-admin-recorded-course-lessons"),
