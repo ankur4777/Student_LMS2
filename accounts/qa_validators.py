@@ -56,4 +56,13 @@ def valid_new_account_password(value):
 def valid_postal_code(value):
     """Accept India, Canada, Australia, and other common postal formats."""
     code = str(value or "").strip()
-    return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{2,11}", code) is not None
+    return (re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{2,11}", code) is not None
+            and any(char.isdigit() for char in code)
+            and code[-1].isalnum())
+
+
+def valid_student_address(address):
+    """Basic completeness guard, not a postal-address verification service."""
+    value = str(address or "").strip()
+    return not value or (5 <= len(value) <= 1000 and any(c.isalpha() for c in value)
+                         and value.casefold() not in {"unknown", "none", "n/a", "test", "na"})
