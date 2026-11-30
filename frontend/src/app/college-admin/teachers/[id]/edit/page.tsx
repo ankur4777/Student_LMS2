@@ -119,7 +119,7 @@ export default function CollegeAdminEditTeacherPage() {
           setUsername(teacher.username || "");
           setEmail(teacher.email || "");
           setEmployeeId(teacher.profile?.employee_id || "");
-          setPhone(teacher.profile?.phone || "");
+          setPhone((teacher.profile?.phone || "").replace(/[+\s().-]/g, ""));
           setQualification(teacher.profile?.qualification || "");
           setJoiningDate(teacher.profile?.joining_date || "");
           setIsActive(teacher.is_active);
@@ -263,7 +263,7 @@ export default function CollegeAdminEditTeacherPage() {
                         </div>
                         <div className="teacher-form-group">
                           <label htmlFor="phone">Phone</label>
-                          <input id="phone" value={phone} onChange={(event) => setPhone(event.target.value)} />
+                          <input id="phone" type="tel" inputMode="numeric" pattern="[0-9]{10,15}" maxLength={15} title="Enter 10–15 digits, including country code if needed" value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, "").slice(0, 15))} />
                         </div>
                       </div>
                     </section>
