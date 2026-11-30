@@ -33,6 +33,7 @@ interface StudentProfile {
   institution_region?: {region: string; country_name: string; locale: string; display_currency: string};
   date_of_birth: string | null;
   date_review_warning?: string;
+  identity_review_fields?: string[];
   admission_date: string | null;
   profile_picture: string;
 }
@@ -44,6 +45,7 @@ interface ParentDetails {
   email: string;
   phone: string;
   occupation: string;
+  identity_review_fields?: string[];
 }
 
 interface Enrollment {
@@ -70,6 +72,13 @@ function getSavedStudent() {
   } catch {
     return {};
   }
+}
+
+// Presentation only: preserve explicitly mixed-case names and acronyms.
+function displayCase(value?: string | null) {
+  const input = (value || "").trim();
+  if (input !== input.toLocaleLowerCase()) return input;
+  return input.replace(/(^|[\s-])([\p{L}])/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase());
 }
 
 function formatValue(value?: string | number | null) {
@@ -320,7 +329,7 @@ export default function StudentProfilePage() {
     }
   };
 
-  const displayName = profile?.name || student.name || student.username || "Student";
+  const displayName = displayCase(profile?.name || student.name || student.username || "Student");
 
   return (
     <div className="student-dashboard">
@@ -440,7 +449,7 @@ export default function StudentProfilePage() {
                         </div>
 
                         <div className="fw-semibold">
-                          {formatValue(profile?.name)}
+                          {formatValue(displayCase(profile?.name))}
                         </div>
                       </div>
 
@@ -501,6 +510,7 @@ export default function StudentProfilePage() {
 
                         <div className="fw-semibold">
                           {formatValue(profile?.phone)}
+                          {!!profile?.identity_review_fields?.length && <div className="small text-warning-emphasis mt-2">Please contact your college administrator to review: {profile.identity_review_fields.join(", ")}.</div>}
                         </div>
                       </div>
 
@@ -562,7 +572,7 @@ export default function StudentProfilePage() {
                                 <div className="col-sm-6">
                                   <div className="text-muted small">Name</div>
                                   <div className="fw-semibold">
-                                    {formatValue(parent.name)}
+                                    {formatValue(displayCase(parent.name))}
                                   </div>
                                 </div>
                                 <div className="col-sm-6">
@@ -580,7 +590,8 @@ export default function StudentProfilePage() {
                                 <div className="col-sm-6">
                                   <div className="text-muted small">Occupation</div>
                                   <div className="fw-semibold">
-                                    {formatValue(parent.occupation)}
+                                    {formatValue(displayCase(parent.occupation))}
+                                    {!!parent.identity_review_fields?.length && <div className="small text-warning-emphasis mt-1">Guardian details need review: {parent.identity_review_fields.join(", ")}.</div>}
                                   </div>
                                 </div>
                               </div>
