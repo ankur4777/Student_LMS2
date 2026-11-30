@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -63,9 +65,6 @@ function getSavedAdmin() {
   }
 }
 
-function formatTime(value: string | null) {
-  return value ? value.slice(0, 5) : "-";
-}
 
 function statusClass(statusValue: string) {
   return statusValue === "published"
@@ -412,7 +411,7 @@ export default function CollegeAdminAssignmentsPage() {
                             </Link>
                           </td>
                           <td>
-                            {assignment.due_date}
+                            {formatAdminDate(assignment.due_date)}
                             <div className="small text-muted">
                               {formatTime(assignment.due_time)}
                             </div>
