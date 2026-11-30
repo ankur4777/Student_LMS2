@@ -74,7 +74,7 @@ export default function TeacherAssignmentsPage() {
   const [dueDate, setDueDate] = useState("");
   const [dueTime, setDueTime] = useState("");
   const [attachment, setAttachment] = useState<File | null>(null);
-  const [isPublished, setIsPublished] = useState(true);
+  const [isPublished, setIsPublished] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -181,7 +181,7 @@ const [deletingId, setDeletingId] = useState<number | null>(null);
     setDueDate("");
     setDueTime("");
     setAttachment(null);
-    setIsPublished(true);
+    setIsPublished(false);
 
     const fileInput = document.getElementById(
       "assignment-attachment"
@@ -567,7 +567,9 @@ const handleDeleteAssignment = async (
                   Create Assignment
                 </h5>
 
+                {!loading && teachingAssignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator for a teaching assignment.</div>}
                 <form onSubmit={handleCreateAssignment}>
+                  <fieldset disabled={loading || creating || teachingAssignments.length === 0}>
                   <div className="row g-3">
                     <div className="col-lg-6">
                       <label className="form-label">
@@ -711,7 +713,7 @@ const handleDeleteAssignment = async (
                       <button
                         type="submit"
                         className="btn btn-primary"
-                        disabled={creating}
+                        disabled={creating || loading || teachingAssignments.length === 0}
                       >
                         {creating
                           ? "Creating..."
@@ -719,6 +721,7 @@ const handleDeleteAssignment = async (
                       </button>
                     </div>
                   </div>
+                  </fieldset>
                 </form>
               </div>
             </div>
@@ -774,7 +777,7 @@ const handleDeleteAssignment = async (
                     <TeacherIcon name="assignments" size={24} />
                   </span>
                   <h6>No assignments yet</h6>
-                  <p>Create your first assignment using the form above.</p>
+                  <p>{teachingAssignments.length ? "Create your first assignment using the form above." : "No classes assigned yet. Contact your college administrator."}</p>
                 </div>
               ) : (
                 <div className="teacher-assignment-list">
