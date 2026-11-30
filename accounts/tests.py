@@ -968,6 +968,18 @@ class CollegeAdminProfileTests(TestCase):
         self.assertEqual(self.org.address, "Updated Road")
         self.assertEqual(self.org.website, "https://college.example.com")
 
+    def test_institution_phone_rejects_invalid_lengths_and_letters(self):
+        self.authenticate(self.admin)
+        url = "/api/accounts/college-admin/institution-settings/"
+        for phone in ("12345", "12345678", "123456789", "22222222222", "abc"):
+            with self.subTest(phone=phone):
+                response = self.client.patch(url, {"phone": phone}, format="json")
+                self.assertEqual(response.status_code, 400, response.data)
+        self.org.refresh_from_db()
+        self.assertEqual(self.org.phone, "123")
+        response = self.client.patch(url, {"phone": "61412345678"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+
     def test_college_admin_can_upload_own_institution_logo(self):
         self.authenticate(self.admin)
 
@@ -3416,6 +3428,29 @@ class CollegeAdminTeacherEmployeeIdGenerationTests(TestCase):
             payload,
             format="json",
         )
+
+    def test_teacher_requires_valid_phone_on_create_and_activation(self):
+        for phone in ("", "12345", "12345678", "123456789", "22222222222", "abc"):
+            with self.subTest(phone=phone):
+                response = self.create_teacher("invalid-phone@example.com", phone=phone)
+                self.assertEqual(response.status_code, 400, response.data)
+        response = self.create_teacher("valid-phone@example.com", phone="14165551234")
+        self.assertEqual(response.status_code, 201, response.data)
+        teacher = User.objects.get(pk=response.data["teacher"]["id"])
+        url = f"{self.url}{teacher.pk}/"
+        teacher.is_active = False
+        teacher.save(update_fields=["is_active"])
+        teacher.teacher_profile.phone = ""
+        teacher.teacher_profile.save(update_fields=["phone"])
+        for activation in (True, "true", "1"):
+            response = self.client.patch(url, {"is_active": activation}, format="json")
+            self.assertEqual(response.status_code, 400, response.data)
+            teacher.refresh_from_db()
+            self.assertFalse(teacher.is_active)
+        response = self.client.patch(url, {"is_active": True, "phone": "919876543210"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        teacher.refresh_from_db()
+        self.assertTrue(teacher.is_active)
 
     def test_employee_id_auto_generates_from_teacher_name(self):
         first = self.create_teacher("pardeep-one@example.com")
