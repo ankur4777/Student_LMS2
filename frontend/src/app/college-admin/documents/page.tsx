@@ -356,7 +356,7 @@ export default function CollegeAdminDocumentsPage() {
                       Filter
                     </button>
                   </div>
-                  <div className="col-lg-2 col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setAcademicSession("");setStatusFilter("");setSearch("");}}>Reset</button></div>
+                  <div className="col-lg-2 col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setAcademicSession("");setStatusFilter("");setSearch("");}}>Reset Filters</button></div>
                 </div>
               </div>
             </div>
