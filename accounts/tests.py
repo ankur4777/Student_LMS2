@@ -1667,9 +1667,8 @@ class CollegeAdminDashboardAnalyticsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["summary"]["total_students"], 0)
-        self.assertEqual(
-            response.data["attendance"]["attendance_percentage"],
-            0,
+        self.assertIsNone(
+            response.data["attendance"]["attendance_percentage"]
         )
         self.assertEqual(response.data["assignments"]["pending"], 0)
 
