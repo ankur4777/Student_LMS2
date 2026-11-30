@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+import { avatarInitials } from "@/utils/avatarInitials";
 import { useRouter } from "next/navigation";
 
 import ParentSidebar from "@/components/parent/ParentSidebar";
@@ -9,7 +11,7 @@ import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
 
 import "../../student/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface ParentUser {
   username?: string;
@@ -19,6 +21,10 @@ interface ParentUser {
 
 interface ParentProfile {
   name: string;
+  first_name: string;
+  last_name: string;
+  profile_picture: string;
+  identity_review_fields?: string[];
   username: string;
   email: string;
   phone: string;
@@ -29,7 +35,9 @@ interface ParentProfile {
 interface Child {
   student_profile_id: number;
   name: string;
-  username: string;
+  admission_number: string;
+  identity_review_fields?: string[];
+  relationship_label: string;
   roll_number: string;
   classroom_name: string;
   section_name: string;
@@ -62,6 +70,11 @@ export default function ParentProfilePage() {
   const [children, setChildren] = useState<Child[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState({first_name:"", last_name:"", phone:"", occupation:""});
+  const [picture, setPicture] = useState<File | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem("parent_access_token");
@@ -112,6 +125,7 @@ export default function ParentProfilePage() {
 
         if (isMounted) {
           setProfile(profileResult.profile || null);
+          if (profileResult.profile) cacheParent(profileResult.profile);
           setChildren(childrenResult.children || []);
         }
       } catch (err) {
@@ -135,6 +149,48 @@ export default function ParentProfilePage() {
       isMounted = false;
     };
   }, [router]);
+
+  function cacheParent(next: ParentProfile) {
+    try {
+      localStorage.setItem("parent_user", JSON.stringify({...getSavedParent(), name: next.name, organization: next.organization, profile_picture: next.profile_picture}));
+      window.dispatchEvent(new Event("parent:profile-updated"));
+    } catch { /* Local cache is optional. */ }
+  }
+
+  function beginEdit() {
+    if (!profile) return;
+    setDraft({first_name: profile.first_name || "", last_name: profile.last_name || "", phone: profile.phone || "", occupation: profile.occupation || ""});
+    setEditing(true);
+    setSuccess("");
+    setError("");
+  }
+
+  async function saveProfile(data: FormData | typeof draft | {remove_picture: boolean}, closeEditor = false) {
+    if (saving) return;
+    const token = localStorage.getItem("parent_access_token");
+    if (!token) { router.replace("/parent/login"); return; }
+    setSaving(true); setError(""); setSuccess("");
+    try {
+      const response = await fetch(`${API_BASE}/api/accounts/parent/profile/`, {
+        method: "PATCH",
+        headers: {Authorization: `Bearer ${token}`, ...(data instanceof FormData ? {} : {"Content-Type":"application/json"})},
+        body: data instanceof FormData ? data : JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "Unable to update profile.");
+      setProfile(result.profile); cacheParent(result.profile);
+      setPicture(null); setSuccess("Profile updated successfully.");
+      if (closeEditor) setEditing(false);
+    } catch (err) { setError(err instanceof Error ? err.message : "Profile update failed."); }
+    finally { setSaving(false); }
+  }
+
+  function submitDetails(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void saveProfile(draft, true);
+  }
+
+  const displayName = profile?.name || parent.name || parent.username || "Parent";
 
   return (
     <div className="student-dashboard">
@@ -164,7 +220,7 @@ export default function ParentProfilePage() {
               </h2>
 
               <p className="text-muted mb-0">
-                View your parent account details.
+                Manage your personal details and profile picture.
               </p>
             </div>
 
@@ -174,6 +230,7 @@ export default function ParentProfilePage() {
               </div>
             )}
 
+            {success && <div role="status" className="alert alert-success">{success}</div>}
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">
@@ -184,9 +241,13 @@ export default function ParentProfilePage() {
               <>
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Parent Information
-                    </h5>
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4"><h5 className="fw-bold mb-0">Parent Information</h5>{profile && <button type="button" className="btn btn-outline-primary btn-sm" disabled={saving} onClick={editing ? () => setEditing(false) : beginEdit}>{editing ? "Cancel" : "Edit Profile"}</button>}</div>
+                    {profile && <div className="d-flex align-items-start flex-wrap gap-3 border-bottom pb-4 mb-4">
+                      <div className="rounded-circle bg-light border d-flex align-items-center justify-content-center overflow-hidden" style={{width:96,height:96}}>{profile.profile_picture ? <img src={profile.profile_picture} alt="Parent profile" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <strong className="fs-3">{avatarInitials(displayName)}</strong>}</div>
+                      <div className="flex-grow-1"><h6 className="fw-bold">Profile Picture</h6><input key={profile.profile_picture || "empty"} aria-label="Choose profile picture" type="file" accept="image/jpeg,image/png,image/webp" className="form-control form-control-sm" disabled={saving} onChange={event => {const file=event.target.files?.[0] || null; if(file && file.size>5*1024*1024){setError("Choose a picture up to 5 MB.");setPicture(null);event.target.value="";return;}setPicture(file);}}/><div className="form-text">JPG, PNG or WebP, up to 5 MB.</div><div className="d-flex gap-2 mt-2 flex-wrap"><button type="button" className="btn btn-primary btn-sm" disabled={!picture || saving} onClick={()=>{if(picture){const data=new FormData();data.append("profile_picture",picture);void saveProfile(data);}}}>Upload Picture</button>{profile.profile_picture && <button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>void saveProfile({remove_picture:true})}>Remove Picture</button>}</div></div>
+                    </div>}
+                    {!!profile?.identity_review_fields?.length && <div className="alert alert-warning">Please review: {profile.identity_review_fields.join(", ")}. Contact your college administrator for email or account identity corrections.</div>}
+                    {editing && profile && <form onSubmit={submitDetails} className="border rounded p-3 mb-4"><div className="row g-3">{([["first_name","First Name",150],["last_name","Last Name",150],["phone","Phone",20],["occupation","Occupation",100]] as const).map(([key,label,max])=><div className="col-md-6" key={key}><label className="form-label" htmlFor={"parent-"+key}>{label}</label><input id={"parent-"+key} className="form-control" type={key==="phone"?"tel":"text"} maxLength={max} required={key==="first_name"} value={draft[key]} disabled={saving} onChange={event=>setDraft(current=>({...current,[key]:event.target.value}))}/></div>)}</div><div className="form-text">Email, login username and linked-child information must be corrected by your college administrator.</div><button type="submit" className="btn btn-primary mt-3" disabled={saving}>{saving?"Saving...":"Save Changes"}</button></form>}
 
                     <div className="row g-4">
                       <div className="col-md-6 col-xl-4">
@@ -277,13 +338,11 @@ export default function ParentProfilePage() {
                                   </h6>
 
                                   <div className="text-muted">
-                                    {child.username}
+                                    {child.admission_number ? "Student ID: "+child.admission_number : child.roll_number ? "Roll: "+child.roll_number : "Student ID: "+child.student_profile_id}
                                   </div>
                                 </div>
 
-                                <span className="badge bg-primary">
-                                  {child.relationship || "-"}
-                                </span>
+                                <span className="badge bg-primary">Linked Student</span>
                               </div>
 
                               <div className="row g-3">
@@ -323,10 +382,11 @@ export default function ParentProfilePage() {
                                   </div>
 
                                   <div className="fw-semibold">
-                                    {child.relationship || "-"}
+                                    {child.relationship_label || "Unspecified"}
                                   </div>
                                 </div>
                               </div>
+                              {!!child.identity_review_fields?.length && <p className="small text-warning-emphasis mt-3 mb-0">Details requiring review: {child.identity_review_fields.join(", ")}. Contact your college administrator.</p>}
                             </div>
                           </div>
                         ))}
