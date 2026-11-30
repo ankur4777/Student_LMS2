@@ -1,6 +1,7 @@
 "use client";
 
 import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -11,7 +12,7 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -104,6 +105,7 @@ export default function CollegeAdminAttendancePage() {
   const [date, setDate] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [applied, setApplied] = useState({academicSession:"",classroom:"",section:"",subject:"",teacher:"",date:"",dateFrom:"",dateTo:""});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -143,7 +145,8 @@ export default function CollegeAdminAttendancePage() {
   }, [clearSession, router]);
 
   const buildUrl = useCallback((path: string) => {
-    const url = new URL(`${API_BASE}${path}`);
+    const url = new URL(`${API_BASE}${path}`, window.location.origin);
+    const {academicSession,classroom,section,subject,teacher,date,dateFrom,dateTo} = applied;
 
     if (academicSession) {
       url.searchParams.set("academic_session", academicSession);
@@ -165,51 +168,30 @@ export default function CollegeAdminAttendancePage() {
     if (dateTo) url.searchParams.set("date_to", dateTo);
 
     return url.toString();
-  }, [academicSession, classroom, date, dateFrom, dateTo, section, subject, teacher]);
-
-  const loadAttendance = useCallback(async () => {
-    const [summaryResult, sessionsResult] = await Promise.all([
-      fetchJson(buildUrl("/api/attendance/college-admin/summary/")),
-      fetchJson(buildUrl("/api/attendance/college-admin/sessions/")),
-    ]);
-
-    setSummary(summaryResult);
-    setSessions(sessionsResult.sessions || []);
-  }, [buildUrl, fetchJson]);
+  }, [applied]);
 
   useEffect(() => {
-    let isMounted = true;
+    let current = true;
+    fetchJson(`${API_BASE}/api/attendance/college-admin/setup/`)
+      .then(result => { if (current) setSetup(result); })
+      .catch(err => { if (current && err instanceof Error && err.message !== "Unauthorized") setError(err.message); });
+    return () => { current = false; };
+  }, [fetchJson]);
 
-    const load = async () => {
-      try {
-        const setupResult = await fetchJson(
-          `${API_BASE}/api/attendance/college-admin/setup/`
-        );
-        if (isMounted) {
-          setSetup(setupResult);
-        }
-        await loadAttendance();
-      } catch (err) {
-        if (
-          isMounted &&
-          err instanceof Error &&
-          err.message !== "Unauthorized"
-        ) {
-          setError(err.message);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [fetchJson, loadAttendance]);
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setError("");
+    Promise.all([
+      fetchJson(buildUrl("/api/attendance/college-admin/summary/")),
+      fetchJson(buildUrl("/api/attendance/college-admin/sessions/")),
+    ]).then(([summaryResult, sessionsResult]) => {
+      if (current) { setSummary(summaryResult); setSessions(sessionsResult.sessions || []); }
+    }).catch(err => {
+      if (current && err instanceof Error && err.message !== "Unauthorized") setError(err.message);
+    }).finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [buildUrl, fetchJson]);
 
   const visibleClasses = setup.classes.filter(
     item => !academicSession || String(item.academic_session_id) === academicSession
@@ -227,48 +209,18 @@ export default function CollegeAdminAttendancePage() {
   const className = (id?: number) =>
     setup.classes.find(item => item.id === id)?.name || "Other class";
 
-  const resetFilters = async () => {
-    setAcademicSession("");
-    setClassroom("");
-    setSection("");
-    setSubject("");
-    setTeacher("");
-    setDate("");
-    setDateFrom("");
-    setDateTo("");
-    setLoading(true);
-    setError("");
-    try {
-      // A cleared control should immediately show unfiltered results;
-      // do not read the previous React filter values in this request.
-      const [summaryResult, sessionsResult] = await Promise.all([
-        fetchJson(`${API_BASE}/api/attendance/college-admin/summary/`),
-        fetchJson(`${API_BASE}/api/attendance/college-admin/sessions/`),
-      ]);
-      setSummary(summaryResult);
-      setSessions(sessionsResult.sessions || []);
-    } catch (err) {
-      if (err instanceof Error && err.message !== "Unauthorized") {
-        setError(err.message);
-      }
-    } finally {
-      setLoading(false);
-    }
+  const resetFilters = () => {
+    setAcademicSession(""); setClassroom(""); setSection(""); setSubject(""); setTeacher("");
+    setDate(""); setDateFrom(""); setDateTo("");
+    setApplied({academicSession:"",classroom:"",section:"",subject:"",teacher:"",date:"",dateFrom:"",dateTo:""});
   };
 
-  const applyFilters = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      await loadAttendance();
-    } catch (err) {
-      if (err instanceof Error && err.message !== "Unauthorized") {
-        setError(err.message);
-      }
-    } finally {
-      setLoading(false);
+  const applyFilters = () => {
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      setError("From date cannot be later than To date.");
+      return;
     }
+    setApplied({academicSession,classroom,section,subject,teacher,date,dateFrom,dateTo});
   };
 
   return (
@@ -406,26 +358,26 @@ export default function CollegeAdminAttendancePage() {
                       className="form-control"
                       type="date"
                       value={date}
-                      onChange={(event) => setDate(event.target.value)}
+                      aria-label="Single attendance date" onChange={(event) => {setDate(event.target.value); setDateFrom(""); setDateTo("");}}
                     />
                   </div>
 
                   <div className="col-lg-2 col-md-4">
                     <label className="form-label" htmlFor="attendance-date-from">From</label>
                     <input id="attendance-date-from" className="form-control" type="date" value={dateFrom}
-                      max={dateTo || undefined} onChange={event => setDateFrom(event.target.value)} />
+                      max={dateTo || undefined} onChange={event => {setDateFrom(event.target.value); setDate("");}} />
                   </div>
                   <div className="col-lg-2 col-md-4">
                     <label className="form-label" htmlFor="attendance-date-to">To</label>
                     <input id="attendance-date-to" className="form-control" type="date" value={dateTo}
-                      min={dateFrom || undefined} onChange={event => setDateTo(event.target.value)} />
+                      min={dateFrom || undefined} onChange={event => {setDateTo(event.target.value); setDate("");}} />
                   </div>
                   <div className="col-12 d-flex gap-2">
                     <button type="button" className="btn btn-primary" onClick={applyFilters}>
                       Apply Filters
                     </button>
                     <button type="button" className="btn btn-outline-secondary" onClick={resetFilters}>
-                      Clear Filters
+                      Reset Filters
                     </button>
                   </div>
                 </div>
