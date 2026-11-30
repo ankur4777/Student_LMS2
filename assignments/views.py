@@ -91,6 +91,16 @@ def _assignment_summary(assignment):
         status=AssignmentSubmission.Status.GRADED,
     ).distinct().count()
 
+    today = timezone.localdate()
+    expired = (
+        assignment.is_published and
+        (assignment.due_date < today or (
+            assignment.due_date == today and
+            assignment.due_time is not None and
+            timezone.localtime().time().replace(tzinfo=None) > assignment.due_time
+        ))
+    )
+
     return {
         "id": assignment.id,
         "title": assignment.title,
@@ -108,7 +118,8 @@ def _assignment_summary(assignment):
         "due_date": assignment.due_date,
         "due_time": assignment.due_time,
         "is_published": assignment.is_published,
-        "status": "published" if assignment.is_published else "draft",
+        "status": ("overdue" if expired else "published") if assignment.is_published else "draft",
+        "is_overdue": expired,
         "created_at": assignment.created_at,
         "updated_at": assignment.updated_at,
         "has_attachment": bool(assignment.attachment),
