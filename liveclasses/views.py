@@ -585,7 +585,7 @@ class CollegeAdminLiveClassCancelAPIView(APIView):
 
 class StudentLiveClassesAPIView(APIView):
     permission_classes = [IsAuthenticated, StudentClassFeaturePermission]
-    student_feature_key = "classes"
+    student_feature_key = "live_classes"
 
     def get(self, request):
 
@@ -632,7 +632,7 @@ class StudentLiveClassesAPIView(APIView):
 
 class StudentTodayClassesAPIView(APIView):
     permission_classes = [IsAuthenticated, StudentClassFeaturePermission]
-    student_feature_key = "classes"
+    student_feature_key = "live_classes"
 
     def get(self, request):
         user = request.user
@@ -678,7 +678,7 @@ class StudentTodayClassesAPIView(APIView):
     
 class StudentUpcomingClassesAPIView(APIView):
     permission_classes = [IsAuthenticated, StudentClassFeaturePermission]
-    student_feature_key = "classes"
+    student_feature_key = "live_classes"
 
     def get(self, request):
         user = request.user
@@ -728,7 +728,7 @@ class StudentUpcomingClassesAPIView(APIView):
     
 class StudentCompletedClassesAPIView(APIView):
     permission_classes = [IsAuthenticated, StudentClassFeaturePermission]
-    student_feature_key = "classes"
+    student_feature_key = "live_classes"
 
     def get(self, request):
         user = request.user
