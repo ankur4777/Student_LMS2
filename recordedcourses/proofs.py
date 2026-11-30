@@ -1,4 +1,5 @@
 from pathlib import Path
+from io import BytesIO
 from PIL import Image, UnidentifiedImageError
 from django.db import transaction
 from django.http import FileResponse
@@ -25,7 +26,7 @@ def validate_proof(file):
             if not file.read(8).startswith(b"%PDF-"):
                 return "Invalid PDF file."
         else:
-            with Image.open(file) as image:
+            with Image.open(BytesIO(file.read())) as image:
                 expected = "PNG" if suffix == ".png" else "JPEG"
                 if image.format != expected or image.width * image.height > 25_000_000:
                     return "Invalid or oversized image."
@@ -72,7 +73,7 @@ class RecordedPurchaseProofAPIView(APIView):
             return Response({"detail": "Purchase not found."}, status=404)
         feature = "recorded_courses" if purchase_type == "course" else "recorded_classes"
         enabled = student_feature_is_enabled(user, feature) if user.role == "student" else parent_child_feature_is_enabled(user, purchase.student_id, feature)
-        if not enabled:
+        if enabled is False:
             return Response({"detail": "This feature is restricted for this class."}, status=403)
         if purchase.status != "pending":
             return Response({"detail": "Only pending purchases accept proof uploads."}, status=409)
