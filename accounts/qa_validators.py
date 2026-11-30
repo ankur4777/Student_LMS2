@@ -1,0 +1,40 @@
+"""College Admin input validation shared by create/update endpoints.
+
+Do not rewrite existing records: validate only new/edited inputs. Optional
+phone numbers remain optional except for active teacher accounts.
+"""
+import re
+
+
+def valid_phone(value, *, required=False):
+    text = str(value or "").strip()
+    if not text:
+        return not required
+    cleaned = re.sub(r"[\s().-]", "", text)
+    if cleaned.startswith("+"):
+        return re.fullmatch(r"\+[1-9][0-9]{9,14}", cleaned) is not None
+    return re.fullmatch(r"[0-9]{10}", cleaned) is not None
+
+
+def valid_person_name(value, *, required=False):
+    text = str(value or "").strip()
+    if not text:
+        return not required
+    letters = [char.casefold() for char in text if char.isalpha()]
+    if len(letters) < 2 or len(set(letters)) == 1 and len(letters) > 3:
+        return False
+    return all(char.isalpha() or char in " -'’." for char in text)
+
+
+def valid_qualification(value):
+    text = str(value or "").strip()
+    if not text:
+        return True
+    letters = [char.casefold() for char in text if char.isalpha()]
+    if len(letters) < 2 or (len(letters) > 3 and len(set(letters)) == 1):
+        return False
+    return text.casefold() not in {"fail", "test", "unknown", "none", "n/a", "na"}
+
+
+def valid_admission_number(value):
+    return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_/-]{2,49}", str(value or "").strip()) is not None
