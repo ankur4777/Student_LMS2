@@ -11,12 +11,16 @@ def ended_live_classes(now=None):
 
 
 def expired_live_classes(now=None):
-    return Q(status__in=("scheduled", "live")) & ended_live_classes(now)
+    now = timezone.localtime(now or timezone.now())
+    return Q(status__in=("scheduled", "live")) & (
+        ended_live_classes(now) | Q(teacher_assignment__section__classroom__academic_session__end_date__lt=now.date())
+    )
 
 
 def live_effective_status(item, now=None):
     now = timezone.localtime(now or timezone.now())
     if item.status in ("scheduled", "live") and (
+        item.teacher_assignment.section.classroom.academic_session.end_date < now.date() or
         item.class_date < now.date() or (
             item.class_date == now.date() and item.end_time <= now.time().replace(tzinfo=None)
         )
