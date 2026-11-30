@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils.dateparse import parse_date, parse_time
 
 from academics.feature_access import StudentClassFeaturePermission
+from academics.expiry import live_effective_status, expired_live_classes, session_has_expired
 from academics.subject_access import (
     student_studies_subject,
     subject_access_filter,
@@ -113,8 +114,7 @@ def college_admin_live_class_queryset(organization):
 def serialize_college_admin_live_class(live_class):
     assignment = live_class.teacher_assignment
     expired = (
-        live_class.status in (LiveClass.Status.LIVE, LiveClass.Status.SCHEDULED)
-        and live_class_has_ended(live_class)
+        live_effective_status(live_class) == 'expired'
     )
     assignment_data = serialize_college_admin_assignment(assignment)
 
@@ -139,7 +139,7 @@ def serialize_college_admin_live_class(live_class):
             LiveClass.Status.CANCELLED,
             LiveClass.Status.COMPLETED,
         ],
-        'can_cancel': live_class.status not in [
+        'can_cancel': not expired and live_class.status not in [
             LiveClass.Status.COMPLETED,
             LiveClass.Status.CANCELLED,
         ],
@@ -206,7 +206,9 @@ def live_class_has_ended(live_class):
 def live_class_can_start(live_class):
     return (
         live_class.status == LiveClass.Status.SCHEDULED
-        and live_class.class_date <= timezone.localdate()
+        and live_class.class_date == timezone.localdate()
+        and not live_class_has_ended(live_class)
+        and not session_has_expired(live_class.teacher_assignment.section.classroom.academic_session)
     )
 
 
@@ -238,7 +240,7 @@ def validate_live_class_status_transition(live_class, next_status):
             return {'detail': 'Only scheduled classes can be started.'}, 400
 
         if not live_class_can_start(live_class):
-            return {'detail': 'Future classes cannot be started.'}, 400
+            return {'detail': 'Only today’s unexpired classes in an open session can be started.'}, 400
 
     if next_status == LiveClass.Status.COMPLETED:
         if live_class.status not in [
@@ -401,8 +403,10 @@ class CollegeAdminLiveClassesAPIView(APIView):
             for choice in LiveClass.Status.choices
         ]
 
-        if status_filter in valid_statuses:
-            live_classes = live_classes.filter(status=status_filter)
+        if status_filter == 'expired':
+            live_classes = live_classes.filter(expired_live_classes())
+        elif status_filter in valid_statuses:
+            live_classes = live_classes.filter(status=status_filter).exclude(expired_live_classes())
 
         if date_filter:
             class_date = parse_date(date_filter)
@@ -566,9 +570,9 @@ class CollegeAdminLiveClassCancelAPIView(APIView):
                 status=400
             )
 
-        if live_class.status == LiveClass.Status.COMPLETED:
+        if live_class.status == LiveClass.Status.COMPLETED or live_class_has_ended(live_class):
             return Response(
-                {'detail': 'Completed live classes cannot be cancelled.'},
+                {'detail': 'Completed or expired live classes cannot be cancelled.'},
                 status=400
             )
 
@@ -1304,6 +1308,9 @@ class TeacherLiveClassesAPIView(APIView):
             ):
                 category = 'completed'
 
+            elif live_effective_status(live_class) == 'expired':
+                category = 'past'
+
             elif live_class.class_date == today:
                 category = 'today'
 
@@ -1323,10 +1330,10 @@ class TeacherLiveClassesAPIView(APIView):
                 'end_time': live_class.end_time,
 
                 'meeting_link':
-                    live_class.meeting_link,
+                    live_class.meeting_link if live_effective_status(live_class) != 'expired' else '',
 
                 'status':
-                    live_class.status,
+                    live_effective_status(live_class),
 
                 'category':
                     category,
