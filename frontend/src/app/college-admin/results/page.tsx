@@ -9,7 +9,8 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+const API_BASE = getApiBaseUrl();
 
 interface AdminUser {
   username?: string;
@@ -129,7 +130,7 @@ export default function CollegeAdminResultsPage() {
   }, [clearSession, router]);
 
   const buildUrl = useCallback(() => {
-    const url = new URL(`${API_BASE}/api/results/college-admin/`);
+    const url = new URL(`${API_BASE}/api/results/college-admin/`, window.location.origin);
     if (teacher) {
       url.searchParams.set("teacher", teacher);
     }
