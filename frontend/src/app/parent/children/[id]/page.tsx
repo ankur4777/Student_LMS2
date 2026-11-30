@@ -21,7 +21,7 @@ interface Child {
   student_profile_id: number;
   student_user_id: number;
   name: string;
-  username: string;
+  relationship_label: string;
   email: string;
   phone: string;
   address: string;
@@ -50,11 +50,6 @@ function value(value?: string | null) {
   return value || "-";
 }
 
-function relationshipLabel(value: string) {
-  return (value || "guardian")
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 export default function ParentChildDetailPage() {
   const router = useRouter();
@@ -171,10 +166,10 @@ export default function ParentChildDetailPage() {
                     <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
                       <div>
                         <h3 className="fw-bold mb-1">{child.name}</h3>
-                        <div className="text-muted">@{child.username}</div>
+                        <div className="text-muted">{child.admission_number ? "Student ID: "+child.admission_number : "Student ID: "+child.student_profile_id}</div>
                       </div>
                       <span className="badge bg-primary">
-                        {relationshipLabel(child.relationship)}
+                        {child.relationship_label || "Unspecified"}
                       </span>
                     </div>
 
@@ -201,7 +196,7 @@ export default function ParentChildDetailPage() {
                       </div>
                       <div className="col-md-4">
                         <div className="text-muted small">Relationship</div>
-                        <div className="fw-semibold">{relationshipLabel(child.relationship)}</div>
+                        <div className="fw-semibold">{child.relationship_label || "Unspecified"}</div>
                       </div>
                       <div className="col-md-4">
                         <div className="text-muted small">Email</div>
