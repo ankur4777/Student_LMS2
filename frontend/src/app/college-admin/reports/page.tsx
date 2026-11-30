@@ -415,12 +415,12 @@ export default function CollegeAdminReportsPage() {
                   <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Class</label><select className="form-select" value={filters.classroom} onChange={e=>setFilter("classroom",e.target.value)}><option value="">All Classes</option>{filteredClasses.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {options.academic_sessions.find((y:any) => y.id === x.academic_session_id)?.name || "Session"}</option>)}</select></div>
                   <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Section</label><select className="form-select" value={filters.section} onChange={e=>setFilter("section",e.target.value)}><option value="">All Sections</option>{filteredSections.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</select></div>
                   <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Subject</label><select className="form-select" value={filters.subject} onChange={e=>setFilter("subject",e.target.value)}><option value="">All Subjects</option>{filteredSubjects.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</select></div>
-                  <div className="col-6 col-xl-2"><label className="form-label">From</label><input type="date" className="form-control" value={filters.date_from} onChange={e=>setFilter("date_from",e.target.value)}/></div>
-                  <div className="col-6 col-xl-2"><label className="form-label">To</label><input type="date" className="form-control" value={filters.date_to} onChange={e=>setFilter("date_to",e.target.value)}/></div>
+                  <div className="col-6 col-xl-2"><label className="form-label">From</label><input type="date" className="form-control" value={filters.date_from} max={filters.date_to || undefined} onChange={e=>setFilter("date_from",e.target.value)}/></div>
+                  <div className="col-6 col-xl-2"><label className="form-label">To</label><input type="date" className="form-control" value={filters.date_to} min={filters.date_from || undefined} onChange={e=>setFilter("date_to",e.target.value)}/></div>
                 </div>
                 <div className="d-flex gap-2 mt-3 flex-wrap">
                   <button className="btn btn-primary" onClick={()=>setAppliedFilters({...filters})}>Apply Filters</button>
-                  <button className="btn btn-outline-secondary" onClick={()=>{const empty={academic_session:"",classroom:"",section:"",subject:"",date_from:"",date_to:""};setFilters(empty);setAppliedFilters(empty)}}>Reset</button>
+                  <button className="btn btn-outline-secondary" onClick={()=>{const empty={academic_session:"",classroom:"",section:"",subject:"",date_from:"",date_to:""};setFilters(empty);setAppliedFilters(empty)}}>Reset Filters</button>
                   <button className="btn btn-outline-primary" onClick={exportCsv} disabled={exportingCsv || loading}>
                     {exportingCsv ? "Exporting CSV..." : "Download CSV"}
                   </button>
