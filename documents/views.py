@@ -101,7 +101,7 @@ def serialize_student_document(document):
 
 
 def college_admin_required(user):
-    return user.role == "college_admin" and user.organization_id
+    return bool(user.role == "college_admin" and user.is_active and user.organization_id and user.organization.is_active)
 
 
 def college_admin_documents(user):
@@ -391,11 +391,14 @@ class CollegeAdminDocumentDownloadAPIView(CollegeAdminDocumentDetailAPIView):
 
         filename = Path(document.file.name).name
 
-        return FileResponse(
-            document.file.open("rb"),
-            as_attachment=True,
-            filename=filename,
-        )
+        try:
+            stream = document.file.open("rb")
+        except (OSError, ValueError):
+            return Response({"detail": "The document file is no longer available."}, status=404)
+        response = FileResponse(stream, as_attachment=True, filename=filename)
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
 
 class ParentStudentDocumentListAPIView(APIView):
