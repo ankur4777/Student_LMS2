@@ -3840,6 +3840,61 @@ class CollegeAdminStudentDetailAPIView(APIView):
         })
 
 
+    @transaction.atomic
+    def delete(self, request, student_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can delete students."}, status=403)
+
+        student = User.objects.select_for_update().filter(
+            pk=student_id, role="student", organization=organization,
+        ).first()
+        if not student:
+            return Response({"detail": "Student not found."}, status=404)
+        if student.is_staff or student.is_superuser:
+            return Response({"detail": "This account has elevated permissions and cannot be deleted here."}, status=409)
+
+        profile = StudentProfile.objects.select_for_update().filter(user=student).first()
+
+        # Fail closed on related data, including future modules and hidden
+        # through tables. Only account-local notifications, tokens and guardian
+        # links may be removed with an otherwise unused student account.
+        allowed_user_relations = {
+            ("accounts.studentprofile", "user"),
+            ("notifications.notification", "user"),
+            ("token_blacklist.outstandingtoken", "user"),
+        }
+        allowed_profile_relations = {("academics.parentstudent", "student")}
+
+        def has_protected_history(instance, allowed):
+            for relation in instance._meta.get_fields(include_hidden=True):
+                if not relation.auto_created or relation.concrete or not relation.is_relation:
+                    continue
+                if not (relation.one_to_many or relation.one_to_one or relation.many_to_many):
+                    continue
+                field = relation.field
+                model = relation.related_model
+                if (model._meta.label_lower, field.name) in allowed:
+                    continue
+                if model._base_manager.filter(**{field.name: instance}).exists():
+                    return True
+            return False
+
+        if has_protected_history(student, allowed_user_relations) or (
+            profile and has_protected_history(profile, allowed_profile_relations)
+        ):
+            return Response({
+                "detail": "This student has linked academic, financial or other protected records. Deactivate the account instead to preserve its history."
+            }, status=409)
+
+        try:
+            with transaction.atomic():
+                student.delete()
+        except IntegrityError:
+            return Response({"detail": "This student has protected records and cannot be deleted. Deactivate the account instead."}, status=409)
+        return Response({"message": "Student deleted successfully."})
+
+
 class CollegeAdminParentsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
