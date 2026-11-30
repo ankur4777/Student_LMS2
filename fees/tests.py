@@ -16,6 +16,8 @@ from academics.models import (
 from accounts.models import ParentProfile, StudentProfile, TeacherProfile
 from institutions.models import Organization
 
+from notifications.models import Notification
+
 from .models import FeeInstallment, FeePayment, FeePaymentProof, FeeStructure, StudentFee
 
 
@@ -848,6 +850,55 @@ class CollegeAdminFeeStructureAPITests(APITestCase):
         self.assertEqual(first.status_code, 201)
         self.assertEqual(too_much.status_code, 400)
         self.assertEqual(FeeInstallment.objects.count(), 1)
+
+    def test_payment_reminder_scopes_recipients_and_prevents_same_day_duplicates(self):
+        assignment = self.assign_student_fee()
+        self.assertEqual(assignment.status_code, 201)
+        fee_id = assignment.data["student_fee"]["id"]
+        parent = ParentProfile.objects.get(user=self.parent_user)
+        ParentStudent.objects.create(parent=parent, student=self.student)
+        url = f"/api/fees/college-admin/student-fees/{fee_id}/remind/"
+
+        initial = self.client.post(url, {}, format="json")
+        self.assertEqual(initial.status_code, 200)
+        self.assertEqual(initial.data["sent_count"], 2)
+        self.assertEqual(
+            Notification.objects.filter(organization=self.org, user=self.student_user).count(),
+            1,
+        )
+        self.assertEqual(
+            Notification.objects.filter(organization=self.org, user=self.parent_user).count(),
+            1,
+        )
+
+        repeated = self.client.post(url, {}, format="json")
+        self.assertEqual(repeated.status_code, 200)
+        self.assertEqual(repeated.data["sent_count"], 0)
+        self.assertEqual(repeated.data["skipped_count"], 2)
+
+        self.authenticate(self.other_admin)
+        self.assertEqual(self.client.post(url, {}, format="json").status_code, 404)
+
+    def test_payment_reminder_rejects_fully_paid_fee(self):
+        assignment = self.assign_student_fee()
+        self.assertEqual(assignment.status_code, 201)
+        fee_id = assignment.data["student_fee"]["id"]
+        payment = self.client.post(
+            f"/api/fees/college-admin/student-fees/{fee_id}/payments/",
+            {
+                "amount": "1500.00",
+                "payment_date": timezone.localdate().isoformat(),
+                "payment_method": FeePayment.Method.CASH,
+                "reference_number": "PAID-FULL",
+            },
+            format="json",
+        )
+        self.assertEqual(payment.status_code, 201)
+        response = self.client.post(
+            f"/api/fees/college-admin/student-fees/{fee_id}/remind/", {}, format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Notification.objects.filter(user=self.student_user).exists())
 
     def test_payment_recording_partial_full_and_history_preserved(self):
         response = self.assign_student_fee()
