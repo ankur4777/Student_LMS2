@@ -28,6 +28,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from studentresults.models import Exam, StudentResult
+from academics.duplicate_checks import lock_college, exam_conflicts
 from notifications.services import notify_exam_created, notify_exam_published
 
 
@@ -546,6 +547,7 @@ def _parse_paper_maximum_marks(value):
 class TeacherExamCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request):
         user = request.user
 
@@ -621,26 +623,10 @@ class TeacherExamCreateAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        if Exam.objects.filter(
-            organization=user.organization,
-            section=assignment.section,
-            name__iexact=name,
-        ).exists():
-            return Response(
-                {"detail": "An exam with this name already exists for this section."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if Exam.objects.filter(
-            organization=user.organization,
-            section=assignment.section,
-            exam_date=parsed_exam_date,
-            teacher_assignment__subject=assignment.subject,
-        ).exists():
-            return Response(
-                {"detail": "A paper exam for this subject is already scheduled in this section on this date."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        lock_college(user.organization_id)
+        conflict = exam_conflicts(user.organization, assignment.section, assignment.subject, parsed_exam_date, name)
+        if conflict:
+            return Response({"detail": conflict}, status=400)
 
         exam, created = Exam.objects.get_or_create(
             organization=user.organization,
@@ -1088,6 +1074,9 @@ class TeacherPaperExamManageAPIView(APIView):
     def patch(self, request, exam_id):
         if request.user.role != "teacher" or not request.user.is_active:
             return Response({"detail": "Only teachers can manage paper exams."}, status=403)
+        if not request.user.organization_id:
+            return Response({"detail": "Organization not found."}, status=403)
+        lock_college(request.user.organization_id)
         exam = self._get_exam(request.user, exam_id)
         if not exam:
             return Response({"detail": "Exam not found."}, status=404)
@@ -1104,9 +1093,9 @@ class TeacherPaperExamManageAPIView(APIView):
         maximum = _parse_paper_maximum_marks(raw) if raw is not None else None
         if raw is not None and maximum is None:
             return Response({"detail": "Enter valid maximum marks."}, status=400)
-        other = Exam.objects.filter(organization=exam.organization, section=exam.section).exclude(pk=exam.pk)
-        if other.filter(name__iexact=name).exists() or other.filter(exam_date=exam_date, teacher_assignment__subject=exam.teacher_assignment.subject).exists():
-            return Response({"detail": "A conflicting exam already exists."}, status=400)
+        conflict = exam_conflicts(exam.organization, exam.section, exam.teacher_assignment.subject, exam_date, name, exclude_id=exam.pk)
+        if conflict:
+            return Response({"detail": conflict}, status=400)
         exam.name, exam.exam_date, exam.paper_maximum_marks = name, exam_date, maximum
         try:
             with transaction.atomic():
