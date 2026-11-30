@@ -166,8 +166,8 @@ function getSavedBranding(): OrganizationBranding {
     );
 
     return {
-      name: saved.organization || "MySLS",
-      logo: saved.organization_logo || "",
+      name: typeof saved?.organization === "string" && saved.organization.trim() ? saved.organization : "MySLS",
+      logo: typeof saved?.organization_logo === "string" ? saved.organization_logo : "",
     };
   } catch {
     return {
@@ -194,7 +194,7 @@ export default function CollegeAdminSidebar() {
         return false;
       }
 
-      return pathname.startsWith(`${href}/`);
+      return !!pathname?.startsWith(`${href}/`);
     },
     [pathname]
   );
@@ -274,8 +274,8 @@ export default function CollegeAdminSidebar() {
       const result = await response.json();
 
       const nextBranding = {
-        name: result.name || "MySLS",
-        logo: result.logo || "",
+        name: typeof result?.name === "string" && result.name.trim() ? result.name : "MySLS",
+        logo: typeof result?.logo === "string" ? result.logo : "",
       };
 
       setBranding(nextBranding);
