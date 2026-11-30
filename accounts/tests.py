@@ -1895,8 +1895,8 @@ class PasswordManagementTests(TestCase):
                 "uid": uid,
                 "token": token,
                 "role": "student",
-                "new_password": "ResetPassword789!",
-                "confirm_password": "ResetPassword789!",
+                "new_password": "NebulaGarden852!",
+                "confirm_password": "NebulaGarden852!",
             },
             format="json",
         )
@@ -1904,7 +1904,7 @@ class PasswordManagementTests(TestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.user.refresh_from_db()
         self.assertTrue(
-            self.user.check_password("ResetPassword789!")
+            self.user.check_password("NebulaGarden852!")
         )
 
     def test_password_reset_request_does_not_reveal_missing_account(self):
