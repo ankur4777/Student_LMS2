@@ -5856,6 +5856,7 @@ class ParentLoginAPIView(APIView):
             "refresh": str(refresh),
             "user": {
                 "username": user.username,
+                "profile_picture": uploaded_file_url(request, getattr(getattr(user, "parent_profile", None), "profile_picture", None)),
                 "name": (
                     user.get_full_name().strip()
                     or user.username
