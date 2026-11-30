@@ -498,7 +498,7 @@ export default function CollegeAdminDashboardPage() {
                         <span className="cad-panel-icon"><AdminIcon name="attendance" size={18} /></span>
                         <div>
                           <h2>Attendance Overview</h2>
-                          <p>Present and late count toward attendance percentage.</p>
+                          <p>On-time attendance counts present records only; late records are shown separately.</p>
                         </div>
                       </div>
                       <Link href="/college-admin/attendance">View details</Link>
@@ -760,7 +760,7 @@ export default function CollegeAdminDashboardPage() {
                     </div>
                     <div className="cad-mini-chart">
                       <span>Attendance</span>
-                      <strong>{Math.round(attendance)}%</strong>
+                      <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
                       <div className="cad-bar-track"><i style={{ width: `${attendance}%` }} /></div>
                       <small>Overall attendance</small>
                     </div>
