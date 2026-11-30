@@ -20,6 +20,7 @@ from rest_framework.views import APIView
 from academics.models import AcademicSession, ClassRoom, Section, StudentEnrollment, Subject
 from academics.subject_access import eligible_enrollments_for_subject
 from academics.reporting import active_reporting_enrollments
+from academics.expiry import expired_live_classes
 from accounts.models import StudentProfile, TeacherProfile, User
 from assignments.models import Assignment, AssignmentSubmission
 from attendance.models import StudentAttendance
@@ -223,8 +224,9 @@ class CollegeAdminOverviewAPIView(APIView):
             classroom_qs = classroom_qs.filter(pk=filters["subject"].classroom_id)
             section_qs = section_qs.filter(classroom_id=filters["subject"].classroom_id)
         live_counts = live.aggregate(
-            scheduled=Count("id", filter=Q(status=LiveClass.Status.SCHEDULED)),
-            live=Count("id", filter=Q(status=LiveClass.Status.LIVE)),
+            scheduled=Count("id", filter=Q(status=LiveClass.Status.SCHEDULED) & ~expired_live_classes()),
+            live=Count("id", filter=Q(status=LiveClass.Status.LIVE) & ~expired_live_classes()),
+            expired=Count("id", filter=expired_live_classes()),
             completed=Count("id", filter=Q(status=LiveClass.Status.COMPLETED)),
             cancelled=Count("id", filter=Q(status=LiveClass.Status.CANCELLED)),
         )
@@ -334,8 +336,9 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
         for teacher in TeacherProfile.objects.filter(pk__in=teacher_ids).select_related("user"):
             tl = live.filter(teacher_assignment__teacher=teacher)
             teacher_rows.append({"teacher": teacher.user.get_full_name() or teacher.user.username,
-                "scheduled": tl.filter(status=LiveClass.Status.SCHEDULED).count(),
-                "live": tl.filter(status=LiveClass.Status.LIVE).count(),
+                "scheduled": tl.filter(status=LiveClass.Status.SCHEDULED).exclude(expired_live_classes()).count(),
+                "live": tl.filter(status=LiveClass.Status.LIVE).exclude(expired_live_classes()).count(),
+                "expired": tl.filter(expired_live_classes()).count(),
                 "completed": tl.filter(status=LiveClass.Status.COMPLETED).count(),
                 "cancelled": tl.filter(status=LiveClass.Status.CANCELLED).count()})
 
