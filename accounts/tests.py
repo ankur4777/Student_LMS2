@@ -181,7 +181,7 @@ class CollegeAdminParentManagementTests(TestCase):
                 "first_name": "Created",
                 "last_name": "Parent",
                 "email": "created@example.com",
-                "phone": "333",
+                "phone": "3333333333",
                 "occupation": "Engineer",
             },
             format="json",
@@ -191,7 +191,7 @@ class CollegeAdminParentManagementTests(TestCase):
         user = User.objects.get(username="created-parent")
         self.assertEqual(user.role, "parent")
         self.assertEqual(user.organization, self.org_a)
-        self.assertEqual(user.parent_profile.phone, "333")
+        self.assertEqual(user.parent_profile.phone, "3333333333")
 
     def test_college_admin_can_view_own_parent_detail(self):
         ParentStudent.objects.create(
@@ -232,7 +232,7 @@ class CollegeAdminParentManagementTests(TestCase):
             {
                 "first_name": "Edited",
                 "email": "edited@example.com",
-                "phone": "999",
+                "phone": "9999999999",
                 "occupation": "Doctor",
                 "role": "teacher",
                 "organization": self.org_b.id,
@@ -247,7 +247,7 @@ class CollegeAdminParentManagementTests(TestCase):
         self.assertEqual(self.parent_a_user.email, "edited@example.com")
         self.assertEqual(self.parent_a_user.role, "parent")
         self.assertEqual(self.parent_a_user.organization, self.org_a)
-        self.assertEqual(self.parent_a.phone, "999")
+        self.assertEqual(self.parent_a.phone, "9999999999")
         self.assertEqual(self.parent_a.occupation, "Doctor")
 
     def test_college_admin_can_activate_and_deactivate_parent(self):
@@ -414,7 +414,7 @@ class CollegeAdminParentManagementTests(TestCase):
                 "first_name": "New",
                 "last_name": "Parent",
                 "email": "new@example.com",
-                "phone": "333",
+                "phone": "3333333333",
                 "occupation": "Engineer",
                 "role": "teacher",
                 "organization": self.org_b.id,
@@ -920,7 +920,7 @@ class CollegeAdminProfileTests(TestCase):
                 "primary_color": "#123456",
                 "secondary_color": "#abcdef",
                 "email": "settings@example.com",
-                "phone": "999",
+                "phone": "9999999999",
                 "address": "Updated Road",
                 "website": "https://college.example.com",
             },
@@ -3376,6 +3376,7 @@ class CollegeAdminTeacherEmployeeIdGenerationTests(TestCase):
             "last_name": "Singh",
             "email": email,
             "password": "pass12345",
+            "phone": "9876543210",
             "employee_id_auto": True,
         }
         payload.update(overrides)
