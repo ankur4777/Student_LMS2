@@ -421,7 +421,10 @@ def validate_classroom_payload(data, organization, classroom=None):
 
     # Explicit class-specific roll prefixes must be unique within a
     # session. Shared organization defaults are allowed for compatibility.
-    if roll_number_prefix and (not classroom or "roll_number_prefix" in data or classroom.academic_session_id != academic_session.pk):
+    explicit_prefix = bool(str(data.get("roll_number_prefix") or "").strip())
+    default_prefix = (organization.roll_number_prefix or organization.code.upper()).strip()
+    moved_custom_prefix = bool(classroom and classroom.academic_session_id != academic_session.pk and roll_number_prefix.casefold() != default_prefix.casefold())
+    if roll_number_prefix and (explicit_prefix or moved_custom_prefix):
         duplicate_prefix = ClassRoom.objects.filter(
             organization=organization,
             academic_session=academic_session,
