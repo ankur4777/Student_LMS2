@@ -335,6 +335,12 @@ def validate_college_admin_live_class_payload(data, organization, instance=None)
         if duration_minutes < 15:
             return None, {'detail': 'Live classes must be at least 15 minutes long.'}, 400
 
+    effective_assignment = values.get('teacher_assignment') or instance.teacher_assignment
+    effective_date = values.get('class_date') or instance.class_date
+    session = effective_assignment.section.classroom.academic_session
+    if not session.start_date <= effective_date <= session.end_date or session_has_expired(session):
+        return None, {'detail': 'Live classes must be scheduled within an unexpired academic session.'}, 400
+
     if 'meeting_link' in data:
         values['meeting_link'] = data.get('meeting_link', '').strip()
 
@@ -510,7 +516,7 @@ class CollegeAdminLiveClassDetailAPIView(APIView):
                 status=400
             )
 
-        if live_class.status == LiveClass.Status.COMPLETED or live_class_has_ended(live_class):
+        if live_class.status == LiveClass.Status.COMPLETED or live_effective_status(live_class) == 'expired':
             return Response(
                 {'detail': 'Completed or expired live class schedules are read-only.'},
                 status=400,
