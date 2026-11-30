@@ -177,7 +177,7 @@ class CollegeAdminParentManagementTests(TestCase):
             "/api/accounts/college-admin/parents/",
             {
                 "username": "created-parent",
-                "password": "pass",
+                "password": "Pass12345",
                 "first_name": "Created",
                 "last_name": "Parent",
                 "email": "created@example.com",
@@ -410,7 +410,7 @@ class CollegeAdminParentManagementTests(TestCase):
             "/api/accounts/college-admin/parents/",
             {
                 "username": "new-parent",
-                "password": "pass",
+                "password": "Pass12345",
                 "first_name": "New",
                 "last_name": "Parent",
                 "email": "new@example.com",
