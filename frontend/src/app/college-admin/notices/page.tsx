@@ -123,6 +123,7 @@ export default function CollegeAdminNoticesPage() {
   const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
   const [audienceFilter, setAudienceFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -199,9 +200,11 @@ export default function CollegeAdminNoticesPage() {
         notice.message.toLowerCase().includes(query);
       const matchesAudience =
         !audienceFilter || notice.audience === audienceFilter;
-      return matchesSearch && matchesAudience;
+      const matchesStatus = !statusFilter ||
+        noticeStatus(notice).label.toLowerCase() === statusFilter;
+      return matchesSearch && matchesAudience && matchesStatus;
     });
-  }, [notices, search, audienceFilter]);
+  }, [notices, search, audienceFilter, statusFilter]);
 
   const resetForm = () => {
     setForm(emptyForm());
@@ -527,6 +530,7 @@ export default function CollegeAdminNoticesPage() {
                           id="notice-attachment"
                           type="file"
                           className="visually-hidden"
+                          style={{ position: "absolute", width: 1, height: 1, padding: 0, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}
                           onChange={(e) =>
                             setForm({
                               ...form,
@@ -622,7 +626,7 @@ export default function CollegeAdminNoticesPage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body">
                 <div className="row g-2">
-                  <div className="col-12 col-md-8">
+                  <div className="col-12 col-md-5">
                     <input
                       className="form-control"
                       placeholder="Search notices..."
@@ -630,7 +634,7 @@ export default function CollegeAdminNoticesPage() {
                       onChange={(e) => setSearch(e.target.value)}
                     />
                   </div>
-                  <div className="col-12 col-md-4">
+                  <div className="col-12 col-md-3">
                     <select
                       className="form-select"
                       value={audienceFilter}
@@ -644,6 +648,18 @@ export default function CollegeAdminNoticesPage() {
                       <option value="class">Specific Class</option>
                       <option value="section">Specific Section</option>
                     </select>
+                  </div>
+                  <div className="col-12 col-md-2">
+                    <select className="form-select" aria-label="Filter notice status" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                      <option value="">All statuses</option>
+                      <option value="active">Active</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="expired">Expired</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </div>
+                  <div className="col-12 col-md-2 d-grid">
+                    <button type="button" className="btn btn-outline-secondary" onClick={() => { setSearch(""); setAudienceFilter(""); setStatusFilter(""); }}>Clear Filters</button>
                   </div>
                 </div>
               </div>
