@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminDate as formatDate, formatAdminMoney as money } from "@/utils/adminFormat";
+
 import Link from "next/link";
 import { CSSProperties, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -151,22 +153,7 @@ function getSavedCollegeAdmin(): CollegeAdminUser {
   }
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return "-";
-  return new Date(value).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
-function money(value?: string | number | null) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(Number(value || 0));
-}
 
 function clampPercent(value: number) {
   return Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
