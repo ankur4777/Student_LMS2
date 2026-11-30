@@ -314,6 +314,9 @@ class ParentStudent(models.Model):
 class ClassFeatureAccess(models.Model):
     class Feature(models.TextChoices):
         CLASSES = "classes", "My Classes"
+        LIVE_CLASSES = "live_classes", "Live Classes"
+        LEAVE_REQUESTS = "leave_requests", "Leave Requests"
+        NOTICES = "notices", "Notices"
         RECORDED_CLASSES = "recorded_classes", "Recorded Classes"
         RECORDED_COURSES = "recorded_courses", "Recorded Courses"
         ATTENDANCE = "attendance", "Attendance"
