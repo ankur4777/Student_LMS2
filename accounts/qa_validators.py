@@ -52,3 +52,9 @@ def valid_new_account_password(value):
     if not (any(char.isalpha() for char in value) and any(char.isdigit() for char in value)):
         return False
     return value.casefold() not in {"password123", "password1", "12345678"}
+
+
+def valid_postal_code(value):
+    """Accept India, Canada, Australia, and other common postal formats."""
+    code = str(value or "").strip()
+    return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{2,11}", code) is not None
