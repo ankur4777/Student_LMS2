@@ -266,6 +266,15 @@ class StudentEnrollment(models.Model):
 
     enrolled_at = models.DateField(auto_now_add=True)
 
+    def clean(self):
+        super().clean()
+        if self.is_active and self.student_id:
+            from django.core.exceptions import ValidationError
+            from accounts.role_integrity import student_enrollment_conflict
+            conflict = student_enrollment_conflict(self.student.user)
+            if conflict:
+                raise ValidationError({"student": conflict})
+
     class Meta:
         unique_together = (
             'student',
