@@ -57,6 +57,10 @@ jobs:
             studentresults.tests.CollegeAdminResultsAPITests.test_manual_exam_publication_requires_active_enrollments \
             academics.tests.CollegeAdminAcademicsSecurityTests.test_duplicate_subject_code_in_same_class_is_rejected \
             accounts.test_qa_parent_email.ParentEmailValidationTests \
+            accounts.test_qa_input_validation.CollegeAdminInputValidationTests \
+            studentresults.tests.CollegeAdminResultsAPITests.test_paper_exam_keeps_subject_and_teacher_before_marks \
+            academics.tests.CollegeAdminAcademicsSecurityTests.test_class_delete_preserves_used_records_and_removes_unused_class \
+            recordedcourses.tests.RecordedCoursePurchaseAccessSecurityTests.test_reject_pending_course_purchase_preserves_records_and_tenant_isolation \
             accounts.tests.UsernameAndRollNumberAutomationTests.test_configured_class_prefix_rejects_unprefixed_manual_roll \
             leave_requests.tests.LeaveRequestFlowTests.test_approved_leave_updates_existing_absence_to_excused \
             leave_requests.tests.LeaveRequestFlowTests.test_approved_leave_excuses_future_absent_mark \
