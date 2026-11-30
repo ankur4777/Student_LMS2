@@ -71,7 +71,8 @@ function numberValue(value: number | null | undefined) {
 }
 
 function percentValue(value: number | null | undefined) {
-  return `${numberValue(value).toFixed(2).replace(/\.00$/, "")}%`;
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "N/A";
+  return `${Number(value).toFixed(2).replace(/\.00$/, "")}%`;
 }
 
 function money(value: string | number | null | undefined) {
@@ -186,15 +187,26 @@ export default function CollegeAdminReportsPage() {
     ["Classes", numberValue(data?.academic.total_classes)],
     ["Sections", numberValue(data?.academic.total_sections)],
     ["Subjects", numberValue(data?.academic.total_subjects)],
-    ["Overall Attendance", percentValue(data?.attendance.overall_percentage)],
+    ["On-time Attendance", percentValue(data?.attendance.overall_percentage)],
     ["Fees Collected", money(data?.fees.total_collected_amount)],
     ["Fees Pending", money(data?.fees.total_pending_amount)],
   ];
 
   const resultEntries = Object.entries(data?.results || {});
   const filteredClasses = useMemo(() => options.classes.filter((x:any) => !filters.academic_session || String(x.academic_session_id) === filters.academic_session), [options, filters.academic_session]);
-  const filteredSections = useMemo(() => options.sections.filter((x:any) => !filters.classroom || String(x.classroom_id) === filters.classroom), [options, filters.classroom]);
-  const filteredSubjects = useMemo(() => options.subjects.filter((x:any) => !filters.classroom || String(x.classroom_id) === filters.classroom), [options, filters.classroom]);
+  const filteredSections = useMemo(() => options.sections.filter((x:any) =>
+    (!filters.classroom || String(x.classroom_id) === filters.classroom) &&
+    (!filters.academic_session || String(x.classroom__academic_session_id) === filters.academic_session)
+  ), [options, filters.academic_session, filters.classroom]);
+  const filteredSubjects = useMemo(() => options.subjects.filter((x:any) =>
+    (!filters.classroom || String(x.classroom_id) === filters.classroom) &&
+    (!filters.academic_session || String(x.classroom__academic_session_id) === filters.academic_session)
+  ), [options, filters.academic_session, filters.classroom]);
+  const classContext = (classId: number) => {
+    const item = options.classes.find((entry: any) => entry.id === classId);
+    const session = options.academic_sessions.find((entry: any) => entry.id === item?.academic_session_id);
+    return [item?.name, session?.name].filter(Boolean).join(" · ");
+  };
   const setFilter = (key:string, value:string) => setFilters((prev:any) => {
     const next = {...prev, [key]: value};
     if (key === "academic_session") { next.classroom=""; next.section=""; next.subject=""; }
@@ -398,9 +410,9 @@ export default function CollegeAdminReportsPage() {
                 <h5 className="fw-bold mb-3">Report Filters</h5>
                 <div className="row g-3">
                   <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Academic Session</label><select className="form-select" value={filters.academic_session} onChange={e=>setFilter("academic_session",e.target.value)}><option value="">All Sessions</option>{options.academic_sessions.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Class</label><select className="form-select" value={filters.classroom} onChange={e=>setFilter("classroom",e.target.value)}><option value="">All Classes</option>{filteredClasses.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Section</label><select className="form-select" value={filters.section} onChange={e=>setFilter("section",e.target.value)}><option value="">All Sections</option>{filteredSections.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Subject</label><select className="form-select" value={filters.subject} onChange={e=>setFilter("subject",e.target.value)}><option value="">All Subjects</option>{filteredSubjects.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Class</label><select className="form-select" value={filters.classroom} onChange={e=>setFilter("classroom",e.target.value)}><option value="">All Classes</option>{filteredClasses.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {options.academic_sessions.find((y:any) => y.id === x.academic_session_id)?.name || "Session"}</option>)}</select></div>
+                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Section</label><select className="form-select" value={filters.section} onChange={e=>setFilter("section",e.target.value)}><option value="">All Sections</option>{filteredSections.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</select></div>
+                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Subject</label><select className="form-select" value={filters.subject} onChange={e=>setFilter("subject",e.target.value)}><option value="">All Subjects</option>{filteredSubjects.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</select></div>
                   <div className="col-6 col-xl-2"><label className="form-label">From</label><input type="date" className="form-control" value={filters.date_from} onChange={e=>setFilter("date_from",e.target.value)}/></div>
                   <div className="col-6 col-xl-2"><label className="form-label">To</label><input type="date" className="form-control" value={filters.date_to} onChange={e=>setFilter("date_to",e.target.value)}/></div>
                 </div>
@@ -449,7 +461,7 @@ export default function CollegeAdminReportsPage() {
 
                 {details && (
                   <>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Class-wise Performance</h5><p className="text-muted small">Academic, attendance, results and fee position by class.</p>{reportTable(["Class","Session","Students","Sections","Attendance","Assignments","Results","Expected Fees","Collected","Pending"], details.classes.map((x:any)=>[x.name,x.academic_session,x.students,x.sections,percentValue(x.attendance_percentage),x.assignments,x.published_results,money(x.expected_fees),money(x.collected_fees),money(x.pending_fees)]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Class-wise Performance</h5><p className="text-muted small">Students are unique active class enrollments; the registered-student total includes students without an active enrollment.</p>{reportTable(["Class","Session","Students","Sections","Attendance","Assignments","Results","Expected Fees","Collected","Pending"], details.classes.map((x:any)=>[x.name,x.academic_session,x.students,x.sections,percentValue(x.attendance_percentage),x.assignments,x.published_results,money(x.expected_fees),money(x.collected_fees),money(x.pending_fees)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Section-wise Attendance</h5>{reportTable(["Class","Section","Students","Attendance"],details.sections.map((x:any)=>[x.class,x.section,x.students,percentValue(x.attendance_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Subject-wise Academic Analytics</h5>{reportTable(["Subject","Attendance","Assignments","Published Results","Average Marks"],details.subjects.map((x:any)=>[x.subject,percentValue(x.attendance_percentage),x.assignments,x.published_results,percentValue(x.average_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Low Attendance Students <span className="badge bg-warning text-dark">&lt; 75%</span></h5>{reportTable(["Student","Roll No.","Class","Section","Present","Absent","Late","Attendance"],details.low_attendance_students.map((x:any)=>[x.student,x.roll_number||"-",x.class,x.section,x.present,x.absent,x.late,percentValue(x.attendance_percentage)]))}</div></div>
@@ -466,7 +478,7 @@ export default function CollegeAdminReportsPage() {
                           <div>
                             <h5 className="fw-bold mb-1">Attendance Overview</h5>
                             <p className="text-muted small mb-0">
-                              Present and late count toward attendance percentage.
+                              On-time attendance counts Present only; Late is shown separately. No records displays N/A.
                             </p>
                           </div>
                           <span className="badge bg-primary">
