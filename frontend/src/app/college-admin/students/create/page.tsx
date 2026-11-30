@@ -445,10 +445,11 @@ export default function CollegeAdminCreateStudentPage() {
                       <input id="postal-code" maxLength={12} value={postalCode} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
                     </div>
                     <div className="student-form-group">
-                      <label htmlFor="dob">Date of Birth</label>
+                      <label htmlFor="dob">Date of Birth</label><small className="text-muted">Must precede admission by the required minimum age.</small>
                       <input
                         id="dob"
                         type="date"
+                        max={admissionDate || undefined}
                         value={dateOfBirth}
                         onChange={(event) => setDateOfBirth(event.target.value)}
                       />
@@ -459,6 +460,7 @@ export default function CollegeAdminCreateStudentPage() {
                       <input
                         id="admission-date"
                         type="date"
+                        min={dateOfBirth || undefined}
                         value={admissionDate}
                         onChange={(event) => setAdmissionDate(event.target.value)}
                       />
