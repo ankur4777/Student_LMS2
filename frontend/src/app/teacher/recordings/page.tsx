@@ -419,17 +419,20 @@ export default function TeacherRecordingsPage() {
                   Upload Recording
                 </h5>
 
+                {!loading && eligibleClasses.length === 0 && <div className="alert alert-info">No completed classes are eligible for upload. Complete an assigned live class first.</div>}
                 <form onSubmit={handleUpload}>
+                  <fieldset disabled={loading || uploading || eligibleClasses.length === 0}>
                   <div className="row g-3">
 
                     <div className="col-lg-4">
                       <label className="form-label">
-                        Completed Class
+                        Completed Class *
                       </label>
 
                       <select
                         className="form-select"
                         value={selectedClass}
+                        required
                         onChange={(e) =>
                           setSelectedClass(e.target.value)
                         }
@@ -452,13 +455,14 @@ export default function TeacherRecordingsPage() {
 
                     <div className="col-lg-4">
                       <label className="form-label">
-                        Recording Title
+                        Recording Title *
                       </label>
 
                       <input
                         type="text"
                         className="form-control"
                         value={title}
+                        required
                         placeholder="Enter recording title"
                         onChange={(e) =>
                           setTitle(e.target.value)
@@ -468,20 +472,22 @@ export default function TeacherRecordingsPage() {
 
                     <div className="col-lg-4">
                       <label className="form-label">
-                        Video File
+                        Video File *
                       </label>
 
                       <input
                         id="recording-video"
                         type="file"
                         className="form-control"
-                        accept="video/*"
+                        accept=".mp4,.webm,.mov"
+                        required
                         onChange={(e) =>
                           setVideo(
                             e.target.files?.[0] || null
                           )
                         }
                       />
+                      <small className="form-text">Accepted formats: MP4, WEBM and MOV.</small>
                     </div>
 
                   </div>
@@ -489,20 +495,14 @@ export default function TeacherRecordingsPage() {
                   <button
                     type="submit"
                     className="btn btn-primary mt-4"
-                    disabled={uploading}
+                    disabled={uploading || loading || eligibleClasses.length === 0}
                   >
                     {uploading
                       ? "Uploading..."
                       : "Upload Recording"}
                   </button>
+                  </fieldset>
                 </form>
-
-                {!loading &&
-                  eligibleClasses.length === 0 && (
-                    <p className="text-muted small mt-3 mb-0">
-                      No completed classes are eligible for upload.
-                    </p>
-                  )}
 
               </div>
             </div>
