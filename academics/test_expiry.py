@@ -37,11 +37,12 @@ class AcademicExpiryTests(TestCase):
     def test_derived_status_at_deadline(self):
         today = timezone.localdate()
         now = timezone.make_aware(datetime.combine(today, time(12, 0)))
-        item = SimpleNamespace(status="live", class_date=today, end_time=time(12, 0))
+        session = SimpleNamespace(end_date=today)
+        teaching_assignment = SimpleNamespace(section=SimpleNamespace(classroom=SimpleNamespace(academic_session=session)))
+        item = SimpleNamespace(status="live", class_date=today, end_time=time(12, 0), teacher_assignment=teaching_assignment)
         self.assertEqual(live_effective_status(item, now), "expired")
         item.status = "completed"
         self.assertEqual(live_effective_status(item, now), "completed")
-        session = SimpleNamespace(end_date=today)
         assignment = SimpleNamespace(
             is_published=True, due_date=today, due_time=time(11, 0),
             teacher_assignment=SimpleNamespace(
