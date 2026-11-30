@@ -1,5 +1,7 @@
 "use client";
 
+import { formatAdminMoney as money, formatAdminDate } from "@/utils/adminFormat";
+
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
@@ -8,7 +10,7 @@ import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import "../../../../teacher/dashboard/dashboard.css";
 
 const API_BASE = getApiBaseUrl();
-const money = (value: string | number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(Number(value || 0));
+
 
 export default function StudentFeeDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -113,7 +115,7 @@ export default function StudentFeeDetailPage() {
       {fee && <>
         <div className="row g-3 mb-4">{[["Original",fee.original_amount],["Discount",fee.discount_amount],["Fine",fee.fine_amount],["Payable",fee.payable_amount],["Paid",fee.paid_amount],["Pending",fee.outstanding_amount]].map(([label,value]) => <div className="col-6 col-md-4 col-xl-2" key={label}><div className="card border-0 shadow-sm h-100"><div className="card-body"><small className="text-muted">{label}</small><div className="fw-bold fs-5">{money(value)}</div></div></div></div>)}</div>
 
-        <div className="card border-0 shadow-sm mb-4"><div className="card-body"><div className="row g-3"><div className="col-md-4"><b>Fee Structure</b><div>{fee.fee_structure?.name}</div></div><div className="col-md-3"><b>Session</b><div>{fee.academic_session?.name}</div></div><div className="col-md-3"><b>Due Date</b><div>{fee.due_date}</div></div><div className="col-md-2"><b>Status</b><div className="text-capitalize">{String(fee.status).replace("_"," ")}</div></div></div></div></div>
+        <div className="card border-0 shadow-sm mb-4"><div className="card-body"><div className="row g-3"><div className="col-md-4"><b>Fee Structure</b><div>{fee.fee_structure?.name}</div></div><div className="col-md-3"><b>Session</b><div>{fee.academic_session?.name}</div></div><div className="col-md-3"><b>Due Date</b><div>{formatAdminDate(fee.due_date)}</div></div><div className="col-md-2"><b>Status</b><div className="text-capitalize">{String(fee.status).replace("_"," ")}</div></div></div></div></div>
 
         <h4 className="fw-bold">Installments</h4>
         <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form onSubmit={addInstallment} className="row g-2">
@@ -123,7 +125,7 @@ export default function StudentFeeDetailPage() {
           <div className="col-md-1"><input type="number" min="1" className="form-control" value={installment.sequence} onChange={e=>setInstallment({...installment,sequence:e.target.value})}/></div>
           <div className="col-md-2 d-grid"><button className="btn btn-outline-primary">Add</button></div>
         </form></div></div>
-        <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Name</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{x.due_date}</td><td className="text-capitalize">{x.status}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
+        <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Name</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{formatAdminDate(x.due_date)}</td><td className="text-capitalize">{x.status}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
 
         <h4 className="fw-bold">Record Payment</h4>
         <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form onSubmit={addPayment} className="row g-2">
@@ -136,7 +138,7 @@ export default function StudentFeeDetailPage() {
         </form></div></div>
 
         <h4 className="fw-bold">Payment History</h4>
-        <div className="card border-0 shadow-sm"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Installment</th><th>Reference</th><th>Recorded By</th><th>Receipt</th></tr></thead><tbody>{fee.payments?.length ? fee.payments.map((p:any)=><tr key={p.id}><td>{p.payment_date}</td><td>{money(p.amount)}</td><td className="text-capitalize">{String(p.payment_method).replace("_"," ")}</td><td>{p.installment?.name || "-"}</td><td>{p.reference_number || "-"}</td><td>{p.recorded_by}</td><td><button className="btn btn-outline-secondary btn-sm" onClick={() => downloadPdf(`/api/fees/documents/receipt/${p.id}/`, `fee-receipt-${p.id}.pdf`)}>Download</button></td></tr>) : <tr><td colSpan={7} className="text-center text-muted py-3">No payments recorded.</td></tr>}</tbody></table></div></div>
+        <div className="card border-0 shadow-sm"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Installment</th><th>Reference</th><th>Recorded By</th><th>Receipt</th></tr></thead><tbody>{fee.payments?.length ? fee.payments.map((p:any)=><tr key={p.id}><td>{formatAdminDate(p.payment_date)}</td><td>{money(p.amount)}</td><td className="text-capitalize">{String(p.payment_method).replace("_"," ")}</td><td>{p.installment?.name || "-"}</td><td>{p.reference_number || "-"}</td><td>{p.recorded_by}</td><td><button className="btn btn-outline-secondary btn-sm" onClick={() => downloadPdf(`/api/fees/documents/receipt/${p.id}/`, `fee-receipt-${p.id}.pdf`)}>Download</button></td></tr>) : <tr><td colSpan={7} className="text-center text-muted py-3">No payments recorded.</td></tr>}</tbody></table></div></div>
       </>}
     </div></div>
   </main></div>;
