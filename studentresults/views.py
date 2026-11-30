@@ -95,6 +95,19 @@ def _exam_summary(exam):
         if maximum_marks is None:
             maximum_marks = result.maximum_marks
 
+    # Paper exams created before marks are entered still have a
+    # subject and a responsible teacher. Legacy rows without this link
+    # retain their historical result-derived metadata.
+    if exam.teacher_assignment_id:
+        assignment = exam.teacher_assignment
+        if assignment.subject_id not in subject_ids:
+            subjects.append({"id": assignment.subject_id, "name": assignment.subject.name})
+        if assignment.teacher_id not in teacher_ids:
+            teachers.append({
+                "id": assignment.teacher_id,
+                "name": _display_name(assignment.teacher.user),
+            })
+
     entered_count = results.values("student_id").distinct().count()
 
     return {
@@ -537,12 +550,34 @@ class TeacherExamCreateAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        if Exam.objects.filter(
+            organization=user.organization,
+            section=assignment.section,
+            name__iexact=name,
+        ).exists():
+            return Response(
+                {"detail": "An exam with this name already exists for this section."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if Exam.objects.filter(
+            organization=user.organization,
+            section=assignment.section,
+            exam_date=parsed_exam_date,
+            teacher_assignment__subject=assignment.subject,
+        ).exists():
+            return Response(
+                {"detail": "A paper exam for this subject is already scheduled in this section on this date."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         exam, created = Exam.objects.get_or_create(
             organization=user.organization,
             section=assignment.section,
             name=name,
             defaults={
                 "exam_date": parsed_exam_date,
+                "teacher_assignment": assignment,
                 "is_published": False,
             },
         )
@@ -783,6 +818,11 @@ class TeacherSaveExamMarksAPIView(APIView):
         if exam.online_teacher_assignment_id:
             return Response(
                 {"detail": "Online exam marks are calculated from submitted answers. Use online exam grading instead."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if exam.teacher_assignment_id and exam.teacher_assignment_id != assignment.id:
+            return Response(
+                {"detail": "Marks must be entered through the subject and teacher assignment selected for this exam."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
