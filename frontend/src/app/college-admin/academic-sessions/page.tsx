@@ -49,6 +49,9 @@ export default function CollegeAdminAcademicSessionsPage() {
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("");
+  const visibleSessions = sessions.filter(session => (!filter || (filter === "active" ? session.is_active : !session.is_active)) && `${session.name} ${session.start_date} ${session.end_date}`.toLowerCase().includes(query.trim().toLowerCase()));
   const [error, setError] = useState("");
 
   const clearSession = useCallback(() => {
@@ -192,18 +195,19 @@ export default function CollegeAdminAcademicSessionsPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
+            <div className="card border-0 shadow-sm mb-3"><div className="card-body d-flex flex-wrap gap-2"><input className="form-control flex-grow-1 w-auto" aria-label="Search academic sessions" placeholder="Search sessions" value={query} onChange={e=>setQuery(e.target.value)}/><select className="form-select w-auto" aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="button" className="btn btn-outline-secondary" onClick={()=>{setQuery("");setFilter("");}}>Reset</button></div></div>
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">
                   Loading academic sessions...
                 </div>
               </div>
-            ) : sessions.length === 0 ? (
+            ) : visibleSessions.length === 0 ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center">
                   <h5 className="fw-bold">No Academic Sessions</h5>
                   <p className="text-muted mb-0">
-                    Academic sessions will appear here.
+                    {sessions.length ? "No sessions match your filters." : "Academic sessions will appear here."}
                   </p>
                 </div>
               </div>
@@ -221,7 +225,7 @@ export default function CollegeAdminAcademicSessionsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {sessions.map((session) => (
+                      {visibleSessions.map((session) => (
                         <tr key={session.id}>
                           <td className="fw-semibold">{session.name}</td>
                           <td>{session.start_date}</td>
