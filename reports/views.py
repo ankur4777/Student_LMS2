@@ -19,7 +19,8 @@ from rest_framework.views import APIView
 
 from academics.models import AcademicSession, ClassRoom, Section, StudentEnrollment, Subject
 from academics.subject_access import eligible_enrollments_for_subject
-from accounts.models import StudentProfile, TeacherProfile
+from academics.reporting import active_reporting_enrollments
+from accounts.models import StudentProfile, TeacherProfile, User
 from assignments.models import Assignment, AssignmentSubmission
 from attendance.models import StudentAttendance
 from fees.models import FeePayment, StudentFee
@@ -202,20 +203,25 @@ class CollegeAdminOverviewAPIView(APIView):
         classroom_qs = ClassRoom.objects.filter(organization=org)
         section_qs = Section.objects.filter(organization=org)
         subject_qs = Subject.objects.filter(organization=org)
-        student_qs = StudentProfile.objects.filter(user__organization=org, user__role="student")
+        enrollment_rows = active_reporting_enrollments(org, filters)
+        registered_students = User.objects.filter(organization=org, role="student").count()
+        unique_enrolled = enrollment_rows.values("student_id").distinct().count()
+        academic_filter = any(filters[key] is not None for key in ("session", "classroom", "section", "subject"))
         if filters["session"]:
             classroom_qs = classroom_qs.filter(academic_session=filters["session"])
             section_qs = section_qs.filter(classroom__academic_session=filters["session"])
             subject_qs = subject_qs.filter(classroom__academic_session=filters["session"])
-            student_qs = student_qs.filter(enrollments__section__classroom__academic_session=filters["session"], enrollments__is_active=True)
         if filters["classroom"]:
             classroom_qs = classroom_qs.filter(pk=filters["classroom"].pk)
             section_qs = section_qs.filter(classroom=filters["classroom"])
             subject_qs = subject_qs.filter(classroom=filters["classroom"])
-            student_qs = student_qs.filter(enrollments__section__classroom=filters["classroom"], enrollments__is_active=True)
         if filters["section"]:
             section_qs = section_qs.filter(pk=filters["section"].pk)
-            student_qs = student_qs.filter(enrollments__section=filters["section"], enrollments__is_active=True)
+            classroom_qs = classroom_qs.filter(pk=filters["section"].classroom_id)
+        if filters["subject"]:
+            subject_qs = subject_qs.filter(pk=filters["subject"].pk)
+            classroom_qs = classroom_qs.filter(pk=filters["subject"].classroom_id)
+            section_qs = section_qs.filter(classroom_id=filters["subject"].classroom_id)
         live_counts = live.aggregate(
             scheduled=Count("id", filter=Q(status=LiveClass.Status.SCHEDULED)),
             live=Count("id", filter=Q(status=LiveClass.Status.LIVE)),
@@ -224,12 +230,11 @@ class CollegeAdminOverviewAPIView(APIView):
         )
         return Response({
             "academic": {
-                "total_students": student_qs.distinct().count(),
-                "registered_students": StudentProfile.objects.filter(user__organization=org, user__role="student").count(),
-                "active_enrollments": StudentEnrollment.objects.filter(
-                    student__user__organization=org, is_active=True,
-                ).count(),
-                "total_teachers": TeacherProfile.objects.filter(user__organization=org, user__role="teacher").count(),
+                "total_students": unique_enrolled if academic_filter else registered_students,
+                "registered_students": registered_students,
+                "active_enrollments": enrollment_rows.count(),
+                "unique_enrolled_students": unique_enrolled,
+                "total_teachers": User.objects.filter(organization=org, role="teacher").count(),
                 "total_classes": classroom_qs.count(), "total_sections": section_qs.count(), "total_subjects": subject_qs.count(),
             },
             "attendance": att,
@@ -258,16 +263,19 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
         class_qs = ClassRoom.objects.filter(organization=org).select_related("academic_session")
         if filters["session"]: class_qs = class_qs.filter(academic_session=filters["session"])
         if filters["classroom"]: class_qs = class_qs.filter(pk=filters["classroom"].pk)
+        if filters["section"]: class_qs = class_qs.filter(pk=filters["section"].classroom_id)
+        if filters["subject"]: class_qs = class_qs.filter(pk=filters["subject"].classroom_id)
+        scoped_enrollments = active_reporting_enrollments(org, filters)
         class_rows = []
         for classroom in class_qs:
-            enrollments = StudentEnrollment.objects.filter(section__classroom=classroom, is_active=True)
+            enrollments = scoped_enrollments.filter(section__classroom=classroom)
             ca = attendance.filter(attendance_session__section__classroom=classroom)
             cf = fees.filter(student_id__in=enrollments.values("student_id"))
             cp = payments.filter(student_fee__student_id__in=enrollments.values("student_id"))
             expected = decimal_or_zero(cf.aggregate(t=Sum("payable_amount"))["t"])
             collected = decimal_or_zero(cp.aggregate(t=Sum("amount"))["t"])
             class_rows.append({"id": classroom.id, "name": classroom.name, "academic_session": classroom.academic_session.name,
-                "students": enrollments.values("student_id").distinct().count(), "sections": Section.objects.filter(classroom=classroom).count(),
+                "students": enrollments.values("student_id").distinct().count(), "active_enrollments": enrollments.count(), "sections": Section.objects.filter(classroom=classroom, organization=org).count(),
                 "attendance_percentage": attendance_summary(ca)["overall_percentage"],
                 "assignments": assignments.filter(teacher_assignment__section__classroom=classroom).count(),
                 "published_results": results.filter(exam__section__classroom=classroom).count(),
@@ -300,9 +308,11 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
         section_qs = Section.objects.filter(organization=org).select_related("classroom")
         if filters["classroom"]: section_qs = section_qs.filter(classroom=filters["classroom"])
         if filters["section"]: section_qs = section_qs.filter(pk=filters["section"].pk)
+        if filters["session"]: section_qs = section_qs.filter(classroom__academic_session=filters["session"])
+        if filters["subject"]: section_qs = section_qs.filter(classroom_id=filters["subject"].classroom_id)
         for sec in section_qs:
             section_rows.append({"id": sec.id, "class": sec.classroom.name, "section": sec.name,
-                "students": StudentEnrollment.objects.filter(section=sec, is_active=True).count(),
+                "students": scoped_enrollments.filter(section=sec).values("student_id").distinct().count(),
                 "attendance_percentage": attendance_summary(attendance.filter(attendance_session__section=sec))["overall_percentage"]})
 
         subject_rows = []
@@ -325,6 +335,7 @@ class CollegeAdminDetailedAnalyticsAPIView(APIView):
             tl = live.filter(teacher_assignment__teacher=teacher)
             teacher_rows.append({"teacher": teacher.user.get_full_name() or teacher.user.username,
                 "scheduled": tl.filter(status=LiveClass.Status.SCHEDULED).count(),
+                "live": tl.filter(status=LiveClass.Status.LIVE).count(),
                 "completed": tl.filter(status=LiveClass.Status.COMPLETED).count(),
                 "cancelled": tl.filter(status=LiveClass.Status.CANCELLED).count()})
 
