@@ -33,6 +33,7 @@ interface Summary {
   total_sections: number;
   total_subjects: number;
   active_enrollments: number;
+  unique_enrolled_students?: number;
   total_teacher_assignments: number;
   total_live_classes: number;
   upcoming_live_classes: number;
@@ -115,8 +116,9 @@ interface ClassPerformance {
   name: string;
   academic_session: string;
   students: number;
+  active_enrollments?: number;
   sections: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
   assignments: number;
   published_results: number;
 }
@@ -349,7 +351,7 @@ export default function CollegeAdminDashboardPage() {
   const primaryCards = data
     ? [
         {
-          label: "Total Students",
+          label: "Registered Students",
           value: data.summary.total_students,
           hint: "Registered students",
           href: "/college-admin/students",
@@ -399,6 +401,7 @@ export default function CollegeAdminDashboardPage() {
         ["Sections", data.summary.total_sections, "/college-admin/sections", "sections"],
         ["Subjects", data.summary.total_subjects, "/college-admin/subjects", "subjects"],
         ["Active Enrollments", data.summary.active_enrollments, "/college-admin/enrollments", "enrollments"],
+        ["Unique Enrolled Students", data.summary.unique_enrolled_students ?? "N/A", "/college-admin/enrollments", "students"],
         ["Teacher Assignments", data.summary.total_teacher_assignments, "/college-admin/teacher-assignments", "teachers"],
         ["Live Classes", data.summary.total_live_classes, "/college-admin/live-classes", "live"],
         ["Assignments", data.summary.total_assignments, "/college-admin/assignments", "assignments"],
@@ -612,7 +615,7 @@ export default function CollegeAdminDashboardPage() {
                         <span className="cad-panel-icon"><AdminIcon name="classes" size={18} /></span>
                         <div>
                           <h2>Class-wise Performance</h2>
-                          <p>All classes shown. Students here are active enrollments; Total Students includes registered accounts.</p>
+                          <p>Students are unique within each class. Enrollment rows include all active class/section registrations; registered accounts include students without enrollment.</p>
                         </div>
                       </div>
                       <Link href="/college-admin/reports">View All →</Link>
@@ -624,6 +627,7 @@ export default function CollegeAdminDashboardPage() {
                           <tr>
                             <th>Class</th>
                             <th>Students</th>
+                            <th>Enrollments</th>
                             <th>Attendance</th>
                             <th>Assignments</th>
                             <th>Results</th>
@@ -638,14 +642,15 @@ export default function CollegeAdminDashboardPage() {
                                   <small>{row.academic_session}</small>
                                 </td>
                                 <td>{row.students}</td>
-                                <td>{Math.round(row.attendance_percentage)}%</td>
+                                <td>{row.active_enrollments ?? "N/A"}</td>
+                                <td>{row.attendance_percentage == null || row.students === 0 ? "N/A" : `${Math.round(row.attendance_percentage)}%`}</td>
                                 <td>{row.assignments}</td>
                                 <td>{row.published_results}</td>
                               </tr>
                             ))
                           ) : (
                             <tr>
-                              <td colSpan={5} className="cad-empty-cell">
+                              <td colSpan={6} className="cad-empty-cell">
                                 No class analytics available yet.
                               </td>
                             </tr>
