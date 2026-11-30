@@ -25,6 +25,7 @@ from .qa_validators import (
     valid_admission_number,
     valid_new_account_password,
     valid_postal_code,
+    valid_student_address,
 )
 from .models import (
     StudentProfile,
@@ -2636,6 +2637,8 @@ def serialize_college_student(user):
                 ),
                 "phone": student_profile.phone,
                 "address": student_profile.address,
+                "postal_code": student_profile.postal_code,
+                "address_review_required": bool(student_profile.address and (not valid_student_address(student_profile.address) or not valid_postal_code(student_profile.postal_code))),
                 "date_of_birth": student_profile.date_of_birth,
                 "admission_date": student_profile.admission_date,
                 "profile_picture": (
@@ -3549,6 +3552,8 @@ class CollegeAdminStudentsAPIView(APIView):
             return Response({"detail": "Enter valid student first and last names."}, status=400)
         if not valid_phone(phone):
             return Response({"detail": "Enter a valid student phone number (10 local digits or a supported India, Canada/US or Australia country-code number)."}, status=400)
+        if not valid_student_address(address):
+            return Response({"detail": "Enter a complete address (5–1000 characters) or leave it blank."}, status=400)
         if postal_code and not valid_postal_code(postal_code):
             return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
         if address and not postal_code:
@@ -3800,6 +3805,8 @@ class CollegeAdminStudentDetailAPIView(APIView):
         if "postal_code" in request.data:
             profile.postal_code = str(request.data.get("postal_code") or "").strip()
         if ("address" in request.data or "postal_code" in request.data):
+            if not valid_student_address(profile.address):
+                return Response({"detail": "Enter a complete address (5–1000 characters) or leave it blank."}, status=400)
             if profile.postal_code and not valid_postal_code(profile.postal_code):
                 return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
             if profile.address and not profile.postal_code:
