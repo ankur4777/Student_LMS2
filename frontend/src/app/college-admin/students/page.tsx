@@ -7,11 +7,12 @@ import { useRouter } from "next/navigation";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../teacher/dashboard/dashboard.css";
 import "./students.css";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
+const API_BASE = getApiBaseUrl();
 
 interface CollegeAdminUser {
   username?: string;
@@ -58,6 +59,8 @@ export default function CollegeAdminStudentsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -110,7 +113,7 @@ export default function CollegeAdminStudentsPage() {
   }, [clearSession, getToken, router]);
 
   const loadStudents = useCallback(async (query = search) => {
-    const url = new URL(`${API_BASE}/api/accounts/college-admin/students/`);
+    const url = new URL(`${API_BASE}/api/accounts/college-admin/students/`, window.location.origin);
     if (query.trim()) url.searchParams.set("search", query.trim());
     const result = await fetchJson(url.toString());
     setStudents(result.students || []);
@@ -188,6 +191,26 @@ export default function CollegeAdminStudentsPage() {
     }
   };
 
+  const deleteStudent = async (student: Student) => {
+    if (saving || deletingId !== null) return;
+    if (!window.confirm(`Permanently delete ${student.name || student.username} (@${student.username})? This cannot be undone. Parent accounts will be retained. Students with academic or financial history cannot be deleted.`)) return;
+    setDeletingId(student.id);
+    setError("");
+    setMessage("");
+    try {
+      await fetchJson(`${API_BASE}/api/accounts/college-admin/students/${student.id}/`, { method: "DELETE" });
+      setStudents(current => current.filter(item => item.id !== student.id));
+      setMessage("Student deleted successfully.");
+    } catch (err) {
+      if (err instanceof Error && err.message !== "Unauthorized") {
+        setError(err.message);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="teacher-dashboard college-admin-students-ui">
       <CollegeAdminSidebar />
@@ -212,7 +235,8 @@ export default function CollegeAdminStudentsPage() {
               </Link>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {message && <div className="alert alert-success" role="status">{message}</div>}
 
             <div className="student-summary-grid">
               <div className="student-summary-card">
@@ -366,10 +390,13 @@ export default function CollegeAdminStudentsPage() {
                               <button
                                 type="button"
                                 className="student-status-action"
-                                disabled={saving}
+                                disabled={saving || deletingId !== null}
                                 onClick={() => void toggleStatus(student)}
                               >
                                 {student.is_active ? "Deactivate" : "Activate"}
+                              </button>
+                              <button type="button" className="student-status-action student-delete-action" disabled={saving || deletingId !== null} onClick={() => void deleteStudent(student)} aria-label={`Delete ${student.name || student.username}`}>
+                                {deletingId === student.id ? "Deleting..." : "Delete"}
                               </button>
                             </div>
                           </td>
