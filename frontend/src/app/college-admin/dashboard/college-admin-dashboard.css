@@ -315,13 +315,11 @@
 }
 
 .cad-ring {
-  background:
-    conic-gradient(var(--cad-red) 0 var(--cad-progress), #ffe2e5 var(--cad-progress) 360deg);
+  background: #e5e7eb;
 }
 
 .cad-fee-ring {
-  background:
-    conic-gradient(var(--cad-red) 0 var(--cad-fee-progress), #ffdce0 var(--cad-fee-progress) 360deg);
+  background: #e5e7eb;
 }
 
 .cad-ring::after,
@@ -1603,10 +1601,17 @@
 }
 
 .college-admin-dashboard-redesign .cad-secondary-grid .table-responsive {
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
   padding: 0 12px 12px;
+}
+
+/* Keep the compact payments table within the card's available width. */
+.college-admin-dashboard-redesign .cad-recent-payments .table {
+  margin: 0;
+  max-width: 100%;
 }
 
 .college-admin-dashboard-redesign .cad-secondary-grid .table {
@@ -1683,7 +1688,4 @@
     min-width: 440px;
   }
 
-  .college-admin-dashboard-redesign .cad-recent-payments .table {
-    min-width: 340px;
-  }
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { formatAdminDate as formatDate, formatAdminMoney as money } from "@/utils/adminFormat";
+import { adminFeePercent, formatAdminPercent, formatAdminName, formatAdminDate as formatDate, formatAdminMoney as money } from "@/utils/adminFormat";
+import { adminDonutBackground } from "@/utils/adminCharts";
 
 import Link from "next/link";
-import { CSSProperties, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
@@ -317,10 +318,8 @@ export default function CollegeAdminDashboardPage() {
   const expectedFees = Number(reports?.fees?.total_expected_amount || 0);
   const collectedFees = Number(reports?.fees?.total_collected_amount || 0);
   const pendingFees = Number(reports?.fees?.total_pending_amount || 0);
-  const feeCollectionPercent =
-    expectedFees > 0
-      ? clampPercent((collectedFees / expectedFees) * 100)
-      : 0;
+  const feeCollectionPercent = adminFeePercent(reports?.fees?.total_collected_amount, reports?.fees?.total_expected_amount);
+  const pendingFeePercent = adminFeePercent(reports?.fees?.total_pending_amount, reports?.fees?.total_expected_amount);
 
   const classRows = Array.isArray(details?.classes) ? details.classes : [];
   const recentNotices = useMemo(
@@ -451,7 +450,7 @@ export default function CollegeAdminDashboardPage() {
                   <div>
                     <p className="cad-eyebrow">COLLEGE ADMIN PORTAL</p>
                     <h1>
-                      Welcome back, {admin.name || admin.username || "Admin"}!
+                      Welcome back, {formatAdminName(admin.name) || admin.username || "Admin"}!
                     </h1>
                     <p>
                       Here&apos;s an overview of your college&apos;s academic activity.
@@ -485,7 +484,7 @@ export default function CollegeAdminDashboardPage() {
                         <span className="cad-panel-icon"><AdminIcon name="attendance" size={18} /></span>
                         <div>
                           <h2>Attendance Overview</h2>
-                          <p>Overall attendance includes present and late records; late is a subset of present.</p>
+                          <p>Overall attendance includes late records. Ring segments show on-time, late, absent and excused separately.</p>
                         </div>
                       </div>
                       <Link href="/college-admin/attendance">View details</Link>
@@ -494,11 +493,14 @@ export default function CollegeAdminDashboardPage() {
                     <div className="cad-attendance-body">
                       <div
                         className="cad-ring"
-                        style={
-                          {
-                            "--cad-progress": `${attendance * 3.6}deg`,
-                          } as CSSProperties
-                        }
+                        role="img"
+                        aria-label={`Attendance records: ${present} on time, ${late} late, ${absent} absent, ${excused} excused`}
+                        style={{ background: adminDonutBackground([
+                          { value: present, color: "#18b66d" },
+                          { value: late, color: "#f7b521" },
+                          { value: absent, color: "#ff4f5e" },
+                          { value: excused, color: "#98a3b5" },
+                        ]) }}
                       >
                         <div className="cad-ring-inner">
                           <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
@@ -543,11 +545,12 @@ export default function CollegeAdminDashboardPage() {
                     <div className="cad-fee-body">
                       <div
                         className="cad-fee-ring"
-                        style={
-                          {
-                            "--cad-fee-progress": `${feeCollectionPercent * 3.6}deg`,
-                          } as CSSProperties
-                        }
+                        role="img"
+                        aria-label={`Fee collection: ${money(collectedFees)} collected, ${money(pendingFees)} pending`}
+                        style={{ background: adminDonutBackground([
+                          { value: collectedFees, color: "var(--cad-red)" },
+                          { value: pendingFees, color: "#ffc4ca" },
+                        ]) }}
                       >
                         <div>
                           <strong>{reports?.fees ? money(expectedFees) : "Unavailable"}</strong>
@@ -560,13 +563,13 @@ export default function CollegeAdminDashboardPage() {
                           <span className="cad-legend-dot collected" />
                           <span>Collected Fees</span>
                           <strong>{reports?.fees ? money(collectedFees) : "Unavailable"}</strong>
-                          <small>{reports?.fees && expectedFees > 0 ? `${feeCollectionPercent.toFixed(1)}%` : "N/A"}</small>
+                          <small>{formatAdminPercent(feeCollectionPercent)}</small>
                         </div>
                         <div>
                           <span className="cad-legend-dot pending" />
                           <span>Pending Fees</span>
                           <strong>{reports?.fees ? money(pendingFees) : "Unavailable"}</strong>
-                          <small>{reports?.fees && expectedFees > 0 ? `${(100 - feeCollectionPercent).toFixed(1)}%` : "N/A"}</small>
+                          <small>{formatAdminPercent(pendingFeePercent)}</small>
                         </div>
                       </div>
                     </div>
@@ -666,10 +669,10 @@ export default function CollegeAdminDashboardPage() {
                           <tbody>
                             {data.recent_payments.map(payment => (
                               <tr key={payment.id}>
-                                <td>{payment.student_name}</td>
-                                <td className="text-nowrap">{formatDate(payment.payment_date)}</td>
+                                <td>{formatAdminName(payment.student_name)}</td>
+                                <td>{formatDate(payment.payment_date)}</td>
                                 <td>{payment.payment_method}</td>
-                                <td className="text-end text-nowrap fw-semibold">{money(payment.amount)}</td>
+                                <td className="text-end fw-semibold">{money(payment.amount)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -753,8 +756,8 @@ export default function CollegeAdminDashboardPage() {
                     </div>
                     <div className="cad-mini-chart">
                       <span>Fee Collection</span>
-                      <strong>{reports?.fees && expectedFees > 0 ? `${Math.round(feeCollectionPercent)}%` : "N/A"}</strong>
-                      <div className="cad-bar-track"><i style={{ width: `${feeCollectionPercent}%` }} /></div>
+                      <strong>{formatAdminPercent(feeCollectionPercent)}</strong>
+                      <div className="cad-bar-track"><i style={{ width: `${feeCollectionPercent ?? 0}%` }} /></div>
                       <small>{reports?.fees ? `${money(collectedFees)} collected` : "Fee report unavailable"}</small>
                     </div>
                     <div className="cad-mini-chart">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { formatAdminName } from "@/utils/adminFormat";
 
 import RoleSessionKeeper from "@/components/auth/RoleSessionKeeper";
 
@@ -54,7 +55,7 @@ export default function CollegeAdminTopbar({
 
         <div className="d-flex align-items-center gap-3">
           <div>
-            <strong>{name}</strong>
+            <strong>{formatAdminName(name)}</strong>
             <div className="small text-muted">
               College Admin
             </div>

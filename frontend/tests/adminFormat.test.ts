@@ -1,4 +1,4 @@
-import { formatAdminDate, formatAdminDateTime, formatAdminTime, formatAdminMoney } from "../src/utils/adminFormat";
+import { adminFeePercent, formatAdminPercent, formatAdminName, formatAdminDate, formatAdminDateTime, formatAdminTime, formatAdminMoney } from "../src/utils/adminFormat";
 
 // Standalone test:
 // npx tsc --strict --skipLibCheck --target es2020 --module commonjs --outDir /tmp/mysls-admin-format tests/adminFormat.test.ts
@@ -20,4 +20,13 @@ equal(formatAdminMoney("41600.25"), "₹41,600.25");
 equal(formatAdminMoney(null), "—");
 equal(formatAdminMoney(0), "₹0.00");
 equal(formatAdminMoney("invalid"), "—");
-console.log("13 admin formatting checks passed.");
+equal(formatAdminName("Ankur singh"), "Ankur Singh");
+equal(formatAdminName("Mary McDonald"), "Mary McDonald");
+equal(formatAdminPercent(adminFeePercent("20600", "41600")), "49.5%");
+equal(formatAdminPercent(adminFeePercent("21000", "41600")), "50.5%");
+equal(formatAdminPercent(adminFeePercent(0, 100)), "0.0%");
+equal(formatAdminPercent(adminFeePercent(100, 100)), "100.0%");
+equal(formatAdminPercent(adminFeePercent(0, 0)), "N/A");
+equal(formatAdminPercent(adminFeePercent(undefined, 100)), "N/A");
+equal(formatAdminPercent(adminFeePercent("invalid", 100)), "N/A");
+console.log("22 admin formatting checks passed.");

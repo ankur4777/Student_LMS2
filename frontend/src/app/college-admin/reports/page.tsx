@@ -1,6 +1,6 @@
 "use client";
 
-import { formatAdminMoney as money } from "@/utils/adminFormat";
+import { adminFeePercent, formatAdminPercent, formatAdminMoney as money } from "@/utils/adminFormat";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -192,6 +192,7 @@ export default function CollegeAdminReportsPage() {
     ["Overall Attendance", percentValue(data?.attendance.overall_percentage)],
     ["Fees Collected", money(data?.fees.total_collected_amount)],
     ["Fees Pending", money(data?.fees.total_pending_amount)],
+    ["Fee Collection", formatAdminPercent(adminFeePercent(data?.fees.total_collected_amount, data?.fees.total_expected_amount))],
   ];
 
   const resultEntries = Object.entries(data?.results || {});

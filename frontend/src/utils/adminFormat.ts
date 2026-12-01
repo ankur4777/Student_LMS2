@@ -44,3 +44,20 @@ export function formatAdminMoney(value?: string | number | null): string {
   const amount = Number(value);
   return Number.isFinite(amount) ? ledgerFormat.format(amount) : "—";
 }
+
+export function formatAdminName(value?: string | null): string {
+  // Preserve intentional internal capitals such as McDonald and initials.
+  return (value || "").trim().replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toUpperCase());
+}
+
+export function adminFeePercent(amount?: string | number | null, total?: string | number | null): number | null {
+  if (amount == null || total == null || String(amount).trim() === "" || String(total).trim() === "") return null;
+  const numerator = Number(amount);
+  const denominator = Number(total);
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || numerator < 0 || denominator <= 0) return null;
+  return Math.min(100, numerator / denominator * 100);
+}
+
+export function formatAdminPercent(value: number | null): string {
+  return value == null || !Number.isFinite(value) ? "N/A" : `${value.toFixed(1)}%`;
+}

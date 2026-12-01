@@ -10,6 +10,7 @@ import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
 import "../../teacher/dashboard/dashboard.css";
 import "./profile.css";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+import { formatAdminName } from "@/utils/adminFormat";
 
 const API_BASE = getApiBaseUrl();
 type SettingsSection = "details" | "branding" | "roll" | "region";
@@ -452,7 +453,7 @@ export default function CollegeAdminProfilePage() {
                       </form>
                     ) : (
                       <div className="row g-3">
-                        {[["Name", account.name], ["Username", account.username], ["Email", account.email], ["Role", formatRole(account.role)], ["Status", account.is_active ? "Active" : "Inactive"]].map(([label, value]) => <div className="col-sm-6 col-lg-4" key={label}><div className="text-muted small">{label}</div><div className="fw-semibold text-break">{formatValue(value)}</div></div>)}
+                        {[["Name", formatAdminName(account.name)], ["Username", account.username], ["Email", account.email], ["Role", formatRole(account.role)], ["Status", account.is_active ? "Active" : "Inactive"]].map(([label, value]) => <div className="col-sm-6 col-lg-4" key={label}><div className="text-muted small">{label}</div><div className="fw-semibold text-break">{formatValue(value)}</div></div>)}
                       </div>
                     )}
                   </div>
