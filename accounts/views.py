@@ -537,7 +537,7 @@ class StudentDashboardAPIView(APIView):
         attended_classes = present + late
         counted_classes = present + late + absent
 
-        attendance_percentage = 0
+        attendance_percentage = None
 
         if counted_classes > 0:
             attendance_percentage = round(
@@ -1449,9 +1449,10 @@ class TeacherStudentDetailAPIView(APIView):
             attendance_counts.get(StudentAttendance.Status.PRESENT, 0)
             + attendance_counts.get(StudentAttendance.Status.LATE, 0)
         )
+        counted_attendance = total_attendance - attendance_counts.get(StudentAttendance.Status.EXCUSED, 0)
         attendance_percentage = (
-            round((attended_count / total_attendance) * 100, 2)
-            if total_attendance
+            round((attended_count / counted_attendance) * 100, 2)
+            if counted_attendance
             else None
         )
 
@@ -1760,7 +1761,7 @@ class CollegeAdminDashboardAPIView(APIView):
         )
         counted_attendance = present_count + late_count + absent_count
         attendance_percentage = (
-            round((present_count / counted_attendance) * 100, 2)
+            round(((present_count + late_count) / counted_attendance) * 100, 2)
             if counted_attendance
             else None
         )
