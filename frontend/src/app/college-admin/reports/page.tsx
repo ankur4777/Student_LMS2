@@ -189,7 +189,7 @@ export default function CollegeAdminReportsPage() {
     ["Classes", numberValue(data?.academic.total_classes)],
     ["Sections", numberValue(data?.academic.total_sections)],
     ["Subjects", numberValue(data?.academic.total_subjects)],
-    ["On-time Attendance", percentValue(data?.attendance.overall_percentage)],
+    ["Overall Attendance", percentValue(data?.attendance.overall_percentage)],
     ["Fees Collected", money(data?.fees.total_collected_amount)],
     ["Fees Pending", money(data?.fees.total_pending_amount)],
   ];
@@ -466,7 +466,7 @@ export default function CollegeAdminReportsPage() {
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Class-wise Performance</h5><p className="text-muted small">Students are unique within each class. Enrollment counts are additive across classes; a student enrolled in multiple classes may appear in more than one row. Registered accounts are institution-wide.</p>{reportTable(["Class","Session","Students","Enrollments","Sections","Attendance","Assignments","Results","Expected Fees","Collected","Pending"], details.classes.map((x:any)=>[x.name,x.academic_session,x.students,x.active_enrollments??"N/A",x.sections,percentValue(x.attendance_percentage),x.assignments,x.published_results,money(x.expected_fees),money(x.collected_fees),money(x.pending_fees)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Section-wise Attendance</h5>{reportTable(["Class","Section","Students","Attendance"],details.sections.map((x:any)=>[x.class,x.section,x.students,percentValue(x.attendance_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Subject-wise Academic Analytics</h5>{reportTable(["Subject","Attendance","Assignments","Published Results","Average Marks"],details.subjects.map((x:any)=>[x.subject,percentValue(x.attendance_percentage),x.assignments,x.published_results,percentValue(x.average_percentage)]))}</div></div>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Low Attendance Students <span className="badge bg-warning text-dark">&lt; 75%</span></h5>{reportTable(["Student","Roll No.","Class","Section","Present","Absent","Late","Attendance"],details.low_attendance_students.map((x:any)=>[x.student,x.roll_number||"-",x.class,x.section,x.present,x.absent,x.late,percentValue(x.attendance_percentage)]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Low Attendance Students <span className="badge bg-warning text-dark">&lt; 75%</span></h5>{reportTable(["Student","Roll No.","Class","Section","Present (incl. late)","Absent","Late (subset)","Attendance"],details.low_attendance_students.map((x:any)=>[x.student,x.roll_number||"-",x.class,x.section,numberValue(x.present)+numberValue(x.late),x.absent,x.late,percentValue(x.attendance_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Teacher / Live Class Activity</h5>{reportTable(["Teacher","Scheduled","Live","Completed","Cancelled","Expired"],details.teacher_activity.map((x:any)=>[x.teacher,x.scheduled,x.live??"N/A",x.completed,x.cancelled,x.expired??"N/A"]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Outstanding Fees</h5><p className="text-muted small">Student-level pending fee position.</p>{reportTable(["Student","Roll No.","Class","Section","Expected","Paid","Pending","Status"],details.outstanding_fees.map((x:any)=>[x.student,x.roll_number||"-",x.class||"-",x.section||"-",money(x.expected),money(x.paid),money(x.pending),String(x.status).replaceAll("_"," ")]))}</div></div>
                   </>
@@ -480,7 +480,7 @@ export default function CollegeAdminReportsPage() {
                           <div>
                             <h5 className="fw-bold mb-1">Attendance Overview</h5>
                             <p className="text-muted small mb-0">
-                              On-time attendance counts Present only; Late is shown separately. No records displays N/A.
+                              Overall attendance includes Present and Late; Late is a subset of Present. No counted records displays N/A.
                             </p>
                           </div>
                           <span className="badge bg-primary">
@@ -506,9 +506,9 @@ export default function CollegeAdminReportsPage() {
 
                         <div className="row g-3">
                           {[
-                            ["Present", numberValue(data.attendance.present), "bg-success"],
+                            ["Present (incl. late)", numberValue(data.attendance.present) + numberValue(data.attendance.late), "bg-success"],
                             ["Absent", numberValue(data.attendance.absent), "bg-danger"],
-                            ["Late", numberValue(data.attendance.late), "bg-warning text-dark"],
+                            ["Late (subset)", numberValue(data.attendance.late), "bg-warning text-dark"],
                             ["Excused", numberValue(data.attendance.excused), "bg-secondary"],
                           ].map(([label, value, className]) => (
                             <div key={label} className="col-6">
