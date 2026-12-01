@@ -38,7 +38,7 @@ interface AttendanceSession {
   absent: number;
   late: number;
   excused: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 interface StudentRecord {
@@ -193,11 +193,11 @@ export default function CollegeAdminAttendanceSessionPage() {
                 <div className="row g-3 mb-4">
                   {[
                     ["Total", session.total_students],
-                    ["Present", session.present],
+                    ["Present (incl. late)", session.present + session.late],
                     ["Absent", session.absent],
-                    ["Late", session.late],
+                    ["Late (subset)", session.late],
                     ["Excused", session.excused],
-                    ["Attendance %", `${session.attendance_percentage}%`],
+                    ["Attendance %", session.attendance_percentage == null ? "N/A" : `${session.attendance_percentage}%`],
                   ].map(([label, value]) => (
                     <div key={label} className="col-xl-2 col-md-4 col-6">
                       <div className="card border-0 shadow-sm h-100">
