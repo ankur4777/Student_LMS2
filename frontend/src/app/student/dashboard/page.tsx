@@ -41,7 +41,7 @@ interface AttendanceSummary {
   late: number;
   excused: number;
   attended_classes: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 interface LiveClass {
@@ -374,7 +374,7 @@ export default function StudentDashboard() {
                       <div className="student-overview-copy">
                         <small>Attendance</small>
                         <strong>
-                          {data.attendance.attendance_percentage}%
+                          {data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}
                         </strong>
                         <span>Overall attendance</span>
                       </div>
@@ -496,15 +496,15 @@ export default function StudentDashboard() {
                     <div className="student-attendance-panel">
                       <div className="student-attendance-score">
                         <strong>
-                          {data.attendance.attendance_percentage}%
+                          {data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}
                         </strong>
                         <span>Overall Attendance</span>
                       </div>
 
                       <div className="student-attendance-grid">
                         <div className="student-attendance-stat">
-                          <strong>{data.attendance.present}</strong>
-                          <span>Present</span>
+                          <strong>{data.attendance.present + data.attendance.late}</strong>
+                          <span>Present (incl. late)</span>
                         </div>
 
                         <div className="student-attendance-stat">
@@ -514,7 +514,7 @@ export default function StudentDashboard() {
 
                         <div className="student-attendance-stat">
                           <strong>{data.attendance.late}</strong>
-                          <span>Late</span>
+                          <span>Late (subset)</span>
                         </div>
 
                         <div className="student-attendance-stat">
