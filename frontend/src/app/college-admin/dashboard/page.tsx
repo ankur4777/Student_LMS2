@@ -361,7 +361,7 @@ export default function CollegeAdminDashboardPage() {
         {
           label: "Overall Attendance",
           value: reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`,
-          hint: "On-time attendance",
+          hint: "Present and late students",
           href: "/college-admin/attendance",
           icon: "attendance" as IconName,
         },
@@ -485,7 +485,7 @@ export default function CollegeAdminDashboardPage() {
                         <span className="cad-panel-icon"><AdminIcon name="attendance" size={18} /></span>
                         <div>
                           <h2>Attendance Overview</h2>
-                          <p>On-time attendance counts present records only; late records are shown separately.</p>
+                          <p>Overall attendance includes present and late records; late is a subset of present.</p>
                         </div>
                       </div>
                       <Link href="/college-admin/attendance">View details</Link>
@@ -508,9 +508,9 @@ export default function CollegeAdminDashboardPage() {
 
                       <div className="cad-attendance-stats">
                         {[
-                          ["Present", present, "success"],
+                          ["Present (incl. late)", present + late, "success"],
                           ["Absent", absent, "danger"],
-                          ["Late", late, "warning"],
+                          ["Late (subset)", late, "warning"],
                           ["Excused", excused, "neutral"],
                         ].map(([label, value, tone]) => (
                           <div
