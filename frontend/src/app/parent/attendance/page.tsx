@@ -33,7 +33,7 @@ interface AttendanceSummary {
   late: number;
   excused: number;
   attended_classes: number;
-  attendance_percentage: number;
+  attendance_percentage: number | null;
 }
 
 interface AttendanceRecord {
@@ -400,7 +400,7 @@ export default function ParentAttendancePage() {
                         </div>
 
                         <h3 className="fw-bold mb-0">
-                          {summary.attendance_percentage}%
+                          {summary.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`}
                         </h3>
                       </div>
                     </div>
@@ -410,11 +410,11 @@ export default function ParentAttendancePage() {
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body p-4">
                         <div className="text-muted small mb-2">
-                          Present
+                          Present (incl. late)
                         </div>
 
                         <h3 className="fw-bold mb-0">
-                          {summary.present}
+                          {summary.present + summary.late}
                         </h3>
                       </div>
                     </div>
