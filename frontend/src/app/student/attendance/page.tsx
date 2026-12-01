@@ -212,7 +212,7 @@ export default function StudentAttendancePage() {
                         <span>Overall Attendance</span>
                         <strong>{percentageLabel}</strong>
                         <small>
-                          {percentage === null ? "No counted classes yet." : "Percentage of counted classes marked present; excused classes are excluded."}
+                          {percentage === null ? "No counted classes yet." : "Present and late classes count toward attendance; excused classes are excluded."}
                         </small>
                       </div>
 
@@ -231,8 +231,8 @@ export default function StudentAttendancePage() {
                     <div className="student-attendance-metrics">
                       {[
                         ["Total Classes", summary.total_classes, "total"],
-                        ["Present", summary.present, "present"],
-                        ["Late", summary.late, "late"],
+                        ["Present (incl. late)", summary.present + summary.late, "present"],
+                        ["Late (subset)", summary.late, "late"],
                         ["Absent", summary.absent, "absent"],
                         ["Excused", summary.excused, "excused"],
                       ].map(([label, value, tone]) => (
