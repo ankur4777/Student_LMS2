@@ -49,15 +49,17 @@ def attendance_summary(queryset):
         excused=Count("id", filter=Q(status=StudentAttendance.Status.EXCUSED)),
     )
     counted = counts["present"] + counts["absent"] + counts["late"]
-    # On-time attendance differs from participation: "Late" is not "Present".
+    # Late students attended class; preserve the distinct status counts.
     # A denominator of zero has no measurable percentage, not zero attendance.
     counts["overall_percentage"] = (
-        round((counts["present"] / counted) * 100, 2) if counted else None
+        round(((counts["present"] + counts["late"]) / counted) * 100, 2) if counted else None
     )
     counts["participation_percentage"] = (
         round(((counts["present"] + counts["late"]) / counted) * 100, 2)
         if counted else None
     )
+    counts["on_time_percentage"] = round((counts["present"] / counted) * 100, 2) if counted else None
+    counts["attended"] = counts["present"] + counts["late"]
     counts["record_count"] = counted
     return counts
 
