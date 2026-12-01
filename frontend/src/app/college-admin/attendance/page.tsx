@@ -250,10 +250,10 @@ export default function CollegeAdminAttendancePage() {
               {[
                 ["Total Sessions", summary?.total_sessions ?? 0],
                 ["Attendance Records", summary?.total_records ?? 0],
-                ["Present", summary?.present ?? 0],
+                ["Present (incl. late)", (summary?.present ?? 0) + (summary?.late ?? 0)],
                 ["Absent", summary?.absent ?? 0],
-                ["Late", summary?.late ?? 0],
-                ["On-time Attendance", summary?.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`],
+                ["Late (subset)", summary?.late ?? 0],
+                ["Overall Attendance", summary?.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`],
               ].map(([label, value]) => (
                 <div key={label} className="col-xl-2 col-md-4 col-6">
                   <div className="card border-0 shadow-sm h-100">
@@ -402,9 +402,9 @@ export default function CollegeAdminAttendancePage() {
                           <th>Subject</th>
                           <th>Class / Section</th>
                           <th>Topic</th>
-                          <th>Present</th>
+                          <th>Present (incl. late)</th>
                           <th>Absent</th>
-                          <th>Late</th>
+                          <th>Late (subset)</th>
                           <th>Attendance %</th>
                           <th>Action</th>
                         </tr>
@@ -448,7 +448,7 @@ export default function CollegeAdminAttendancePage() {
                               </Link>
                             </td>
                             <td>{session.topic || "-"}</td>
-                            <td>{session.present}</td>
+                            <td>{session.present + session.late}</td>
                             <td>{session.absent}</td>
                             <td>{session.late}</td>
                             <td>{session.attendance_percentage == null ? "N/A" : `${session.attendance_percentage}%`}</td>
