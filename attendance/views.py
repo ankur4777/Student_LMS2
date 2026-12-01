@@ -63,7 +63,7 @@ def attendance_counts(records):
     ).count()
     attended = present + late
     counted = present + late + absent
-    percentage = round((present / counted) * 100, 2) if counted else None
+    percentage = round((attended / counted) * 100, 2) if counted else None
 
     return {
         'total': total,
@@ -74,7 +74,8 @@ def attendance_counts(records):
         'attended': attended,
         'counted': counted,
         'attendance_percentage': percentage,
-        'participation_percentage': round((attended / counted) * 100, 2) if counted else None,
+        'participation_percentage': percentage,
+        'on_time_percentage': round((present / counted) * 100, 2) if counted else None,
     }
 
 
@@ -109,6 +110,7 @@ def serialize_attendance_session(session):
         'late': counts['late'],
         'excused': counts['excused'],
         'attendance_percentage': counts['attendance_percentage'],
+                'on_time_percentage': counts['on_time_percentage'],
     }
 
 
@@ -447,6 +449,7 @@ class CollegeAdminAttendanceSummaryAPIView(APIView):
             'attended_records': counts['attended'],
             'counted_records': counts['counted'],
             'attendance_percentage': counts['attendance_percentage'],
+                'on_time_percentage': counts['on_time_percentage'],
         })
 
 
@@ -535,6 +538,7 @@ class CollegeAdminStudentAttendanceAPIView(APIView):
                 'attended_records': counts['attended'],
                 'counted_records': counts['counted'],
                 'attendance_percentage': counts['attendance_percentage'],
+                'on_time_percentage': counts['on_time_percentage'],
             },
             'records': [
                 {
@@ -661,7 +665,7 @@ class StudentAttendanceSummaryAPIView(APIView):
 
         attended_classes = present + late
         counted_classes = present + late + absent
-        attendance_percentage = round((present / counted_classes) * 100, 2) if counted_classes else None
+        attendance_percentage = round((attended_classes / counted_classes) * 100, 2) if counted_classes else None
 
         return Response({
             'total_classes': total_classes,
@@ -1151,7 +1155,7 @@ class ParentStudentAttendanceAPIView(APIView):
 
         attended_classes = present + late
         counted_classes = present + late + absent
-        attendance_percentage = round((present / counted_classes) * 100, 2) if counted_classes else None
+        attendance_percentage = round((attended_classes / counted_classes) * 100, 2) if counted_classes else None
 
         attendance_data = []
 
