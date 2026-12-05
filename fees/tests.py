@@ -461,19 +461,19 @@ class CollegeAdminFeeStructureAPITests(APITestCase):
         response = self.assign_student_fee(
             discount_amount="100.00",
             fine_amount="25.00",
-            due_date=(timezone.localdate() + timedelta(days=1)).isoformat(),
+            due_date=(timezone.localdate() + timedelta(days=-1)).isoformat(),
             organization=self.other_org.id,
             organization_id=self.other_org.id,
         )
 
-        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.status_code, 201, response.data)
         student_fee = StudentFee.objects.get()
         self.assertEqual(student_fee.organization, self.org)
         self.assertEqual(student_fee.original_amount, Decimal("1500.00"))
         self.assertEqual(student_fee.discount_amount, Decimal("100.00"))
         self.assertEqual(student_fee.fine_amount, Decimal("25.00"))
         self.assertEqual(student_fee.payable_amount, Decimal("1425.00"))
-        self.assertEqual(response.data["student_fee"]["status"], "pending")
+        self.assertEqual(response.data["student_fee"]["status"], "overdue")
 
     def test_student_fee_authentication_and_role_required(self):
         response = self.client.get("/api/fees/college-admin/student-fees/")

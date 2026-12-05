@@ -120,6 +120,11 @@ export default function CollegeAdminStudentsPage() {
   }, [fetchJson, search]);
 
   useEffect(() => {
+    const createdMessage = sessionStorage.getItem("college_admin_student_created");
+    if (createdMessage) {
+      setMessage(createdMessage);
+      sessionStorage.removeItem("college_admin_student_created");
+    }
     let mounted = true;
     const load = async () => {
       try {

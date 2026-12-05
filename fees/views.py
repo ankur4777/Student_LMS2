@@ -15,11 +15,7 @@ from academics.feature_access import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.lib.units import mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from .pdf_documents import build_fee_document
 
 from academics.models import AcademicSession, ClassRoom, ParentStudent, Section, StudentEnrollment
 from accounts.models import ParentProfile, StudentProfile
@@ -1419,32 +1415,7 @@ def fee_document_access(user, student_fee_id):
 def pdf_response(filename, title, organization, rows, payments=None):
     response = HttpResponse(content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    doc = SimpleDocTemplate(response, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm, topMargin=18*mm, bottomMargin=18*mm)
-    styles = getSampleStyleSheet()
-    story = [
-        Paragraph(organization.name, styles["Title"]),
-        Paragraph(title, styles["Heading2"]),
-        Paragraph(" | ".join(filter(None, [organization.address, organization.phone, organization.email])), styles["Normal"]),
-        Spacer(1, 8*mm),
-    ]
-    table = Table(rows, colWidths=[55*mm, 100*mm])
-    table.setStyle(TableStyle([
-        ("GRID",(0,0),(-1,-1),0.5,colors.grey),
-        ("BACKGROUND",(0,0),(0,-1),colors.whitesmoke),
-        ("FONTNAME",(0,0),(0,-1),"Helvetica-Bold"),
-        ("VALIGN",(0,0),(-1,-1),"TOP"),
-        ("PADDING",(0,0),(-1,-1),6),
-    ]))
-    story += [table]
-    if payments:
-        story += [Spacer(1, 8*mm), Paragraph("Payment History", styles["Heading3"])]
-        pdata = [["Date","Amount","Method","Reference"]]
-        for p in payments:
-            pdata.append([str(p.payment_date), str(p.amount), p.get_payment_method_display(), p.reference_number or "-"])
-        pt = Table(pdata, repeatRows=1)
-        pt.setStyle(TableStyle([("GRID",(0,0),(-1,-1),0.5,colors.grey),("BACKGROUND",(0,0),(-1,0),colors.whitesmoke),("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("PADDING",(0,0),(-1,-1),5)]))
-        story.append(pt)
-    doc.build(story)
+    build_fee_document(response, title, organization, rows, payments)
     return response
 
 

@@ -4,6 +4,8 @@ import { useState } from "react";
 
 interface PasswordFieldProps {
   id?: string;
+  name?: string;
+  error?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -15,6 +17,8 @@ interface PasswordFieldProps {
 
 export default function PasswordField({
   id,
+  name,
+  error,
   label,
   value,
   onChange,
@@ -34,6 +38,9 @@ export default function PasswordField({
       <div className="input-group">
         <input
           id={id}
+          name={name}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
           type={visible ? "text" : "password"}
           className="form-control"
           value={value}
@@ -53,6 +60,7 @@ export default function PasswordField({
           {visible ? "Hide" : "Show"}
         </button>
       </div>
+      {error && <small id={`${id}-error`} className="invalid-feedback d-block" role="alert">{error}</small>}
     </div>
   );
 }

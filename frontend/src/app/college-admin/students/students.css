@@ -1024,3 +1024,7 @@
   background: #fff1f2;
   color: #991b1b;
 }
+/* Keep validation feedback beside the field that needs attention. */
+.college-admin-students-ui .student-form-shell [aria-invalid="true"] {
+  border-color: #dc3545;
+}

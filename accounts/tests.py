@@ -2564,7 +2564,7 @@ class StudentParentCreationFlowTests(TestCase):
                 "first_name": "Rahul",
                 "last_name": "Sharma",
                 "email": "rahul-parent@example.com",
-                "phone": "9999999999",
+                "phone": "9876543210",
                 "occupation": "Engineer",
                 "password": "ParentPass123!",
                 "username_auto": True,
@@ -2595,7 +2595,7 @@ class StudentParentCreationFlowTests(TestCase):
 
         self.assertEqual(parent_user.organization, self.organization)
         self.assertEqual(parent_user.username, "rahuls01")
-        self.assertEqual(parent.phone, "9999999999")
+        self.assertEqual(parent.phone, "9876543210")
         self.assertEqual(parent.occupation, "Engineer")
         self.assertEqual(
             link.relationship,

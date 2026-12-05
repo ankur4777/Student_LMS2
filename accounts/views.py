@@ -17,6 +17,7 @@ from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
+from .admissions import create_student_profile_with_admission
 from .role_integrity import student_enrollment_conflict, flagged_enrollments
 from .qa_validators import (
     valid_phone,
@@ -3320,6 +3321,9 @@ class CollegeAdminStudentsAPIView(APIView):
                 status=403
             )
 
+        def invalid(detail, *fields, status=400):
+            return Response({"detail": detail, "errors": {field: detail for field in fields}}, status=status)
+
         lock_college(organization.pk)
         requested_username = str(
             request.data.get("username", "") or ""
@@ -3341,42 +3345,34 @@ class CollegeAdminStudentsAPIView(APIView):
         email = request.data.get("email", "").strip()
 
         if not email:
-            return Response(
-                {"detail": "Email is required for student accounts."},
-                status=400,
-            )
+            return invalid("Email is required for student accounts.", 'email')
 
         if not valid_identity_email(email):
-            return Response({"detail": "Enter a valid student email address with a domain."}, status=400)
+            return invalid("Enter a valid student email address with a domain.", 'email')
         if username and not valid_identity_username(username):
-            return Response({"detail": "Enter a valid non-placeholder student username."}, status=400)
+            return invalid("Enter a valid non-placeholder student username.", 'username')
 
         if email_in_use_for_role(email, "student"):
-            return Response(
-                {"detail": "This email is already used by another student account."},
-                status=400,
-            )
+            return invalid("This email is already used by another student account.", 'email')
         admission_number = request.data.get(
             "admission_number",
             ""
         ).strip()
+        admission_auto = request_boolean(request.data.get("admission_number_auto", not admission_number))
         phone = request.data.get("phone", "").strip()
         address = request.data.get("address", "").strip()
         postal_code = str(request.data.get("postal_code") or "").strip()
         try:
             date_of_birth, admission_date = validate_student_dates(request.data.get("date_of_birth"), request.data.get("admission_date"))
         except ValueError as exc:
-            return Response({"detail": str(exc)}, status=400)
+            return invalid(str(exc), 'date_of_birth', 'admission_date')
         parents_payload = request.data.get("parents", [])
 
         if parents_payload is None:
             parents_payload = []
 
         if not isinstance(parents_payload, list):
-            return Response(
-                {"detail": "Parents must be provided as a list."},
-                status=400,
-            )
+            return invalid("Parents must be provided as a list.", 'parents')
 
         valid_relationships = {
             choice[0]
@@ -3388,10 +3384,7 @@ class CollegeAdminStudentsAPIView(APIView):
 
         for index, parent_data in enumerate(parents_payload, start=1):
             if not isinstance(parent_data, dict):
-                return Response(
-                    {"detail": f"Parent {index} details are invalid."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} details are invalid.", 'parents')
 
             mode = str(
                 parent_data.get("mode", "new") or "new"
@@ -3404,10 +3397,7 @@ class CollegeAdminStudentsAPIView(APIView):
             ).strip()
 
             if relationship not in valid_relationships:
-                return Response(
-                    {"detail": f"Parent {index} relationship is invalid."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} relationship is invalid.", f'parents.{index - 1}.relationship')
 
             if mode == "existing":
                 parent_profile_id = parent_data.get(
@@ -3422,26 +3412,12 @@ class CollegeAdminStudentsAPIView(APIView):
                 ).select_related("user").first()
 
                 if not parent_profile:
-                    return Response(
-                        {
-                            "detail": (
-                                f"Parent {index} was not found in "
-                                "this institution."
-                            )
-                        },
-                        status=400,
-                    )
+                    return invalid(f"Parent {index} was not found in "
+                                "this institution.", f'parents.{index - 1}.parent_profile_id')
 
                 if parent_profile.id in seen_existing_parent_ids:
-                    return Response(
-                        {
-                            "detail": (
-                                "The same existing parent cannot be "
-                                "selected more than once."
-                            )
-                        },
-                        status=400,
-                    )
+                    return invalid("The same existing parent cannot be "
+                                "selected more than once.", f'parents.{index - 1}.parent_profile_id')
 
                 seen_existing_parent_ids.add(parent_profile.id)
                 prepared_parents.append(
@@ -3454,10 +3430,7 @@ class CollegeAdminStudentsAPIView(APIView):
                 continue
 
             if mode != "new":
-                return Response(
-                    {"detail": f"Parent {index} mode is invalid."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} mode is invalid.", 'parents')
 
             parent_first_name = str(
                 parent_data.get("first_name", "") or ""
@@ -3493,76 +3466,43 @@ class CollegeAdminStudentsAPIView(APIView):
             )
 
             if not parent_first_name:
-                return Response(
-                    {"detail": f"Parent {index} first name is required."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} first name is required.", f'parents.{index - 1}.first_name')
 
             if not parent_email:
-                return Response(
-                    {"detail": f"Parent {index} email is required."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} email is required.", f'parents.{index - 1}.email')
             if not valid_identity_email(parent_email):
-                return Response(
-                    {"detail": f"Parent {index} email address is invalid."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} email address is invalid.", f'parents.{index - 1}.email')
 
             if not valid_identity_name(parent_first_name, required=True) or not valid_identity_name(parent_last_name):
-                return Response({"detail": f"Parent {index} has an invalid name."}, status=400)
+                return invalid(f"Parent {index} has an invalid name.", f'parents.{index - 1}.first_name', f'parents.{index - 1}.last_name')
             if not valid_identity_phone(parent_phone):
-                return Response({"detail": f"Parent {index} has an invalid phone number."}, status=400)
+                return invalid(f"Parent {index} has an invalid phone number.", f'parents.{index - 1}.phone')
 
             if not valid_guardian_occupation(parent_occupation):
-                return Response({"detail": f"Parent {index}: enter a valid occupation or leave it blank."}, status=400)
+                return invalid(f"Parent {index}: enter a valid occupation or leave it blank.", f'parents.{index - 1}.occupation')
             if parent_username and not valid_identity_username(parent_username):
-                return Response({"detail": f"Parent {index}: enter a valid non-placeholder username."}, status=400)
+                return invalid(f"Parent {index}: enter a valid non-placeholder username.", f'parents.{index - 1}.username')
 
             normalized_parent_email = parent_email.lower()
 
             if normalized_parent_email in seen_new_parent_emails:
-                return Response(
-                    {
-                        "detail": (
-                            "The same new parent email cannot be "
-                            "used more than once."
-                        )
-                    },
-                    status=400,
-                )
+                return invalid("The same new parent email cannot be "
+                            "used more than once.", f'parents.{index - 1}.email')
 
             if email_in_use_for_role(parent_email, "parent"):
-                return Response(
-                    {
-                        "detail": (
-                            f'A parent account already uses "{parent_email}". '
-                            "Select Existing Parent instead."
-                        )
-                    },
-                    status=400,
-                )
+                return invalid(f'A parent account already uses "{parent_email}". '
+                            "Select Existing Parent instead.", f'parents.{index - 1}.email')
 
             if not parent_password:
-                return Response(
-                    {"detail": f"Parent {index} password is required."},
-                    status=400,
-                )
+                return invalid(f"Parent {index} password is required.", f'parents.{index - 1}.password')
             if not valid_new_account_password(parent_password):
-                return Response({"detail": f"Parent {index} password must contain 8+ characters with letters and numbers."}, status=400)
+                return invalid(f"Parent {index} password must contain 8+ characters with letters and numbers.", f'parents.{index - 1}.password')
 
             if parent_username and User.objects.filter(
                 username__iexact=parent_username
             ).exists():
-                return Response(
-                    {
-                        "detail": (
-                            f'Parent username "{parent_username}" '
-                            "already exists."
-                        )
-                    },
-                    status=400,
-                )
+                return invalid(f'Parent username "{parent_username}" '
+                            "already exists.", f'parents.{index - 1}.username')
 
             seen_new_parent_emails.add(normalized_parent_email)
             prepared_parents.append(
@@ -3580,52 +3520,40 @@ class CollegeAdminStudentsAPIView(APIView):
             )
 
         if not password:
-            return Response(
-                {"detail": "Password is required."},
-                status=400
-            )
+            return invalid("Password is required.", 'password')
         if not valid_new_account_password(password):
-            return Response({"detail": "Password must contain 8+ characters, including letters and numbers, without spaces."}, status=400)
+            return invalid("Password must contain 8+ characters, including letters and numbers, without spaces.", 'password')
 
-        if not admission_number:
-            return Response(
-                {"detail": "Admission number is required."},
-                status=400
-            )
-        if not valid_admission_number(admission_number) or is_placeholder(admission_number):
-            return Response({"detail": "Admission number may contain only letters, numbers, hyphens, underscores or slashes (minimum 3 characters)."}, status=400)
+        if not admission_auto and not admission_number:
+            return invalid("Admission number is required.", 'admission_number')
+        if not admission_auto and (not valid_admission_number(admission_number) or is_placeholder(admission_number)):
+            return invalid("Admission number may contain only letters, numbers, hyphens, underscores or slashes (minimum 3 characters).", 'admission_number')
         if not valid_identity_name(first_name, required=True) or not valid_identity_name(last_name):
-            return Response({"detail": "Enter valid student first and last names."}, status=400)
+            return invalid("Enter valid student first and last names.", 'first_name', 'last_name')
         if not valid_identity_phone(phone):
-            return Response({"detail": "Enter a valid student phone number (10 local digits or a supported India, Canada/US or Australia country-code number)."}, status=400)
+            return invalid("Enter a valid student phone number (10 local digits or a supported India, Canada/US or Australia country-code number).", 'phone')
         if not valid_student_address(address):
-            return Response({"detail": "Enter a complete address (5–1000 characters) or leave it blank."}, status=400)
+            return invalid("Enter a complete address (5–1000 characters) or leave it blank.", 'address')
         if postal_code and not valid_postal_code(postal_code):
-            return Response({"detail": "Enter a valid postal or PIN code."}, status=400)
+            return invalid("Enter a valid postal or PIN code.", 'postal_code')
         if address and not postal_code:
-            return Response({"detail": "A postal or PIN code is required when providing a student address."}, status=400)
+            return invalid("A postal or PIN code is required when providing a student address.", 'postal_code')
         if User.objects.filter(organization=organization, email__iexact=email).exclude(role="student").exists():
-            return Response({"detail": "This email already belongs to an account with another portal role."}, status=400)
+            return invalid("This email already belongs to an account with another portal role.", 'email')
 
 
         if username and User.objects.filter(
             username__iexact=username
         ).exists():
-            return Response(
-                {"detail": "Username already exists."},
-                status=400
-            )
+            return invalid("Username already exists.", 'username')
 
         if student_duplicate_candidates(organization, first_name, last_name, address, date_of_birth):
-            return Response({"detail": "A student with the same name and address already exists. Review the existing account or provide a distinguishing date of birth."}, status=409)
+            return invalid("A student with the same name and address already exists. Review the existing account or provide a distinguishing date of birth.", 'first_name', 'address', 'date_of_birth', status=409)
 
-        if StudentProfile.objects.filter(
+        if not admission_auto and StudentProfile.objects.filter(
             admission_number__iexact=admission_number
         ).exists():
-            return Response(
-                {"detail": "Admission number already exists."},
-                status=400
-            )
+            return invalid("Admission number already exists.", 'admission_number')
 
         with transaction.atomic():
             student = User.objects.create_user(
@@ -3638,15 +3566,16 @@ class CollegeAdminStudentsAPIView(APIView):
                 organization=organization,
             )
 
-            student_profile = StudentProfile.objects.create(
-                user=student,
-                admission_number=admission_number,
-                phone=phone,
-                address=address,
-                postal_code=postal_code,
-                date_of_birth=date_of_birth,
-                admission_date=admission_date,
+            profile_fields = dict(
+                phone=phone, address=address, postal_code=postal_code,
+                date_of_birth=date_of_birth, admission_date=admission_date,
             )
+            if admission_auto:
+                student_profile = create_student_profile_with_admission(student, **profile_fields)
+            else:
+                student_profile = StudentProfile.objects.create(
+                    user=student, admission_number=admission_number, **profile_fields
+                )
 
             linked_parents = []
 
