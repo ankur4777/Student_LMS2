@@ -152,6 +152,24 @@ class LeaveRequestFlowTests(TestCase):
             {self.teacher_user.id, self.admin.id},
         )
 
+    def test_new_leave_notification_is_unread_scoped_and_can_be_opened(self):
+        self.authenticate(self.parent_user)
+        self.assertEqual(self.apply().status_code, 201)
+        self.authenticate(self.admin)
+        response = self.client.get(reverse("notification-list"))
+        alerts = response.data["notifications"]
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]["related_url"], "/college-admin/leave-requests")
+        self.assertFalse(alerts[0]["is_read"])
+        self.assertEqual(self.client.get(reverse("notification-unread-count")).data["unread_count"], 1)
+        notification_id = alerts[0]["id"]
+        self.authenticate(self.other_admin)
+        self.assertEqual(self.client.get(reverse("notification-list")).data["notifications"], [])
+        self.assertEqual(self.client.patch(reverse("notification-mark-read", args=[notification_id])).status_code, 404)
+        self.authenticate(self.admin)
+        self.assertEqual(self.client.patch(reverse("notification-mark-read", args=[notification_id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("notification-unread-count")).data["unread_count"], 0)
+
     def test_parent_cannot_apply_for_unlinked_student_or_wrong_section(self):
         self.authenticate(self.parent_user)
         self.assertEqual(self.apply(student_id=self.unlinked.id).status_code, 404)

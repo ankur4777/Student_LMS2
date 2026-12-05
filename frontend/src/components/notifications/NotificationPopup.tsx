@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+import { isAdminLeaveNotification, unreadLeaveNotifications } from "@/utils/leaveNotifications";
 
 const API_BASE = getApiBaseUrl();
 const POLL_INTERVAL_MS = 30000;
@@ -23,6 +24,7 @@ interface NotificationPopupProps {
   tokenKey: string;
   userStorageKey: string;
   loginPath: string;
+  onUnreadLeaveCountChange?: (count: number) => void;
 }
 
 function getStoredUserKey(role: string, userStorageKey: string) {
@@ -66,7 +68,11 @@ function loadShownIds(key: string) {
 }
 
 function saveShownIds(key: string, ids: Set<number>) {
-  sessionStorage.setItem(key, JSON.stringify(Array.from(ids)));
+  try {
+    sessionStorage.setItem(key, JSON.stringify(Array.from(ids)));
+  } catch {
+    // A storage limit must not suppress a new notification.
+  }
 }
 
 async function refreshStoredAccessToken(tokenKey: string) {
@@ -138,11 +144,14 @@ export default function NotificationPopup({
   tokenKey,
   userStorageKey,
   loginPath,
+  onUnreadLeaveCountChange,
 }: NotificationPopupProps) {
   const router = useRouter();
   const [items, setItems] = useState<NotificationItem[]>([]);
   const stoppedRef = useRef(false);
   const shownKeyRef = useRef("");
+  const leaveSignatureRef = useRef("");
+  const fetchingRef = useRef(false);
 
   const closeItem = useCallback((notificationId: number) => {
     setItems((current) =>
@@ -153,71 +162,95 @@ export default function NotificationPopup({
   const fetchNotifications = useCallback(async () => {
     const token = localStorage.getItem(tokenKey);
 
-    if (!token || stoppedRef.current) {
+    if (!token || stoppedRef.current || fetchingRef.current) {
       return;
     }
 
-    let response = await fetch(`${API_BASE}/api/notifications/`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    fetchingRef.current = true;
+    try {
+      let response = await fetch(`${API_BASE}/api/notifications/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      });
 
-    if (response.status === 401) {
-      const refreshedAccess = await refreshStoredAccessToken(tokenKey);
+      if (response.status === 401) {
+        const refreshedAccess = await refreshStoredAccessToken(tokenKey);
 
-      if (!refreshedAccess) {
+        if (!refreshedAccess) {
+          stoppedRef.current = true;
+          router.replace(loginPath);
+          return;
+        }
+
+        response = await fetch(`${API_BASE}/api/notifications/`, {
+          headers: {
+            Authorization: `Bearer ${refreshedAccess}`,
+          },
+          cache: "no-store",
+        });
+      }
+
+      if (response.status === 403) {
         stoppedRef.current = true;
-        router.replace(loginPath);
         return;
       }
 
-      response = await fetch(`${API_BASE}/api/notifications/`, {
-        headers: {
-          Authorization: `Bearer ${refreshedAccess}`,
-        },
+      if (!response.ok) {
+        return;
+      }
+
+      const result = await response.json();
+      if (stoppedRef.current) return;
+      const notifications = (result.notifications || []) as NotificationItem[];
+      const unreadIds = new Set(notifications.filter((item) => !item.is_read).map((item) => item.id));
+      setItems((current) => {
+        const unread = current.filter((item) => unreadIds.has(item.id));
+        return unread.length === current.length ? current : unread;
       });
+      if (role === "college_admin") {
+        const leaveAlerts = unreadLeaveNotifications(notifications);
+        onUnreadLeaveCountChange?.(leaveAlerts.length);
+        const signature = leaveAlerts.map((item) => item.id).sort((a, b) => a - b).join(",");
+        if (signature !== leaveSignatureRef.current) {
+          leaveSignatureRef.current = signature;
+          window.dispatchEvent(new Event("lms:leave-requests-updated"));
+        }
+      }
+      const key = shownKeyRef.current || shownStorageKey(role, userStorageKey);
+      shownKeyRef.current = key;
+      const shownIds = loadShownIds(key);
+      const unreadUnseen = notifications
+        .filter((item) => !item.is_read && !shownIds.has(item.id))
+        .slice(0, 5);
+
+      if (unreadUnseen.length === 0) {
+        return;
+      }
+
+      unreadUnseen.forEach((item) => shownIds.add(item.id));
+      saveShownIds(key, shownIds);
+
+      setItems((current) => {
+        const existingIds = new Set(current.map((item) => item.id));
+        return [
+          ...unreadUnseen.filter((item) => !existingIds.has(item.id)),
+          ...current,
+        ].slice(0, 5);
+      });
+    } catch {
+      // Retry transient network failures on the next poll.
+    } finally {
+      fetchingRef.current = false;
     }
-
-    if (response.status === 403) {
-      stoppedRef.current = true;
-      return;
-    }
-
-    if (!response.ok) {
-      return;
-    }
-
-    const result = await response.json();
-    const notifications = (result.notifications || []) as NotificationItem[];
-    const key = shownKeyRef.current || shownStorageKey(role, userStorageKey);
-    shownKeyRef.current = key;
-    const shownIds = loadShownIds(key);
-    const unreadUnseen = notifications
-      .filter((item) => !item.is_read && !shownIds.has(item.id))
-      .slice(0, 5);
-
-    if (unreadUnseen.length === 0) {
-      return;
-    }
-
-    unreadUnseen.forEach((item) => shownIds.add(item.id));
-    saveShownIds(key, shownIds);
-
-    setItems((current) => {
-      const existingIds = new Set(current.map((item) => item.id));
-      return [
-        ...unreadUnseen.filter((item) => !existingIds.has(item.id)),
-        ...current,
-      ].slice(0, 5);
-    });
-  }, [loginPath, role, router, tokenKey, userStorageKey]);
+  }, [loginPath, onUnreadLeaveCountChange, role, router, tokenKey, userStorageKey]);
 
   useEffect(() => {
     stoppedRef.current = false;
     shownKeyRef.current = shownStorageKey(role, userStorageKey);
 
-    void fetchNotifications();
+    const initialPoll = window.setTimeout(() => { void fetchNotifications(); }, 0);
 
     const handleNotificationsUpdated = () => {
       void fetchNotifications();
@@ -227,18 +260,26 @@ export default function NotificationPopup({
       "lms:notifications-updated",
       handleNotificationsUpdated
     );
+    const handleFocus = () => {
+      if (!document.hidden) void fetchNotifications();
+    };
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleFocus);
 
     const intervalId = window.setInterval(() => {
-      void fetchNotifications();
-    }, POLL_INTERVAL_MS);
+      if (!document.hidden) void fetchNotifications();
+    }, role === "college_admin" ? 10000 : POLL_INTERVAL_MS);
 
     return () => {
       stoppedRef.current = true;
+      window.clearTimeout(initialPoll);
       window.removeEventListener(
         "lms:notifications-updated",
         handleNotificationsUpdated
       );
       window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleFocus);
     };
   }, [fetchNotifications, role, userStorageKey]);
 
@@ -247,7 +288,7 @@ export default function NotificationPopup({
       return;
     }
 
-    const timeoutIds = items.map((item) =>
+    const timeoutIds = items.filter((item) => !(role === "college_admin" && isAdminLeaveNotification(item))).map((item) =>
       window.setTimeout(() => {
         closeItem(item.id);
       }, AUTO_DISMISS_MS)
@@ -256,7 +297,7 @@ export default function NotificationPopup({
     return () => {
       timeoutIds.forEach((timeoutId) => window.clearTimeout(timeoutId));
     };
-  }, [closeItem, items]);
+  }, [closeItem, items, role]);
 
   const viewNotification = async (item: NotificationItem) => {
     const token = localStorage.getItem(tokenKey);
@@ -265,15 +306,24 @@ export default function NotificationPopup({
       return;
     }
 
-    await fetch(`${API_BASE}/api/notifications/${item.id}/read/`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    try {
+      const response = await fetch(`${API_BASE}/api/notifications/${item.id}/read/`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    closeItem(item.id);
-    router.push(item.related_url);
+      if (!response.ok) return;
+      closeItem(item.id);
+      window.dispatchEvent(new Event("lms:notifications-updated"));
+      if (role === "college_admin" && isAdminLeaveNotification(item)) {
+        window.dispatchEvent(new Event("lms:leave-requests-open"));
+      }
+      router.push(item.related_url);
+    } catch {
+      // Keep the alert available so the user can try again.
+    }
   };
 
   if (items.length === 0) {
@@ -306,6 +356,7 @@ export default function NotificationPopup({
               <div className="fw-semibold">
                 {item.title === "New Notice"
                   ? "New Notice & Announcement"
+                  : role === "college_admin" && isAdminLeaveNotification(item) ? "New Leave Request"
                   : "New Notification"}
               </div>
               <button
@@ -330,7 +381,7 @@ export default function NotificationPopup({
                   className="btn btn-link btn-sm p-0 text-decoration-none"
                   onClick={() => void viewNotification(item)}
                 >
-                  View
+                  {role === "college_admin" && isAdminLeaveNotification(item) ? "Review Leave" : "View"}
                 </button>
               )}
             </div>

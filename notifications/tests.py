@@ -58,6 +58,13 @@ class NotificationSecurityTests(APITestCase):
             role="student",
             organization=self.other_org,
         )
+        # Notification isolation tests need an enrolled student so the class
+        # feature gate does not reject the request before object scoping runs.
+        profile = StudentProfile.objects.create(user=self.student, admission_number="NOTIFY-001")
+        session = AcademicSession.objects.create(organization=self.org, name="2026-27", start_date="2026-06-01", end_date="2027-05-31", is_active=True)
+        classroom = ClassRoom.objects.create(organization=self.org, academic_session=session, name="Class 10")
+        section = Section.objects.create(organization=self.org, classroom=classroom, name="A")
+        self.enrollment = StudentEnrollment.objects.create(student=profile, section=section, roll_number="1", is_active=True)
         self.own_notification = Notification.objects.create(
             organization=self.org,
             user=self.student,
@@ -167,6 +174,11 @@ class NotificationSecurityTests(APITestCase):
         self.assertTrue(self.own_notification.is_read)
         self.assertFalse(self.other_user_notification.is_read)
         self.assertFalse(self.foreign_notification.is_read)
+
+    def test_student_without_enrollment_remains_blocked(self):
+        self.enrollment.delete()
+        self.authenticate()
+        self.assertEqual(self.client.get(reverse("notification-list")).status_code, 403)
 
     def test_unauthenticated_denied(self):
         response = self.client.get(reverse("notification-list"))
@@ -350,6 +362,7 @@ class NotificationEmailTests(APITestCase):
             status=LiveClass.Status.SCHEDULED,
         )
 
+        live_class.refresh_from_db()
         with self.captureOnCommitCallbacks(execute=True):
             notify_live_class_scheduled(live_class)
 

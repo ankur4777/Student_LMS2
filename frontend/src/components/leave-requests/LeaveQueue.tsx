@@ -2,7 +2,7 @@
 
 import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
@@ -41,6 +41,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
   const [feedback, setFeedback] = useState("");
   const [filter, setFilter] = useState("all");
   const [notes, setNotes] = useState<Record<number, string>>({});
+  const loadVersion = useRef(0);
 
   const auth = useCallback(() => {
     const token = localStorage.getItem(tokenKey);
@@ -52,6 +53,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
   }, [role, router, tokenKey]);
 
   const load = useCallback(async () => {
+    const version = ++loadVersion.current;
     const response = await fetch(API_BASE + "/api/leave-requests/" + role + "/", {
       headers: { Authorization: "Bearer " + auth() }, cache: "no-store",
     });
@@ -61,7 +63,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
     }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.detail || "Unable to load leave requests.");
-    setItems(result.requests || []);
+    if (version === loadVersion.current) setItems(result.requests || []);
   }, [auth, role, router]);
 
   useEffect(() => {
@@ -72,8 +74,19 @@ export default function LeaveQueue({ role }: { role: Role }) {
       finally { if (active) setLoading(false); }
     };
     void run();
-    return () => { active = false; };
-  }, [load]);
+    const refresh = () => { void run(); };
+    const openPending = () => { setFilter("pending"); void run(); };
+    if (role === "college-admin") {
+      window.addEventListener("lms:leave-requests-updated", refresh);
+      window.addEventListener("lms:leave-requests-open", openPending);
+    }
+    return () => {
+      active = false;
+      loadVersion.current += 1;
+      window.removeEventListener("lms:leave-requests-updated", refresh);
+      window.removeEventListener("lms:leave-requests-open", openPending);
+    };
+  }, [load, role]);
 
   const filtered = useMemo(
     () => filter === "all" ? items : items.filter(item => item.status === filter),
