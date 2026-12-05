@@ -1,7 +1,10 @@
 from datetime import date
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.storage import FileSystemStorage
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -26,6 +29,16 @@ User = get_user_model()
 
 class CollegeAdminDocumentAPITests(APITestCase):
     def setUp(self):
+        media_directory = TemporaryDirectory(prefix="mysls-document-tests-")
+        self.addCleanup(media_directory.cleanup)
+        storage_patch = patch.object(
+            Document._meta.get_field("file"),
+            "storage",
+            FileSystemStorage(location=media_directory.name),
+        )
+        storage_patch.start()
+        self.addCleanup(storage_patch.stop)
+
         self.org = Organization.objects.create(name="Org One", code="ORG1")
         self.other_org = Organization.objects.create(
             name="Org Two",

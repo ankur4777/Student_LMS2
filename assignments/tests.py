@@ -1,9 +1,10 @@
 from datetime import date
+from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from types import SimpleNamespace
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -565,6 +566,12 @@ class TeacherAssignmentGradingValidationTests(APITestCase):
 
 class SubjectSpecificAssignmentAccessTests(APITestCase):
     def setUp(self):
+        media_directory = TemporaryDirectory(prefix="mysls-assignment-tests-")
+        self.addCleanup(media_directory.cleanup)
+        media_settings = override_settings(MEDIA_ROOT=media_directory.name)
+        media_settings.enable()
+        self.addCleanup(media_settings.disable)
+
         self.org = Organization.objects.create(
             name="Subject Assignment College",
             code="SAC-A",
