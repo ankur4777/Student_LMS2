@@ -375,7 +375,7 @@ export default function CollegeAdminSidebar() {
 
             <div className="college-admin-brand-copy">
               <div className="college-admin-brand-name">
-                {branding.name}
+                {branding.name.trim().toLowerCase() === "kpu" ? "KPU" : branding.name}
               </div>
               <div className="small text-muted fw-normal mt-1">
                 College Admin

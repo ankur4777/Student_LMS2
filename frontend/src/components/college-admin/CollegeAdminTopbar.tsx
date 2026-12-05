@@ -49,7 +49,7 @@ export default function CollegeAdminTopbar({
           </h4>
 
           <p className="mb-0 text-muted">
-            {organization}
+            {organization.trim().toLowerCase() === "kpu" ? "KPU" : organization}
           </p>
         </div>
 
