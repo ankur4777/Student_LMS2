@@ -727,3 +727,42 @@ class CollegeAdminOverviewReportAPITests(TestCase):
                     "/api/reports/college-admin/export/pdf/"
                 )
                 self.assertEqual(response.status_code, 403)
+
+
+    def test_exports_include_late_students_in_present_count(self):
+        import csv
+        import io
+        from openpyxl import load_workbook
+        self.add_org_a_metrics()
+        self.authenticate(self.admin_a)
+        response = self.client.get("/api/reports/college-admin/export/csv/")
+        rows = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"))))
+        self.assertIn(["Present (incl. late)", "2"], rows)
+        self.assertIn(["Late (subset)", "1"], rows)
+        excel = self.client.get("/api/reports/college-admin/export/excel/")
+        workbook = load_workbook(io.BytesIO(excel.content), data_only=True)
+        values = dict(workbook["Overview"].iter_rows(min_row=2, values_only=True))
+        self.assertEqual(values["Present (incl. late)"], 2)
+        self.assertEqual(values["Late (subset)"], 1)
+
+
+    def test_csv_class_student_count_is_unique_across_sections(self):
+        import csv
+        import io
+        section = Section.objects.create(organization=self.org_a, classroom=self.classroom, name="Export second section")
+        StudentEnrollment.objects.create(student=self.student, section=section, roll_number="EXPORT-2")
+        self.authenticate(self.admin_a)
+        response = self.client.get("/api/reports/college-admin/export/csv/")
+        rows = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"))))
+        row = next(row for row in rows if row and row[0] == self.classroom.name and len(row) == 10)
+        expected = StudentEnrollment.objects.filter(section__classroom=self.classroom, is_active=True).values("student_id").distinct().count()
+        self.assertEqual(int(row[2]), expected)
+
+    def test_pdf_does_not_render_none_percentage_for_empty_attendance(self):
+        import io
+        from pypdf import PdfReader
+        self.authenticate(self.admin_a)
+        response = self.client.get("/api/reports/college-admin/export/pdf/")
+        text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(response.content)).pages)
+        self.assertNotIn("None%", text)
+        self.assertIn("N/A", text)

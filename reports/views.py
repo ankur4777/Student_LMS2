@@ -371,7 +371,11 @@ class CollegeAdminCSVExportAPIView(APIView):
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="college-admin-report.csv"'
         response.write("\ufeff")
-        writer = csv.writer(response)
+        csv_output = csv.writer(response)
+        class ReportWriter:
+            def writerow(self, row):
+                csv_output.writerow([format(value, ".2f") if isinstance(value, Decimal) else value for value in row])
+        writer = ReportWriter()
 
         writer.writerow(["College Admin Reports & Analytics"])
         writer.writerow(["Organization", org.name])
@@ -389,9 +393,9 @@ class CollegeAdminCSVExportAPIView(APIView):
         writer.writerow(["Overview"])
         writer.writerow(["Metric", "Value"])
         writer.writerow(["Overall Attendance %", att["overall_percentage"]])
-        writer.writerow(["Present", att["present"]])
+        writer.writerow(["Present (incl. late)", att["present"] + att["late"]])
         writer.writerow(["Absent", att["absent"]])
-        writer.writerow(["Late", att["late"]])
+        writer.writerow(["Late (subset)", att["late"]])
         writer.writerow(["Excused", att["excused"]])
         writer.writerow(["Total Assignments", assignments.count()])
         writer.writerow(["Total Submissions", submissions.count()])
@@ -437,7 +441,7 @@ class CollegeAdminCSVExportAPIView(APIView):
             writer.writerow([
                 classroom.name,
                 classroom.academic_session.name,
-                enrollments.count(),
+                enrollments.values("student_id").distinct().count(),
                 Section.objects.filter(classroom=classroom).count(),
                 attendance_summary(class_attendance)["overall_percentage"],
                 assignments.filter(
@@ -523,9 +527,9 @@ class CollegeAdminExcelExportAPIView(APIView):
         collected = decimal_or_zero(payments.aggregate(total=Sum("amount"))["total"])
         overview_rows.extend([
             ("Overall Attendance %", att["overall_percentage"]),
-            ("Present", att["present"]),
+            ("Present (incl. late)", att["present"] + att["late"]),
             ("Absent", att["absent"]),
-            ("Late", att["late"]),
+            ("Late (subset)", att["late"]),
             ("Excused", att["excused"]),
             ("Assignments", assignments.count()),
             ("Submissions", submissions.count()),
@@ -566,7 +570,7 @@ class CollegeAdminExcelExportAPIView(APIView):
             class_rows.append([
                 classroom.name,
                 classroom.academic_session.name,
-                enrollments.count(),
+                enrollments.values("student_id").distinct().count(),
                 Section.objects.filter(classroom=classroom).count(),
                 attendance_summary(class_attendance)["overall_percentage"],
                 assignments.filter(teacher_assignment__section__classroom=classroom).count(),
@@ -639,14 +643,14 @@ class CollegeAdminExcelExportAPIView(APIView):
                     enrollment.roll_number,
                     enrollment.section.classroom.name,
                     enrollment.section.name,
-                    summary["present"],
+                    summary["present"] + summary["late"],
                     summary["absent"],
                     summary["late"],
                     summary["overall_percentage"],
                 ])
         add_sheet(
             "Low Attendance",
-            ["Student", "Roll Number", "Class", "Section", "Present", "Absent", "Late", "Attendance %"],
+            ["Student", "Roll Number", "Class", "Section", "Present (incl. late)", "Absent", "Late (subset)", "Attendance %"],
             low_attendance_rows,
         )
 
@@ -764,9 +768,9 @@ class CollegeAdminPDFExportAPIView(APIView):
         collected = decimal_or_zero(payments.aggregate(total=Sum("amount"))["total"])
         overview_rows = [
             ["Overall Attendance %", att["overall_percentage"]],
-            ["Present", att["present"]],
+            ["Present (incl. late)", att["present"] + att["late"]],
             ["Absent", att["absent"]],
-            ["Late", att["late"]],
+            ["Late (subset)", att["late"]],
             ["Excused", att["excused"]],
             ["Assignments", assignments.count()],
             ["Submissions", submissions.count()],
@@ -816,9 +820,9 @@ class CollegeAdminPDFExportAPIView(APIView):
             class_rows.append([
                 classroom.name,
                 classroom.academic_session.name,
-                enrollments.count(),
+                enrollments.values("student_id").distinct().count(),
                 Section.objects.filter(classroom=classroom).count(),
-                f'{attendance_summary(class_attendance)["overall_percentage"]}%',
+                ("N/A" if attendance_summary(class_attendance)["overall_percentage"] is None else f'{attendance_summary(class_attendance)["overall_percentage"]}%'),
                 assignments.filter(
                     teacher_assignment__section__classroom=classroom
                 ).count(),
