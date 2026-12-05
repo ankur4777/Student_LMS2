@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -174,7 +176,7 @@ export default function TeacherResultsPage() {
     if (!selectedAssignment) {
       return [];
     }
-    
+
 
     return exams.filter(
       (exam) =>
@@ -390,7 +392,7 @@ export default function TeacherResultsPage() {
         student.marks_obtained === ""
       ) {
         setError(
-          `Enter marks for ${student.name}.`
+          `Enter marks for ${formatPortalName(student.name)}.`
         );
         return;
       }
@@ -406,7 +408,7 @@ export default function TeacherResultsPage() {
         marks > maximumMarks
       ) {
         setError(
-          `Invalid marks for ${student.name}.`
+          `Invalid marks for ${formatPortalName(student.name)}.`
         );
         return;
       }
@@ -559,6 +561,7 @@ export default function TeacherResultsPage() {
 
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
+            {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. <Link href="/teacher/classes">My Classes</Link></div>}
 
             <div className="mb-4">
               <h2 className="fw-bold mb-1">
@@ -760,8 +763,9 @@ export default function TeacherResultsPage() {
 
                       <div className="col-md-3">
                         <label className="form-label" htmlFor="exam-max">Maximum Marks</label>
-                        <input id="exam-max" type="number" min="0.01" max="9999.99" step="0.01" className="form-control" value={examMaximum} onChange={(e) => setExamMaximum(e.target.value)} />
+                        <input id="exam-max" type="number" min="0.01" max="9999.99" step="0.01" className="form-control" value={examMaximum} aria-describedby="exam-max-help" onChange={(e) => setExamMaximum(e.target.value)} />
                       </div>
+                      <p id="exam-max-help" className="form-text">Maximum marks must be positive; fractional marks are supported.</p>
                       <div className="col-12 d-flex gap-2">
                         <button
                           type="button"
@@ -791,7 +795,7 @@ export default function TeacherResultsPage() {
                         {exams.map(exam => <tr key={exam.id}><td>{exam.name}</td><td>{exam.classroom_name} / {exam.section_name} / {exam.subject_name || "Legacy"}</td><td>{exam.exam_date}</td><td>{exam.maximum_marks ?? "Per student"}</td><td>{exam.is_published ? "Published" : "Draft"}</td><td>
                           {exam.can_manage ? <div className="d-flex gap-2"><button type="button" className="btn btn-sm btn-outline-primary" disabled={creatingExam} onClick={() => { handleAssignmentChange(String(exam.teacher_assignment_id)); setEditingExam(exam.id); setExamName(exam.name); setExamDate(exam.exam_date); setExamMaximum(exam.maximum_marks || "100"); }}>Edit</button><button type="button" className="btn btn-sm btn-outline-danger" disabled={creatingExam} onClick={() => deleteExam(exam)}>Delete</button></div> : <span className="text-muted">Protected</span>}
                         </td></tr>)}
-                        {!exams.length && <tr><td colSpan={6} className="text-muted">No exams created yet.</td></tr>}
+                        {!exams.length && <tr><td colSpan={6} className="text-center text-muted py-4">No exams created yet.</td></tr>}
                       </tbody></table>
                     </div>
                   </div>
@@ -832,7 +836,7 @@ export default function TeacherResultsPage() {
 
                                 <td>
                                   <div className="fw-semibold">
-                                    {student.name}
+                                    {formatPortalName(student.name)}
                                   </div>
 
                                   <div className="small text-muted">

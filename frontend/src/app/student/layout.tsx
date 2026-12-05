@@ -1,3 +1,4 @@
+import "../portal-qa.css";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
@@ -15,7 +16,7 @@ export default function StudentLayout({
   children: ReactNode;
 }>) {
   return (
-    <div className="student-ui-scope">
+    <div className="student-ui-scope portal-qa-scope">
       {children}
       <FloatingTutorChatButton />
     </div>

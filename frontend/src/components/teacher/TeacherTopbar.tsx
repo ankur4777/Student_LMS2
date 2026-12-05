@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useRouter } from "next/navigation";
 
@@ -69,7 +70,7 @@ export default function TeacherTopbar({
               {initials(name)}
             </span>
             <div>
-              <strong>{name}</strong>
+              <strong>{formatPortalName(name)}</strong>
               <small>Teacher</small>
             </div>
           </div>

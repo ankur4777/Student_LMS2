@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -222,7 +223,7 @@ export default function TeacherStudentsPage() {
                 <div className="card-body py-5 text-center">
                   <h5 className="fw-bold mb-2">{hasFilters ? "No Matching Students" : "No Students Found"}</h5>
                   <p className="text-muted mb-0">
-                    {hasFilters ? "Try another search or clear the filters." : "Students will appear when you have an active teaching assignment and eligible students are enrolled."}
+                    {hasFilters ? "Try another search or clear the filters." : "Students will appear when you have an active teaching assignment and eligible students are enrolled."} <Link href="/teacher/classes">My Classes</Link>
                   </p>
                 </div>
               </div>
@@ -249,7 +250,7 @@ export default function TeacherStudentsPage() {
                               href={`/teacher/students/${student.student_profile_id}`}
                               title="Open student details"
                             >
-                              {student.name}
+                              {formatPortalName(student.name)}
                             </Link>
                             <small className="text-muted d-block">
                               <Link

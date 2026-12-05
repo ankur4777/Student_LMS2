@@ -1,4 +1,6 @@
 "use client";
+import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -226,7 +228,7 @@ export default function ParentNotificationsPage() {
 
       <main className="student-dashboard-main">
         <ParentTopbar
-          name={parent.name || parent.username || "Parent"}
+          name={formatPortalName(parent.name) || parent.username || "Parent"}
           organization={parent.organization || ""}
         />
 
@@ -239,9 +241,8 @@ export default function ParentNotificationsPage() {
                   Notifications
                 </h2>
 
-                <p className="text-muted mb-0">
-                  {unreadCount} unread notification
-                  {unreadCount === 1 ? "" : "s"}
+                <p className="portal-unread-count text-muted mb-0">
+                  {`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}
                 </p>
               </div>
 
@@ -271,7 +272,7 @@ export default function ParentNotificationsPage() {
               </div>
             ) : notifications.length === 0 ? (
               <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+                <div className="card-body portal-empty-state text-center"><PortalEmptyIcon />
                   <h5 className="fw-bold">
                     No Notifications
                   </h5>

@@ -103,7 +103,7 @@ export default function ChangePasswordCard({
   };
 
   return (
-    <div className="card border-0 shadow-sm mt-4">
+    <div className="card border-0 shadow-sm mt-4 portal-password-card">
       <div className="card-body p-4">
         <h5 className="fw-bold mb-1">Change Password</h5>
         <p className="text-muted mb-4">

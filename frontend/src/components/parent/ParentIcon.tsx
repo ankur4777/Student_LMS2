@@ -71,11 +71,7 @@ export default function ParentIcon({
         </svg>
       );
     case "results":
-      return (
-        <svg {...common} className={className}>
-          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-        </svg>
-      );
+      return <svg {...common} className={className}><circle cx="12" cy="8" r="5" /><path d="m8 12-2 10 6-3 6 3-2-10" /></svg>;
     case "courses":
       return (
         <svg {...common} className={className}>

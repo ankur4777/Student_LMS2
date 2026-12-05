@@ -1,4 +1,5 @@
 "use client";
+import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -63,6 +64,7 @@ export default function TeacherClassesPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [filter, setFilter] = useState("all");
+  const [refreshKey, setRefreshKey] = useState(0);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export default function TeacherClassesPage() {
     };
 
     fetchClasses();
-  }, [router]);
+  }, [router, refreshKey]);
 
   const filteredClasses =
     filter === "all"
@@ -275,7 +277,8 @@ export default function TeacherClassesPage() {
               !error &&
               filteredClasses.length === 0 && (
                 <div className="card border-0 shadow-sm">
-                  <div className="card-body text-center py-5">
+                  <div className="card-body text-center portal-empty-state"><PortalEmptyIcon />
+                    <button type="button" className="btn btn-outline-secondary btn-sm mb-3" onClick={() => { setLoading(true); setRefreshKey(value => value + 1); }}>Refresh</button>
                     <h5>{filter === "all" ? "No classes assigned yet" : "No classes in this category"}</h5>
 
                     <p className="text-muted mb-0">

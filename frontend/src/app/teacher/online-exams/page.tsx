@@ -131,31 +131,31 @@ export default function TeacherOnlineExamsPage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
                 <h5 className="fw-bold mb-3">Create Online Exam</h5>
-                {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator.</div>}
+                {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator. <Link href="/teacher/classes">My Classes</Link></div>}
                 <form onSubmit={createExam}>
                   <fieldset disabled={loading || saving || assignments.length === 0}>
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <label className="form-label">Class / Section / Subject</label>
+                      <label className="form-label">Class / Section / Subject <span aria-hidden="true">*</span></label>
                       <select className="form-select" value={assignmentId} onChange={e => setAssignmentId(e.target.value)} required>
                         <option value="">Select your assigned class and subject</option>
                         {assignments.map(a => <option key={a.teacher_assignment_id} value={a.teacher_assignment_id}>{a.classroom_name} / {a.section_name} — {a.subject_name}</option>)}
                       </select>
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label">Exam Title</label>
+                      <label className="form-label">Exam Title <span aria-hidden="true">*</span></label>
                       <input className="form-control" maxLength={150} value={title} onChange={e => setTitle(e.target.value)} placeholder="Science Unit Test" required />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">Start Date and Time ({localZone})</label>
+                      <label className="form-label">Start Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
                       <input type="datetime-local" className="form-control" value={start} onChange={e => setStart(e.target.value)} required />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">End Date and Time ({localZone})</label>
+                      <label className="form-label">End Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
                       <input type="datetime-local" className="form-control" value={end} onChange={e => setEnd(e.target.value)} required />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">Time Limit (minutes)</label>
+                      <label className="form-label">Time Limit (minutes) <span aria-hidden="true">*</span></label>
                       <input type="number" min={1} max={360} className="form-control" value={minutes} onChange={e => setMinutes(Number(e.target.value))} required />
                     </div>
                   </div>

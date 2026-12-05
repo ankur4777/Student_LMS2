@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -519,10 +520,7 @@ export default function StudentAssignmentsPage() {
                       }`}
                       onClick={() => setFilter(value)}
                     >
-                      {label}{" "}
-                      <span className="ms-1">
-                        ({countByStatus(value)})
-                      </span>
+                      {`${label} (${countByStatus(value)})`}
                     </button>
                   ))}
 
@@ -539,11 +537,11 @@ export default function StudentAssignmentsPage() {
               </div>
             ) : filteredAssignments.length === 0 ? (
               <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+                <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
                   <h6>No assignments found</h6>
                   <p className="text-muted mb-0">
                     There are no assignments in this category.
-                  </p>
+                  </p><PortalEmptyActions links={[["My Classes","/student/classes"]]} />
                 </div>
               </div>
             ) : (

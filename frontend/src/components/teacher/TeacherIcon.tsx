@@ -8,6 +8,7 @@ export type TeacherIconName =
   | "assignments"
   | "students"
   | "results"
+  | "exams"
   | "documents"
   | "notifications"
   | "profile"
@@ -54,8 +55,10 @@ export default function TeacherIcon({
       return <svg {...common} className={className}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h4" /></svg>;
     case "students":
       return <svg {...common} className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /></svg>;
+    case "exams":
+      return <svg {...common} className={className}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M8 10h8m-8 5 2 2 5-5" /></svg>;
     case "results":
-      return <svg {...common} className={className}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>;
+      return <svg {...common} className={className}><circle cx="12" cy="8" r="5" /><path d="m8 12-2 10 6-3 6 3-2-10" /></svg>;
     case "documents":
       return <svg {...common} className={className}><path d="M6 2h8l4 4v16H6z" /><path d="M14 2v5h5M9 12h6M9 16h6" /></svg>;
     case "notifications":

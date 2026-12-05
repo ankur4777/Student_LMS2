@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -421,7 +422,7 @@ export default function TeacherRecordingsPage() {
                   Upload Recording
                 </h5>
 
-                {!loading && eligibleClasses.length === 0 && <div className="alert alert-info">No completed classes are eligible for upload. Complete an assigned live class first.</div>}
+                {!loading && eligibleClasses.length === 0 && <div className="alert alert-info">No completed classes are eligible for upload. Complete an assigned live class first. <Link href="/teacher/classes">My Classes</Link></div>}
                 <form onSubmit={handleUpload}>
                   <fieldset disabled={loading || uploading || eligibleClasses.length === 0}>
                   <div className="row g-3">
@@ -489,7 +490,7 @@ export default function TeacherRecordingsPage() {
                           )
                         }
                       />
-                      <small className="form-text">Accepted formats: MP4, WEBM and MOV. Maximum size: 500 MB (server limits may be lower).</small>
+                      <small className="form-text">Accepted formats: MP4, WEBM and MOV. Maximum size: 500 MB.</small>
                     </div>
 
                   </div>
@@ -498,6 +499,7 @@ export default function TeacherRecordingsPage() {
                     type="submit"
                     className="btn btn-primary mt-4"
                     disabled={uploading || loading || eligibleClasses.length === 0}
+                    title={eligibleClasses.length === 0 ? "Complete an assigned class before uploading a recording." : uploading ? "Upload in progress" : undefined}
                   >
                     {uploading
                       ? "Uploading..."
@@ -584,7 +586,7 @@ export default function TeacherRecordingsPage() {
                             Edit
                           </button>
 
-                         
+
 
                         </div>
 

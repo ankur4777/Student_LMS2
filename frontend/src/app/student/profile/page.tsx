@@ -384,7 +384,7 @@ export default function StudentProfilePage() {
                       </div>
                     </div>
 
-                    <div className="d-flex align-items-center flex-wrap gap-4">
+                    <div className="d-flex align-items-center flex-wrap gap-4 portal-profile-picture">
                       <div
                         className="rounded-circle border bg-light d-flex align-items-center justify-content-center overflow-hidden"
                         style={{ width: 112, height: 112 }}
@@ -519,7 +519,7 @@ export default function StudentProfilePage() {
                           Residential Address
                         </div>
 
-                        <div className="fw-semibold">
+                        <div className="fw-semibold portal-address-notes">
                           <div style={{whiteSpace:"pre-line"}}>{formatValue(profile?.address)}</div>
                           {profile?.postal_code && <div className="small">Postal / ZIP / PIN code: {profile.postal_code}</div>}
                           {profile?.institution_region && <div className="small text-muted mt-2">Institution region: {profile.institution_region.country_name} ({profile.institution_region.display_currency}). Your residential address is independent of institution location.</div>}

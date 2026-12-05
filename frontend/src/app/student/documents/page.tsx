@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -283,14 +284,14 @@ export default function StudentDocumentsPage() {
 
                 {filteredDocuments.length === 0 ? (
                   <div className="card border-0 shadow-sm">
-                    <div className="card-body py-5 text-center">
+                    <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
                       <h5 className="fw-bold">
                         No Documents
                       </h5>
 
                       <p className="text-muted mb-0">
                         Published class documents will appear here.
-                      </p>
+                      </p><PortalEmptyActions links={[["My Classes","/student/classes"],["Assignments","/student/assignments"]]} />
                     </div>
                   </div>
                 ) : (

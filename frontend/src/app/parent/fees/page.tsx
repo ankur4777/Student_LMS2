@@ -1,4 +1,6 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -319,7 +321,7 @@ export default function ParentFeesPage() {
 
       <main className="student-dashboard-main">
         <ParentTopbar
-          name={parent.name || parent.username || "Parent"}
+          name={formatPortalName(parent.name) || parent.username || "Parent"}
           organization={parent.organization || ""}
         />
 
@@ -349,7 +351,7 @@ export default function ParentFeesPage() {
                         key={child.student_profile_id}
                         value={child.student_profile_id}
                       >
-                        {child.name} - {child.classroom_name} /{" "}
+                        {formatPortalName(child.name)} - {child.classroom_name} /{" "}
                         {child.section_name}
                       </option>
                     ))}
@@ -403,8 +405,8 @@ export default function ParentFeesPage() {
               selected &&
               fees.length === 0 && (
                 <div className="dashboard-panel">
-                  <div className="empty-state">
-                    No fees assigned to this child.
+                  <div className="portal-empty-state empty-state"><PortalEmptyIcon />
+                    No fees assigned to this child.<PortalEmptyActions links={[["Recorded Courses","/parent/recorded-courses"],["My Children","/parent/children"]]} />
                   </div>
                 </div>
               )}

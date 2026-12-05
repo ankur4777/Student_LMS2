@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -174,7 +175,7 @@ export default function StudentResultsPage() {
               </div>
             ) : exams.length === 0 ? (
               <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+                <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
                   <h5 className="fw-bold">
                     No Published Results
                   </h5>
@@ -182,7 +183,7 @@ export default function StudentResultsPage() {
                   <p className="text-muted mb-0">
                     Your published exam results
                     will appear here.
-                  </p>
+                  </p><PortalEmptyActions links={[["Online Exams","/student/online-exams"],["My Classes","/student/classes"]]} />
                 </div>
               </div>
             ) : (

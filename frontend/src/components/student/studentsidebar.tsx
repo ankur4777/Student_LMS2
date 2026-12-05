@@ -15,6 +15,7 @@ type StudentFeatureKey =
   | "attendance"
   | "assignments"
   | "results"
+  | "exams"
   | "documents"
   | "fees"
   | "notifications";
@@ -51,7 +52,7 @@ const navSections: StudentNavSection[] = [
     items: [
       { label: "Attendance", href: "/student/attendance", icon: "attendance", featureKey: "attendance" },
       { label: "Assignments", href: "/student/assignments", icon: "assignments", featureKey: "assignments" },
-      { label: "Online Exams", href: "/student/online-exams", icon: "results", featureKey: "results" },
+      { label: "Online Exams", href: "/student/online-exams", icon: "exams", featureKey: "results" },
       { label: "Results", href: "/student/results", icon: "results", featureKey: "results" },
       { label: "Documents", href: "/student/documents", icon: "documents", featureKey: "documents" },
     ],

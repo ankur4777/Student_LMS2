@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
 import { useCallback, useEffect, useState } from "react";
@@ -232,7 +233,7 @@ export default function StudentRecordedCoursesPage() {
                     <p>
                       Learn at your own pace with recorded courses offered by
                       your college. Purchased courses stay available for their
-                      assigned access period.
+                      assigned access period. <Link href="/student/recorded-classes">Recorded Classes</Link>
                     </p>
                   </div>
                 </header>

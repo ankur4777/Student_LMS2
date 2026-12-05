@@ -1,4 +1,6 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -350,7 +352,7 @@ export default function ParentAssignmentsPage() {
                           key={child.student_profile_id}
                           value={child.student_profile_id}
                         >
-                          {child.name} -{" "}
+                          {formatPortalName(child.name)} -{" "}
                           {child.classroom_name}{" "}
                           {child.section_name}
                         </option>
@@ -388,7 +390,7 @@ export default function ParentAssignmentsPage() {
                         </div>
 
                         <div className="fw-bold">
-                          {student.name}
+                          {formatPortalName(student.name)}
                         </div>
                       </div>
 
@@ -453,9 +455,7 @@ export default function ParentAssignmentsPage() {
                             setFilter(item)
                           }
                         >
-                          {item.charAt(0).toUpperCase() +
-                            item.slice(1)}{" "}
-                          ({countStatus(item)})
+                          {`${item.charAt(0).toUpperCase() + item.slice(1)} (${countStatus(item)})`}
                         </button>
                       ))}
 
@@ -466,7 +466,7 @@ export default function ParentAssignmentsPage() {
 
                 {filteredAssignments.length === 0 ? (
                   <div className="card border-0 shadow-sm">
-                    <div className="card-body py-5 text-center">
+                    <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
 
                       <h5 className="fw-bold">
                         No Assignments
@@ -474,7 +474,7 @@ export default function ParentAssignmentsPage() {
 
                       <p className="text-muted mb-0">
                         No assignments found for this filter.
-                      </p>
+                      </p><PortalEmptyActions links={[["My Children","/parent/children"],["Attendance","/parent/attendance"]]} />
 
                     </div>
                   </div>

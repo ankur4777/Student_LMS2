@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -193,7 +194,7 @@ export default function StudentClassesPage() {
               {error && <div className="alert alert-danger">{error}</div>}
 
               {!loading && !error && filteredClasses.length === 0 && (
-                <div className="empty-state">No classes found.</div>
+                <div className="portal-empty-state empty-state"><PortalEmptyIcon />No classes found.<PortalEmptyActions links={[["Recorded Classes","/student/recorded-classes"],["Buy Recorded Courses","/student/recorded-courses"]]} /></div>
               )}
 
               {!loading && !error && filteredClasses.length > 0 && (

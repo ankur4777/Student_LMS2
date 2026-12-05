@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -67,11 +68,11 @@ export default function StudentOnlineExamsPage() {
               <>
                 <div className="mb-4">
                   <h2 className="fw-bold mb-1">Online Exams</h2>
-                  <p className="text-muted mb-0">Take your scheduled exams and see objective marks instantly after submission. Final marks require teacher publication.</p>
+                  <p className="text-muted mb-0">Take your scheduled exams and see objective marks instantly after submission. <strong>Final marks require teacher publication.</strong></p>
                 </div>
                 {error && <div className="alert alert-danger">{error}</div>}
                 {loading ? <div className="card border-0 shadow-sm p-4">Loading online exams...</div> : exams.length === 0 ? (
-                  <div className="card border-0 shadow-sm p-4 text-muted">No online exams are currently available for your class and subjects.</div>
+                  <div className="portal-empty-state card border-0 shadow-sm p-4 text-muted"><PortalEmptyIcon />No online exams are currently available for your class and subjects.<PortalEmptyActions links={[["My Classes","/student/classes"]]} /></div>
                 ) : (
                   <div className="row g-3">
                     {exams.map(exam => {

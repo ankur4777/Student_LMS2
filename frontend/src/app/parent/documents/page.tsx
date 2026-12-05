@@ -1,4 +1,6 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -269,7 +271,7 @@ export default function ParentDocumentsPage() {
 
       <main className="student-dashboard-main">
         <ParentTopbar
-          name={parent.name || parent.username || "Parent"}
+          name={formatPortalName(parent.name) || parent.username || "Parent"}
           organization={parent.organization || ""}
         />
 
@@ -306,7 +308,7 @@ export default function ParentDocumentsPage() {
                       key={child.student_profile_id}
                       value={child.student_profile_id}
                     >
-                      {child.name} - {child.classroom_name} /{" "}
+                      {formatPortalName(child.name)} - {child.classroom_name} /{" "}
                       {child.section_name}
                     </option>
                   ))}
@@ -331,11 +333,11 @@ export default function ParentDocumentsPage() {
               </div>
             ) : documents.length === 0 ? (
               <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+                <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
                   <h5 className="fw-bold">No Documents</h5>
                   <p className="text-muted mb-0">
                     No published documents are available for this child.
-                  </p>
+                  </p><PortalEmptyActions links={[["My Children","/parent/children"],["Assignments","/parent/assignments"]]} />
                 </div>
               </div>
             ) : (

@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -311,7 +312,7 @@ export default function StudentDashboard() {
 
                 <h1>
                   Welcome back,{" "}
-                  {data.student.name || data.student.username}
+                  {formatPortalName(data.student.name) || data.student.username}
                 </h1>
 
                 <p>
@@ -548,7 +549,7 @@ export default function StudentDashboard() {
                     <div className="student-recording-list">
                       {data.recorded_classes.length === 0 ? (
                         <div className="text-muted small p-3">
-                          No recorded classes available.
+                          No recorded classes available. <Link href="/student/recorded-courses">Buy Recorded Courses</Link>
                         </div>
                       ) : (
                         data.recorded_classes

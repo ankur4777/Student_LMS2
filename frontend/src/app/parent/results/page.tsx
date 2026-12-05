@@ -1,4 +1,6 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -299,7 +301,7 @@ export default function ParentResultsPage() {
                           key={child.student_profile_id}
                           value={child.student_profile_id}
                         >
-                          {child.name} -{" "}
+                          {formatPortalName(child.name)} -{" "}
                           {child.classroom_name}{" "}
                           {child.section_name}
                         </option>
@@ -337,7 +339,7 @@ export default function ParentResultsPage() {
                         </div>
 
                         <div className="fw-bold">
-                          {student.name}
+                          {formatPortalName(student.name)}
                         </div>
                       </div>
 
@@ -378,7 +380,7 @@ export default function ParentResultsPage() {
 
                 {exams.length === 0 ? (
                   <div className="card border-0 shadow-sm">
-                    <div className="card-body py-5 text-center">
+                    <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
 
                       <h5 className="fw-bold">
                         No Published Results
@@ -386,7 +388,7 @@ export default function ParentResultsPage() {
 
                       <p className="text-muted mb-0">
                         Published examination results will appear here.
-                      </p>
+                      </p><PortalEmptyActions links={[["My Children","/parent/children"],["Attendance","/parent/attendance"],["Assignments","/parent/assignments"]]} />
 
                     </div>
                   </div>

@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
 import { avatarInitials } from "@/utils/avatarInitials";
@@ -56,7 +57,7 @@ export default function ParentTopbar({
       <header className="student-topbar parent-topbar">
         <div className="parent-topbar-title">
           <h4 className="mb-1">Parent Portal</h4>
-          <p className="mb-0">Welcome back, {name}</p>
+          <p className="mb-0">Welcome back, {formatPortalName(name)}</p>
         </div>
 
         <div className="parent-topbar-actions">
@@ -72,7 +73,7 @@ export default function ParentTopbar({
               {picture ? <img src={picture} alt="Parent profile" style={{width:"100%",height:"100%",borderRadius:"50%",objectFit:"cover"}} onError={()=>setPicture("")} /> : avatarInitials(name)}
             </span>
             <div>
-              <strong>{name}</strong>
+              <strong>{formatPortalName(name)}</strong>
               <small>Parent</small>
             </div>
           </div>

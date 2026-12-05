@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -121,7 +122,7 @@ export default function ParentChildrenPage() {
 
       <main className="student-dashboard-main">
         <ParentTopbar
-          name={parent.name || parent.username || "Parent"}
+          name={formatPortalName(parent.name) || parent.username || "Parent"}
           organization={parent.organization || ""}
         />
 
@@ -179,7 +180,7 @@ export default function ParentChildrenPage() {
                                 href={`/parent/children/${child.student_profile_id}`}
                                 title="Open student details"
                               >
-                                {child.name}
+                                {formatPortalName(child.name)}
                               </Link>
                             </h5>
 
@@ -282,6 +283,8 @@ export default function ParentChildrenPage() {
                           >
                             Results
                           </Link>
+                          <Link className="btn btn-outline-secondary btn-sm" href="/parent/leave-requests">Leave Requests</Link>
+                          <Link className="btn btn-outline-secondary btn-sm" href="/parent/fees">Fees</Link>
                         </div>
                       </div>
                     </div>

@@ -1,3 +1,4 @@
+import "../portal-qa.css";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
@@ -13,5 +14,5 @@ export default function TeacherLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <div className="teacher-ui-scope">{children}</div>;
+  return <div className="teacher-ui-scope portal-qa-scope">{children}</div>;
 }

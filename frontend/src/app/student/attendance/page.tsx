@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -263,12 +264,12 @@ export default function StudentAttendancePage() {
                   </div>
 
                   {!loading && !error && records.length === 0 && (
-                    <div className="student-attendance-empty">
+                    <div className="portal-empty-state student-attendance-empty">
                       <span className="student-attendance-empty-icon">
                         <StudentIcon name="calendar" size={22} />
                       </span>
                       <strong>No attendance records yet</strong>
-                      <p>Your attendance will appear here once classes are marked.</p>
+                      <p>Your attendance will appear here once classes are marked.</p><PortalEmptyActions links={[["My Classes","/student/classes"]]} />
                     </div>
                   )}
 

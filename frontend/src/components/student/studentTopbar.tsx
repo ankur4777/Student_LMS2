@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { avatarInitials } from "@/utils/avatarInitials";
 
@@ -112,7 +113,7 @@ export default function StudentTopbar({
               </span>
             )}
             <div>
-              <strong>{name}</strong>
+              <strong>{formatPortalName(name)}</strong>
               <small>Student</small>
             </div>
           </div>

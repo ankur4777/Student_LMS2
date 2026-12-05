@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -180,7 +182,7 @@ export default function ParentLeaveRequestsPage() {
     <div className="student-dashboard">
       <ParentSidebar />
       <main className="student-dashboard-main">
-        <ParentTopbar name={parent.name || parent.username || "Parent"} organization={parent.organization || ""}/>
+        <ParentTopbar name={formatPortalName(parent.name) || parent.username || "Parent"} organization={parent.organization || ""}/>
         <div className="student-dashboard-content lms-leave-page">
           <div className="container-fluid">
             <div className="lms-leave-intro">
@@ -209,7 +211,7 @@ export default function ParentLeaveRequestsPage() {
                         <select id="leave-child" required value={selectedChild} onChange={event=>{setSelectedChild(event.target.value);setSelectedClass("");}}>
                           <option value="">Select your child</option>
                           {children.map(child=>(
-                            <option key={child.id} value={child.id}>{child.name} · {child.classroom} / {child.section}</option>
+                            <option key={child.id} value={child.id}>{formatPortalName(child.name)} · {child.classroom} / {child.section}</option>
                           ))}
                         </select>
                       </div>
@@ -225,7 +227,7 @@ export default function ParentLeaveRequestsPage() {
                       </div>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-reason">Reason for absence</label>
-                        <textarea id="leave-reason" required minLength={10} maxLength={1000} value={reason}
+                        <textarea id="leave-reason" disabled={saving || available.length === 0 || !selectedClass} required minLength={10} maxLength={1000} value={reason}
                           onChange={event=>setReason(event.target.value)}
                           placeholder="Please explain briefly why your child cannot attend this class."
                         />
@@ -242,7 +244,7 @@ export default function ParentLeaveRequestsPage() {
                     <h3>My requests</h3>
                     <span className="lms-leave-badge is-pending">{pending} pending</span>
                   </div>
-                  {records.length===0 ? <div className="lms-leave-empty">No leave requests yet. Requests you submit will appear here.</div> :
+                  {records.length===0 ? <div className="lms-leave-empty">No leave requests yet. Requests you submit will appear here. <Link href="/parent/attendance">Attendance</Link></div> :
                     <div className="lms-leave-list">{records.map(item=>(
                       <article key={item.id} className="lms-leave-item">
                         <div className="lms-leave-item-head">
@@ -262,7 +264,7 @@ export default function ParentLeaveRequestsPage() {
             )}
             <div className="alert alert-light border mt-4 small">
               Leave approval is an administrative decision and does not automatically change official attendance.
-              The teacher remains responsible for recording attendance according to college policy.
+              <strong>The teacher remains responsible for recording attendance according to college policy.</strong>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
@@ -242,7 +243,7 @@ export default function ParentProfilePage() {
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4"><h5 className="fw-bold mb-0">Parent Information</h5>{profile && <button type="button" className="btn btn-outline-primary btn-sm" disabled={saving} onClick={editing ? () => setEditing(false) : beginEdit}>{editing ? "Cancel" : "Edit Profile"}</button>}</div>
-                    {profile && <div className="d-flex align-items-start flex-wrap gap-3 border-bottom pb-4 mb-4">
+                    {profile && <div className="d-flex align-items-start flex-wrap gap-3 border-bottom pb-4 mb-4 portal-profile-picture">
                       <div className="rounded-circle bg-light border d-flex align-items-center justify-content-center overflow-hidden" style={{width:96,height:96}}>{profile.profile_picture ? <img src={profile.profile_picture} alt="Parent profile" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <strong className="fs-3">{avatarInitials(displayName)}</strong>}</div>
                       <div className="flex-grow-1"><h6 className="fw-bold">Profile Picture</h6><input key={profile.profile_picture || "empty"} aria-label="Choose profile picture" type="file" accept="image/jpeg,image/png,image/webp" className="form-control form-control-sm" disabled={saving} onChange={event => {const file=event.target.files?.[0] || null; if(file && file.size>5*1024*1024){setError("Choose a picture up to 5 MB.");setPicture(null);event.target.value="";return;}setPicture(file);}}/><div className="form-text">JPG, PNG or WebP, up to 5 MB.</div><div className="d-flex gap-2 mt-2 flex-wrap"><button type="button" className="btn btn-primary btn-sm" disabled={!picture || saving} onClick={()=>{if(picture){const data=new FormData();data.append("profile_picture",picture);void saveProfile(data);}}}>Upload Picture</button>{profile.profile_picture && <button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>void saveProfile({remove_picture:true})}>Remove Picture</button>}</div></div>
                     </div>}
@@ -334,7 +335,7 @@ export default function ParentProfilePage() {
                               <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
                                 <div>
                                   <h6 className="fw-bold mb-1">
-                                    {child.name}
+                                    {formatPortalName(child.name)}
                                   </h6>
 
                                   <div className="text-muted">

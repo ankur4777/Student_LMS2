@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -569,7 +570,7 @@ const handleDeleteAssignment = async (
                   Create Assignment
                 </h5>
 
-                {!loading && teachingAssignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator for a teaching assignment.</div>}
+                {!loading && teachingAssignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator for a teaching assignment. <Link href="/teacher/classes">My Classes</Link></div>}
                 <form onSubmit={handleCreateAssignment}>
                   <fieldset disabled={loading || creating || teachingAssignments.length === 0}>
                   <div className="row g-3">

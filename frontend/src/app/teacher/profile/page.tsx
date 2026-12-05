@@ -1,4 +1,6 @@
 "use client";
+import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import Link from "next/link";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -316,9 +318,9 @@ export default function TeacherProfilePage() {
                     </h5>
 
                     {assignments.length === 0 ? (
-                      <p className="text-muted mb-0">
-                        No active teaching assignments found.
-                      </p>
+                      <div className="portal-empty-state text-muted"><PortalEmptyIcon />
+                        No active teaching assignments found. <Link href="/teacher/classes">My Classes</Link>
+                      </div>
                     ) : (
                       <div className="row g-4">
                         {assignments.map((assignment) => (

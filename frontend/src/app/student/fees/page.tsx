@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -428,7 +429,7 @@ export default function StudentFeesPage() {
 
                     {fees.length === 0 ? (
                       <section className="student-fees-card">
-                        <div className="student-fees-empty">
+                        <div className="portal-empty-state student-fees-empty">
                           <span className="student-fees-empty-icon">
                             <StudentIcon name="fees" size={24} />
                           </span>
@@ -436,7 +437,7 @@ export default function StudentFeesPage() {
                           <p>
                             Fee details will appear here once
                             your college assigns them.
-                          </p>
+                          </p><PortalEmptyActions links={[["Buy Recorded Courses","/student/recorded-courses"]]} />
                         </div>
                       </section>
                     ) : (

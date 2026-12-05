@@ -1,0 +1,74 @@
+/* Scoped polish for the existing Student, Parent and Teacher portals. */
+.portal-qa-scope .portal-empty-state {
+  min-height: 160px;
+  padding: 28px 20px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.portal-qa-scope .portal-empty-state p { margin-bottom: 0; color: #566174; }
+.portal-qa-scope .portal-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #a92d3b;
+  flex-shrink: 0;
+}
+.portal-qa-scope .portal-empty-actions {
+  display: flex;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+  font-size: .85rem;
+}
+.portal-qa-scope .portal-empty-actions a { color: #a32232; font-weight: 600; text-underline-offset: 3px; }
+.portal-qa-scope .portal-empty-actions a:hover { text-decoration: underline; }
+.portal-qa-scope :is(.student-dashboard-content,.teacher-dashboard-content) .btn-outline-secondary {
+  border-color: #aeb7c5;
+}
+.portal-qa-scope :is(.student-dashboard-content,.teacher-dashboard-content) .btn-outline-secondary:hover {
+  background: #eef1f6;
+  color: #283446;
+  border-color: #7b889c;
+}
+.portal-qa-scope :is(button,a,input,select,textarea):focus-visible {
+  outline: 3px solid #b34454;
+  outline-offset: 3px;
+}
+.portal-qa-scope :is(button,input,select,textarea):disabled { cursor: not-allowed; }
+.portal-qa-scope .portal-unread-count { display: inline-block; padding: 5px 11px; border-radius: 20px; background: #edf0f5; color: #42516a !important; }
+.portal-qa-scope :is(.student-welcome-actions,.parent-welcome-actions) { gap: 10px; align-items: center; }
+.portal-qa-scope :is(.student-quick-link,.parent-quick-link) { padding-block: 14px; gap: 12px; }
+.portal-qa-scope :is(.student-quick-link,.parent-quick-link):hover { background: #fff1f2; border-color: #d29ca4; }
+.portal-qa-scope :is(.student-portal-topbar-actions,.parent-topbar-actions) { gap: 20px; flex-wrap: wrap; }
+.portal-qa-scope .portal-password-card .row { --bs-gutter-y: 1.4rem; }
+.portal-qa-scope .portal-password-card ul { line-height: 1.9; padding-top: 6px; }
+.portal-qa-scope .portal-attendance-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0 0 20px; gap: 14px; }
+.portal-qa-scope .portal-attendance-metrics > div { width: auto; padding: 0; }
+.portal-qa-scope .portal-attendance-metrics .text-muted { color: #58677a !important; }
+.portal-qa-scope .student-attendance-summary { grid-template-columns: minmax(220px,.7fr) minmax(0,2fr); }
+.portal-qa-scope .student-attendance-metric { min-width: 0; padding: 16px 12px; }
+.portal-qa-scope .student-fees-summary-card { border-color: #cbd2dc; }
+.portal-qa-scope :is(.recorded-course-card,.portal-course-card) { max-width: 520px; }
+.portal-qa-scope :is(.recorded-course-card,.portal-course-card) h5 { line-height: 1.4; margin-bottom: 12px; }
+.portal-qa-scope :is(.recorded-course-card,.portal-course-card) .card-body { padding: 24px; gap: 8px; }
+.portal-qa-scope .portal-profile-picture { gap: 24px !important; margin-bottom: 28px; flex-wrap: wrap; }
+.portal-qa-scope .portal-profile-picture .flex-grow-1 { max-width: 480px; }
+.portal-qa-scope .portal-address-notes > div { margin-top: 10px; line-height: 1.65; }
+.portal-qa-scope :is(.student-dashboard-main,.teacher-dashboard-main) { padding-bottom: 24px; }
+@media(max-width: 900px) {
+  .portal-qa-scope .student-attendance-summary { grid-template-columns: 1fr; }
+  .portal-qa-scope .portal-attendance-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 480px) {
+  .portal-qa-scope .portal-attendance-metrics { grid-template-columns: 1fr; }
+  .portal-qa-scope .portal-empty-actions { flex-direction: column; }
+}

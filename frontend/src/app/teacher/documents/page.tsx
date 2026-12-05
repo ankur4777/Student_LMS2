@@ -1,4 +1,6 @@
 "use client";
+import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import Link from "next/link";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -452,7 +454,7 @@ export default function TeacherDocumentsPage() {
 
                     {assignments.length === 0 ? (
                       <p className="text-muted mb-0">
-                        No active teaching assignments found.
+                        No active teaching assignments found. <Link href="/teacher/classes">My Classes</Link>
                       </p>
                     ) : (
                       <form onSubmit={handleUpload}>
@@ -605,9 +607,9 @@ export default function TeacherDocumentsPage() {
                     </h5>
 
                     {documents.length === 0 ? (
-                      <p className="text-muted mb-0">
+                      <div className="portal-empty-state text-muted"><PortalEmptyIcon />
                         No documents uploaded yet.
-                      </p>
+                      </div>
                     ) : (
                       <div className="d-flex flex-column gap-3">
                         {documents.map((document) => (

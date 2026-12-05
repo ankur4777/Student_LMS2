@@ -1,4 +1,5 @@
 "use client";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -394,7 +395,7 @@ export default function ParentDashboardPage() {
 
       <main className="student-dashboard-main">
         <ParentTopbar
-          name={parent.name || parent.username || "Parent"}
+          name={formatPortalName(parent.name) || parent.username || "Parent"}
           organization={parent.organization || ""}
         />
 
@@ -404,7 +405,7 @@ export default function ParentDashboardPage() {
               <div>
                 <div className="parent-welcome-kicker">PARENT PORTAL</div>
                 <h1>
-                  Welcome back, {parent.name || parent.username || "Parent"}
+                  Welcome back, {formatPortalName(parent.name) || parent.username || "Parent"}
                 </h1>
                 <p>
                   Keep track of your child&apos;s attendance, assignments, results and academic updates.
@@ -514,7 +515,7 @@ export default function ParentDashboardPage() {
                                   {initials(child.name)}
                                 </span>
                                 <div>
-                                  <strong>{child.name}</strong>
+                                  <strong>{formatPortalName(child.name)}</strong>
                                   <small>
                                     {child.classroom_name || "-"}
                                     {child.section_name

@@ -1,4 +1,5 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
 import Link from "next/link";
@@ -363,13 +364,13 @@ export default function StudentRecordedClassesPage() {
 
                   {!loading && !error && courses.length === 0 && (
                     <div className="recorded-library-empty">
-                      <div className="recorded-empty-icon" aria-hidden="true">
+                      <div className="portal-empty-state recorded-empty-icon" aria-hidden="true"><PortalEmptyIcon />
                         ▶
                       </div>
                       <strong>No purchased courses yet</strong>
                       <span>
                         Purchased recorded courses with active access will appear here.
-                      </span>
+                      </span><PortalEmptyActions links={[["Buy Recorded Courses","/student/recorded-courses"]]} />
                     </div>
                   )}
 
@@ -443,12 +444,12 @@ export default function StudentRecordedClassesPage() {
                         Recordings from your regular live classes.
                       </small>
                     </div>
-                    <span className="badge bg-primary">{classes.length}</span>
+                    <span className="badge bg-primary">{`${classes.length} ${classes.length === 1 ? "Recording" : "Recordings"}`}</span>
                   </div>
 
                   {!loading && !error && classes.length === 0 && (
-                    <div className="text-muted mt-3 mb-2">
-                      No class recordings found.
+                    <div className="portal-empty-state text-muted mt-3 mb-2"><PortalEmptyIcon />
+                      No class recordings found.<PortalEmptyActions links={[["My Classes","/student/classes"]]} />
                     </div>
                   )}
 

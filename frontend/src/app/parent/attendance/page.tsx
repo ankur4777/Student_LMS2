@@ -1,4 +1,6 @@
 "use client";
+import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -313,7 +315,7 @@ export default function ParentAttendancePage() {
                           key={child.student_profile_id}
                           value={child.student_profile_id}
                         >
-                          {child.name} -{" "}
+                          {formatPortalName(child.name)} -{" "}
                           {child.classroom_name}{" "}
                           {child.section_name}
                         </option>
@@ -351,7 +353,7 @@ export default function ParentAttendancePage() {
                         </div>
 
                         <div className="fw-bold">
-                          {student.name}
+                          {formatPortalName(student.name)}
                         </div>
                       </div>
 
@@ -388,9 +390,7 @@ export default function ParentAttendancePage() {
                     </div>
 
                   </div>
-                </div>
 
-                <div className="row g-4 mb-4">
 
                   <div className="col-md-6 col-xl-3">
                     <div className="card border-0 shadow-sm h-100">
@@ -450,7 +450,7 @@ export default function ParentAttendancePage() {
 
                 </div>
 
-                <div className="row g-4 mb-4">
+                <div className="row g-4 mb-4 portal-attendance-metrics">
 
                   <div className="col-md-6">
                     <div className="card border-0 shadow-sm h-100">
@@ -494,8 +494,8 @@ export default function ParentAttendancePage() {
                     </h5>
 
                     {records.length === 0 ? (
-                      <div className="text-center text-muted py-4">
-                        No attendance records found.
+                      <div className="portal-empty-state text-center text-muted py-4"><PortalEmptyIcon />
+                        No attendance records found.<PortalEmptyActions links={[["My Children","/parent/children"],["Leave Requests","/parent/leave-requests"]]} />
                       </div>
                     ) : (
                       <div className="table-responsive">

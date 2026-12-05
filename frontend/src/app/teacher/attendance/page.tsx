@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,7 +52,7 @@ export default function TeacherAttendancePage() {
     useState<number | null>(null);
 
   const [attendanceDate, setAttendanceDate] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
   );
 
   const [attendance, setAttendance] = useState<
@@ -549,6 +551,7 @@ export default function TeacherAttendancePage() {
 
                     <input
                       type="date"
+                      max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}
                       className="form-control"
                       value={attendanceDate}
                       disabled={loading || assignments.length === 0}
@@ -564,7 +567,7 @@ export default function TeacherAttendancePage() {
               </div>
             </div>
 
-            {!loading && !error && !activeAssignment && <div className="alert alert-info">{assignments.length === 0 ? "No classes assigned yet. Contact your college administrator." : "Select a class and date. Students load automatically."}</div>}
+            {!loading && !error && !activeAssignment && <div className="alert alert-info">{assignments.length === 0 ? <span>No classes assigned yet. Contact your college administrator. <Link href="/teacher/classes">My Classes</Link></span> : "Select a class and date. Students load automatically."}</div>}
             {loading && (
               <div className="card border-0 shadow-sm">
                 <div className="card-body">
@@ -668,7 +671,7 @@ export default function TeacherAttendancePage() {
 
                                   <td>
                                     <strong>
-                                      {student.name}
+                                      {formatPortalName(student.name)}
                                     </strong>
 
                                     <div className="small text-muted">
