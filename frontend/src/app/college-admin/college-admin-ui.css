@@ -1107,3 +1107,8 @@
   white-space: nowrap;
   min-width: 110px;
 }
+
+/* Keep dropdown text clear of Bootstrap's arrow. */
+.college-admin-ui-scope .teacher-dashboard:not(.college-admin-dashboard-redesign):not(.college-admin-students-ui):not(.college-admin-teachers-ui) .form-select {
+  padding-right: 2.5rem;
+}
