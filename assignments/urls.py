@@ -15,6 +15,7 @@ from .views import (
     CollegeAdminAssignmentsAPIView,
     CollegeAdminAssignmentSetupAPIView,
     CollegeAdminAssignmentDetailAPIView,
+    CollegeAdminAssignmentDownloadAPIView,
 )
 
 urlpatterns = [
@@ -88,5 +89,16 @@ urlpatterns = [
         "college-admin/<int:assignment_id>/",
         CollegeAdminAssignmentDetailAPIView.as_view(),
         name="college-admin-assignment-detail",
+    ),
+    path(
+        "college-admin/<int:assignment_id>/download/",
+        CollegeAdminAssignmentDownloadAPIView.as_view(),
+        name="college-admin-assignment-download",
+    ),
+    path(
+        "college-admin/<int:assignment_id>/attachment/",
+        CollegeAdminAssignmentDownloadAPIView.as_view(),
+        {"document_type": "attachment"},
+        name="college-admin-assignment-attachment",
     ),
 ]

@@ -337,6 +337,73 @@ class CollegeAdminAssignmentAPITests(APITestCase):
         self.assertEqual(response.data["students"][0]["status"], "graded")
 
 
+    def test_assignment_pdf_download_includes_instructions_without_an_attachment(self):
+        from io import BytesIO
+        from pypdf import PdfReader
+        self.assignment.instructions = "Solve x < 10 & y > 2.\nShow all steps.\n" * 80
+        self.assignment.save(update_fields=["instructions"])
+        self.authenticate()
+        response = self.client.get(reverse("college-admin-assignment-download", args=[self.assignment.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertIn("attachment;", response["Content-Disposition"])
+        pdf = PdfReader(BytesIO(b"".join(response.streaming_content)))
+        self.assertGreater(len(pdf.pages), 1)
+        text = "\n".join(page.extract_text() for page in pdf.pages)
+        self.assertIn("Algebra", text)
+        self.assertIn("Tina Teacher", text)
+        self.assertIn("Solve x < 10 & y > 2.", text)
+        self.assertIn("Show all steps.", text)
+        self.assertIn("Page 2", text)
+
+    def test_college_admin_can_download_original_teacher_attachment(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            self.assignment.attachment = SimpleUploadedFile("worksheet.pdf", b"teacher worksheet", content_type="application/pdf")
+            self.assignment.save(update_fields=["attachment"])
+            self.authenticate()
+            detail = self.client.get(reverse("college-admin-assignment-detail", args=[self.assignment.pk]))
+            self.assertTrue(detail.data["assignment"]["has_attachment"])
+            self.assertEqual(detail.data["assignment"]["attachment_filename"], "worksheet.pdf")
+            response = self.client.get(reverse("college-admin-assignment-attachment", args=[self.assignment.pk]))
+            self.assertEqual(response.status_code, 200)
+            self.assertIn('attachment; filename="worksheet.pdf"', response["Content-Disposition"])
+            self.assertEqual(response["Cache-Control"], "private, no-store")
+            self.assertEqual(b"".join(response.streaming_content), b"teacher worksheet")
+            response.close()
+
+    def test_assignment_attachment_download_without_file_returns_404(self):
+        self.authenticate()
+        response = self.client.get(reverse("college-admin-assignment-attachment", args=[self.assignment.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_missing_assignment_attachment_on_storage_returns_404(self):
+        from unittest.mock import patch
+        self.assignment.attachment = "missing/worksheet.pdf"
+        self.assignment.save(update_fields=["attachment"])
+        self.authenticate()
+        storage = Assignment._meta.get_field("attachment").storage
+        with patch.object(storage, "open", side_effect=FileNotFoundError):
+            response = self.client.get(reverse("college-admin-assignment-attachment", args=[self.assignment.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_assignment_downloads_cannot_access_other_college(self):
+        self.authenticate()
+        for name in ("college-admin-assignment-download", "college-admin-assignment-attachment"):
+            with self.subTest(endpoint=name):
+                response = self.client.get(reverse(name, args=[self.other_assignment.pk]))
+                self.assertEqual(response.status_code, 404)
+
+    def test_assignment_downloads_require_college_admin_role(self):
+        for user in (self.teacher_user, self.student_user, self.parent_user):
+            self.authenticate(user)
+            for name in ("college-admin-assignment-download", "college-admin-assignment-attachment"):
+                with self.subTest(user=user.role, endpoint=name):
+                    self.assertEqual(self.client.get(reverse(name, args=[self.assignment.pk])).status_code, 403)
+        self.client.force_authenticate(user=None)
+        for name in ("college-admin-assignment-download", "college-admin-assignment-attachment"):
+            self.assertEqual(self.client.get(reverse(name, args=[self.assignment.pk])).status_code, 401)
+
+
 class TeacherAssignmentGradingValidationTests(APITestCase):
     def setUp(self):
         self.org = Organization.objects.create(name="Org One", code="ORG1")

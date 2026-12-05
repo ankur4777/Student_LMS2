@@ -13,6 +13,7 @@ from accounts.models import (
     ParentProfile,
 )
 from .models import Assignment
+from .pdf import assignment_pdf
 from academics.models import (
     TeacherAssignment,
     StudentEnrollment,
@@ -131,6 +132,7 @@ def _assignment_summary(assignment):
         "created_at": assignment.created_at,
         "updated_at": assignment.updated_at,
         "has_attachment": bool(assignment.attachment),
+        "attachment_filename": assignment.attachment.name.split("/")[-1] if assignment.attachment else "",
         "total_eligible_students": eligible_students,
         "submission_count": submission_count,
         "graded_count": graded_count,
@@ -354,6 +356,34 @@ class CollegeAdminAssignmentDetailAPIView(APIView):
             },
             "students": students,
         })
+
+
+class CollegeAdminAssignmentDownloadAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, assignment_id, document_type="pdf"):
+        if not _college_admin_required(request.user):
+            return Response({"detail": "Only college admins can download assignments."}, status=403)
+        assignment = _college_assignment_queryset(request.user).filter(id=assignment_id).first()
+        if not assignment:
+            return Response({"detail": "Assignment not found."}, status=404)
+
+        if document_type == "attachment":
+            if not assignment.attachment:
+                return Response({"detail": "This assignment has no attachment."}, status=404)
+            try:
+                file_handle = assignment.attachment.open("rb")
+            except FileNotFoundError:
+                return Response({"detail": "Attachment file not found on server."}, status=404)
+            filename = assignment.attachment.name.split("/")[-1]
+            response = FileResponse(file_handle, as_attachment=True, filename=filename,
+                                    content_type=mimetypes.guess_type(filename)[0] or "application/octet-stream")
+        else:
+            response = FileResponse(assignment_pdf(assignment), as_attachment=True,
+                                    filename=f"assignment-{assignment.id}.pdf", content_type="application/pdf")
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class TeacherAssignmentsAPIView(APIView):

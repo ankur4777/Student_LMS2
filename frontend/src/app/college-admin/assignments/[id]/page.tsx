@@ -23,6 +23,8 @@ interface Assignment {
   id: number;
   title: string;
   instructions: string;
+  has_attachment: boolean;
+  attachment_filename: string;
   teacher_id: number;
   teacher_name: string;
   subject_id: number;
@@ -99,6 +101,7 @@ export default function CollegeAdminAssignmentDetailPage() {
   const [students, setStudents] = useState<StudentSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState<"pdf" | "attachment" | null>(null);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -165,6 +168,41 @@ export default function CollegeAdminAssignmentDetailPage() {
     };
   }, [fetchJson, params.id]);
 
+  const downloadAssignment = async (kind: "pdf" | "attachment") => {
+    if (!assignment || downloading) return;
+    const token = localStorage.getItem("college_admin_access_token");
+    if (!token) { router.replace("/college-admin/login"); return; }
+    setDownloading(kind);
+    setError("");
+    try {
+      const endpoint = kind === "pdf" ? "download" : "attachment";
+      const response = await fetch(`${API_BASE}/api/assignments/college-admin/${assignment.id}/${endpoint}/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.status === 401) {
+        clearSession();
+        router.replace("/college-admin/login");
+        return;
+      }
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.detail || "Unable to download assignment.");
+      }
+      const fileUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = fileUrl;
+      link.download = kind === "pdf" ? `assignment-${assignment.id}.pdf` : assignment.attachment_filename || `assignment-${assignment.id}-attachment`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to download assignment.");
+    } finally {
+      setDownloading(null);
+    }
+  };
+
   return (
     <div className="teacher-dashboard">
       <CollegeAdminSidebar />
@@ -179,7 +217,7 @@ export default function CollegeAdminAssignmentDetailPage() {
               <div>
                 <h2 className="fw-bold mb-1">Assignment Detail</h2>
                 <p className="text-muted mb-0">
-                  Read-only submission monitoring.
+                  View assignment instructions, download files and monitor submissions.
                 </p>
               </div>
               <Link
@@ -190,7 +228,7 @@ export default function CollegeAdminAssignmentDetailPage() {
               </Link>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -201,13 +239,13 @@ export default function CollegeAdminAssignmentDetailPage() {
             ) : assignment ? (
               <>
                 <div className="row g-3 mb-4">
-                  <div className="col-lg-4">
+                  <div className="col-12">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
                         <h5 className="fw-bold">Assignment Information</h5>
                         <div className="fw-semibold">{assignment.title}</div>
-                        <div className="text-muted mt-2">
-                          {assignment.instructions || "-"}
+                        <div className="mt-2" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                          {assignment.instructions || "No additional instructions provided."}
                         </div>
                         <div className="mt-3">
                           Due: {formatAdminDate(assignment.due_date)}{" "}
@@ -216,10 +254,27 @@ export default function CollegeAdminAssignmentDetailPage() {
                         <span className="badge bg-info text-dark mt-2">
                           {assignment.status}
                         </span>
+                        <div className="mt-3 pt-3 border-top">
+                          {assignment.has_attachment ? (
+                            <div className="mb-2" style={{ overflowWrap: "anywhere" }}>
+                              <strong>Attached assignment:</strong> {assignment.attachment_filename || "Attached file"}
+                            </div>
+                          ) : <p className="text-muted mb-2">No file attached. You can download the assignment instructions as a PDF.</p>}
+                          <div className="d-flex gap-2 flex-wrap">
+                            <button type="button" className="btn btn-primary btn-sm" disabled={downloading !== null} onClick={() => downloadAssignment("pdf")}>
+                              {downloading === "pdf" ? "Downloading..." : "Download Assignment PDF"}
+                            </button>
+                            {assignment.has_attachment && (
+                              <button type="button" className="btn btn-outline-primary btn-sm" disabled={downloading !== null} onClick={() => downloadAssignment("attachment")}>
+                                {downloading === "attachment" ? "Downloading..." : "Download Attached File"}
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div className="col-lg-4">
+                  <div className="col-lg-6">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
                         <h5 className="fw-bold">Academic Information</h5>
@@ -260,7 +315,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="col-lg-4">
+                  <div className="col-lg-6">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
                         <h5 className="fw-bold">Teacher Information</h5>
