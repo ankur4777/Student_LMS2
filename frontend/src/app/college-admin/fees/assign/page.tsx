@@ -45,6 +45,7 @@ interface Student {
   admission_number: string;
   enrollment_id: number;
   class_room_id: number;
+  section_id: number;
 }
 
 interface Enrollment {
@@ -159,7 +160,7 @@ export default function AssignFeePage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [structures, setStructures] = useState<Structure[]>([]);
-  const [studentId, setStudentId] = useState("");
+  const [enrollmentId, setEnrollmentId] = useState("");
   const [academicSessionId, setAcademicSessionId] = useState("");
   const [classroomId, setClassroomId] = useState("");
   const [sectionId, setSectionId] = useState("");
@@ -232,9 +233,17 @@ export default function AssignFeePage() {
     };
   }, [router, tokenOrRedirect]);
 
+  const classStudents = useMemo(
+    () => students.filter((item) => String(item.class_room_id) === classroomId),
+    [classroomId, students],
+  );
+  const studentCount = useMemo(
+    () => new Set(classStudents.map((item) => item.student_profile_id)).size,
+    [classStudents],
+  );
   const student = useMemo(
-    () => students.find((item) => String(item.student_profile_id) === studentId),
-    [studentId, students],
+    () => classStudents.find((item) => String(item.enrollment_id) === enrollmentId),
+    [classStudents, enrollmentId],
   );
   const enrollment = useMemo(
     () => student ? enrollments.find((item) => item.id === student.enrollment_id) : undefined,
@@ -250,17 +259,20 @@ export default function AssignFeePage() {
   );
   const compatibleStructures = useMemo(() => {
     if (mode === "individual") {
-      return structures.filter((item) => !student || item.class_room.id === student.class_room_id);
+      return structures.filter((item) => (
+        String(item.class_room.id) === classroomId &&
+        String(item.academic_session.id) === academicSessionId
+      ));
     }
 
     return structures.filter((item) => (
       (!academicSessionId || String(item.academic_session.id) === academicSessionId) &&
       (!classroomId || String(item.class_room.id) === classroomId)
     ));
-  }, [academicSessionId, classroomId, mode, structures, student]);
+  }, [academicSessionId, classroomId, mode, structures]);
   const structure = useMemo(
-    () => structures.find((item) => String(item.id) === structureId),
-    [structureId, structures],
+    () => compatibleStructures.find((item) => String(item.id) === structureId),
+    [compatibleStructures, structureId],
   );
   const fineEnabled = dueDateHasPassed(dueDate);
   const payable = Math.max(
@@ -349,7 +361,7 @@ export default function AssignFeePage() {
 
   async function submitIndividual(event: FormEvent) {
     event.preventDefault();
-    if (!student || !enrollment || !structure) {
+    if (saving || !classroomId || !student || !enrollment || !structure) {
       return;
     }
 
@@ -475,7 +487,7 @@ export default function AssignFeePage() {
           className="form-select"
           value={structureId}
           onChange={(event) => chooseStructure(event.target.value)}
-          disabled={mode === "individual" ? !studentId : !classroomId}
+          disabled={mode === "individual" ? !enrollmentId : !classroomId}
           required
         >
           <option value="">Select fee structure</option>
@@ -549,10 +561,10 @@ export default function AssignFeePage() {
                   <div className="mb-4">
                     <label className="form-label d-block">Assign Fees To</label>
                     <div className="btn-group flex-wrap" role="group">
-                      <button type="button" className={`btn ${mode === "individual" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => { setMode("individual"); resetFeeDetails(); }}>
+                      <button type="button" className={`btn ${mode === "individual" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => { setMode("individual"); setEnrollmentId(""); resetFeeDetails(); }}>
                         Individual Student
                       </button>
-                      <button type="button" className={`btn ${mode === "class" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => { setMode("class"); setStudentId(""); resetFeeDetails(); }}>
+                      <button type="button" className={`btn ${mode === "class" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => { setMode("class"); setEnrollmentId(""); resetFeeDetails(); }}>
                         Whole Class
                       </button>
                     </div>
@@ -562,12 +574,43 @@ export default function AssignFeePage() {
                     <form onSubmit={submitIndividual}>
                       <div className="row g-3">
                         <div className="col-md-6">
-                          <label className="form-label">Student</label>
-                          <select className="form-select" value={studentId} onChange={(event) => { setStudentId(event.target.value); resetFeeDetails(); }} required>
-                            <option value="">Select student</option>
-                            {students.map((item) => (
-                              <option key={item.student_profile_id} value={item.student_profile_id}>
-                                {item.name} - {item.admission_number || item.username}
+                          <label className="form-label" htmlFor="individual-fee-class">Class</label>
+                          <select
+                            id="individual-fee-class"
+                            className="form-select"
+                            value={classroomId}
+                            onChange={(event) => {
+                              const id = event.target.value;
+                              const selectedClass = classes.find((item) => String(item.id) === id);
+                              setClassroomId(id);
+                              setAcademicSessionId(selectedClass ? String(selectedClass.academic_session_id) : "");
+                              setSectionId("");
+                              setEnrollmentId("");
+                              resetFeeDetails();
+                            }}
+                            required
+                          >
+                            <option value="">Select class</option>
+                            {classes.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.name} - {sessions.find((session) => session.id === item.academic_session_id)?.name || "Academic session"}
+                              </option>
+                            ))}
+                          </select>
+                          {classroomId && (
+                            <div className="mt-2" role="status" aria-live="polite">
+                              <span className="badge bg-primary">Students Found: {studentCount}</span>
+                              {studentCount === 0 && <small className="d-block text-muted mt-1">No students with active enrollments in this class.</small>}
+                            </div>
+                          )}
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label" htmlFor="individual-fee-student">Student</label>
+                          <select id="individual-fee-student" className="form-select" value={enrollmentId} onChange={(event) => { setEnrollmentId(event.target.value); resetFeeDetails(); }} disabled={!classroomId || classStudents.length === 0} required>
+                            <option value="">{!classroomId ? "Select a class first" : "Select student"}</option>
+                            {classStudents.map((item) => (
+                              <option key={item.enrollment_id} value={item.enrollment_id}>
+                                {item.name} - {item.admission_number || item.username} - {classSections.find((section) => section.id === item.section_id)?.name || "Section"}
                               </option>
                             ))}
                           </select>
