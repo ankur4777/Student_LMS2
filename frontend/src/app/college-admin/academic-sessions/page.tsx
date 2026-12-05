@@ -26,6 +26,7 @@ interface AcademicSession {
   end_date: string;
   is_active: boolean;
   is_expired?: boolean;
+  activation_required?: boolean;
 }
 
 function getSavedAdmin() {
@@ -243,6 +244,7 @@ export default function CollegeAdminAcademicSessionsPage() {
                             >
                               {session.is_expired ? "Expired" : session.is_active ? "Active" : "Inactive"}
                             </span>
+                            {session.activation_required && <small className="d-block text-warning mt-1">In date range — activate when ready</small>}
                           </td>
                           <td>
                             <div className="d-flex flex-wrap gap-2">
@@ -252,14 +254,14 @@ export default function CollegeAdminAcademicSessionsPage() {
                               >
                                 Edit
                               </Link>
-                              <button
+                              {!session.is_expired && <button
                                 type="button"
                                 className="btn btn-outline-secondary btn-sm"
                                 disabled={saving || !!session.is_expired}
                                 onClick={() => toggleStatus(session)}
                               >
                                 {session.is_expired ? "Expired" : session.is_active ? "Deactivate" : "Activate"}
-                              </button>
+                              </button>}
                             </div>
                           </td>
                         </tr>

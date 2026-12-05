@@ -533,6 +533,24 @@ class RecordedCoursePurchaseAccessSecurityTests(APITestCase):
         self.assertEqual(valid.status_code, 200)
         self.assertTrue(RecordedCourseAccess.objects.filter(purchase=purchase).exists())
 
+    def test_verification_requires_proof_or_reference_before_access(self):
+        purchase = RecordedCoursePurchase.objects.create(
+            organization=self.org_a, course=self.course_a, student=self.student_a,
+            buyer_type=RecordedCoursePurchase.BuyerType.STUDENT,
+            purchased_by_student=self.student_a, amount=self.course_a.price,
+        )
+        self.client.force_authenticate(user=self.admin_a)
+        url = f"/api/recorded-courses/college-admin/purchases/{purchase.pk}/verify/"
+        response = self.client.post(url, {"payment_method": "cash"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        purchase.refresh_from_db()
+        self.assertEqual(purchase.status, RecordedCoursePurchase.Status.PENDING)
+        self.assertFalse(RecordedCourseAccess.objects.filter(purchase=purchase).exists())
+        purchase.proof_document = "recorded-purchase-proofs/existing.pdf"
+        purchase.save(update_fields=["proof_document"])
+        approved = self.client.post(url, {"payment_method": "cash"}, format="json")
+        self.assertEqual(approved.status_code, 200)
+
     def test_student_cannot_verify_own_purchase(self):
         purchase = RecordedCoursePurchase.objects.create(
             organization=self.org_a,
@@ -940,7 +958,7 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
                 "/api/recorded-courses/college-admin/"
                 f"recorded-class-purchases/{purchase_id}/verify/"
             ),
-            {"payment_method": "cash"},
+            {"payment_method": "cash", "payment_reference": "RECEIPT-1001"},
             format="json",
         )
         self.assertEqual(verify_response.status_code, 200)
@@ -1167,7 +1185,7 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
                 "/api/recorded-courses/college-admin/"
                 f"recorded-class-purchases/{purchase_id}/verify/"
             ),
-            {"payment_method": "cash"},
+            {"payment_method": "cash", "payment_reference": "RECEIPT-1001"},
             format="json",
         )
         self.assertEqual(verify_response.status_code, 200)
@@ -1218,3 +1236,14 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
 
         revoked = self.client.get(playback_url)
         self.assertEqual(revoked.status_code, 403)
+
+
+    def test_recorded_class_verification_requires_payment_evidence(self):
+        purchase_response = self.create_student_purchase()
+        purchase_id = purchase_response.data["purchase"]["id"]
+        self.authenticate(self.admin_a)
+        response = self.client.post(f"/api/recorded-courses/college-admin/recorded-class-purchases/{purchase_id}/verify/", {"payment_method": "cash"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        purchase = RecordedClassPurchase.objects.get(pk=purchase_id)
+        self.assertEqual(purchase.status, RecordedClassPurchase.Status.PENDING)
+        self.assertFalse(RecordedClassAccess.objects.filter(purchase=purchase).exists())

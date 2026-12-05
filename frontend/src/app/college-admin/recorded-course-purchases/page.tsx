@@ -1,5 +1,6 @@
 "use client";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import { formatAdminDate, formatAdminMoney as money } from "@/utils/adminFormat";
 
@@ -12,7 +13,7 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 type StudentSummary = {
   id: number;
@@ -33,6 +34,7 @@ type CoursePurchase = {
   payment_method: string;
   payment_reference: string;
   has_payment_proof?: boolean;
+  payment_needs_review?: boolean;
   paid_at: string | null;
   created_at: string;
 };
@@ -54,6 +56,7 @@ type ClassPurchase = {
   payment_method: string;
   payment_reference: string;
   has_payment_proof?: boolean;
+  payment_needs_review?: boolean;
   paid_at: string | null;
   created_at: string;
 };
@@ -106,6 +109,9 @@ export default function RecordedContentPurchasesPage() {
   const [method, setMethod] = useState("cash");
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
+  const verificationHasProof = verifyTarget?.type === "course"
+    ? coursePurchases.find(p => p.id === verifyTarget.id)?.has_payment_proof
+    : classPurchases.find(p => p.id === verifyTarget?.id)?.has_payment_proof;
 
 
   const load = useCallback(async () => {
@@ -178,6 +184,10 @@ export default function RecordedContentPurchasesPage() {
     if (!verifyTarget) {
       return;
     }
+    if (!verificationHasProof && !reference.trim()) {
+      setError("Payment proof or a verified transaction/receipt reference is required.");
+      return;
+    }
 
     const token = localStorage.getItem("college_admin_access_token");
 
@@ -212,6 +222,7 @@ export default function RecordedContentPurchasesPage() {
         throw new Error(
           result?.detail ||
             result?.payment_method ||
+            result?.payment_reference ||
             "Unable to verify payment."
         );
       }
@@ -334,6 +345,7 @@ export default function RecordedContentPurchasesPage() {
                             </span>
                           </td>
                           <td>
+                            {purchase.payment_needs_review && <div className="small text-warning">Payment evidence needs review</div>}
                             <RecordedPurchaseProof type="course" purchaseId={purchase.id} hasProof={purchase.has_payment_proof} role="college-admin" />
                             {purchase.status === "pending" ? (
                               <div className="d-flex gap-2 flex-wrap">
@@ -433,6 +445,7 @@ export default function RecordedContentPurchasesPage() {
                             </span>
                           </td>
                           <td>
+                            {purchase.payment_needs_review && <div className="small text-warning">Payment evidence needs review</div>}
                             <RecordedPurchaseProof type="class" purchaseId={purchase.id} hasProof={purchase.has_payment_proof} role="college-admin" />
                             {purchase.status === "pending" ? (
                               <div className="d-flex gap-2 flex-wrap">
@@ -519,7 +532,11 @@ export default function RecordedContentPurchasesPage() {
                             setReference(event.target.value)
                           }
                           placeholder="Receipt / UTR / transaction reference"
+                          required={!verificationHasProof}
+                          maxLength={120}
+                          pattern={method === "upi" ? "[0-9]{12}" : undefined}
                         />
+                        <small className="text-muted">{method === "upi" ? "Enter the verified 12-digit UPI reference." : "Required without uploaded proof. Check the receipt or bank transaction before granting access."}</small>
                       </div>
 
                       <div className="col-md-3 d-flex align-items-end gap-2">

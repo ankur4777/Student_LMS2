@@ -447,7 +447,7 @@ export default function CollegeAdminAttendancePage() {
                                 {session.section_name}
                               </Link>
                             </td>
-                            <td>{session.topic || "-"}</td>
+                            <td>{session.topic || "No topic entered"}</td>
                             <td>{session.present + session.late}</td>
                             <td>{session.absent}</td>
                             <td>{session.late}</td>

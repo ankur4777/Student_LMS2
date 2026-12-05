@@ -51,10 +51,43 @@ export default function CollegeAdminClassFeatureAccessPage() {
   const [classes, setClasses] = useState<ClassRoom[]>([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [features, setFeatures] = useState<FeatureAccess[]>([]);
+  const [savedFeatures, setSavedFeatures] = useState<FeatureAccess[]>([]);
+  const hasUnsavedChanges = JSON.stringify(features) !== JSON.stringify(savedFeatures);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const warnOnUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const warnOnLink = (event: MouseEvent) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      const button = event.target instanceof Element ? event.target.closest("button") : null;
+      if (!(link instanceof HTMLAnchorElement) && button?.textContent?.trim() !== "Logout") return;
+      if (link instanceof HTMLAnchorElement && (link.target === "_blank" || link.hasAttribute("download") || link.href === window.location.href)) return;
+      if (!window.confirm("Discard unsaved changes?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+    const warnOnHistoryNavigation = (event: Event) => {
+      if ((event as Event & { navigationType?: string }).navigationType === "traverse" && event.cancelable && !window.confirm("Discard unsaved changes?")) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warnOnUnload);
+    document.addEventListener("click", warnOnLink, true);
+    navigation?.addEventListener("navigate", warnOnHistoryNavigation);
+    return () => {
+      window.removeEventListener("beforeunload", warnOnUnload);
+      document.removeEventListener("click", warnOnLink, true);
+      navigation?.removeEventListener("navigate", warnOnHistoryNavigation);
+    };
+  }, [hasUnsavedChanges]);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -106,6 +139,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
     async (classId: string) => {
       if (!classId) {
         setFeatures([]);
+        setSavedFeatures([]);
         return;
       }
 
@@ -116,6 +150,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
 
       const result = await request(url.toString());
       setFeatures(result.features || []);
+      setSavedFeatures(result.features || []);
     },
     [request]
   );
@@ -166,8 +201,10 @@ export default function CollegeAdminClassFeatureAccessPage() {
   }, [loadFeatureAccess, request]);
 
   const handleClassChange = async (classId: string) => {
+    if (classId === selectedClassId || (hasUnsavedChanges && !window.confirm("Discard unsaved changes?"))) return;
     setSelectedClassId(classId);
     setFeatures([]);
+    setSavedFeatures([]);
     setError("");
     setMessage("");
     setLoading(true);
@@ -249,6 +286,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
       );
 
       setFeatures(result.features || []);
+      setSavedFeatures(result.features || []);
       setMessage(
         result.message ||
           "Class feature access updated successfully."
@@ -298,6 +336,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
               </div>
             )}
 
+            {hasUnsavedChanges && <div className="alert alert-warning" role="status">You have unsaved changes. Select Save Access to apply them.</div>}
             {message && (
               <div className="alert alert-success">
                 {message}

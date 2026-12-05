@@ -88,6 +88,8 @@ export default function CollegeAdminResultDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [metadataAssignments, setMetadataAssignments] = useState<{ id: number; subject: string; teacher: string }[]>([]);
+  const [metadataAssignmentId, setMetadataAssignmentId] = useState("");
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -132,6 +134,7 @@ export default function CollegeAdminResultDetailPage() {
           setExam(result.exam);
           setSummary(result.summary);
           setStudents(result.students || []);
+          setMetadataAssignments(result.metadata_assignments || []);
         }
       } catch (err) {
         if (
@@ -182,6 +185,31 @@ export default function CollegeAdminResultDetailPage() {
     } finally { setSaving(false); }
   };
 
+  const repairMetadata = async () => {
+    if (!exam || !metadataAssignmentId || saving) return;
+    const token = localStorage.getItem("college_admin_access_token");
+    if (!token) { router.replace("/college-admin/login"); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/api/results/college-admin/${exam.id}/`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ teacher_assignment_id: Number(metadataAssignmentId) }),
+      });
+      if (response.status === 401) { clearSession(); router.replace("/college-admin/login"); return; }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "Unable to repair metadata.");
+      const fresh = await fetchJson(`${API_BASE}/api/results/college-admin/${exam.id}/`);
+      setExam(fresh.exam);
+      setSummary(fresh.summary);
+      setStudents(fresh.students || []);
+      setMetadataAssignments(fresh.metadata_assignments || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to repair metadata.");
+    } finally { setSaving(false); }
+  };
+
   return (
     <div className="teacher-dashboard">
       <CollegeAdminSidebar />
@@ -215,6 +243,17 @@ export default function CollegeAdminResultDetailPage() {
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}
+            {exam?.metadata_state === "review_required" && exam.status !== "published" && <section className="card border-0 shadow-sm mb-4"><div className="card-body">
+              <h5>Repair exam subject and teacher</h5>
+              <p className="text-muted">Choose the responsible teacher assignment for this section. Existing marks and online exam attempts cannot be reassigned here.</p>
+              <label htmlFor="exam-metadata-assignment" className="form-label">Subject and teacher</label>
+              <select id="exam-metadata-assignment" className="form-select mb-3" value={metadataAssignmentId} onChange={e => setMetadataAssignmentId(e.target.value)} disabled={saving}>
+                <option value="">Select assignment</option>
+                {metadataAssignments.map(item => <option key={item.id} value={item.id}>{item.subject} — {item.teacher}</option>)}
+              </select>
+              {!metadataAssignments.length && <p className="text-warning">Assign a teacher to this section before repairing the exam.</p>}
+              <button type="button" className="btn btn-primary" disabled={saving || !metadataAssignmentId} onClick={() => void repairMetadata()}>Save Exam Metadata</button>
+            </div></section>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -224,7 +263,7 @@ export default function CollegeAdminResultDetailPage() {
               </div>
             ) : exam ? (
               <>
-                {exam.metadata_state === "review_required" && <div className="alert alert-warning">The subject or responsible teacher is missing or inconsistent. Review the original exam records before publishing. Contact your administrator to correct the metadata.</div>}
+                {exam.metadata_state === "review_required" && <div className="alert alert-warning">The subject or responsible teacher is missing or inconsistent. Review the original records before publishing. Use the repair controls for unused drafts; exams with historical marks require a separate review.</div>}
                 <div className="row g-3 mb-4">
                   <div className="col-lg-4">
                     <div className="card border-0 shadow-sm h-100">

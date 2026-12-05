@@ -238,8 +238,7 @@ export default function CollegeAdminNotificationsPage() {
                 </h2>
 
                 <p className="text-muted mb-0">
-                  {unreadCount} unread notification
-                  {unreadCount === 1 ? "" : "s"}
+                  {`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}
                 </p>
               </div>
 

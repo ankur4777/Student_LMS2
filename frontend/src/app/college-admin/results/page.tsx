@@ -23,6 +23,7 @@ interface AdminUser {
 interface FilterOption {
   id: number;
   name: string;
+  academic_session_name?: string;
 }
 
 interface SetupData {
@@ -240,7 +241,7 @@ export default function CollegeAdminResultsPage() {
             <div className="row g-3 mb-4">
               {[
                 ["Exams", exams.length],
-                ["Eligible Students", eligible],
+                ["Total Exam Slots", eligible],
                 ["Results Entered", entered],
                 ["Pending", Math.max(eligible - entered, 0)],
               ].map(([label, value]) => (
@@ -295,7 +296,7 @@ export default function CollegeAdminResultsPage() {
                       <option value="">All classes</option>
                       {setup.classes.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {item.name}{item.academic_session_name ? ` (${item.academic_session_name})` : ""}
                         </option>
                       ))}
                     </select>

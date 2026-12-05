@@ -303,10 +303,11 @@ export default function EditSectionPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section Name</label>
+                        <label className="form-check mb-2"><input type="checkbox" className="form-check-input" checked={["DEFAULT", "NA", "N/A"].includes(name.toUpperCase())} onChange={event => setName(event.target.checked ? "DEFAULT" : "")} /> <span className="form-check-label">No Section / Default</span></label>
                         <input
                           className="form-control"
                           value={name}
-                          onChange={(event) => setName(event.target.value)}
+                          onChange={(event) => setName(event.target.value.toUpperCase())}
                           required
                         />
                       </div>

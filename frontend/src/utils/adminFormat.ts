@@ -21,10 +21,10 @@ export function formatAdminDate(value?: string | null): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(input)) {
     const parsed = new Date(input + "T00:00:00Z");
     return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== input
-      ? "—" : calendarFormat.format(parsed);
+      ? "—" : calendarFormat.format(parsed).replace(/\bSept\b/g, "Sep");
   }
   const parsed = new Date(input);
-  return Number.isNaN(parsed.getTime()) ? "—" : localDateFormat.format(parsed);
+  return Number.isNaN(parsed.getTime()) ? "—" : localDateFormat.format(parsed).replace(/\bSept\b/g, "Sep");
 }
 
 export function formatAdminDateTime(value?: string | null): string {

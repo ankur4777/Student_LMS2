@@ -319,6 +319,25 @@ class CollegeAdminAcademicsSecurityTests(TestCase):
             Subject.objects.filter(name="Invalid Subject").exists()
         )
 
+    def test_section_codes_normalize_and_default_section_is_explicit(self):
+        self.authenticate(self.admin_a)
+        url = "/api/academics/college-admin/sections/"
+        response = self.client.post(url, {"name": " fre ", "class_id": self.classroom_a.pk}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(Section.objects.filter(classroom=self.classroom_a, name="FRE").exists())
+        response = self.client.post(url, {"name": "DEFAULT", "class_id": self.classroom_a.pk}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.data["section"]["is_default"])
+
+    def test_subject_warnings_identify_unassigned_and_legacy_duplicate_codes(self):
+        self.authenticate(self.admin_a)
+        Subject.objects.create(organization=self.org_a, classroom=self.classroom_a, name="Imported Duplicate", code="AS")
+        response = self.client.get("/api/academics/college-admin/subjects/")
+        item = next(row for row in response.data["subjects"] if row["id"] == self.subject_a.pk)
+        self.assertTrue(item["duplicate_code"])
+        self.assertFalse(item["has_active_teacher"])
+
+
 class ClassFeatureAccessTests(TestCase):
     def setUp(self):
         self.client = APIClient()

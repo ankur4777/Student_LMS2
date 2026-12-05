@@ -18,6 +18,7 @@ interface AdminUser {
 }
 
 interface Section {
+  is_default?: boolean;
   id: number;
   name: string;
   class_id: number;
@@ -282,7 +283,7 @@ export default function CollegeAdminSectionsPage() {
                     <tbody>
                       {sections.map((section) => (
                         <tr key={section.id}>
-                          <td className="fw-semibold">{section.name}</td>
+                          <td className="fw-semibold">{section.is_default ? "Default (no section)" : section.name}</td>
                           <td>{section.class_name}</td>
                           <td>{section.academic_session}</td>
                           <td>

@@ -29,4 +29,5 @@ equal(formatAdminPercent(adminFeePercent(100, 100)), "100.0%");
 equal(formatAdminPercent(adminFeePercent(0, 0)), "N/A");
 equal(formatAdminPercent(adminFeePercent(undefined, 100)), "N/A");
 equal(formatAdminPercent(adminFeePercent("invalid", 100)), "N/A");
-console.log("22 admin formatting checks passed.");
+equal(formatAdminDate("2026-09-16"), "16 Sep 2026");
+console.log("23 admin formatting checks passed.");

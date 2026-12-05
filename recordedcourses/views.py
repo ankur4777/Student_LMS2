@@ -94,6 +94,9 @@ def serialize_recorded_class_purchase(purchase):
         "payment_method": purchase.payment_method,
         "payment_reference": purchase.payment_reference,
         "has_payment_proof": bool(purchase.proof_document),
+        "payment_needs_review": purchase.status == "paid" and purchase.amount > 0 and bool(validate_recorded_purchase_payment_reference(
+            purchase.payment_method, purchase.payment_reference.strip(), has_proof=bool(purchase.proof_document),
+        )),
         "paid_at": purchase.paid_at,
         "created_at": purchase.created_at,
     }
@@ -179,7 +182,11 @@ def parse_bool(value, default=True):
     return str(value).lower() in {"1", "true", "yes", "on"}
 
 
-def validate_recorded_purchase_payment_reference(payment_method, payment_reference):
+def validate_recorded_purchase_payment_reference(payment_method, payment_reference, *, has_proof=False):
+    if len(payment_method) > 40 or len(payment_reference) > 120:
+        return {"payment_reference": "Payment method or reference is too long."}
+    if not has_proof and not payment_reference:
+        return {"payment_reference": "Upload payment proof or enter the transaction/receipt reference you have verified before granting access."}
     # Cash, bank transfer and other methods have different reference formats.
     # Only UPI has the 12-digit transaction/UTR rule requested by QA.
     if payment_method.casefold() == "upi" and not re.fullmatch(r"[0-9]{12}", payment_reference):
@@ -480,6 +487,9 @@ def serialize_purchase(purchase):
         "payment_method": purchase.payment_method,
         "payment_reference": purchase.payment_reference,
         "has_payment_proof": bool(purchase.proof_document),
+        "payment_needs_review": purchase.status == "paid" and purchase.amount > 0 and bool(validate_recorded_purchase_payment_reference(
+            purchase.payment_method, purchase.payment_reference.strip(), has_proof=bool(purchase.proof_document),
+        )),
         "paid_at": purchase.paid_at,
         "created_at": purchase.created_at,
     }
@@ -841,7 +851,7 @@ class CollegeAdminVerifyRecordedClassPurchaseAPIView(APIView):
                 status=400,
             )
         reference_error = validate_recorded_purchase_payment_reference(
-            payment_method, payment_reference,
+            payment_method, payment_reference, has_proof=bool(purchase.proof_document),
         )
         if reference_error:
             return Response(reference_error, status=400)
@@ -1002,7 +1012,7 @@ class CollegeAdminVerifyRecordedCoursePurchaseAPIView(APIView):
         if not payment_method:
             return Response({"payment_method": "Payment method is required."}, status=400)
         reference_error = validate_recorded_purchase_payment_reference(
-            payment_method, payment_reference,
+            payment_method, payment_reference, has_proof=bool(purchase.proof_document),
         )
         if reference_error:
             return Response(reference_error, status=400)

@@ -10,6 +10,8 @@ def valid_phone(value, *, required=False):
     text = str(value or "").strip()
     if not text:
         return not required
+    if len(set(text)) == 1:
+        return False
     # Local 10-digit numbers, or explicit country-code forms for the supported markets.
     # This validates format/length, not whether a number has been assigned.
     return re.fullmatch(r"(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})", text) is not None
@@ -108,6 +110,15 @@ def valid_identity_email(value):
         return False
     domain = value.strip().rsplit("@", 1)[-1]
     return "." in domain and not domain.startswith(".") and not domain.endswith(".")
+
+
+def institution_contact_review_fields(organization):
+    fields = []
+    if organization.email and not valid_identity_email(organization.email):
+        fields.append("Email")
+    if not valid_phone(organization.phone):
+        fields.append("Phone")
+    return fields
 
 
 def identity_review_fields(user, profile):

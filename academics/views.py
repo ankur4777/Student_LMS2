@@ -45,6 +45,7 @@ def serialize_academic_session(session):
         "is_active": session.is_active and session.end_date >= timezone.localdate(),
         "is_expired": session.end_date < timezone.localdate(),
         "stored_is_active": session.is_active,
+        "activation_required": not session.is_active and session.start_date <= timezone.localdate() <= session.end_date,
     }
 
 
@@ -142,7 +143,6 @@ class CollegeAdminAcademicSessionsAPIView(APIView):
         sessions = college_academic_session_queryset(
             organization
         ).order_by(
-            "-is_active",
             "-start_date",
             "name",
         )
@@ -754,7 +754,8 @@ def serialize_section(section):
 
     return {
         "id": section.id,
-        "name": section.name,
+        "name": section.name.strip().upper(),
+        "is_default": section.name.strip().upper() in {"NA", "N/A", "DEFAULT"},
         "class_id": classroom.id,
         "class_name": classroom.name,
         "academic_session_id": classroom.academic_session_id,
@@ -788,7 +789,7 @@ def validate_section_payload(data, organization, section=None):
     classroom = section.classroom if section else None
 
     if "name" in data or not section:
-        name = data.get("name", "").strip()
+        name = data.get("name", "").strip().upper()
 
         if not name:
             return None, {"detail": "Section name is required."}, 400
@@ -1110,6 +1111,14 @@ def serialize_subject(subject):
         ),
         "eligible_student_count": eligible_student_count,
         "class_student_count": class_student_count,
+        "has_active_teacher": subject.teacher_assignments.filter(
+            is_active=True, teacher__user__role="teacher",
+            teacher__user__is_active=True, teacher__user__organization=subject.organization,
+            section__organization=subject.organization, section__classroom=classroom,
+        ).exists(),
+        "duplicate_code": bool(subject.code.strip()) and Subject.objects.filter(
+            organization=subject.organization, classroom=classroom, code__iexact=subject.code,
+        ).exclude(pk=subject.pk).exists(),
     }
 
 

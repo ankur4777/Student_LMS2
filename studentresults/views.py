@@ -28,7 +28,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from studentresults.models import Exam, StudentResult
-from studentresults.integrity import historical_exam_results, valid_exam_assignment, exam_metadata_state
+from studentresults.integrity import historical_exam_results, valid_exam_assignment, exam_metadata_state, exam_eligible_enrollments
 from academics.duplicate_checks import lock_college, exam_conflicts
 from notifications.services import notify_exam_created, notify_exam_published
 
@@ -59,14 +59,12 @@ def _exam_summary(exam):
     classroom = section.classroom
     academic_session = classroom.academic_session
 
-    eligible_students = StudentEnrollment.objects.filter(
-        section=section,
-        is_active=True,
-        student__user__organization=exam.organization,
-    ).count()
+    eligible_ids = exam_eligible_enrollments(exam).values_list("student_id", flat=True)
+    eligible_students = eligible_ids.distinct().count()
 
     results = StudentResult.objects.filter(
         exam=exam,
+        student_id__in=eligible_ids,
         student__user__organization=exam.organization,
         student__enrollments__section=section,
         student__enrollments__is_active=True,
@@ -135,7 +133,7 @@ def _exam_summary(exam):
         "metadata_state": exam_metadata_state(exam),
         "eligible_students": eligible_students,
         "results_entered": entered_count,
-        "pending_students": eligible_students - entered_count,
+        "pending_students": max(0, eligible_students - entered_count),
         "created_at": exam.created_at,
         "updated_at": exam.updated_at,
     }
@@ -267,6 +265,7 @@ class CollegeAdminResultsSetupAPIView(APIView):
                     "id": classroom.id,
                     "name": classroom.name,
                     "academic_session_id": classroom.academic_session_id,
+                    "academic_session_name": classroom.academic_session.name,
                 }
                 for classroom in classrooms
             ],
@@ -309,11 +308,7 @@ class CollegeAdminResultDetailAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        enrollments = StudentEnrollment.objects.filter(
-            section=exam.section,
-            is_active=True,
-            student__user__organization=user.organization,
-        ).select_related(
+        enrollments = exam_eligible_enrollments(exam).select_related(
             "student",
             "student__user",
         ).order_by("roll_number", "student__user__username")
@@ -401,6 +396,17 @@ class CollegeAdminResultDetailAPIView(APIView):
 
         return Response({
             "exam": _exam_summary(exam),
+            "metadata_assignments": [
+                {"id": assignment.pk, "subject": assignment.subject.name, "teacher": _display_name(assignment.teacher.user)}
+                for assignment in TeacherAssignment.objects.filter(
+                    section=exam.section, section__organization=user.organization,
+                    subject__organization=user.organization,
+                    subject__classroom=exam.section.classroom,
+                    teacher__user__organization=user.organization,
+                    teacher__user__role="teacher", teacher__user__is_active=True,
+                    is_active=True,
+                ).select_related("subject", "teacher__user").order_by("subject__name")
+            ] if exam_metadata_state(exam) == "review_required" else [],
             "summary": {
                 "eligible_students": len(students),
                 "results_entered": entered_count,
@@ -411,13 +417,35 @@ class CollegeAdminResultDetailAPIView(APIView):
             "students": students,
         })
 
+    @transaction.atomic
     def patch(self, request, exam_id):
         user = request.user
         if not _college_admin_required(user):
             return Response({"detail": "College Admin access required."}, status=403)
-        exam = _college_exam_queryset(user).filter(pk=exam_id).first()
+        exam = _college_exam_queryset(user).select_for_update().filter(pk=exam_id).first()
         if not exam:
             return Response({"detail": "Exam not found."}, status=404)
+        if "teacher_assignment_id" in request.data:
+            if (exam_metadata_state(exam) != "review_required" or exam.is_published
+                    or historical_exam_results(exam).exists() or exam.online_teacher_assignment_id
+                    or exam.questions.exists() or exam.attempts.exists()):
+                return Response({"detail": "Only unused, unpublished exams with missing metadata can be repaired here. Historical results remain unchanged."}, status=409)
+            if "is_published" in request.data:
+                return Response({"detail": "Repair metadata before publishing results."}, status=400)
+            assignment_id = request.data.get("teacher_assignment_id")
+            if isinstance(assignment_id, bool) or not str(assignment_id).isdigit():
+                return Response({"detail": "Select a valid teacher assignment."}, status=400)
+            assignment = TeacherAssignment.objects.filter(
+                pk=assignment_id, is_active=True, section=exam.section,
+                subject__organization=user.organization,
+                teacher__user__organization=user.organization,
+                teacher__user__is_active=True,
+            ).select_related("subject", "teacher__user").first()
+            if not valid_exam_assignment(exam, assignment):
+                return Response({"detail": "Teacher assignment must belong to this exam's college and section."}, status=400)
+            exam.teacher_assignment = assignment
+            exam.save(update_fields=["teacher_assignment", "updated_at"])
+            return Response({"exam": _exam_summary(exam)})
         publish = request.data.get("is_published")
         if not isinstance(publish, bool):
             return Response({"detail": "is_published must be true or false."}, status=400)
@@ -430,10 +458,7 @@ class CollegeAdminResultDetailAPIView(APIView):
                 if not exam.attempts.exists() or exam.attempts.exclude(state="graded").exists():
                     return Response({"detail": "All online exam attempts must be graded before publishing."}, status=400)
             else:
-                eligible_ids = set(StudentEnrollment.objects.filter(
-                    section=exam.section, is_active=True,
-                    student__user__organization=user.organization,
-                ).values_list("student_id", flat=True))
+                eligible_ids = set(exam_eligible_enrollments(exam).values_list("student_id", flat=True))
                 graded_ids = set(StudentResult.objects.filter(
                     exam=exam, student_id__in=eligible_ids,
                     subject__organization=user.organization,
@@ -1228,11 +1253,7 @@ class TeacherPublishExamAPIView(APIView):
             # this section. Previously a single graded student was enough
             # to publish an entire exam, leaving blank marksheets.
             eligible_ids = set(
-                StudentEnrollment.objects.filter(
-                    section=exam.section,
-                    is_active=True,
-                    student__user__organization=user.organization,
-                ).values_list("student_id", flat=True)
+                exam_eligible_enrollments(exam).values_list("student_id", flat=True)
             )
             graded_ids = set(
                 StudentResult.objects.filter(

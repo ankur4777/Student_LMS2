@@ -20,6 +20,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from .role_integrity import student_enrollment_conflict, flagged_enrollments
 from .qa_validators import (
     valid_phone,
+    institution_contact_review_fields,
     valid_person_name,
     valid_qualification,
     valid_admission_number,
@@ -2141,6 +2142,7 @@ def serialize_college_admin_profile(user, request):
         "organization": (
             {
                 **organization_region(organization),
+                "contact_review_fields": institution_contact_review_fields(organization),
                 "name": organization.name,
                 "code": organization.code,
                 "primary_color": organization.primary_color,
@@ -2261,6 +2263,7 @@ class CollegeAdminProfileAPIView(APIView):
 
 def serialize_college_admin_institution(organization, request):
     return {
+        "contact_review_fields": institution_contact_review_fields(organization),
         **organization_region(organization),
         "name": organization.name,
         "code": organization.code,
@@ -2407,13 +2410,15 @@ class CollegeAdminInstitutionSettingsAPIView(APIView):
                 return Response({"detail": "Institution name must contain 3–150 characters."}, status=400)
         if "code" in request.data:
             next_code = str(request.data.get("code") or "").strip()
-            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{1,49}", next_code):
+            if next_code != organization.code and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{1,49}", next_code):
                 return Response({"detail": "Institution code must begin with a letter and contain 2–50 letters, numbers, hyphens or underscores."}, status=400)
             if Organization.objects.filter(code__iexact=next_code).exclude(pk=organization.pk).exists():
                 return Response({"detail": "Institution code is already in use."}, status=400)
 
         if "phone" in request.data and not valid_phone(request.data.get("phone")):
             return Response({"detail": "Enter 10 local digits or a supported India (91), Canada/US (1), or Australia (61) country-code number."}, status=400)
+        if request.data.get("email") and not valid_identity_email(request.data.get("email")):
+            return Response({"detail": "Enter a valid institution email address with a domain suffix."}, status=400)
 
         for field in ("primary_color", "secondary_color"):
             if field in request.data and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(request.data.get(field) or "").strip()):
@@ -2816,6 +2821,7 @@ def serialize_college_parent(user, include_links=False):
 
     return {
         "id": user.id,
+        "review_fields": identity_review_fields(user, parent_profile) if parent_profile else ["Missing parent profile"],
         "name": (
             user.get_full_name().strip()
             or user.username

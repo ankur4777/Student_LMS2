@@ -24,6 +24,7 @@ interface ParentProfile {
 }
 
 interface Parent {
+  review_fields?: string[];
   id: number;
   name: string;
   username: string;
@@ -275,7 +276,7 @@ export default function CollegeAdminParentsPage() {
                               href={`/college-admin/parents/${parent.id}`}
                               title="Open parent details"
                             >
-                              @{parent.username}
+                              {`@${parent.username.trim()}`}
                             </Link>
                           </td>
                           <td>
@@ -283,6 +284,7 @@ export default function CollegeAdminParentsPage() {
                             <div className="text-muted small">
                               {parent.profile?.phone || "-"}
                             </div>
+                            {!!parent.review_fields?.length && <Link href={`/college-admin/parents/${parent.id}/edit`} className="d-block small text-warning">Needs review: {parent.review_fields.join(", ")}</Link>}
                           </td>
                           <td>
                             <span

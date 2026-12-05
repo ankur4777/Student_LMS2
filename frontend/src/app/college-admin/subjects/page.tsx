@@ -18,6 +18,8 @@ interface AdminUser {
 }
 
 interface Subject {
+  has_active_teacher?: boolean;
+  duplicate_code?: boolean;
   id: number;
   name: string;
   code: string;
@@ -256,6 +258,7 @@ export default function CollegeAdminSubjectsPage() {
                             >
                               {subject.name}
                             </Link>
+                            {subject.has_active_teacher === false && <Link href="/college-admin/teacher-assignments" className="d-block small text-warning">Unassigned teacher</Link>}
                           </td>
                           <td>
                             <Link
@@ -264,6 +267,7 @@ export default function CollegeAdminSubjectsPage() {
                             >
                               {subject.code || "-"}
                             </Link>
+                            {subject.duplicate_code && <small className="d-block text-danger">Duplicate code — edit to resolve</small>}
                           </td>
                           <td>
                             <Link

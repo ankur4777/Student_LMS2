@@ -40,6 +40,7 @@ interface AccountInfo {
 }
 
 interface OrganizationInfo {
+  contact_review_fields?: string[];
   region?: string;
   country_name?: string;
   display_currency?: string;
@@ -469,11 +470,12 @@ export default function CollegeAdminProfilePage() {
                         {([["details", "Institution Details"], ["branding", "Branding"], ["roll", "Roll Number Settings"], ["region", "Regional Settings"]] as const).map(([key, label]) => <button type="button" key={key} disabled={savingInstitution} aria-pressed={settingsSection === key} className={settingsSection === key ? "active" : ""} onClick={() => selectSection(key)}>{label}</button>)}
                       </div>
                       <form onSubmit={handleInstitutionSubmit}>
+                        {!!organization.contact_review_fields?.length && <div className="alert alert-warning mt-3">Institution contact details need review: {organization.contact_review_fields.join(", ")}. Enter the correct details in Edit Settings.</div>}
                         {settingsSection === "details" && (
                           <div className="row g-3">
                             {editingInstitution ? <>
                               <div className="col-md-6"><label className="form-label" htmlFor="institution-name">Institution Name</label><input id="institution-name" className="form-control" required minLength={3} maxLength={150} value={institutionName} onChange={e => setInstitutionName(e.target.value)} /></div>
-                              <div className="col-md-6"><label className="form-label" htmlFor="institution-code">Institution Code</label><input id="institution-code" className="form-control" required pattern={"[A-Za-z][A-Za-z0-9_\\-]{1,49}"} value={institutionCode} onChange={e => setInstitutionCode(e.target.value)} /><div className="form-text">Changing this code may affect external references.</div></div>
+                              <div className="col-md-6"><label className="form-label" htmlFor="institution-code">Institution Code</label><input id="institution-code" className="form-control" required pattern={institutionCode === organization.code ? undefined : "[A-Za-z][A-Za-z0-9_\\-]{1,49}"} value={institutionCode} onChange={e => setInstitutionCode(e.target.value)} /><div className="form-text">Changing this code may affect external references.</div></div>
                               <div className="col-md-4"><label className="form-label" htmlFor="institution-email">Email</label><input id="institution-email" type="email" className="form-control" value={institutionEmail} onChange={e => setInstitutionEmail(e.target.value)} /></div>
                               <div className="col-md-4"><label className="form-label" htmlFor="institution-phone">Phone</label><input id="institution-phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} className="form-control" value={institutionPhone} onChange={e => setInstitutionPhone(e.target.value.replace(/[^0-9]/g, ""))} /></div>
                               <div className="col-md-4"><label className="form-label" htmlFor="institution-website">Website</label><input id="institution-website" type="url" className="form-control" value={institutionWebsite} onChange={e => setInstitutionWebsite(e.target.value)} /></div>

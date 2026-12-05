@@ -22,6 +22,7 @@ interface AdminUser {
 interface FilterOption {
   id: number;
   name: string;
+  academic_session_name?: string;
 }
 
 interface SetupData {
@@ -286,7 +287,7 @@ export default function CollegeAdminAssignmentsPage() {
                       <option value="">All classes</option>
                       {setup.classes.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {item.name}{item.academic_session_name ? ` (${item.academic_session_name})` : ""}
                         </option>
                       ))}
                     </select>

@@ -12,6 +12,7 @@ from academics.models import (
     Section,
     StudentEnrollment,
     Subject,
+    SubjectStudentAccess,
     TeacherAssignment,
 )
 from accounts.models import ParentProfile, StudentProfile, TeacherProfile
@@ -561,3 +562,57 @@ class CollegeAdminResultsAPITests(APITestCase):
         exam_ids = [item["id"] for item in response.data["exams"]]
         self.assertIn(self.published_exam.id, exam_ids)
         self.assertNotIn(self.unpublished_exam.id, exam_ids)
+
+
+    def test_admin_repairs_unused_exam_metadata_with_scoped_assignment(self):
+        self.authenticate()
+        draft = Exam.objects.create(organization=self.org, section=self.section, name="Metadata repair", exam_date=date(2026, 12, 1))
+        url = reverse("college-admin-result-detail", kwargs={"exam_id": draft.id})
+        foreign = TeacherAssignment.objects.get(subject=self.other_subject)
+        rejected = self.client.patch(url, {"teacher_assignment_id": foreign.pk}, format="json")
+        self.assertEqual(rejected.status_code, 400)
+        draft.refresh_from_db()
+        self.assertIsNone(draft.teacher_assignment_id)
+        response = self.client.patch(url, {"teacher_assignment_id": self.teacher_assignment.pk}, format="json")
+        self.assertEqual(response.status_code, 200)
+        draft.refresh_from_db()
+        self.assertEqual(draft.teacher_assignment_id, self.teacher_assignment.pk)
+        self.assertFalse(draft.is_published)
+        self.assertEqual(response.data["exam"]["metadata_state"], "complete")
+
+    def test_metadata_repair_cannot_reassign_historical_results(self):
+        self.authenticate()
+        url = reverse("college-admin-result-detail", kwargs={"exam_id": self.published_exam.pk})
+        response = self.client.patch(url, {"teacher_assignment_id": self.teacher_assignment.pk}, format="json")
+        self.assertEqual(response.status_code, 409)
+        self.result.refresh_from_db()
+        self.assertEqual(self.result.marks_obtained, 80)
+
+    def test_exam_eligibility_matches_selected_subject_students(self):
+        self.authenticate()
+        second_user = User.objects.create_user(username="second-roster-student", role="student", organization=self.org)
+        second = StudentProfile.objects.create(user=second_user, admission_number="QA-SELECTED-2")
+        StudentEnrollment.objects.create(student=second, section=self.section, roll_number="8")
+        self.subject.student_assignment_mode = "selected"
+        self.subject.save(update_fields=["student_assignment_mode"])
+        SubjectStudentAccess.objects.create(subject=self.subject, student=self.student, is_enrolled=True)
+        self.unpublished_exam.teacher_assignment = self.teacher_assignment
+        self.unpublished_exam.save(update_fields=["teacher_assignment"])
+        for exam in (self.unpublished_exam, self.published_exam):
+            with self.subTest(exam=exam.name):
+                url = reverse("college-admin-result-detail", kwargs={"exam_id": exam.pk})
+                response = self.client.get(url)
+                self.assertEqual(response.data["exam"]["eligible_students"], 1)
+                self.assertEqual(response.data["summary"]["eligible_students"], 1)
+                self.assertEqual([row["student_profile_id"] for row in response.data["students"]], [self.student.pk])
+
+    def test_admin_publication_uses_subject_roster(self):
+        self.authenticate()
+        self.unpublished_exam.teacher_assignment = self.teacher_assignment
+        self.unpublished_exam.save(update_fields=["teacher_assignment"])
+        excluded_user = User.objects.create_user(username="excluded-publish-student", role="student", organization=self.org)
+        excluded = StudentProfile.objects.create(user=excluded_user, admission_number="S-3")
+        StudentEnrollment.objects.create(student=excluded, section=self.section, roll_number="9")
+        SubjectStudentAccess.objects.create(subject=self.subject, student=excluded, is_enrolled=False)
+        response = self.client.patch(reverse("college-admin-result-detail", kwargs={"exam_id": self.unpublished_exam.pk}), {"is_published": True}, format="json")
+        self.assertEqual(response.status_code, 200)

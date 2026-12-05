@@ -228,7 +228,7 @@ class CollegeAdminParentManagementTests(TestCase):
                 "first_name": "Created",
                 "last_name": "Parent",
                 "email": "created@example.com",
-                "phone": "3333333333",
+                "phone": "3333333334",
                 "occupation": "Engineer",
             },
             format="json",
@@ -238,7 +238,7 @@ class CollegeAdminParentManagementTests(TestCase):
         user = User.objects.get(username="created-parent")
         self.assertEqual(user.role, "parent")
         self.assertEqual(user.organization, self.org_a)
-        self.assertEqual(user.parent_profile.phone, "3333333333")
+        self.assertEqual(user.parent_profile.phone, "3333333334")
 
     def test_college_admin_can_view_own_parent_detail(self):
         ParentStudent.objects.create(
@@ -279,7 +279,7 @@ class CollegeAdminParentManagementTests(TestCase):
             {
                 "first_name": "Edited",
                 "email": "edited@example.com",
-                "phone": "9999999999",
+                "phone": "9999999998",
                 "occupation": "Doctor",
                 "role": "teacher",
                 "organization": self.org_b.id,
@@ -294,7 +294,7 @@ class CollegeAdminParentManagementTests(TestCase):
         self.assertEqual(self.parent_a_user.email, "edited@example.com")
         self.assertEqual(self.parent_a_user.role, "parent")
         self.assertEqual(self.parent_a_user.organization, self.org_a)
-        self.assertEqual(self.parent_a.phone, "9999999999")
+        self.assertEqual(self.parent_a.phone, "9999999998")
         self.assertEqual(self.parent_a.occupation, "Doctor")
 
     def test_college_admin_can_activate_and_deactivate_parent(self):
@@ -313,7 +313,7 @@ class CollegeAdminParentManagementTests(TestCase):
         self.assertFalse(self.parent_a_user.is_active)
         activate_response = self.client.patch(
             url,
-            {"is_active": True},
+            {"is_active": True, "first_name": "Alice", "email": "alice@example.com", "phone": "9876543210"},
             format="json",
         )
         self.parent_a_user.refresh_from_db()
@@ -461,7 +461,7 @@ class CollegeAdminParentManagementTests(TestCase):
                 "first_name": "New",
                 "last_name": "Parent",
                 "email": "new@example.com",
-                "phone": "3333333333",
+                "phone": "3333333334",
                 "occupation": "Engineer",
                 "role": "teacher",
                 "organization": self.org_b.id,
@@ -774,6 +774,19 @@ class CollegeAdminParentManagementTests(TestCase):
         )
 
 
+    def test_invalid_historical_parent_requires_contact_review_before_activation(self):
+        self.authenticate(self.admin_a)
+        self.parent_a_user.is_active = False
+        self.parent_a_user.save(update_fields=["is_active"])
+        response = self.client.patch(f"/api/accounts/college-admin/parents/{self.parent_a_user.pk}/", {"is_active": True}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.parent_a_user.refresh_from_db()
+        self.assertFalse(self.parent_a_user.is_active)
+        listing = self.client.get("/api/accounts/college-admin/parents/")
+        parent = next(row for row in listing.data["parents"] if row["id"] == self.parent_a_user.pk)
+        self.assertIn("Phone", parent["review_fields"])
+
+
 class CollegeAdminProfileTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -967,7 +980,7 @@ class CollegeAdminProfileTests(TestCase):
                 "primary_color": "#123456",
                 "secondary_color": "#abcdef",
                 "email": "settings@example.com",
-                "phone": "9999999999",
+                "phone": "9999999998",
                 "address": "Updated Road",
                 "postal_code": "110001",
                 "website": "https://college.example.com",
@@ -980,7 +993,7 @@ class CollegeAdminProfileTests(TestCase):
         self.assertEqual(self.org.primary_color, "#123456")
         self.assertEqual(self.org.secondary_color, "#abcdef")
         self.assertEqual(self.org.email, "settings@example.com")
-        self.assertEqual(self.org.phone, "9999999999")
+        self.assertEqual(self.org.phone, "9999999998")
         self.assertEqual(self.org.address, "Updated Road")
         self.assertEqual(self.org.website, "https://college.example.com")
 
@@ -1146,6 +1159,29 @@ class CollegeAdminProfileTests(TestCase):
             "/api/accounts/college-admin/institution-settings/"
         )
         self.assertEqual(response.status_code, 403)
+
+
+    def test_legacy_numeric_institution_code_does_not_block_contact_repair(self):
+        self.org.code = "112"
+        self.org.save(update_fields=["code"])
+        self.authenticate(self.admin)
+        response = self.client.patch("/api/accounts/college-admin/institution-settings/", {"code": "112", "phone": "9876543210"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.org.refresh_from_db()
+        self.assertEqual(self.org.code, "112")
+        self.assertEqual(self.org.phone, "9876543210")
+
+    def test_invalid_institution_email_is_rejected_without_changes(self):
+        self.authenticate(self.admin)
+        response = self.client.patch("/api/accounts/college-admin/institution-settings/", {"email": "xyz@gmailcom"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.org.refresh_from_db()
+        self.assertEqual(self.org.email, "office@example.com")
+
+    def test_profile_flags_historical_contact_details_for_review(self):
+        self.authenticate(self.admin)
+        response = self.client.get("/api/accounts/college-admin/profile/")
+        self.assertIn("Phone", response.data["organization"]["contact_review_fields"])
 
 
 class CollegeAdminDashboardAnalyticsTests(TestCase):

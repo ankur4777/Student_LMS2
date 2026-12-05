@@ -253,6 +253,7 @@ class CollegeAdminAssignmentSetupAPIView(APIView):
                     "id": classroom.id,
                     "name": classroom.name,
                     "academic_session_id": classroom.academic_session_id,
+                    "academic_session_name": classroom.academic_session.name,
                 }
                 for classroom in classrooms
             ],
