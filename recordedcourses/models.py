@@ -488,3 +488,22 @@ class RecordedModuleQuiz(models.Model):
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class RecordedQuizAttempt(models.Model):
+    access = models.ForeignKey(RecordedCourseAccess, on_delete=models.CASCADE, related_name="quiz_attempts")
+    quiz = models.ForeignKey(RecordedModuleQuiz, on_delete=models.PROTECT, related_name="attempts")
+    number = models.PositiveIntegerField()
+    title = models.CharField(max_length=180)
+    questions = models.JSONField(default=list)
+    passing_percent = models.PositiveSmallIntegerField()
+    answers = models.JSONField(default=dict, blank=True)
+    started_at = models.DateTimeField(default=timezone.now)
+    deadline = models.DateTimeField()
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    correct_count = models.PositiveIntegerField(default=0)
+    passed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [models.UniqueConstraint(fields=["access", "quiz", "number"], name="unique_recorded_quiz_attempt")]

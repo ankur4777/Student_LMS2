@@ -35,6 +35,7 @@ from recordedcourses.models import (
     RecordedModule,
     RecordedLessonProgress,
     RecordedModuleQuiz,
+    RecordedQuizAttempt,
 )
 
 
@@ -676,6 +677,41 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         access.is_active = False
         access.save()
         self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
+
+    def test_student_quiz_unlock_grade_and_expiry(self):
+        module = RecordedModule.objects.create(course=self.course_a, title="Quiz module", position=1)
+        self.lesson_a.module = module
+        self.lesson_a.save()
+        quiz = RecordedModuleQuiz.objects.create(module=module, title="Quiz", passing_percent=100, max_attempts=2,
+            questions=[{"prompt": "2+2?", "options": ["1","2","3","4"], "correct_index": 3}], is_published=True)
+        access = self.grant_access()
+        self.client.force_authenticate(user=self.student_user_a)
+        url = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/modules/{module.id}/quiz/"
+        self.assertFalse(self.client.get(url).data["quiz"]["eligible"])
+        self.assertEqual(self.client.post(url, {"action": "start"}, format="json").status_code, 403)
+        RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, completed_at=timezone.now())
+        start = self.client.post(url, {"action": "start"}, format="json")
+        self.assertEqual(start.status_code, 201)
+        attempt = start.data["quiz"]["active_attempt"]
+        self.assertNotIn("correct_index", str(start.data))
+        self.assertEqual(self.client.post(url, {"action": "start"}, format="json").data["quiz"]["active_attempt"]["id"], attempt["id"])
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.post(url, {"action": "submit", "attempt_id": attempt["id"]}, format="json").status_code, 403)
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertEqual(self.client.post(url, {"action": "answer", "attempt_id": attempt["id"], "question_index": 0, "option_index": 4}, format="json").status_code, 400)
+        RecordedQuizAttempt.objects.filter(pk=attempt["id"]).update(deadline=timezone.now()-timedelta(seconds=1))
+        late = self.client.post(url, {"action": "answer", "attempt_id": attempt["id"], "question_index": 0, "option_index": 3}, format="json")
+        self.assertFalse(late.data["quiz"]["results"][0]["passed"])
+        self.assertEqual(late.data["quiz"]["remaining_attempts"], 1)
+        second = self.client.post(url, {"action": "start"}, format="json").data["quiz"]["active_attempt"]
+        quiz.questions = [{"prompt": "Changed", "options": ["1","2","3","4"], "correct_index": 0}]
+        quiz.save()
+        answer = self.client.post(url, {"action": "answer", "attempt_id": second["id"], "question_index": 0, "option_index": 3}, format="json")
+        self.assertEqual(answer.status_code, 200)
+        result = self.client.post(url, {"action": "submit", "attempt_id": second["id"]}, format="json")
+        self.assertTrue(result.data["quiz"]["passed"])
+        self.assertEqual(result.data["quiz"]["results"][-1]["score_percent"], 100)
+        self.assertEqual(self.client.post(url, {"action": "start"}, format="json").status_code, 403)
 
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()

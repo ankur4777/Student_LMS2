@@ -93,5 +93,7 @@ class CollegeAdminModuleQuizAPIView(APIView):
             return Response(status=204)
         if quiz.is_published:
             return Response({"detail": "Unpublish this quiz before deleting it."}, status=400)
+        if quiz.attempts.exists():
+            return Response({"detail": "A quiz with student attempts cannot be deleted."}, status=400)
         quiz.delete()
         return Response(status=204)

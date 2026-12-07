@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import StudentModuleQuiz from "@/components/recorded/StudentModuleQuiz";
 import { useParams, useRouter } from "next/navigation";
 
 import StudentSidebar from "@/components/student/studentsidebar";
@@ -430,7 +431,7 @@ export default function PurchasedCoursePage() {
                 )}
 
                 <div className="recorded-viewer-layout">
-                  <section className="recorded-player-card">
+                  <div className="min-w-0"><section className="recorded-player-card">
                     <div className="recorded-player-head">
                       <div>
                         <small>{currentGroup?.id ? `Module ${currentGroup.position} · ${currentGroup.title}` : "Now Playing"}</small>
@@ -517,6 +518,8 @@ export default function PurchasedCoursePage() {
                       </div>
                     </div>
                   </section>
+                  {currentGroup && currentGroup.id !== 0 && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length}/>}
+                  </div>
 
                   <aside className="recorded-lessons-card">
                     <div className="recorded-lessons-head">

@@ -1,0 +1,109 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+type Attempt = {
+  id: number; number: number; title: string; deadline: string;
+  submitted_at: string | null; total_questions: number; passing_percent: number;
+  questions?: {prompt: string; options: string[]}[];
+  answers?: Record<string, number>;
+  correct_count?: number; score_percent?: number; passed?: boolean;
+};
+type Quiz = {
+  title: string; duration_minutes: number; passing_percent: number;
+  question_count: number; max_attempts: number; remaining_attempts: number;
+  eligible: boolean; passed: boolean; can_start: boolean;
+  active_attempt: Attempt | null; results: Attempt[];
+};
+
+export default function StudentModuleQuiz({courseId, moduleId, completedLessons}: {
+  courseId: string; moduleId: number; completedLessons: number;
+}) {
+  const router = useRouter();
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [remaining, setRemaining] = useState(0);
+  const clockOffset = useRef(0);
+  const pending = useRef(false);
+  const mounted = useRef(true);
+  const url = `${API_BASE}/api/recorded-courses/student/my-courses/${courseId}/modules/${moduleId}/quiz/`;
+
+  const request = useCallback(async (body?: object) => {
+    const token = localStorage.getItem("student_access_token");
+    if (!token) {router.replace("/student/login"); throw new Error("Session expired.");}
+    const response = await fetch(url, {
+      method: body ? "POST" : "GET",
+      headers: {Authorization: `Bearer ${token}`, "Content-Type": "application/json"},
+      ...(body ? {body: JSON.stringify(body)} : {}), cache: "no-store",
+    });
+    if (response.status === 401) router.replace("/student/login");
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Unable to load quiz.");
+    if (mounted.current) {
+      clockOffset.current = Date.parse(data.server_now) - Date.now();
+      setQuiz(data.quiz);
+    }
+  }, [url, router]);
+
+  useEffect(() => {mounted.current = true; return () => {mounted.current = false;};}, []);
+  useEffect(() => {
+    if (pending.current) return;
+    let active = true;
+    setLoading(true);
+    request().catch(err => {if (active) setError(err.message);}).finally(() => {if (active) setLoading(false);});
+    return () => {active = false;};
+  }, [request, completedLessons]);
+
+  const act = useCallback(async (body: object) => {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setError("");
+    try {await request(body);}
+    catch (err) {if (mounted.current) setError(err instanceof Error ? err.message : "Unable to save quiz.");}
+    finally {pending.current = false; if (mounted.current) setBusy(false);}
+  }, [request]);
+
+  const attempt = quiz?.active_attempt;
+  useEffect(() => {
+    if (!attempt) return;
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((Date.parse(attempt.deadline) - Date.now() - clockOffset.current) / 1000));
+      setRemaining(seconds);
+      if (seconds === 0 && !pending.current) void act({action:"submit", attempt_id:attempt.id});
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [attempt, act]);
+
+  if (loading && !quiz) return <div className="card card-body mt-3">Loading module quiz...</div>;
+  if (!quiz && !error) return null;
+
+  return <section className="card border-0 shadow-sm mt-3" aria-label="Module quiz"><div className="card-body">
+    <h5 className="fw-bold">{quiz?.title || "Module Quiz"}</h5>
+    {error && <div className="alert alert-danger" role="alert">{error}<button type="button" className="btn btn-sm btn-outline-danger ms-2" disabled={busy} onClick={() => {setError(""); void request().catch(err => setError(err.message));}}>Retry</button></div>}
+    {quiz && <>
+      <p className="small text-muted">{quiz.question_count} questions · {quiz.duration_minutes} minutes · Passing marks {quiz.passing_percent}% · {quiz.remaining_attempts} new attempts remaining</p>
+      {quiz.passed && <div className="alert alert-success">Module quiz passed.</div>}
+      {attempt ? <>
+        <div className="d-flex justify-content-between mb-3"><strong>Attempt {attempt.number}</strong><strong className={remaining <= 60 ? "text-danger" : ""}>Time left: {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</strong></div>
+        <p className="small text-muted">Answers are saved automatically. The timer continues if you leave this page.</p>
+        <fieldset disabled={busy || remaining === 0}>
+          {attempt.questions?.map((question, index) => <div key={index} className="border rounded p-3 mb-3">
+            <div className="fw-semibold mb-2">{index+1}. {question.prompt}</div>
+            {question.options.map((option,i) => <div className="form-check mb-1" key={i}>
+              <input className="form-check-input" type="radio" id={`attempt-${attempt.id}-${index}-${i}`} name={`attempt-${attempt.id}-${index}`} checked={attempt.answers?.[String(index)]===i} onChange={() => void act({action:"answer",attempt_id:attempt.id,question_index:index,option_index:i})}/>
+              <label className="form-check-label" htmlFor={`attempt-${attempt.id}-${index}-${i}`}>{String.fromCharCode(65+i)}. {option}</label>
+            </div>)}
+          </div>)}
+          <button type="button" className="btn btn-primary" onClick={() => {if (window.confirm("Submit this attempt? You cannot change answers afterward.")) void act({action:"submit",attempt_id:attempt.id});}}>Submit Quiz</button>
+        </fieldset>
+      </> : quiz.can_start ? <button type="button" className="btn btn-primary" disabled={busy} onClick={() => {if(window.confirm("Start the timed quiz now?")) void act({action:"start"});}}>Start Quiz</button>
+        : !quiz.passed && <p className="text-muted mb-2">{!quiz.eligible ? "Complete all active module lessons to unlock the quiz." : quiz.remaining_attempts === 0 ? "No quiz attempts remaining." : "Quiz is currently unavailable."}</p>}
+      {quiz.results.length > 0 && <div className="mt-3"><h6>Quiz results</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Attempt</th><th>Score</th><th>Result</th></tr></thead><tbody>{quiz.results.map(result => <tr key={result.id}><td>{result.number}</td><td>{result.correct_count}/{result.total_questions} ({result.score_percent}%)</td><td className={result.passed ? "text-success" : "text-danger"}>{result.passed ? "Passed" : "Failed"}</td></tr>)}</tbody></table></div></div>}
+    </>}
+  </div></section>;
+}

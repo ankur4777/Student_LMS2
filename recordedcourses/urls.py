@@ -2,6 +2,7 @@ from django.urls import path
 from .proofs import RecordedPurchaseProofAPIView
 from .progress import StudentRecordedLessonProgressAPIView
 from .quizzes import CollegeAdminModuleQuizAPIView
+from .quiz_attempts import StudentModuleQuizAPIView
 
 from .views import (
     CollegeAdminRecordedCourseDetailAPIView,
@@ -62,6 +63,7 @@ urlpatterns = [
         name="student-recorded-class-purchases",
     ),
     path("student/my-courses/", StudentPurchasedRecordedCoursesAPIView.as_view(), name="student-purchased-recorded-courses"),
+    path("student/my-courses/<int:course_id>/modules/<int:module_id>/quiz/", StudentModuleQuizAPIView.as_view(), name="student-recorded-module-quiz"),
     path("student/my-courses/<int:course_id>/", StudentPurchasedRecordedCourseDetailAPIView.as_view(), name="student-purchased-recorded-course-detail"),
     path("student/lessons/<int:lesson_id>/progress/", StudentRecordedLessonProgressAPIView.as_view(), name="student-recorded-lesson-progress"),
     path("student/lessons/<int:lesson_id>/play/", StudentRecordedLessonPlaybackAPIView.as_view(), name="student-recorded-lesson-playback"),
