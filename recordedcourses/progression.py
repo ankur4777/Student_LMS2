@@ -35,6 +35,11 @@ def module_states(access, now=None):
             if total and correct * 100 >= total * attempt.passing_percent:
                 passed_quizzes.add(attempt.quiz_id)
 
+    return build_module_states(modules, lessons_by_module, quizzes, completed, started, passed_quizzes)
+
+
+def build_module_states(modules, lessons_by_module, quizzes, completed, started, passed_quizzes):
+    """Calculate progression using preloaded data (also used by admin reports)."""
     states = []
     unlocked = True
     for module in modules:

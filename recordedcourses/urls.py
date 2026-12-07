@@ -4,6 +4,7 @@ from .progress import StudentRecordedLessonProgressAPIView
 from .quizzes import CollegeAdminModuleQuizAPIView, CollegeAdminFinalExamAPIView
 from .quiz_attempts import StudentModuleQuizAPIView, StudentFinalExamAPIView
 from .certificates import StudentCertificatesAPIView, PublicCertificateVerificationAPIView
+from .progress_reports import CollegeAdminCourseProgressAPIView
 from .materials import AdminModuleMaterialsAPIView, AdminModuleMaterialDetailAPIView, StudentModuleMaterialsAPIView
 
 from .views import (
@@ -36,6 +37,8 @@ urlpatterns = [
     path("purchase-proofs/<str:purchase_type>/<int:purchase_id>/", RecordedPurchaseProofAPIView.as_view(), name="recorded-purchase-proof"),
     path("college-admin/courses/", CollegeAdminRecordedCoursesAPIView.as_view(), name="college-admin-recorded-courses"),
     path("college-admin/courses/<int:course_id>/", CollegeAdminRecordedCourseDetailAPIView.as_view(), name="college-admin-recorded-course-detail"),
+    path("college-admin/courses/<int:course_id>/progress/", CollegeAdminCourseProgressAPIView.as_view(), name="college-admin-recorded-course-progress"),
+    path("college-admin/courses/<int:course_id>/progress/<int:access_id>/", CollegeAdminCourseProgressAPIView.as_view(), name="college-admin-recorded-student-progress"),
     path("college-admin/courses/<int:course_id>/final-exam/", CollegeAdminFinalExamAPIView.as_view(), name="college-admin-recorded-final-exam"),
     path("college-admin/courses/<int:course_id>/modules/", CollegeAdminRecordedModulesAPIView.as_view(), name="college-admin-recorded-modules"),
     path("college-admin/courses/<int:course_id>/modules/<int:module_id>/materials/", AdminModuleMaterialsAPIView.as_view(), name="college-admin-recorded-materials"),

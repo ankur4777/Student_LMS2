@@ -886,6 +886,48 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertNotIn("email", verified.data["certificate"])
         self.assertEqual(self.client.get("/api/recorded-courses/certificates/verify/00000000-0000-0000-0000-000000000000/").status_code, 404)
 
+    def test_college_admin_progress_reports_and_csv_isolation(self):
+        module = RecordedModule.objects.create(course=self.course_a, title="First", position=1)
+        self.lesson_a.module = module
+        self.lesson_a.save()
+        question = {"prompt":"Question","options":["A","B","C","D"],"correct_index":0}
+        quiz = RecordedModuleQuiz.objects.create(module=module,title="Quiz",questions=[question],is_published=True)
+        exam = RecordedFinalExam.objects.create(course=self.course_a,title="Final",questions=[question],is_published=True)
+        access = self.grant_access()
+        self.student_user_a.first_name = "=Formula"
+        self.student_user_a.last_name = "Learner"
+        self.student_user_a.save()
+        other = self.grant_access(student=self.other_student_a, expires_at=timezone.now()-timedelta(seconds=1))
+        RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, duration_seconds=100, watched_ranges=[[0,100]], completed_at=timezone.now())
+        RecordedQuizAttempt.objects.create(access=access,quiz=quiz,number=1,title="Quiz",questions=[question],passing_percent=70,deadline=timezone.now()-timedelta(seconds=1),answers={"0":0})
+        final = RecordedFinalExamAttempt.objects.create(access=access,quiz=exam,number=1,title="Final",questions=[question],passing_percent=70,deadline=timezone.now(),submitted_at=timezone.now(),correct_count=1,passed=True)
+        RecordedCourseCertificate.objects.create(access=access,exam_attempt=final,student_name="Example",course_name=self.course_a.title,college_name=self.org_a.name,completion_date=timezone.now(),score_percent=100)
+        url = f"/api/recorded-courses/college-admin/courses/{self.course_a.id}/progress/"
+        self.client.force_authenticate(self.admin_b)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_authenticate(self.student_user_a)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(self.admin_a)
+        result = self.client.get(url)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.data["summary"]["students"], 2)
+        self.assertEqual(result.data["summary"]["learning_completed"], 1)
+        self.assertEqual(result.data["summary"]["final_exam_passed"], 1)
+        self.assertEqual(result.data["summary"]["certificates_issued"], 1)
+        self.assertEqual(self.client.get(url, {"search":"Learner","certificate_status":"issued"}).data["summary"]["students"], 1)
+        self.assertEqual(self.client.get(url, {"access_status":"expired"}).data["students"][0]["access_id"], other.id)
+        detail = self.client.get(f"{url}{access.id}/").data["student"]
+        self.assertEqual(detail["modules"][0]["quiz_attempts"][0]["status"], "passed")
+        self.assertEqual(detail["lessons"][0]["watched_percent"], 100)
+        self.assertNotIn("correct_index", str(detail))
+        self.assertIsNone(RecordedQuizAttempt.objects.get(access=access).submitted_at)
+        response = self.client.get(url, {"export":"csv", "certificate_status":"issued"})
+        self.assertEqual(response.status_code, 200)
+        content = b"".join(response.streaming_content).decode("utf-8-sig")
+        self.assertIn("'=Formula Learner", content)
+        self.assertNotIn(other.student.admission_number, content)
+        self.assertEqual(self.client.get(url, {"page":0}).status_code, 400)
+
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()
         self.client.force_authenticate(user=self.student_user_a)
