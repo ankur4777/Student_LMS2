@@ -36,6 +36,7 @@ from recordedcourses.models import (
     RecordedLessonProgress,
     RecordedModuleQuiz,
     RecordedQuizAttempt,
+    RecordedModuleMaterial,
 )
 
 
@@ -771,6 +772,37 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         detail = self.client.get(f"/api/recorded-courses/student/my-courses/{self.course_a.id}/")
         self.assertEqual([s["module_id"] for s in detail.data["course"]["module_states"]], [first.id, second.id])
 
+    def test_study_materials_require_active_unlocked_course_access(self):
+        from unittest.mock import patch
+        from django.core.files.storage import FileSystemStorage
+        first = RecordedModule.objects.create(course=self.course_a, title="First", position=1)
+        second = RecordedModule.objects.create(course=self.course_a, title="Second", position=2)
+        self.lesson_a.module = first
+        self.lesson_a.save()
+        RecordedLesson.objects.create(course=self.course_a, module=second, title="Second", position=2, video="second.mp4")
+        field = RecordedModuleMaterial._meta.get_field("file")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(field, "storage", FileSystemStorage(location=tmp)):
+            material = RecordedModuleMaterial.objects.create(module=second, title="Notes", file=SimpleUploadedFile("notes.pdf", b"%PDF-1.4\nnotes"), original_filename="notes.pdf", size_bytes=14, is_published=True)
+            hidden = RecordedModuleMaterial.objects.create(module=second, title="Draft", file="hidden.pdf", original_filename="hidden.pdf")
+            access = self.grant_access()
+            url = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/modules/{second.id}/materials/"
+            self.client.force_authenticate(user=self.other_student_user_a)
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.client.force_authenticate(user=self.student_user_a)
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.assertEqual(self.client.get(f"{url}{material.id}/").status_code, 403)
+            RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, completed_at=timezone.now())
+            response = self.client.get(url)
+            self.assertEqual([item["id"] for item in response.data["materials"]], [material.id])
+            self.assertNotIn("file", response.data["materials"][0])
+            self.assertEqual(self.client.get(f"{url}{hidden.id}/").status_code, 404)
+            download = self.client.get(f"{url}{material.id}/")
+            self.assertEqual(download.status_code, 200)
+            self.assertEqual(download["Cache-Control"], "private, no-store")
+            self.assertIn("attachment", download["Content-Disposition"])
+            self.assertEqual(b"".join(download.streaming_content), b"%PDF-1.4\nnotes")
+            download.close()
+
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()
         self.client.force_authenticate(user=self.student_user_a)
@@ -1492,3 +1524,30 @@ class RecordedModuleAPITests(APITestCase):
         self.assertEqual(self.client.put(url, {}, format="json").status_code, 403)
         self.assertEqual(self.client.delete(url).status_code, 403)
         self.assertTrue(RecordedModuleQuiz.objects.filter(pk=quiz.pk).exists())
+
+
+    def test_admin_study_material_upload_edit_delete_and_isolation(self):
+        from unittest.mock import patch
+        from django.core.files.storage import FileSystemStorage
+        module = RecordedModule.objects.create(course=self.course, title="Notes module", position=1)
+        url = f"{self.url}{module.id}/materials/"
+        field = RecordedModuleMaterial._meta.get_field("file")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(field, "storage", FileSystemStorage(location=tmp)):
+            invalid = self.client.post(url, {"title":"Bad", "file":SimpleUploadedFile("bad.pdf", b"<html>bad")}, format="multipart")
+            self.assertEqual(invalid.status_code, 400)
+            created = self.client.post(url, {"title":"Notes", "file":SimpleUploadedFile("notes.pdf", b"%PDF-1.4\nnotes"), "is_published":"true"}, format="multipart")
+            self.assertEqual(created.status_code, 201)
+            row = created.data["material"]
+            self.assertTrue(row["is_published"])
+            self.assertNotIn("file", row)
+            detail = f"{url}{row['id']}/"
+            self.assertEqual(self.client.patch(detail, {"title":"Updated", "is_published":False}, format="json").status_code, 200)
+            self.assertEqual(self.client.get(url).data["materials"][0]["title"], "Updated")
+            self.assertEqual(self.client.delete(f"{self.url}{module.id}/").status_code, 400)
+            foreign = f"/api/recorded-courses/college-admin/courses/{self.other_course.id}/modules/{self.foreign.id}/materials/"
+            self.assertEqual(self.client.get(foreign).status_code, 404)
+            self.client.force_authenticate(self.student)
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.client.force_authenticate(self.admin)
+            self.assertEqual(self.client.delete(detail).status_code, 204)
+            self.assertFalse(RecordedModuleMaterial.objects.filter(pk=row["id"]).exists())

@@ -507,3 +507,25 @@ class RecordedQuizAttempt(models.Model):
     class Meta:
         ordering = ["number"]
         constraints = [models.UniqueConstraint(fields=["access", "quiz", "number"], name="unique_recorded_quiz_attempt")]
+
+
+def recorded_material_upload_path(instance, filename):
+    suffix = Path(filename).suffix.lower()
+    return f"recorded_course_materials/{instance.module.course.organization_id}/{instance.module.course_id}/{instance.module_id}/{uuid.uuid4().hex}{suffix}"
+
+
+class RecordedModuleMaterial(models.Model):
+    module = models.ForeignKey(RecordedModule, on_delete=models.CASCADE, related_name="materials")
+    title = models.CharField(max_length=180)
+    description = models.TextField(blank=True)
+    file = models.FileField(max_length=500, upload_to=recorded_material_upload_path,
+                            storage=private_recorded_course_storage,
+                            validators=[FileExtensionValidator(["pdf", "docx", "pptx"])])
+    original_filename = models.CharField(max_length=255)
+    size_bytes = models.PositiveBigIntegerField(default=0)
+    is_published = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]

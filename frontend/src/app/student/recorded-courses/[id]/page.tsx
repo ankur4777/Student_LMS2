@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import StudentModuleQuiz from "@/components/recorded/StudentModuleQuiz";
+import ModuleMaterials from "@/components/recorded/ModuleMaterials";
 import { useParams, useRouter } from "next/navigation";
 
 import StudentSidebar from "@/components/student/studentsidebar";
@@ -543,6 +544,7 @@ export default function PurchasedCoursePage() {
                       </div>
                     </div>
                   </section>
+                  {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <ModuleMaterials key={`materials-${courseId}-${currentGroup.id}`} courseId={courseId} studentModuleId={currentGroup.id}/>}
                   {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length} onModuleStates={updateModuleStates}/>}
                   </div>
 

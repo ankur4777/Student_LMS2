@@ -3,6 +3,7 @@ from .proofs import RecordedPurchaseProofAPIView
 from .progress import StudentRecordedLessonProgressAPIView
 from .quizzes import CollegeAdminModuleQuizAPIView
 from .quiz_attempts import StudentModuleQuizAPIView
+from .materials import AdminModuleMaterialsAPIView, AdminModuleMaterialDetailAPIView, StudentModuleMaterialsAPIView
 
 from .views import (
     CollegeAdminRecordedCourseDetailAPIView,
@@ -32,6 +33,8 @@ urlpatterns = [
     path("college-admin/courses/", CollegeAdminRecordedCoursesAPIView.as_view(), name="college-admin-recorded-courses"),
     path("college-admin/courses/<int:course_id>/", CollegeAdminRecordedCourseDetailAPIView.as_view(), name="college-admin-recorded-course-detail"),
     path("college-admin/courses/<int:course_id>/modules/", CollegeAdminRecordedModulesAPIView.as_view(), name="college-admin-recorded-modules"),
+    path("college-admin/courses/<int:course_id>/modules/<int:module_id>/materials/", AdminModuleMaterialsAPIView.as_view(), name="college-admin-recorded-materials"),
+    path("college-admin/courses/<int:course_id>/modules/<int:module_id>/materials/<int:material_id>/", AdminModuleMaterialDetailAPIView.as_view(), name="college-admin-recorded-material-detail"),
     path("college-admin/courses/<int:course_id>/modules/<int:module_id>/quiz/", CollegeAdminModuleQuizAPIView.as_view(), name="college-admin-recorded-module-quiz"),
     path("college-admin/courses/<int:course_id>/modules/<int:module_id>/", CollegeAdminRecordedModuleDetailAPIView.as_view(), name="college-admin-recorded-module-detail"),
     path("college-admin/courses/<int:course_id>/lessons/", CollegeAdminRecordedCourseLessonsAPIView.as_view(), name="college-admin-recorded-course-lessons"),
@@ -63,6 +66,8 @@ urlpatterns = [
         name="student-recorded-class-purchases",
     ),
     path("student/my-courses/", StudentPurchasedRecordedCoursesAPIView.as_view(), name="student-purchased-recorded-courses"),
+    path("student/my-courses/<int:course_id>/modules/<int:module_id>/materials/", StudentModuleMaterialsAPIView.as_view(), name="student-recorded-materials"),
+    path("student/my-courses/<int:course_id>/modules/<int:module_id>/materials/<int:material_id>/", StudentModuleMaterialsAPIView.as_view(), name="student-recorded-material-download"),
     path("student/my-courses/<int:course_id>/modules/<int:module_id>/quiz/", StudentModuleQuizAPIView.as_view(), name="student-recorded-module-quiz"),
     path("student/my-courses/<int:course_id>/", StudentPurchasedRecordedCourseDetailAPIView.as_view(), name="student-purchased-recorded-course-detail"),
     path("student/lessons/<int:lesson_id>/progress/", StudentRecordedLessonProgressAPIView.as_view(), name="student-recorded-lesson-progress"),
