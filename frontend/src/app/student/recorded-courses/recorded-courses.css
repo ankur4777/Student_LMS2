@@ -649,3 +649,6 @@
 .recorded-module-heading small, .recorded-module-heading > span { color: #475569; font-size: 0.75rem; }
 .recorded-module-heading > span { flex-shrink: 0; }
 .recorded-module-heading p { font-size: 0.8rem; color: #475569; margin: 3px 0 0; }
+
+.recorded-lesson-item:disabled { cursor: not-allowed; opacity: 0.62; }
+.recorded-lesson-item:disabled:hover { transform: none; }

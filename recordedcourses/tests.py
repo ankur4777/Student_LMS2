@@ -713,6 +713,64 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertEqual(result.data["quiz"]["results"][-1]["score_percent"], 100)
         self.assertEqual(self.client.post(url, {"action": "start"}, format="json").status_code, 403)
 
+    def test_sequential_modules_require_previous_lessons_and_published_quiz(self):
+        first = RecordedModule.objects.create(course=self.course_a, title="First", position=1)
+        second = RecordedModule.objects.create(course=self.course_a, title="Second", position=2)
+        self.lesson_a.module = first
+        self.lesson_a.save()
+        next_lesson = RecordedLesson.objects.create(course=self.course_a, module=second, title="Second lesson", position=2,
+            video=SimpleUploadedFile("second.mp4", b"second", content_type="video/mp4"))
+        question = {"prompt": "2+2?", "options": ["1","2","3","4"], "correct_index": 3}
+        quiz = RecordedModuleQuiz.objects.create(module=first, title="First quiz", questions=[question], is_published=True)
+        RecordedModuleQuiz.objects.create(module=second, title="Second quiz", questions=[question], is_published=True)
+        access = self.grant_access()
+        self.client.force_authenticate(user=self.student_user_a)
+        detail = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/"
+        first_quiz = f"{detail}modules/{first.id}/quiz/"
+        next_quiz = f"{detail}modules/{second.id}/quiz/"
+        play = f"/api/recorded-courses/student/lessons/{next_lesson.id}/play/"
+        progress = f"/api/recorded-courses/student/lessons/{next_lesson.id}/progress/"
+        body = {"duration_seconds": 100, "position_seconds": 100, "watched_ranges": [[0,100]]}
+        self.assertEqual([s["status"] for s in self.client.get(detail).data["course"]["module_states"]], ["available", "locked"])
+        self.assertEqual(self.client.get(play).status_code, 403)
+        self.assertEqual(self.client.post(progress, body, format="json").status_code, 403)
+        self.assertEqual(self.client.get(next_quiz).status_code, 403)
+        self.assertEqual(self.client.post(next_quiz, {"action":"start"}, format="json").status_code, 403)
+        RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, completed_at=timezone.now())
+        self.assertEqual(self.client.get(play).status_code, 403)
+        attempt = self.client.post(first_quiz, {"action":"start"}, format="json").data["quiz"]["active_attempt"]
+        failed = self.client.post(first_quiz, {"action":"submit", "attempt_id":attempt["id"]}, format="json")
+        self.assertFalse(failed.data["quiz"]["passed"])
+        self.assertTrue(failed.data["module_states"][1]["locked"])
+        attempt = self.client.post(first_quiz, {"action":"start"}, format="json").data["quiz"]["active_attempt"]
+        self.client.post(first_quiz, {"action":"answer", "attempt_id":attempt["id"], "question_index":0, "option_index":3}, format="json")
+        passed = self.client.post(first_quiz, {"action":"submit", "attempt_id":attempt["id"]}, format="json")
+        self.assertEqual([s["status"] for s in passed.data["module_states"]], ["completed", "available"])
+        response = self.client.get(play)
+        self.assertEqual(response.status_code, 200)
+        response.close()
+        self.assertEqual(self.client.post(progress, body, format="json").status_code, 200)
+        self.assertTrue(self.client.get(next_quiz).data["quiz"]["eligible"])
+
+    def test_modules_without_published_quiz_unlock_after_video_completion(self):
+        first = RecordedModule.objects.create(course=self.course_a, title="First", position=1)
+        empty = RecordedModule.objects.create(course=self.course_a, title="Empty", position=2)
+        second = RecordedModule.objects.create(course=self.course_a, title="Second", position=3)
+        self.lesson_a.module = first
+        self.lesson_a.save()
+        RecordedModuleQuiz.objects.create(module=first, title="Draft")
+        next_lesson = RecordedLesson.objects.create(course=self.course_a, module=second, title="Second", position=2, video="next.mp4")
+        legacy = RecordedLesson.objects.create(course=self.course_a, title="Legacy", position=3, video="legacy.mp4")
+        access = self.grant_access()
+        self.client.force_authenticate(user=self.student_user_a)
+        from .progression import module_is_unlocked
+        self.assertTrue(module_is_unlocked(access, legacy.module_id))
+        self.assertFalse(module_is_unlocked(access, next_lesson.module_id))
+        RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, completed_at=timezone.now())
+        self.assertTrue(module_is_unlocked(access, next_lesson.module_id))
+        detail = self.client.get(f"/api/recorded-courses/student/my-courses/{self.course_a.id}/")
+        self.assertEqual([s["module_id"] for s in detail.data["course"]["module_states"]], [first.id, second.id])
+
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()
         self.client.force_authenticate(user=self.student_user_a)

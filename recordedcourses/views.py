@@ -22,6 +22,7 @@ from accounts.models import ParentProfile, StudentProfile
 from academics.models import ParentStudent
 from liveclasses.models import LiveClass, LiveClassRecording
 from .progress import progress_payload
+from .progression import module_is_unlocked, module_states
 from .models import (
     RecordedClassAccess,
     RecordedClassPurchase,
@@ -1227,6 +1228,7 @@ class StudentPurchasedRecordedCourseDetailAPIView(APIView):
                 "description": access.course.description,
                 "access_expires_at": access.expires_at,
                 "modules": [serialize_module(module) for module in modules],
+                "module_states": module_states(access),
                 "lessons": [{**serialize_lesson(lesson), "progress": progress_payload(progress_by_lesson.get(lesson.id))} for lesson in lessons],
             }
         })
@@ -1258,6 +1260,8 @@ class StudentRecordedLessonPlaybackAPIView(APIView):
         ).first()
         if not access or not access.has_access:
             return Response({"detail": "You do not have active access to this recorded lesson."}, status=403)
+        if not module_is_unlocked(access, lesson.module_id):
+            return Response({"detail": "This module is locked. Complete the previous module first."}, status=403)
         if not lesson.video:
             return Response({"detail": "Recorded lesson video is unavailable."}, status=404)
         try:

@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from academics.feature_access import StudentClassFeaturePermission
 from .models import RecordedLesson, RecordedLessonProgress
+from .progression import module_is_unlocked, module_states
 
 COMPLETION_RATIO = 0.95
 MAX_DURATION = 7 * 24 * 60 * 60
@@ -85,6 +86,9 @@ class StudentRecordedLessonProgressAPIView(APIView):
         if not access:
             return Response({"detail": "You do not have active access to this lesson."}, status=403)
 
+        if not module_is_unlocked(access, lesson.module_id):
+            return Response({"detail": "This module is locked. Complete the previous module first."}, status=403)
+
         try:
             duration = finite_number(request.data.get("duration_seconds"))
             position = finite_number(request.data.get("position_seconds"))
@@ -108,4 +112,4 @@ class StudentRecordedLessonProgressAPIView(APIView):
                 progress.save()
         except (ValueError, TypeError):
             return Response({"detail": "Invalid video progress or duration. Please reload if the video changed."}, status=400)
-        return Response({"progress": progress_payload(progress)})
+        return Response({"progress": progress_payload(progress), "module_states": module_states(access)})

@@ -18,8 +18,10 @@ type Quiz = {
   active_attempt: Attempt | null; results: Attempt[];
 };
 
-export default function StudentModuleQuiz({courseId, moduleId, completedLessons}: {
-  courseId: string; moduleId: number; completedLessons: number;
+type ModuleState = {module_id: number; locked: boolean; status: "locked" | "available" | "in_progress" | "completed"; quiz_required: boolean; quiz_passed: boolean; lessons_complete: boolean};
+
+export default function StudentModuleQuiz({courseId, moduleId, completedLessons, onModuleStates}: {
+  courseId: string; moduleId: number; completedLessons: number; onModuleStates: (states: ModuleState[]) => void;
 }) {
   const router = useRouter();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -46,8 +48,9 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons}
     if (mounted.current) {
       clockOffset.current = Date.parse(data.server_now) - Date.now();
       setQuiz(data.quiz);
+      if (Array.isArray(data.module_states)) onModuleStates(data.module_states);
     }
-  }, [url, router]);
+  }, [url, router, onModuleStates]);
 
   useEffect(() => {mounted.current = true; return () => {mounted.current = false;};}, []);
   useEffect(() => {

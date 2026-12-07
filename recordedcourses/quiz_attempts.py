@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from academics.feature_access import StudentClassFeaturePermission
 from .models import RecordedCourseAccess, RecordedModuleQuiz, RecordedQuizAttempt
+from .progression import module_is_unlocked, module_states
 
 
 def finalize_attempt(attempt, now):
@@ -56,6 +57,8 @@ class StudentModuleQuizAPIView(APIView):
             module_id=module_id, module__course_id=course_id,
             module__course__organization=request.user.organization,
         ).first()
+        if quiz and not module_is_unlocked(access, module_id):
+            return None, None, Response({"detail": "This module is locked. Complete the previous module first."}, status=403)
         return access, quiz, None
 
     def state(self, access, quiz, now):
@@ -73,10 +76,11 @@ class StudentModuleQuizAPIView(APIView):
     def payload(self, access, quiz, now):
         attempts, active, passed, eligible = self.state(access, quiz, now)
         if not quiz.is_published and not attempts:
-            return {"quiz": None, "server_now": now}
+            return {"quiz": None, "server_now": now, "module_states": module_states(access, now)}
         remaining = max(0, quiz.max_attempts - len(attempts))
         return {
             "server_now": now,
+            "module_states": module_states(access, now),
             "quiz": {
                 "title": quiz.title, "duration_minutes": quiz.duration_minutes,
                 "passing_percent": quiz.passing_percent, "question_count": len(quiz.questions),
@@ -94,7 +98,7 @@ class StudentModuleQuizAPIView(APIView):
         if error is not None:
             return error
         now = timezone.now()
-        return Response(self.payload(access, quiz, now) if quiz else {"quiz": None, "server_now": now})
+        return Response(self.payload(access, quiz, now) if quiz else {"quiz": None, "server_now": now, "module_states": module_states(access, now)})
 
     @transaction.atomic
     def post(self, request, course_id, module_id):

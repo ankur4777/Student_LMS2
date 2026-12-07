@@ -39,6 +39,15 @@ type CourseModule = {
   position: number;
 };
 
+type ModuleState = {
+  module_id: number;
+  locked: boolean;
+  status: "locked" | "available" | "in_progress" | "completed";
+  quiz_required: boolean;
+  quiz_passed: boolean;
+  lessons_complete: boolean;
+};
+
 type Course = {
   id: number;
   title: string;
@@ -46,17 +55,20 @@ type Course = {
   access_expires_at: string | null;
   lessons: Lesson[];
   modules?: CourseModule[];
+  module_states?: ModuleState[];
 };
 
 function groupCourseLessons(course: Course | null) {
   if (!course) return [];
   const lessons = [...course.lessons].sort((a, b) => a.position - b.position || a.id - b.id);
   const modules = [...(course.modules || [])].sort((a, b) => a.position - b.position || a.id - b.id);
+  const states = new Map((course.module_states || []).map(state => [state.module_id, state]));
   const groups = modules.map((module) => ({
     id: module.id,
     title: module.title,
     description: module.description,
     position: module.position,
+    state: states.get(module.id),
     lessons: lessons.filter((lesson) => lesson.module_id === module.id),
   })).filter((group) => group.lessons.length > 0);
   const moduleIds = new Set(modules.map((module) => module.id));
@@ -66,9 +78,14 @@ function groupCourseLessons(course: Course | null) {
     title: groups.length ? "Additional Lessons" : "Lessons",
     description: "",
     position: 0,
+    state: undefined,
     lessons: unassigned,
   });
   return groups;
+}
+
+function lessonLocked(course: Course | null, lessonId: number) {
+  return groupCourseLessons(course).some(group => group.state?.locked && group.lessons.some(item => item.id === lessonId));
 }
 
 async function readJsonSafely(response: Response) {
@@ -128,7 +145,7 @@ export default function PurchasedCoursePage() {
         });
         const result = await readJsonSafely(response);
         if (!response.ok || !result.progress) throw new Error(result.detail || "Unable to save video progress.");
-        setCourse(old => old ? {...old, lessons: old.lessons.map(item => item.id === lessonId ? {...item, progress: result.progress} : item)} : old);
+        setCourse(old => old ? {...old, module_states: result.module_states || old.module_states, lessons: old.lessons.map(item => item.id === lessonId ? {...item, progress: result.progress} : item)} : old);
         setProgressError("");
       } catch (err) {
         setProgressError(err instanceof Error ? err.message : "Unable to save video progress.");
@@ -146,8 +163,12 @@ export default function PurchasedCoursePage() {
     return () => window.removeEventListener("pagehide", flush);
   }, [videoLessonId, saveProgress]);
 
+  const updateModuleStates = useCallback((states: ModuleState[]) => {
+    setCourse(old => old ? {...old, module_states: states} : old);
+  }, []);
+
   const chooseLesson = (id: number) => {
-    if (id === selected) return;
+    if (id === selected || lessonLocked(course, id)) return;
     if (videoRef.current && videoLessonId !== null) saveProgress(videoRef.current, videoLessonId);
     setSelected(id);
   };
@@ -208,10 +229,11 @@ export default function PurchasedCoursePage() {
 
         if (active) {
           setCourse(nextCourse);
-          const ordered = groupCourseLessons(nextCourse).flatMap(group => group.lessons);
+          const ordered = groupCourseLessons(nextCourse).filter(group => !group.state?.locked).flatMap(group => group.lessons);
           const recent = ordered.filter(item => !item.progress?.completed && item.progress?.updated_at)
             .sort((a,b) => Date.parse(b.progress!.updated_at!) - Date.parse(a.progress!.updated_at!))[0];
-          setSelected(recent?.id ?? ordered.find(item => !item.progress?.completed)?.id ?? ordered[0]?.id ?? null);
+          const pendingQuiz = groupCourseLessons(nextCourse).find(group => !group.state?.locked && group.state?.quiz_required && group.state.lessons_complete && !group.state.quiz_passed);
+          setSelected(pendingQuiz?.lessons[0]?.id ?? recent?.id ?? ordered.find(item => !item.progress?.completed)?.id ?? ordered[0]?.id ?? null);
         }
       } catch (err) {
         if (active) {
@@ -320,10 +342,13 @@ export default function PurchasedCoursePage() {
   const orderedLessons = useMemo(() => groups.flatMap((group) => group.lessons), [groups]);
   const selectedIndex = orderedLessons.findIndex((lesson) => lesson.id === selected);
   const lesson = orderedLessons[selectedIndex];
+  const selectedLocked = selected !== null && lessonLocked(course, selected);
   const currentGroup = groups.find((group) => group.lessons.some((item) => item.id === selected));
   const totalLessons = orderedLessons.length;
   const moduleCount = groups.filter((group) => group.id !== 0).length;
   const position = selectedIndex >= 0 ? selectedIndex + 1 : 0;
+  const previousLocked = selectedIndex > 0 && lessonLocked(course, orderedLessons[selectedIndex - 1].id);
+  const nextLocked = selectedIndex >= 0 && selectedIndex < totalLessons - 1 && lessonLocked(course, orderedLessons[selectedIndex + 1].id);
   const completedLessons = orderedLessons.filter(item => item.progress?.completed).length;
   const coursePercent = totalLessons ? Math.floor(100 * completedLessons / totalLessons) : 0;
 
@@ -446,7 +471,7 @@ export default function PurchasedCoursePage() {
                     </div>
 
                     <div className="recorded-video-shell">
-                      {videoLoading || (selected !== null && videoLessonId !== selected && !error) ? (
+                      {selectedLocked ? <div className="recorded-video-state"><strong>This module is locked.</strong></div> : videoLoading || (selected !== null && videoLessonId !== selected && !error) ? (
                         <div className="recorded-video-state">
                           <div>
                             <div className="recorded-video-spinner" />
@@ -500,7 +525,7 @@ export default function PurchasedCoursePage() {
                         <button
                           type="button"
                           onClick={selectPreviousLesson}
-                          disabled={selectedIndex <= 0}
+                          disabled={selectedIndex <= 0 || previousLocked}
                         >
                           ← Previous lesson
                         </button>
@@ -510,15 +535,15 @@ export default function PurchasedCoursePage() {
                           onClick={selectNextLesson}
                           disabled={
                             selectedIndex < 0 ||
-                            selectedIndex >= totalLessons - 1
+                            selectedIndex >= totalLessons - 1 || nextLocked
                           }
                         >
-                          Next lesson →
+                          {nextLocked ? "Next module locked" : "Next lesson →"}
                         </button>
                       </div>
                     </div>
                   </section>
-                  {currentGroup && currentGroup.id !== 0 && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length}/>}
+                  {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length} onModuleStates={updateModuleStates}/>}
                   </div>
 
                   <aside className="recorded-lessons-card">
@@ -543,7 +568,10 @@ export default function PurchasedCoursePage() {
                             <div className="recorded-module-heading">
                               <div>
                                 {group.id !== 0 && <small>Module {group.position}</small>}
-                                <h3>{group.title}</h3>
+                                <h3>{group.state?.locked ? "🔒 " : ""}{group.title}</h3>
+                                {group.state && <small className={group.state.status === "completed" ? "text-success" : "text-muted"}>{({locked:"Locked",available:"Available",in_progress:"In progress",completed:"Completed"})[group.state.status]}</small>}
+                                {group.state?.locked && <p>Complete the previous module to unlock.</p>}
+                                {!group.state?.locked && group.state?.quiz_required && !group.state.quiz_passed && <p>Quiz pass required to complete module.</p>}
                                 {group.description && <p>{group.description}</p>}
                               </div>
                               <span>{group.lessons.filter(item => item.progress?.completed).length}/{group.lessons.length} complete</span>
@@ -555,6 +583,7 @@ export default function PurchasedCoursePage() {
                                 type="button"
                                 className={"recorded-lesson-item " + (selected === item.id ? "active" : "")}
                                 aria-current={selected === item.id ? "true" : undefined}
+                                disabled={Boolean(group.state?.locked)}
                                 onClick={() => chooseLesson(item.id)}
                               >
                                 <span className="recorded-lesson-number">{item.progress?.completed ? "✓" : index + 1}</span>
@@ -562,7 +591,7 @@ export default function PurchasedCoursePage() {
                                   <strong>{item.title}</strong>
                                   <span>{item.progress?.completed ? "Completed" : `${item.progress?.watched_percent || 0}% watched`}</span>
                                 </span>
-                                <span className="recorded-lesson-arrow">›</span>
+                                <span className="recorded-lesson-arrow">{group.state?.locked ? "🔒" : "›"}</span>
                               </button>
                             ))}
                           </section>
