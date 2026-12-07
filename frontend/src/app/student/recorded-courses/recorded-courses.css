@@ -640,3 +640,12 @@
     flex: 1;
   }
 }
+
+/* Recorded course module groups */
+.recorded-module-group { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.recorded-module-group + .recorded-module-group { margin-top: 14px; }
+.recorded-module-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; background: #f1f5f9; color: #1e293b; overflow-wrap: anywhere; }
+.recorded-module-heading h3 { font-size: 0.95rem; font-weight: 700; margin: 3px 0; }
+.recorded-module-heading small, .recorded-module-heading > span { color: #475569; font-size: 0.75rem; }
+.recorded-module-heading > span { flex-shrink: 0; }
+.recorded-module-heading p { font-size: 0.8rem; color: #475569; margin: 3px 0 0; }

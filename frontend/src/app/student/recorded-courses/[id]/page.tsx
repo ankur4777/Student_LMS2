@@ -20,6 +20,14 @@ type Lesson = {
   title: string;
   description: string;
   position: number;
+  module_id?: number | null;
+};
+
+type CourseModule = {
+  id: number;
+  title: string;
+  description: string;
+  position: number;
 };
 
 type Course = {
@@ -28,7 +36,31 @@ type Course = {
   description: string;
   access_expires_at: string | null;
   lessons: Lesson[];
+  modules?: CourseModule[];
 };
+
+function groupCourseLessons(course: Course | null) {
+  if (!course) return [];
+  const lessons = [...course.lessons].sort((a, b) => a.position - b.position || a.id - b.id);
+  const modules = [...(course.modules || [])].sort((a, b) => a.position - b.position || a.id - b.id);
+  const groups = modules.map((module) => ({
+    id: module.id,
+    title: module.title,
+    description: module.description,
+    position: module.position,
+    lessons: lessons.filter((lesson) => lesson.module_id === module.id),
+  })).filter((group) => group.lessons.length > 0);
+  const moduleIds = new Set(modules.map((module) => module.id));
+  const unassigned = lessons.filter((lesson) => lesson.module_id == null || !moduleIds.has(lesson.module_id));
+  if (unassigned.length) groups.push({
+    id: 0,
+    title: groups.length ? "Additional Lessons" : "Lessons",
+    description: "",
+    position: 0,
+    lessons: unassigned,
+  });
+  return groups;
+}
 
 async function readJsonSafely(response: Response) {
   const contentType = response.headers.get("content-type") || "";
@@ -114,7 +146,7 @@ export default function PurchasedCoursePage() {
 
         if (active) {
           setCourse(nextCourse);
-          setSelected(nextCourse.lessons?.[0]?.id ?? null);
+          setSelected(groupCourseLessons(nextCourse)[0]?.lessons[0]?.id ?? null);
         }
       } catch (err) {
         if (active) {
@@ -216,18 +248,14 @@ export default function PurchasedCoursePage() {
     };
   }, [selected]);
 
-  const selectedIndex = useMemo(
-    () => course?.lessons.findIndex((lesson) => lesson.id === selected) ?? -1,
-    [course, selected]
-  );
-
-  const lesson =
-    selectedIndex >= 0 ? course?.lessons[selectedIndex] : undefined;
-
-  const totalLessons = course?.lessons.length || 0;
+  const groups = useMemo(() => groupCourseLessons(course), [course]);
+  const orderedLessons = useMemo(() => groups.flatMap((group) => group.lessons), [groups]);
+  const selectedIndex = orderedLessons.findIndex((lesson) => lesson.id === selected);
+  const lesson = orderedLessons[selectedIndex];
+  const currentGroup = groups.find((group) => group.lessons.some((item) => item.id === selected));
+  const totalLessons = orderedLessons.length;
+  const moduleCount = groups.filter((group) => group.id !== 0).length;
   const position = selectedIndex >= 0 ? selectedIndex + 1 : 0;
-  const lessonProgress =
-    totalLessons > 0 ? Math.round((position / totalLessons) * 100) : 0;
 
   const accessDate = course?.access_expires_at
     ? new Date(course.access_expires_at).toLocaleDateString(undefined, {
@@ -242,7 +270,7 @@ export default function PurchasedCoursePage() {
       return;
     }
 
-    setSelected(course.lessons[selectedIndex - 1].id);
+    setSelected(orderedLessons[selectedIndex - 1].id);
   };
 
   const selectNextLesson = () => {
@@ -250,7 +278,7 @@ export default function PurchasedCoursePage() {
       return;
     }
 
-    setSelected(course.lessons[selectedIndex + 1].id);
+    setSelected(orderedLessons[selectedIndex + 1].id);
   };
 
   return (
@@ -308,6 +336,10 @@ export default function PurchasedCoursePage() {
                       {totalLessons} {totalLessons === 1 ? "Lesson" : "Lessons"}
                     </span>
 
+                    {moduleCount > 0 && (
+                      <span className="recorded-course-pill">{moduleCount} {moduleCount === 1 ? "Module" : "Modules"}</span>
+                    )}
+
                     {position > 0 && (
                       <span className="recorded-course-pill">
                         Lesson {position} of {totalLessons}
@@ -332,7 +364,7 @@ export default function PurchasedCoursePage() {
                   <section className="recorded-player-card">
                     <div className="recorded-player-head">
                       <div>
-                        <small>Now Playing</small>
+                        <small>{currentGroup?.id ? `Module ${currentGroup.position} · ${currentGroup.title}` : "Now Playing"}</small>
                         <h2>{lesson?.title || "Select a lesson"}</h2>
                       </div>
 
@@ -408,12 +440,7 @@ export default function PurchasedCoursePage() {
                         <span>{totalLessons} lessons</span>
                       </div>
 
-                      <div
-                        className="recorded-progress"
-                        aria-label="Current lesson position"
-                      >
-                        <div style={{ width: `${lessonProgress}%` }} />
-                      </div>
+                      {position > 0 && <small className="text-muted">Viewing lesson {position} of {totalLessons}</small>}
                     </div>
 
                     <div className="recorded-lesson-list">
@@ -422,30 +449,33 @@ export default function PurchasedCoursePage() {
                           No lessons have been added yet.
                         </div>
                       ) : (
-                        course.lessons.map((item, index) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            className={
-                              "recorded-lesson-item " +
-                              (selected === item.id ? "active" : "")
-                            }
-                            onClick={() => setSelected(item.id)}
-                          >
-                            <span className="recorded-lesson-number">
-                              {index + 1}
-                            </span>
-
-                            <span className="recorded-lesson-copy">
-                              <strong>{item.title}</strong>
-                              <span>
-                                {item.description ||
-                                  `Lesson ${index + 1}`}
-                              </span>
-                            </span>
-
-                            <span className="recorded-lesson-arrow">›</span>
-                          </button>
+                        groups.map((group) => (
+                          <section key={group.id} className="recorded-module-group" aria-label={group.title}>
+                            <div className="recorded-module-heading">
+                              <div>
+                                {group.id !== 0 && <small>Module {group.position}</small>}
+                                <h3>{group.title}</h3>
+                                {group.description && <p>{group.description}</p>}
+                              </div>
+                              <span>{group.lessons.length} {group.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                            </div>
+                            {group.lessons.map((item, index) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={"recorded-lesson-item " + (selected === item.id ? "active" : "")}
+                                aria-current={selected === item.id ? "true" : undefined}
+                                onClick={() => setSelected(item.id)}
+                              >
+                                <span className="recorded-lesson-number">{index + 1}</span>
+                                <span className="recorded-lesson-copy">
+                                  <strong>{item.title}</strong>
+                                  <span>{item.description || `Lesson ${index + 1}`}</span>
+                                </span>
+                                <span className="recorded-lesson-arrow">›</span>
+                              </button>
+                            ))}
+                          </section>
                         ))
                       )}
                     </div>

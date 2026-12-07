@@ -616,6 +616,30 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertNotIn("video_url", payload["lessons"][0])
         self.assertNotIn("purchased_recorded_courses", str(response.data))
 
+    def test_purchased_course_detail_exposes_only_modules_with_active_lessons(self):
+        second = RecordedModule.objects.create(course=self.course_a, title="Second", position=2)
+        first = RecordedModule.objects.create(course=self.course_a, title="First", position=1)
+        hidden = RecordedModule.objects.create(course=self.course_a, title="Hidden", position=3)
+        RecordedModule.objects.create(course=self.course_b, title="Other college", position=1)
+        self.lesson_a.module = second
+        self.lesson_a.save()
+        first_lesson = RecordedLesson.objects.create(course=self.course_a, module=first, title="First lesson", position=2, video="first.mp4")
+        legacy = RecordedLesson.objects.create(course=self.course_a, title="Legacy lesson", position=3, video="legacy.mp4")
+        RecordedLesson.objects.create(course=self.course_a, module=hidden, title="Hidden lesson", position=4, video="hidden.mp4", is_active=False)
+        self.grant_access()
+        self.client.force_authenticate(user=self.student_user_a)
+        url = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        payload = response.data["course"]
+        self.assertEqual([m["id"] for m in payload["modules"]], [first.id, second.id])
+        self.assertEqual({l["id"]: l["module_id"] for l in payload["lessons"]}, {
+            self.lesson_a.id: second.id, first_lesson.id: first.id, legacy.id: None,
+        })
+        self.assertNotIn("video", payload["lessons"][0])
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()
         self.client.force_authenticate(user=self.student_user_a)

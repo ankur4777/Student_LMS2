@@ -1209,12 +1209,14 @@ class StudentPurchasedRecordedCourseDetailAPIView(APIView):
         if not access:
             return Response({"detail": "You do not have active access to this recorded course."}, status=403)
         lessons = access.course.lessons.filter(is_active=True)
+        modules = access.course.modules.filter(lessons__course=access.course, lessons__is_active=True).distinct()
         return Response({
             "course": {
                 "id": access.course_id,
                 "title": access.course.title,
                 "description": access.course.description,
                 "access_expires_at": access.expires_at,
+                "modules": [serialize_module(module) for module in modules],
                 "lessons": [serialize_lesson(lesson) for lesson in lessons],
             }
         })
