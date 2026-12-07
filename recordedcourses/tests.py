@@ -34,6 +34,7 @@ from recordedcourses.models import (
     RecordedLesson,
     RecordedModule,
     RecordedLessonProgress,
+    RecordedModuleQuiz,
 )
 
 
@@ -1354,3 +1355,46 @@ class RecordedModuleAPITests(APITestCase):
         self.assertEqual(self.client.patch(lesson_url, {"module_id": None}, format="json").status_code, 200)
         self.assertEqual(self.client.delete(f"{self.url}{module.id}/").status_code, 204)
         self.assertTrue(RecordedLesson.objects.filter(id=lesson.id).exists())
+
+
+    def test_admin_quiz_create_validate_publish_and_delete(self):
+        module = RecordedModule.objects.create(course=self.course, title="Quiz Module", position=1)
+        url = f"{self.url}{module.id}/quiz/"
+        payload = {"title": "Module quiz", "passing_percent": 70, "duration_minutes": 15,
+                   "max_attempts": 3, "is_published": False, "questions": []}
+        self.assertIsNone(self.client.get(url).data["quiz"])
+        self.assertEqual(self.client.put(url, payload, format="json").status_code, 201)
+        self.assertEqual(self.client.put(url, {**payload, "is_published": True}, format="json").status_code, 400)
+        question = {"prompt": "What is 2 + 2?", "options": ["1", "2", "3", "4"], "correct_index": 3}
+        payload["questions"] = [question]
+        self.assertEqual(self.client.put(url, {**payload, "passing_percent": 101}, format="json").status_code, 400)
+        self.assertEqual(self.client.put(url, {**payload, "questions": [{**question, "correct_index": 4}]}, format="json").status_code, 400)
+        self.assertEqual(self.client.put(url, {**payload, "questions": [{**question, "options": ["1", "1", "3", "4"]}]}, format="json").status_code, 400)
+        self.assertEqual(self.client.put(url, {**payload, "is_published": True}, format="json").status_code, 400)
+        lesson = RecordedLesson.objects.create(course=self.course, module=module, title="Lesson", position=1, video="quiz-lesson.mp4")
+        result = self.client.put(url, {**payload, "is_published": True}, format="json")
+        self.assertEqual(result.status_code, 200)
+        self.assertTrue(result.data["quiz"]["is_published"])
+        self.assertEqual(self.client.get(url).data["quiz"]["questions"][0]["correct_index"], 3)
+        self.assertEqual(RecordedModuleQuiz.objects.filter(module=module).count(), 1)
+        self.assertEqual(self.client.delete(url).status_code, 400)
+        self.assertEqual(self.client.put(url, payload, format="json").status_code, 200)
+        lesson.module = None
+        lesson.save()
+        self.assertEqual(self.client.delete(f"{self.url}{module.id}/").status_code, 400)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.delete(f"{self.url}{module.id}/").status_code, 204)
+
+    def test_quiz_admin_tenant_isolation(self):
+        module = RecordedModule.objects.create(course=self.course, title="Quiz", position=1)
+        quiz = RecordedModuleQuiz.objects.create(module=self.foreign, title="Private quiz")
+        url = f"{self.url}{module.id}/quiz/"
+        foreign_url = f"/api/recorded-courses/college-admin/courses/{self.other_course.id}/modules/{self.foreign.id}/quiz/"
+        self.assertEqual(self.client.get(foreign_url).status_code, 404)
+        self.assertEqual(self.client.put(foreign_url, {}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(foreign_url).status_code, 404)
+        self.client.force_authenticate(self.student)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.put(url, {}, format="json").status_code, 403)
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.assertTrue(RecordedModuleQuiz.objects.filter(pk=quiz.pk).exists())

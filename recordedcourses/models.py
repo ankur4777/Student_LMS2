@@ -6,7 +6,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
-from django.core.validators import FileExtensionValidator, MinValueValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
 from django.utils.deconstruct import deconstructible
 from django.db import models
 from django.utils import timezone
@@ -476,3 +476,15 @@ class RecordedLessonProgress(models.Model):
         super().clean()
         if self.access_id and self.lesson_id and self.access.course_id != self.lesson.course_id:
             raise ValidationError({"lesson": "Lesson must belong to the accessed course."})
+
+
+class RecordedModuleQuiz(models.Model):
+    module = models.OneToOneField(RecordedModule, on_delete=models.CASCADE, related_name="quiz")
+    title = models.CharField(max_length=180)
+    passing_percent = models.PositiveSmallIntegerField(default=70, validators=[MinValueValidator(1), MaxValueValidator(100)])
+    duration_minutes = models.PositiveSmallIntegerField(default=15, validators=[MinValueValidator(1), MaxValueValidator(240)])
+    max_attempts = models.PositiveSmallIntegerField(default=3, validators=[MinValueValidator(1), MaxValueValidator(100)])
+    questions = models.JSONField(default=list, blank=True)
+    is_published = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

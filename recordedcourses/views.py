@@ -31,6 +31,7 @@ from .models import (
     RecordedLesson,
     RecordedModule,
     RecordedLessonProgress,
+    RecordedModuleQuiz,
 )
 
 
@@ -422,6 +423,8 @@ class CollegeAdminRecordedModuleDetailAPIView(APIView):
                 return Response({"detail": "Module not found."}, status=404)
             if module.lessons.exists():
                 return Response({"detail": "Move lessons out of this module before deleting it."}, status=400)
+            if RecordedModuleQuiz.objects.filter(module=module).exists():
+                return Response({"detail": "Remove the module quiz before deleting this module."}, status=400)
             module.delete()
         return Response(status=204)
 
