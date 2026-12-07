@@ -25,6 +25,7 @@ from academics.models import (
 )
 from institutions.models import Organization
 from liveclasses.models import LiveClass, LiveClassRecording
+from recordedcourses.progress import video_revision
 from recordedcourses.models import (
     RecordedClassAccess,
     RecordedClassPurchase,
@@ -652,7 +653,7 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.client.force_authenticate(user=self.student_user_a)
         url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
         def report(position, ranges, duration=100):
-            return self.client.post(url, {"duration_seconds": duration, "position_seconds": position, "watched_ranges": ranges}, format="json")
+            return self.client.post(url, {"video_revision": video_revision(self.lesson_a), "duration_seconds": duration, "position_seconds": position, "watched_ranges": ranges}, format="json")
         first = report(99, [[95, 99]])
         self.assertEqual(first.status_code, 200)
         self.assertFalse(first.data["progress"]["completed"])
@@ -668,10 +669,31 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertEqual(detail.data["course"]["lessons"][0]["progress"]["position_seconds"], 5)
         self.assertEqual(RecordedLessonProgress.objects.filter(access=access, lesson=self.lesson_a).count(), 1)
 
+    def test_replaced_video_rejects_stale_progress(self):
+        access = self.grant_access()
+        self.client.force_authenticate(user=self.student_user_a)
+        detail_url = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/"
+        url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
+        revision = self.client.get(detail_url).data["course"]["lessons"][0]["video_revision"]
+        body = {"video_revision": revision, "duration_seconds": 100,
+                "position_seconds": 100, "watched_ranges": [[0,100]]}
+        self.assertEqual(self.client.post(url, body, format="json").status_code, 200)
+        self.client.force_authenticate(user=self.admin_a)
+        replaced = self.client.patch(f"/api/recorded-courses/college-admin/lessons/{self.lesson_a.id}/",
+            {"video": SimpleUploadedFile("replacement.mp4", b"replacement", content_type="video/mp4")}, format="multipart")
+        self.assertEqual(replaced.status_code, 200)
+        self.assertFalse(RecordedLessonProgress.objects.filter(access=access, lesson=self.lesson_a).exists())
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertEqual(self.client.post(url, body, format="json").status_code, 409)
+        self.assertFalse(RecordedLessonProgress.objects.filter(access=access, lesson=self.lesson_a).exists())
+        updated = self.client.get(detail_url).data["course"]["lessons"][0]["video_revision"]
+        self.assertNotEqual(revision, updated)
+        self.assertEqual(self.client.post(url, {**body,"video_revision":updated}, format="json").status_code, 200)
+
     def test_progress_requires_own_active_access(self):
         access = self.grant_access()
         url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
-        data = {"duration_seconds": 100, "position_seconds": 25, "watched_ranges": [[0, 25]]}
+        data = {"video_revision": video_revision(self.lesson_a), "duration_seconds": 100, "position_seconds": 25, "watched_ranges": [[0, 25]]}
         self.client.force_authenticate(user=self.other_student_user_a)
         self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
         self.client.force_authenticate(user=self.student_user_a)
@@ -734,7 +756,7 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         next_quiz = f"{detail}modules/{second.id}/quiz/"
         play = f"/api/recorded-courses/student/lessons/{next_lesson.id}/play/"
         progress = f"/api/recorded-courses/student/lessons/{next_lesson.id}/progress/"
-        body = {"duration_seconds": 100, "position_seconds": 100, "watched_ranges": [[0,100]]}
+        body = {"video_revision": video_revision(next_lesson), "duration_seconds": 100, "position_seconds": 100, "watched_ranges": [[0,100]]}
         self.assertEqual([s["status"] for s in self.client.get(detail).data["course"]["module_states"]], ["available", "locked"])
         self.assertEqual(self.client.get(play).status_code, 403)
         self.assertEqual(self.client.post(progress, body, format="json").status_code, 403)

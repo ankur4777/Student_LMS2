@@ -21,7 +21,7 @@ from rest_framework.views import APIView
 from accounts.models import ParentProfile, StudentProfile
 from academics.models import ParentStudent
 from liveclasses.models import LiveClass, LiveClassRecording
-from .progress import progress_payload
+from .progress import progress_payload, video_revision
 from .progression import module_is_unlocked, module_states
 from .models import (
     RecordedClassAccess,
@@ -1231,7 +1231,7 @@ class StudentPurchasedRecordedCourseDetailAPIView(APIView):
                 "access_expires_at": access.expires_at,
                 "modules": [serialize_module(module) for module in modules],
                 "module_states": module_states(access),
-                "lessons": [{**serialize_lesson(lesson), "progress": progress_payload(progress_by_lesson.get(lesson.id))} for lesson in lessons],
+                "lessons": [{**serialize_lesson(lesson), "video_revision": video_revision(lesson), "progress": progress_payload(progress_by_lesson.get(lesson.id))} for lesson in lessons],
             }
         })
 

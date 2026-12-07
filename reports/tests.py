@@ -749,7 +749,7 @@ class CollegeAdminOverviewReportAPITests(TestCase):
     def test_csv_class_student_count_is_unique_across_sections(self):
         import csv
         import io
-        section = Section.objects.create(organization=self.org_a, classroom=self.classroom, name="Export second section")
+        section = Section.objects.create(organization=self.org_a, classroom=self.classroom, name="Export section B")
         StudentEnrollment.objects.create(student=self.student, section=section, roll_number="EXPORT-2")
         self.authenticate(self.admin_a)
         response = self.client.get("/api/reports/college-admin/export/csv/")

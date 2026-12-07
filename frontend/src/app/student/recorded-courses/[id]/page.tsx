@@ -30,6 +30,7 @@ type Lesson = {
   description: string;
   position: number;
   module_id?: number | null;
+  video_revision?: string;
   progress?: LessonProgress;
 };
 
@@ -117,13 +118,14 @@ export default function PurchasedCoursePage() {
   const [error, setError] = useState("");
   const currentUrl = useRef("");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const loadedRevision = useRef<string | undefined>(undefined);
   const lastSaved = useRef(0);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [videoLessonId, setVideoLessonId] = useState<number | null>(null);
   const [progressError, setProgressError] = useState("");
 
   const saveProgress = useCallback((video: HTMLVideoElement, lessonId: number, immediate = false) => {
-    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    if (!Number.isFinite(video.duration) || video.duration <= 0 || !loadedRevision.current) return;
     const ranges: number[][] = [];
     for (let i = 0; i < video.played.length; i++) {
       const start = video.played.start(i), end = video.played.end(i);
@@ -133,6 +135,7 @@ export default function PurchasedCoursePage() {
     const token = localStorage.getItem("student_access_token");
     if (!token) return;
     const body = JSON.stringify({
+      video_revision: loadedRevision.current,
       duration_seconds: video.duration,
       position_seconds: video.currentTime,
       watched_ranges: ranges,
@@ -263,6 +266,7 @@ export default function PurchasedCoursePage() {
     };
   }, [courseId, router]);
 
+  const selectedRevision = course?.lessons.find(item => item.id === selected)?.video_revision;
   useEffect(() => {
     if (!selected) {
       setVideoUrl("");
@@ -280,6 +284,7 @@ export default function PurchasedCoursePage() {
     async function loadVideo() {
       setVideoLoading(true);
       setVideoLessonId(null);
+      loadedRevision.current = undefined;
       setError("");
 
       try {
@@ -313,6 +318,7 @@ export default function PurchasedCoursePage() {
 
         const nextUrl = URL.createObjectURL(blob);
         currentUrl.current = nextUrl;
+        loadedRevision.current = selectedRevision;
         setVideoUrl(nextUrl);
         setVideoLessonId(selected);
         lastSaved.current = Date.now();
@@ -337,7 +343,7 @@ export default function PurchasedCoursePage() {
     return () => {
       active = false;
     };
-  }, [selected]);
+  }, [selected, selectedRevision]);
 
   const groups = useMemo(() => groupCourseLessons(course), [course]);
   const orderedLessons = useMemo(() => groups.flatMap((group) => group.lessons), [groups]);

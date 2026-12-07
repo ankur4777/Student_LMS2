@@ -1,4 +1,5 @@
 import math
+from hashlib import sha256
 
 from django.db import transaction
 from django.utils import timezone
@@ -13,6 +14,11 @@ from .progression import module_is_unlocked, module_states
 COMPLETION_RATIO = 0.95
 MAX_DURATION = 7 * 24 * 60 * 60
 MAX_RANGES = 500
+
+
+def video_revision(lesson):
+    # Private storage path stays on the server; clients receive only a revision hash.
+    return sha256(lesson.video.name.encode('utf-8')).hexdigest()
 
 
 def progress_payload(progress):
@@ -96,6 +102,10 @@ class StudentRecordedLessonProgressAPIView(APIView):
                 raise ValueError("Invalid video duration or position.")
             incoming = normalize_ranges(request.data.get("watched_ranges"), duration)
             with transaction.atomic():
+                # Lock the lesson so a replaced video cannot receive stale progress.
+                current = RecordedLesson.objects.select_for_update().filter(pk=lesson.pk, is_active=True).first()
+                if not current or request.data.get("video_revision") != video_revision(current):
+                    return Response({"detail": "This video has changed. Reopen the course to continue."}, status=409)
                 # Serialize writes for a single access/lesson, including first creation.
                 progress, _ = RecordedLessonProgress.objects.select_for_update().get_or_create(
                     access=access, lesson=lesson, defaults={"duration_seconds": duration}
