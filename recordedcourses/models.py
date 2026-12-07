@@ -51,8 +51,23 @@ class RecordedCourse(models.Model):
         return self.title
 
 
+class RecordedModule(models.Model):
+    course = models.ForeignKey(RecordedCourse, on_delete=models.CASCADE, related_name="modules")
+    title = models.CharField(max_length=180)
+    description = models.TextField(blank=True)
+    position = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [models.UniqueConstraint(fields=["course", "position"], name="unique_recorded_module_position")]
+
+    def __str__(self):
+        return self.title
+
+
 class RecordedLesson(models.Model):
     course = models.ForeignKey(RecordedCourse, on_delete=models.CASCADE, related_name="lessons")
+    module = models.ForeignKey(RecordedModule, on_delete=models.SET_NULL, null=True, blank=True, related_name="lessons")
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     position = models.PositiveIntegerField(default=1)
@@ -69,6 +84,11 @@ class RecordedLesson(models.Model):
     class Meta:
         ordering = ["position", "id"]
         constraints = [models.UniqueConstraint(fields=["course", "position"], name="unique_recorded_lesson_position")]
+
+    def clean(self):
+        super().clean()
+        if self.module_id and self.module.course_id != self.course_id:
+            raise ValidationError({"module": "Module must belong to the lesson course."})
 
     def __str__(self):
         return f"{self.course.title} - {self.title}"

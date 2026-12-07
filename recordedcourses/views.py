@@ -28,6 +28,7 @@ from .models import (
     RecordedCourseAccess,
     RecordedCoursePurchase,
     RecordedLesson,
+    RecordedModule,
 )
 
 
@@ -39,9 +40,19 @@ def college_admin_organization(user):
     return user.organization
 
 
+def serialize_module(module):
+    return {
+        "id": module.id,
+        "title": module.title,
+        "description": module.description,
+        "position": module.position,
+    }
+
+
 def serialize_lesson(lesson):
     return {
         "id": lesson.id,
+        "module_id": lesson.module_id,
         "title": lesson.title,
         "description": lesson.description,
         "position": lesson.position,
@@ -66,6 +77,7 @@ def serialize_course(course, include_lessons=False):
         "updated_at": course.updated_at,
     }
     if include_lessons:
+        data["modules"] = [serialize_module(module) for module in course.modules.all()]
         data["lessons"] = [serialize_lesson(lesson) for lesson in course.lessons.all()]
     return data
 
@@ -343,6 +355,87 @@ class CollegeAdminRecordedCourseDetailAPIView(APIView):
         return Response({"message": "Recorded course updated successfully.", "course": serialize_course(course)})
 
 
+class CollegeAdminRecordedModulesAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, course_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can manage modules."}, status=403)
+        course = RecordedCourse.objects.filter(id=course_id, organization=organization).first()
+        if not course:
+            return Response({"detail": "Recorded course not found."}, status=404)
+        return Response({"modules": [serialize_module(module) for module in course.modules.all()]})
+
+    def post(self, request, course_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can manage modules."}, status=403)
+        course = RecordedCourse.objects.filter(id=course_id, organization=organization).first()
+        if not course:
+            return Response({"detail": "Recorded course not found."}, status=404)
+        return save_recorded_module(RecordedModule(course=course), request.data, creating=True)
+
+
+def save_recorded_module(module, data, creating=False):
+    title = str(data.get("title", module.title) or "").strip()
+    position = parse_positive_int(data.get("position", module.position))
+    if not title or len(title) > 180:
+        return Response({"detail": "Module title must contain 1 to 180 characters."}, status=400)
+    if position is None or position > 2147483647:
+        return Response({"detail": "Module position must be a positive integer."}, status=400)
+    module.title = title
+    module.position = position
+    module.description = str(data.get("description", module.description) or "").strip()
+    try:
+        with transaction.atomic():
+            module.full_clean()
+            module.save()
+    except (ValidationError, IntegrityError):
+        return Response({"detail": "Module is invalid or that position is already in use."}, status=400)
+    return Response({"module": serialize_module(module)}, status=201 if creating else 200)
+
+
+class CollegeAdminRecordedModuleDetailAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, course_id, module_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can manage modules."}, status=403)
+        module = RecordedModule.objects.filter(id=module_id, course_id=course_id, course__organization=organization).first()
+        if not module:
+            return Response({"detail": "Module not found."}, status=404)
+        return save_recorded_module(module, request.data)
+
+    def delete(self, request, course_id, module_id):
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return Response({"detail": "Only college admins can manage modules."}, status=403)
+        with transaction.atomic():
+            module = RecordedModule.objects.select_for_update().filter(
+                id=module_id, course_id=course_id, course__organization=organization
+            ).first()
+            if not module:
+                return Response({"detail": "Module not found."}, status=404)
+            if module.lessons.exists():
+                return Response({"detail": "Move lessons out of this module before deleting it."}, status=400)
+            module.delete()
+        return Response(status=204)
+
+
+def assign_lesson_module(lesson, value):
+    if value in (None, ""):
+        lesson.module = None
+        return True
+    module_id = parse_positive_int(value)
+    module = RecordedModule.objects.filter(id=module_id, course_id=lesson.course_id).first()
+    if not module:
+        return False
+    lesson.module = module
+    return True
+
+
 class CollegeAdminRecordedCourseLessonsAPIView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -391,6 +484,8 @@ class CollegeAdminRecordedCourseLessonsAPIView(APIView):
                     video=video,
                     is_active=parse_bool(request.data.get("is_active"), True),
                 )
+                if "module_id" in request.data and not assign_lesson_module(lesson, request.data["module_id"]):
+                    return Response({"detail": "Module must belong to this course."}, status=400)
                 lesson.full_clean()
                 lesson.save()
         except (ValidationError, IntegrityError):
@@ -430,6 +525,8 @@ class CollegeAdminRecordedLessonDetailAPIView(APIView):
             lesson.position = position
         if "is_active" in request.data:
             lesson.is_active = parse_bool(request.data.get("is_active"))
+        if "module_id" in request.data and not assign_lesson_module(lesson, request.data["module_id"]):
+            return Response({"detail": "Module must belong to this course."}, status=400)
         if request.FILES.get("video"):
             lesson.video = request.FILES["video"]
 

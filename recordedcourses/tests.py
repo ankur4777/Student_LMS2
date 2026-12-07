@@ -32,6 +32,7 @@ from recordedcourses.models import (
     RecordedCourseAccess,
     RecordedCoursePurchase,
     RecordedLesson,
+    RecordedModule,
 )
 
 
@@ -1247,3 +1248,49 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
         purchase = RecordedClassPurchase.objects.get(pk=purchase_id)
         self.assertEqual(purchase.status, RecordedClassPurchase.Status.PENDING)
         self.assertFalse(RecordedClassAccess.objects.filter(purchase=purchase).exists())
+
+
+
+class RecordedModuleAPITests(APITestCase):
+    def setUp(self):
+        org = Organization.objects.create(name="Module College", code="MOD")
+        other = Organization.objects.create(name="Other Module College", code="OMOD")
+        self.admin = User.objects.create_user(username="module_admin", password="pass12345", role="college_admin", organization=org)
+        self.student = User.objects.create_user(username="module_student", password="pass12345", role="student", organization=org)
+        self.course = RecordedCourse.objects.create(organization=org, title="Modules", price="0.00")
+        self.other_course = RecordedCourse.objects.create(organization=other, title="Private Modules", price="0.00")
+        self.foreign = RecordedModule.objects.create(course=self.other_course, title="Private", position=1)
+        self.url = f"/api/recorded-courses/college-admin/courses/{self.course.id}/modules/"
+        self.client.force_authenticate(self.admin)
+
+    def test_module_crud_and_position_validation(self):
+        created = self.client.post(self.url, {"title": "Introduction", "position": 1}, format="json")
+        self.assertEqual(created.status_code, 201)
+        detail = f"{self.url}{created.data['module']['id']}/"
+        self.assertEqual(self.client.post(self.url, {"title": "Duplicate", "position": 1}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(detail, {"title": "Basics", "position": 2}, format="json").status_code, 200)
+        self.assertEqual(self.client.get(self.url).data["modules"][0]["title"], "Basics")
+        self.assertEqual(self.client.delete(detail).status_code, 204)
+
+    def test_tenant_and_role_isolation(self):
+        foreign_url = f"/api/recorded-courses/college-admin/courses/{self.other_course.id}/modules/"
+        self.assertEqual(self.client.get(foreign_url).status_code, 404)
+        self.assertEqual(self.client.patch(f"{foreign_url}{self.foreign.id}/", {"title": "No"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(f"{self.url}{self.foreign.id}/").status_code, 404)
+        self.client.force_authenticate(self.student)
+        self.assertEqual(self.client.post(self.url, {"title": "No", "position": 1}, format="json").status_code, 403)
+
+    def test_existing_lesson_can_move_and_nonempty_module_cannot_be_deleted(self):
+        module = RecordedModule.objects.create(course=self.course, title="Basics", position=1)
+        lesson = RecordedLesson.objects.create(course=self.course, title="Existing", position=1, video="existing.mp4")
+        self.assertIsNone(lesson.module_id)
+        lesson_url = f"/api/recorded-courses/college-admin/lessons/{lesson.id}/"
+        self.assertEqual(self.client.patch(lesson_url, {"module_id": self.foreign.id}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(lesson_url, {"module_id": module.id}, format="json").status_code, 200)
+        self.assertEqual(self.client.delete(f"{self.url}{module.id}/").status_code, 400)
+        lesson.refresh_from_db()
+        self.assertEqual(lesson.module_id, module.id)
+        self.assertEqual(lesson.video.name, "existing.mp4")
+        self.assertEqual(self.client.patch(lesson_url, {"module_id": None}, format="json").status_code, 200)
+        self.assertEqual(self.client.delete(f"{self.url}{module.id}/").status_code, 204)
+        self.assertTrue(RecordedLesson.objects.filter(id=lesson.id).exists())
