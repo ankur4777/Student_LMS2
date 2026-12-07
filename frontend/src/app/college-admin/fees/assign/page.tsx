@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminMoney as money } from "@/utils/adminFormat";
 
@@ -483,7 +484,7 @@ export default function AssignFeePage() {
     <>
       <div className="col-md-6">
         <label className="form-label">Fee Structure</label>
-        <select
+        <SearchableSelect searchLabel="Search fee structures"
           className="form-select"
           value={structureId}
           onChange={(event) => chooseStructure(event.target.value)}
@@ -496,7 +497,7 @@ export default function AssignFeePage() {
               {item.name} - {money(item.total_amount)}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       </div>
       <div className="col-md-3">
         <label className="form-label">Original Amount</label>
@@ -575,7 +576,7 @@ export default function AssignFeePage() {
                       <div className="row g-3">
                         <div className="col-md-6">
                           <label className="form-label" htmlFor="individual-fee-class">Class</label>
-                          <select
+                          <SearchableSelect searchLabel="Search classes"
                             id="individual-fee-class"
                             className="form-select"
                             value={classroomId}
@@ -596,7 +597,7 @@ export default function AssignFeePage() {
                                 {item.name} - {sessions.find((session) => session.id === item.academic_session_id)?.name || "Academic session"}
                               </option>
                             ))}
-                          </select>
+                          </SearchableSelect>
                           {classroomId && (
                             <div className="mt-2" role="status" aria-live="polite">
                               <span className="badge bg-primary">Students Found: {studentCount}</span>
@@ -606,14 +607,14 @@ export default function AssignFeePage() {
                         </div>
                         <div className="col-md-6">
                           <label className="form-label" htmlFor="individual-fee-student">Student</label>
-                          <select id="individual-fee-student" className="form-select" value={enrollmentId} onChange={(event) => { setEnrollmentId(event.target.value); resetFeeDetails(); }} disabled={!classroomId || classStudents.length === 0} required>
+                          <SearchableSelect searchLabel="Search students by name, admission or section" alwaysSearch id="individual-fee-student" className="form-select" value={enrollmentId} onChange={(event) => { setEnrollmentId(event.target.value); resetFeeDetails(); }} disabled={!classroomId || classStudents.length === 0} required>
                             <option value="">{!classroomId ? "Select a class first" : "Select student"}</option>
                             {classStudents.map((item) => (
                               <option key={item.enrollment_id} value={item.enrollment_id}>
                                 {item.name} - {item.admission_number || item.username} - {classSections.find((section) => section.id === item.section_id)?.name || "Section"}
                               </option>
                             ))}
-                          </select>
+                          </SearchableSelect>
                           {enrollment && <small className="text-muted">Roll number: {enrollment.roll_number || "-"}</small>}
                         </div>
                         {feeFields}
@@ -632,24 +633,24 @@ export default function AssignFeePage() {
                       <div className="row g-3">
                         <div className="col-md-4">
                           <label className="form-label">Academic Session</label>
-                          <select className="form-select" value={academicSessionId} onChange={(event) => { setAcademicSessionId(event.target.value); setClassroomId(""); setSectionId(""); resetFeeDetails(); }} required>
+                          <SearchableSelect searchLabel="Search academic sessions" className="form-select" value={academicSessionId} onChange={(event) => { setAcademicSessionId(event.target.value); setClassroomId(""); setSectionId(""); resetFeeDetails(); }} required>
                             <option value="">Select academic session</option>
                             {sessions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                          </select>
+                          </SearchableSelect>
                         </div>
                         <div className="col-md-4">
                           <label className="form-label">Class</label>
-                          <select className="form-select" value={classroomId} onChange={(event) => { setClassroomId(event.target.value); setSectionId(""); resetFeeDetails(); }} disabled={!academicSessionId} required>
+                          <SearchableSelect searchLabel="Search classes" className="form-select" value={classroomId} onChange={(event) => { setClassroomId(event.target.value); setSectionId(""); resetFeeDetails(); }} disabled={!academicSessionId} required>
                             <option value="">Select class</option>
                             {sessionClasses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                          </select>
+                          </SearchableSelect>
                         </div>
                         <div className="col-md-4">
                           <label className="form-label">Section</label>
-                          <select className="form-select" value={sectionId} onChange={(event) => setSectionId(event.target.value)} disabled={!classroomId}>
+                          <SearchableSelect searchLabel="Search sections" className="form-select" value={sectionId} onChange={(event) => setSectionId(event.target.value)} disabled={!classroomId}>
                             <option value="">All Sections</option>
                             {classSections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                          </select>
+                          </SearchableSelect>
                         </div>
 
                         <div className="col-12">

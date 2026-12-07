@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -287,7 +288,7 @@ export default function EditEnrollmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Academic Session</label>
-                        <select
+                        <SearchableSelect searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -304,11 +305,11 @@ export default function EditEnrollmentPage() {
                               {session.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Class</label>
-                        <select
+                        <SearchableSelect searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) => {
@@ -332,11 +333,11 @@ export default function EditEnrollmentPage() {
                               {item.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <select
+                        <SearchableSelect searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -350,7 +351,7 @@ export default function EditEnrollmentPage() {
                               {section.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Roll Number</label>

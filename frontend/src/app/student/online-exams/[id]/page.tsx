@@ -1,5 +1,7 @@
 "use client";
 
+import { countdown } from "@/utils/countdown";
+import useNow from "@/hooks/useNow";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -40,6 +42,8 @@ export default function StudentOnlineExamPage() {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<number,string>>({});
+  const [serverOffset, setServerOffset] = useState(0);
+  const clockNow = useNow() + serverOffset;
   const [remaining, setRemaining] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -73,6 +77,7 @@ export default function StudentOnlineExamPage() {
   const load = useCallback(async () => {
     const data = await request("");
     setExam(data.exam);
+    if (data.server_now) setServerOffset(Date.parse(data.server_now) - Date.now());
     setAttempt(data.attempt);
     setQuestions(data.questions || []);
     const restored: Record<number,string> = {};
@@ -159,7 +164,7 @@ export default function StudentOnlineExamPage() {
     if (attempt?.state !== "in_progress") return;
     const update = () => {
       const seconds = Math.max(0, Math.ceil(
-        (new Date(attempt.deadline).getTime() - Date.now()) / 1000
+        (new Date(attempt.deadline).getTime() - (Date.now() + serverOffset)) / 1000
       ));
       setRemaining(seconds);
       if (seconds === 0 && !submitRef.current) void submit(true);
@@ -167,11 +172,10 @@ export default function StudentOnlineExamPage() {
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, [attempt?.deadline, attempt?.state, submit]);
+  }, [attempt?.deadline, attempt?.state, serverOffset, submit]);
 
   const submitted = attempt?.state === "submitted" || attempt?.state === "graded";
-  const displayRemaining = remaining === null ? "" :
-    `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+  const displayRemaining = attempt ? countdown(attempt.deadline, clockNow) : "";
 
   return (
     <div className="student-dashboard">
@@ -189,6 +193,10 @@ export default function StudentOnlineExamPage() {
                 {notice && <div className="alert alert-info">{notice}</div>}
                 {loading ? <div className="card border-0 shadow-sm p-4">Loading your exam...</div> : exam && (
                   <>
+                    {attempt?.state === "in_progress" && <div className={`alert ${remaining !== null && remaining < 120 ? "alert-danger" : "alert-primary"} d-flex justify-content-between align-items-center`} style={{ position: "sticky", top: 12, zIndex: 1020 }} role="timer" aria-label="Exam time remaining">
+                      <strong>Exam time remaining</strong><strong className="fs-4">{countdown(attempt.deadline, clockNow)}</strong>
+                    </div>}
+                    {!attempt && <div className="fw-semibold text-primary mb-3">{clockNow < Date.parse(exam.starts_at) ? `Starts in: ${countdown(exam.starts_at, clockNow)}` : clockNow < Date.parse(exam.ends_at) ? `Exam window closes in: ${countdown(exam.ends_at, clockNow)}` : "Exam expired"}</div>}
                     <div className="card border-0 shadow-sm mb-4">
                       <div className="card-body p-4">
                         <div className="d-flex justify-content-between flex-wrap gap-3 align-items-center">
@@ -200,7 +208,7 @@ export default function StudentOnlineExamPage() {
                           {attempt?.state === "in_progress" ? (
                             <div className="text-end"><div className="text-muted small">Time remaining</div><strong className={remaining !== null && remaining < 120 ? "text-danger fs-4" : "fs-4"}>{displayRemaining}</strong></div>
                           ) : submitted ? <span className="badge bg-success">Submitted</span> : (
-                            <button className="btn btn-primary" disabled={busy || Date.now() < new Date(exam.starts_at).getTime() || Date.now() >= new Date(exam.ends_at).getTime()} onClick={() => void start()}>
+                            <button className="btn btn-primary" disabled={busy || clockNow < new Date(exam.starts_at).getTime() || clockNow >= new Date(exam.ends_at).getTime()} onClick={() => void start()}>
                               {busy ? "Starting..." : "Start Exam"}
                             </button>
                           )}

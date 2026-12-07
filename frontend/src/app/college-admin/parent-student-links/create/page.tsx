@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -222,7 +223,7 @@ export default function CreateParentStudentLinkPage() {
                     <div className="row g-4">
                       <div className="col-md-6">
                         <label className="form-label">Parent</label>
-                        <select
+                        <SearchableSelect searchLabel="Search parents by name or username" alwaysSearch
                           className="form-select"
                           value={parentProfileId}
                           onChange={(event) =>
@@ -239,12 +240,12 @@ export default function CreateParentStudentLinkPage() {
                               {parent.name} ({parent.username})
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
 
                       <div className="col-md-6">
                         <label className="form-label">Student</label>
-                        <select
+                        <SearchableSelect searchLabel="Search students" alwaysSearch
                           className="form-select"
                           value={studentProfileId}
                           onChange={(event) =>
@@ -261,7 +262,7 @@ export default function CreateParentStudentLinkPage() {
                               {student.name} ({student.admission_number || student.username})
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
 
                       <div className="col-md-6">

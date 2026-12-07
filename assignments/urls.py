@@ -1,5 +1,7 @@
 from django.urls import path
 
+from .reopen_views import StudentAssignmentReopenAPIView, TeacherAssignmentReopenAPIView
+
 from .views import (
     TeacherAssignmentsAPIView,
     TeacherAssignmentCreateAPIView,
@@ -19,6 +21,9 @@ from .views import (
 )
 
 urlpatterns = [
+    path("student/<int:assignment_id>/reopen/", StudentAssignmentReopenAPIView.as_view(), name="student-assignment-reopen"),
+    path("teacher/reopen-requests/", TeacherAssignmentReopenAPIView.as_view(), name="teacher-assignment-reopen-list"),
+    path("teacher/reopen-requests/<int:request_id>/", TeacherAssignmentReopenAPIView.as_view(), name="teacher-assignment-reopen-review"),
     path(
         "teacher/",
         TeacherAssignmentsAPIView.as_view(),

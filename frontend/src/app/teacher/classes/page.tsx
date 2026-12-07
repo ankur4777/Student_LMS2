@@ -1,4 +1,5 @@
 "use client";
+import { classStatus } from "@/utils/portalStatus";
 import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useState } from "react";
@@ -305,8 +306,8 @@ export default function TeacherClassesPage() {
                             {liveClass.title}
                           </h5>
 
-                          <span className="badge bg-light text-dark border">
-                            {liveClass.status}
+                          <span className={classStatus(liveClass.status).className}>
+                            {classStatus(liveClass.status).label}
                           </span>
                         </div>
 

@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 
 def assignment_attachment_upload_path(instance, filename):
@@ -153,3 +154,24 @@ class AssignmentSubmission(models.Model):
             f"{self.student.user.username} - "
             f"{self.assignment.title}"
         )
+
+
+class AssignmentReopenRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name="reopen_requests")
+    student = models.ForeignKey("accounts.StudentProfile", on_delete=models.CASCADE, related_name="assignment_reopen_requests")
+    reason = models.CharField(max_length=1000)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    extended_until = models.DateTimeField(null=True, blank=True)
+    teacher_note = models.CharField(max_length=500, blank=True)
+    requested_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-requested_at", "-id"]
+        indexes = [models.Index(fields=["assignment", "student", "status"], name="assignment_reopen_scope")]

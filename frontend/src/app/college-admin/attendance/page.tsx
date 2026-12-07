@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
@@ -270,7 +271,7 @@ export default function CollegeAdminAttendancePage() {
               <div className="card-body">
                 <div className="row g-3">
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search academic sessions"
                       className="form-select"
                       value={academicSession}
                       onChange={(event) => {
@@ -286,11 +287,11 @@ export default function CollegeAdminAttendancePage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
 
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search classes"
                       className="form-select"
                       value={classroom}
                       onChange={(event) => {
@@ -305,11 +306,11 @@ export default function CollegeAdminAttendancePage() {
                           {item.name}{!academicSession ? ` — ${academicSessionName(item.academic_session_id)}` : ""}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
 
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search sections"
                       className="form-select"
                       value={section}
                       onChange={(event) => setSection(event.target.value)}
@@ -320,11 +321,11 @@ export default function CollegeAdminAttendancePage() {
                           {item.name}{!classroom ? ` — ${className(item.class_id)} (${academicSessionName(item.academic_session_id)})` : ""}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
 
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search subjects"
                       className="form-select"
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
@@ -335,11 +336,11 @@ export default function CollegeAdminAttendancePage() {
                           {item.name}{!classroom ? ` — ${className(item.class_id)}` : ""}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
 
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search teachers"
                       className="form-select"
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
@@ -350,7 +351,7 @@ export default function CollegeAdminAttendancePage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
 
                   <div className="col-lg-2 col-md-4">

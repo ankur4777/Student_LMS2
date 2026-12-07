@@ -25,7 +25,7 @@ export type LeaveRequestRecord = {
   };
 };
 
-type Role = "teacher" | "college-admin";
+type Role = "teacher" | "college-admin" | "student";
 
 function classDate(record: LeaveRequestRecord) {
   return formatAdminDate(record.live_class.class_date) + " · " + formatAdminTime(record.live_class.start_time);
@@ -33,7 +33,7 @@ function classDate(record: LeaveRequestRecord) {
 
 export default function LeaveQueue({ role }: { role: Role }) {
   const router = useRouter();
-  const tokenKey = role === "teacher" ? "teacher_access_token" : "college_admin_access_token";
+  const tokenKey = role === "teacher" ? "teacher_access_token" : role === "student" ? "student_access_token" : "college_admin_access_token";
   const [items, setItems] = useState<LeaveRequestRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState<number | null>(null);
@@ -76,6 +76,11 @@ export default function LeaveQueue({ role }: { role: Role }) {
     void run();
     const refresh = () => { void run(); };
     const openPending = () => { setFilter("pending"); void run(); };
+    const studentRefresh = role === "student" ? window.setInterval(refresh, 30000) : undefined;
+    if (role === "student") {
+      window.addEventListener("focus", refresh);
+      window.addEventListener("lms:notifications-updated", refresh);
+    }
     if (role === "college-admin") {
       window.addEventListener("lms:leave-requests-updated", refresh);
       window.addEventListener("lms:leave-requests-open", openPending);
@@ -83,6 +88,9 @@ export default function LeaveQueue({ role }: { role: Role }) {
     return () => {
       active = false;
       loadVersion.current += 1;
+      if (studentRefresh !== undefined) window.clearInterval(studentRefresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("lms:notifications-updated", refresh);
       window.removeEventListener("lms:leave-requests-updated", refresh);
       window.removeEventListener("lms:leave-requests-open", openPending);
     };
@@ -133,8 +141,8 @@ export default function LeaveQueue({ role }: { role: Role }) {
   return (
     <div className="container-fluid">
       <div className="lms-leave-intro">
-        <h2>{role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
-        <p>{role === "teacher"
+        <h2>{role === "student" ? "Leave Status" : role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
+        <p>{role === "student" ? "See whether your parent or guardian's leave request is pending, approved or rejected, and read the admin's decision note." : role === "teacher"
           ? "Read absence requests submitted by parents for your assigned classes. Only the college admin can approve or reject requests."
           : "Review parent-submitted requests for upcoming scheduled classes, and inform parents and teachers of your decision."}
         </p>
@@ -150,7 +158,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
       </div>
       <section className="lms-leave-card">
         <div className="lms-leave-card-head">
-          <h3>{role === "teacher" ? "Requests for my classes" : "Requests awaiting review and history"}</h3>
+          <h3>{role === "student" ? "My leave requests and decisions" : role === "teacher" ? "Requests for my classes" : "Requests awaiting review and history"}</h3>
           <select
             aria-label="Filter by request status"
             className="lms-leave-filter"

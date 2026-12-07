@@ -484,7 +484,7 @@ class StudentOnlineExamListAPIView(APIView):
                 student=enrollment.student, exam__in=exams
             ).select_related("exam")
         }
-        return Response({"exams": [
+        return Response({"server_now": timezone.now(), "exams": [
             {**_exam_data(exam), "attempt": _visible_attempt(attempts[exam.id])
              if exam.id in attempts else None}
             for exam in exams
@@ -510,7 +510,7 @@ class StudentOnlineExamDetailAPIView(APIView):
                 attempt = ExamAttempt.objects.select_for_update().get(pk=attempt.pk)
                 if timezone.now() >= _attempt_deadline(attempt):
                     _finalize(attempt)
-        data = {"exam": _exam_data(exam), "attempt": (
+        data = {"server_now": timezone.now(), "exam": _exam_data(exam), "attempt": (
             _visible_attempt(attempt) if attempt else None
         )}
         if attempt and attempt.state == ExamAttempt.State.IN_PROGRESS:

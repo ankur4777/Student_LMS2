@@ -1,7 +1,11 @@
 "use client";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import useNow from "@/hooks/useNow";
+import { countdown } from "@/utils/countdown";
+import StudentReopenRequest from "@/components/assignments/StudentReopenRequest";
+
 import { useRouter } from "next/navigation";
 
 import StudentSidebar from "@/components/student/studentsidebar";
@@ -44,12 +48,15 @@ interface Assignment {
 
   submitted: boolean;
   can_submit?: boolean;
+  deadline_at: string;
+  reopen_request?: { status: string; teacher_note: string; extended_until: string | null } | null;
   status?: string;
   submission: Submission | null;
 }
 
 type FilterType =
   | "all"
+  | "expired"
   | "pending"
   | "submitted"
   | "late"
@@ -57,6 +64,8 @@ type FilterType =
 
 export default function StudentAssignmentsPage() {
   const router = useRouter();
+  const [serverOffset, setServerOffset] = useState(0);
+  const now = useNow() + serverOffset;
 
   const [student, setStudent] = useState<StudentUser>({});
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -98,7 +107,12 @@ export default function StudentAssignmentsPage() {
       }
     }
 
-    loadAssignments(token);
+    void loadAssignments(token);
+    const refresh = () => { if (!document.hidden) void loadAssignments(token, true); };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("lms:notifications-updated", refresh);
+    const interval = window.setInterval(refresh, 30000);
+    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("lms:notifications-updated", refresh); window.clearInterval(interval); };
   }, [router]);
 
   const clearStudentSession = () => {
@@ -107,9 +121,9 @@ export default function StudentAssignmentsPage() {
     localStorage.removeItem("student_user");
   };
 
-  const loadAssignments = async (token: string) => {
+  const loadAssignments = async (token: string, quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       setError("");
 
       const response = await fetch(
@@ -153,6 +167,7 @@ export default function StudentAssignmentsPage() {
       }
 
       setAssignments(result.assignments || []);
+      if (result.server_now) setServerOffset(Date.parse(result.server_now) - Date.now());
     } catch (err) {
       setError(
         err instanceof Error
@@ -168,7 +183,7 @@ export default function StudentAssignmentsPage() {
     assignment: Assignment
   ): FilterType => {
     if (!assignment.submitted) {
-      return "pending";
+      return assignment.status === "closed" || now >= Date.parse(assignment.deadline_at) ? "expired" : "pending";
     }
 
     if (assignment.submission?.status === "graded") {
@@ -182,16 +197,7 @@ export default function StudentAssignmentsPage() {
     return "submitted";
   };
 
-  const filteredAssignments = useMemo(() => {
-    if (filter === "all") {
-      return assignments;
-    }
-
-    return assignments.filter(
-      (assignment) =>
-        getAssignmentStatus(assignment) === filter
-    );
-  }, [assignments, filter]);
+  const filteredAssignments = filter === "all" ? assignments : assignments.filter(assignment => getAssignmentStatus(assignment) === filter);
 
   const countByStatus = (status: FilterType) => {
     if (status === "all") {
@@ -205,6 +211,7 @@ export default function StudentAssignmentsPage() {
   };
 
   const openSubmitForm = (assignment: Assignment) => {
+    if (getAssignmentStatus(assignment) === "expired" || assignment.can_submit === false) return;
     setSelectedAssignment(assignment);
     setSubmissionText("");
     setSubmissionFile(null);
@@ -266,6 +273,10 @@ export default function StudentAssignmentsPage() {
       return;
     }
 
+    if (getAssignmentStatus(selectedAssignment) === "expired") {
+      setSubmissionError("This assignment has expired. Request reopening from your teacher.");
+      return;
+    }
     if (!submissionText.trim() && !submissionFile) {
       setSubmissionError("Please enter an answer or upload a file.");
       return;
@@ -425,6 +436,7 @@ export default function StudentAssignmentsPage() {
   const statusBadge = (assignment: Assignment) => {
     const status = getAssignmentStatus(assignment);
 
+    if (status === "expired") return <span className="badge bg-danger">Expired</span>;
     if (status === "graded") {
       return (
         <span className="badge bg-primary">
@@ -505,6 +517,7 @@ export default function StudentAssignmentsPage() {
                     [
                       ["all", "All"],
                       ["pending", "Pending"],
+                      ["expired", "Expired"],
                       ["submitted", "Submitted"],
                       ["late", "Late"],
                       ["graded", "Graded"],
@@ -580,6 +593,16 @@ export default function StudentAssignmentsPage() {
                           {formatDue(assignment)}
                         </div>
 
+                        {!assignment.submitted && assignment.deadline_at && (
+                          <div className={`fw-bold mb-3 ${getAssignmentStatus(assignment) === "expired" ? "text-danger" : "text-primary"}`}>
+                            {getAssignmentStatus(assignment) === "expired" ? "Expired — submissions are closed" : `Time remaining: ${countdown(assignment.deadline_at, now)}`}
+                          </div>
+                        )}
+                        {assignment.reopen_request && <div className="small mb-3">
+                          Reopen request: <strong>{assignment.reopen_request.status}</strong>
+                          {assignment.reopen_request.status === "pending" && " — awaiting your teacher's decision"}
+                          {assignment.reopen_request.teacher_note && <div>Teacher note: {assignment.reopen_request.teacher_note}</div>}
+                        </div>}
                         {assignment.instructions && (
                           <div className="bg-light rounded-3 p-3 mb-3">
                             <div className="small fw-semibold mb-1">
@@ -647,16 +670,23 @@ export default function StudentAssignmentsPage() {
                           </div>
                         )}
 
+                        {!assignment.submitted && getAssignmentStatus(assignment) === "expired" && assignment.status !== "closed" && assignment.reopen_request?.status !== "pending" && (
+                          <StudentReopenRequest assignmentId={assignment.id} onSent={() => {
+                            setMessage("Reopen request sent. Your teacher must approve a new deadline before you can upload.");
+                            const token = localStorage.getItem("student_access_token");
+                            if (token) void loadAssignments(token, true);
+                          }} />
+                        )}
                         {!assignment.submitted ? (
                           <button
                             type="button"
                             className="btn btn-primary"
-                            disabled={assignment.can_submit === false}
+                            disabled={assignment.can_submit === false || getAssignmentStatus(assignment) === "expired"}
                             onClick={() =>
                               openSubmitForm(assignment)
                             }
                           >
-                            {assignment.can_submit === false ? "Session closed" : assignment.status === "overdue" ? "Submit Late" : "Submit Assignment"}
+                            {assignment.status === "closed" ? "Session closed" : getAssignmentStatus(assignment) === "expired" ? "Expired" : "Submit Assignment"}
                           </button>
                         ) : (
                           <button
@@ -736,6 +766,7 @@ export default function StudentAssignmentsPage() {
                       </div>
                     )}
 
+                    {getAssignmentStatus(selectedAssignment) === "expired" && <div className="alert alert-danger">Expired. Upload is blocked until your teacher approves reopening.</div>}
                     <form onSubmit={handleSubmitAssignment}>
                       <div className="row g-3">
                         <div className="col-12">
@@ -746,6 +777,7 @@ export default function StudentAssignmentsPage() {
                           <textarea
                             className="form-control"
                             rows={6}
+                            readOnly={getAssignmentStatus(selectedAssignment) === "expired"}
                             value={submissionText}
                             onChange={(event) =>
                               setSubmissionText(event.target.value)
@@ -767,6 +799,7 @@ export default function StudentAssignmentsPage() {
 
                           <input
                             id="student-assignment-file"
+                            disabled={getAssignmentStatus(selectedAssignment) === "expired"}
                             type="file"
                             className="form-control"
                             onChange={(event) =>
@@ -784,7 +817,7 @@ export default function StudentAssignmentsPage() {
                               className="btn btn-primary"
                               disabled={
                                 submittingId ===
-                                selectedAssignment.id
+                                selectedAssignment.id || getAssignmentStatus(selectedAssignment) === "expired"
                               }
                             >
                               {submittingId === selectedAssignment.id

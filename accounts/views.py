@@ -5279,6 +5279,7 @@ class CollegeAdminEnrollmentSetupAPIView(APIView):
                         or student.username
                     ),
                     "username": student.username,
+                    "admission_number": student.student_profile.admission_number,
                     "active_enrollment": (
                         serialize_college_enrollment(
                             active_enrollments[student.id]

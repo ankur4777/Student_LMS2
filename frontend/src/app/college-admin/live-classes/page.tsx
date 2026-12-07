@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate as formatClassDate } from "@/utils/adminFormat";
 
@@ -302,7 +303,7 @@ export default function CollegeAdminLiveClassesPage() {
                     />
                   </div>
                   <div className="col-md-2">
-                    <select
+                    <SearchableSelect searchLabel="Search teachers"
                       className="form-select"
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
@@ -313,10 +314,10 @@ export default function CollegeAdminLiveClassesPage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div className="col-md-2">
-                    <select
+                    <SearchableSelect searchLabel="Search subjects"
                       className="form-select"
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
@@ -327,7 +328,7 @@ export default function CollegeAdminLiveClassesPage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div className="col-md-2">
                     <input

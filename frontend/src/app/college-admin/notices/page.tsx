@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDateTime } from "@/utils/adminFormat";
 
@@ -426,7 +427,7 @@ export default function CollegeAdminNoticesPage() {
                     {form.audience === "class" && (
                       <div className="col-12 col-lg-6">
                         <label className="form-label">Class</label>
-                        <select
+                        <SearchableSelect searchLabel="Search classes"
                           className="form-select"
                           required
                           value={form.classroom}
@@ -440,7 +441,7 @@ export default function CollegeAdminNoticesPage() {
                               {item.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                     )}
 
@@ -448,7 +449,7 @@ export default function CollegeAdminNoticesPage() {
                       <>
                         <div className="col-12 col-lg-6">
                           <label className="form-label">Class</label>
-                          <select
+                          <SearchableSelect searchLabel="Search classes"
                             className="form-select"
                             value={form.classroom}
                             onChange={(e) =>
@@ -465,12 +466,12 @@ export default function CollegeAdminNoticesPage() {
                                 {item.name}
                               </option>
                             ))}
-                          </select>
+                          </SearchableSelect>
                         </div>
 
                         <div className="col-12 col-lg-6">
                           <label className="form-label">Section</label>
-                          <select
+                          <SearchableSelect searchLabel="Search sections"
                             className="form-select"
                             required
                             value={form.section}
@@ -484,7 +485,7 @@ export default function CollegeAdminNoticesPage() {
                                 {item.name}
                               </option>
                             ))}
-                          </select>
+                          </SearchableSelect>
                         </div>
                       </>
                     )}

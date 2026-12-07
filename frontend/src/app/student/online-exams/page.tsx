@@ -1,6 +1,8 @@
 "use client";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
+import useNow from "@/hooks/useNow";
+import { countdown } from "@/utils/countdown";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +14,7 @@ import "../dashboard/dashboard.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Attempt = {
+  deadline: string;
   state: "in_progress" | "submitted" | "graded";
   objective_marks: string | null;
   objective_maximum: string;
@@ -31,6 +34,8 @@ type Exam = {
 
 export default function StudentOnlineExamsPage() {
   const router = useRouter();
+  const [serverOffset, setServerOffset] = useState(0);
+  const now = useNow() + serverOffset;
   const [exams, setExams] = useState<Exam[]>([]);
   const [student, setStudent] = useState<Record<string,string>>({});
   const [loading, setLoading] = useState(true);
@@ -51,6 +56,7 @@ export default function StudentOnlineExamsPage() {
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || "Unable to load exams.");
         setExams(result.exams || []);
+        if (result.server_now) setServerOffset(Date.parse(result.server_now) - Date.now());
       } catch (err) { setError(err instanceof Error ? err.message : "Unable to load exams."); }
       finally { setLoading(false); }
     };
@@ -76,7 +82,6 @@ export default function StudentOnlineExamsPage() {
                 ) : (
                   <div className="row g-3">
                     {exams.map(exam => {
-                      const now = Date.now();
                       const start = new Date(exam.starts_at).getTime();
                       const end = new Date(exam.ends_at).getTime();
                       const inWindow = now >= start && now < end;
@@ -101,6 +106,9 @@ export default function StudentOnlineExamsPage() {
                                 <div className="col-sm-6">Questions: {exam.question_count}</div>
                                 <div className="col-sm-6">Duration: {exam.duration_minutes} min</div>
                               </div>
+                              {!submitted && <div className={`fw-bold mb-3 ${now >= end ? "text-danger" : "text-primary"}`}>
+                                {now < start ? `Starts in: ${countdown(exam.starts_at, now)}` : now >= end ? "Expired" : `Time remaining: ${countdown(exam.attempt?.state === "in_progress" ? exam.attempt.deadline : exam.ends_at, now)}`}
+                              </div>}
                               {submitted && exam.attempt && (
                                 <div className="border rounded-3 bg-light p-3 mb-3">
                                   <div className="fw-semibold">Objective score: {exam.attempt.objective_marks} / {exam.attempt.objective_maximum}</div>

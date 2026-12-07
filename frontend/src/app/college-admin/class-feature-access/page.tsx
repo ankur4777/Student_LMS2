@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -349,7 +350,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                   Select Class
                 </label>
 
-                <select
+                <SearchableSelect searchLabel="Search classes"
                   className="form-select"
                   value={selectedClassId}
                   onChange={(event) =>
@@ -374,7 +375,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                       </option>
                     ))
                   )}
-                </select>
+                </SearchableSelect>
               </div>
             </div>
 

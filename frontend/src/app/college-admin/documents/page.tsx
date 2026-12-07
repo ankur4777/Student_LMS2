@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDateTime } from "@/utils/adminFormat";
 
@@ -308,7 +309,7 @@ export default function CollegeAdminDocumentsPage() {
                     ],
                   ].map(([label, value, setter, options]) => (
                     <div key={label as string} className="col-lg-2 col-md-4">
-                      <select
+                      <SearchableSelect searchLabel={`Search ${String(label).toLowerCase()}`}
                         className="form-select"
                         value={value as string}
                         onChange={(event) =>
@@ -325,7 +326,7 @@ export default function CollegeAdminDocumentsPage() {
                             </option>
                           )
                         )}
-                      </select>
+                      </SearchableSelect>
                     </div>
                   ))}
                   <div className="col-lg-2 col-md-4">

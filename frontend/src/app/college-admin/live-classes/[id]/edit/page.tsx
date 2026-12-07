@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -240,7 +241,7 @@ export default function CollegeAdminEditLiveClassPage() {
                         <label className="form-label">
                           Teacher Assignment
                         </label>
-                        <select
+                        <SearchableSelect searchLabel="Search teacher, subject or class"
                           className="form-select"
                           value={teacherAssignmentId}
                           onChange={(event) =>
@@ -264,7 +265,7 @@ export default function CollegeAdminEditLiveClassPage() {
                                 : ""}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Title</label>

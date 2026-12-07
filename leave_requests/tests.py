@@ -170,6 +170,29 @@ class LeaveRequestFlowTests(TestCase):
         self.assertEqual(self.client.patch(reverse("notification-mark-read", args=[notification_id])).status_code, 200)
         self.assertEqual(self.client.get(reverse("notification-unread-count")).data["unread_count"], 0)
 
+    def test_student_sees_own_leave_decision_but_cannot_review_or_submit(self):
+        self.authenticate(self.parent_user)
+        self.apply()
+        leave = LeaveRequest.objects.get()
+        self.authenticate(self.admin)
+        self.assertEqual(self.client.patch(reverse("admin-leave-review", kwargs={"request_id": leave.id}), {"action": "approved", "admin_note": "Approved for your class."}, format="json").status_code, 200)
+        self.authenticate(self.student.user)
+        response = self.client.get(reverse("student-leave-requests"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["requests"][0]["status"], "approved")
+        self.assertEqual(response.data["requests"][0]["admin_note"], "Approved for your class.")
+        self.assertTrue(Notification.objects.filter(user=self.student.user, related_url="/student/leave-requests").exists())
+        self.assertEqual(self.client.post(reverse("student-leave-requests"), {}, format="json").status_code, 405)
+        self.assertEqual(self.client.patch(reverse("admin-leave-review", kwargs={"request_id": leave.id}), {"action": "rejected"}, format="json").status_code, 403)
+        self.authenticate(self.unlinked.user)
+        self.assertEqual(self.client.get(reverse("student-leave-requests")).data["requests"], [])
+
+    def test_student_leave_status_respects_feature_gate(self):
+        self.authenticate(self.student.user)
+        from academics.models import ClassFeatureAccess
+        ClassFeatureAccess.objects.create(organization=self.org, classroom=self.section.classroom, feature_key="leave_requests", is_enabled=False)
+        self.assertEqual(self.client.get(reverse("student-leave-requests")).status_code, 403)
+
     def test_parent_cannot_apply_for_unlinked_student_or_wrong_section(self):
         self.authenticate(self.parent_user)
         self.assertEqual(self.apply(student_id=self.unlinked.id).status_code, 404)

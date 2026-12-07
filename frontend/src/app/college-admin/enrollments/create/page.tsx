@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,6 +21,7 @@ interface Student {
   id: number;
   name: string;
   username: string;
+  admission_number?: string;
 }
 
 interface AcademicSession {
@@ -246,7 +248,7 @@ export default function CreateEnrollmentPage() {
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Student</label>
-                        <select
+                        <SearchableSelect searchLabel="Search students by name, username or admission number" alwaysSearch
                           className="form-select"
                           value={studentId}
                           onChange={(event) =>
@@ -257,14 +259,14 @@ export default function CreateEnrollmentPage() {
                           <option value="">Select student</option>
                           {students.map((student) => (
                             <option key={student.id} value={student.id}>
-                              {student.name} ({student.username})
+                              {student.name} ({student.username}){student.admission_number ? ` · ${student.admission_number}` : ""}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Academic Session</label>
-                        <select
+                        <SearchableSelect searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -284,11 +286,11 @@ export default function CreateEnrollmentPage() {
                               {session.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Class</label>
-                        <select
+                        <SearchableSelect searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) => {
@@ -313,11 +315,11 @@ export default function CreateEnrollmentPage() {
                               {item.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <select
+                        <SearchableSelect searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -331,7 +333,7 @@ export default function CreateEnrollmentPage() {
                               {section.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Roll Number</label>

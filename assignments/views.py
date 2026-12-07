@@ -14,6 +14,8 @@ from accounts.models import (
 )
 from .models import Assignment
 from .pdf import assignment_pdf
+from .deadlines import assignment_deadline, serialize_reopen_request, submission_window
+from django.db import transaction
 from academics.models import (
     TeacherAssignment,
     StudentEnrollment,
@@ -429,6 +431,7 @@ class TeacherAssignmentsAPIView(APIView):
                 "instructions": assignment.instructions,
                 "due_date": assignment.due_date,
                 "due_time": assignment.due_time,
+                "deadline_at": assignment_deadline(assignment),
                 "is_published": assignment.is_published,
                 "status": assignment_effective_status(assignment),
                 "created_at": assignment.created_at,
@@ -445,6 +448,7 @@ class TeacherAssignmentsAPIView(APIView):
             })
 
         return Response({
+            "server_now": timezone.now(),
             "count": len(data),
             "assignments": data,
         })
@@ -898,6 +902,9 @@ class StudentAssignmentsAPIView(APIView):
                 student=student_profile
             ).first()
 
+            deadline, expired = submission_window(assignment, student_profile)
+            session_closed = assignment_effective_status(assignment) == "closed"
+            reopen = assignment.reopen_requests.filter(student=student_profile).first()
             data.append({
                 "id": assignment.id,
                 "title": assignment.title,
@@ -929,8 +936,11 @@ class StudentAssignmentsAPIView(APIView):
                     else None
                 ),
 
-                "status": assignment_effective_status(assignment),
-                "can_submit": submission is None and assignment_effective_status(assignment) != "closed",
+                "status": "closed" if session_closed else "expired" if expired else "published",
+                "deadline_at": deadline,
+                "reopen_request": serialize_reopen_request(reopen),
+                "can_request_reopen": submission is None and expired and not session_closed and (not reopen or reopen.status != "pending"),
+                "can_submit": submission is None and not expired and not session_closed,
                 "submitted":
                     submission is not None,
 
@@ -950,6 +960,7 @@ class StudentAssignmentsAPIView(APIView):
             })
 
         return Response({
+            "server_now": timezone.now(),
             "count": len(data),
             "assignments": data,
         })
@@ -1054,6 +1065,7 @@ class StudentAssignmentSubmitAPIView(APIView):
         JSONParser,
     ]
 
+    @transaction.atomic
     def post(self, request, assignment_id):
         user = request.user
 
@@ -1094,7 +1106,7 @@ class StudentAssignmentSubmitAPIView(APIView):
         # - student's section
         # - active teacher assignment
         # - published assignment
-        assignment = Assignment.objects.filter(
+        assignment = Assignment.objects.select_for_update().filter(
             id=assignment_id,
             organization=user.organization,
             teacher_assignment__section=enrollment.section,
@@ -1139,6 +1151,9 @@ class StudentAssignmentSubmitAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        if submission_window(assignment, student_profile)[1]:
+            return Response({"detail": "This assignment has expired. Request reopening from your teacher before uploading."}, status=409)
+
         submission_text = request.data.get(
             "submission_text",
             ""
@@ -1156,30 +1171,9 @@ class StudentAssignmentSubmitAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        now = timezone.localtime()
-
-        # Build assignment deadline
-        if assignment.due_time:
-            deadline = timezone.make_aware(
-                timezone.datetime.combine(
-                    assignment.due_date,
-                    assignment.due_time
-                ),
-                timezone.get_current_timezone()
-            )
-
-            is_late = now > deadline
-
-        else:
-            # If no time is provided, allow submission
-            # until the end of the due date.
-            is_late = now.date() > assignment.due_date
-
-        submission_status = (
-            AssignmentSubmission.Status.LATE
-            if is_late
-            else AssignmentSubmission.Status.SUBMITTED
-        )
+        if submission_window(assignment, student_profile)[1]:
+            return Response({"detail": "This assignment has expired. Request reopening from your teacher before uploading."}, status=409)
+        submission_status = AssignmentSubmission.Status.SUBMITTED
 
         submission = AssignmentSubmission.objects.create(
             assignment=assignment,

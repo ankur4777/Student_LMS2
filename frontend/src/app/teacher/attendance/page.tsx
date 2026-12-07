@@ -681,7 +681,7 @@ export default function TeacherAttendancePage() {
 
                                   <td>
                                     <select
-                                      className="form-select"
+                                      className={`form-select ${(value?.status || "present") === "present" ? "attendance-present-select" : ""}`}
                                       value={
                                         value?.status ||
                                         "present"

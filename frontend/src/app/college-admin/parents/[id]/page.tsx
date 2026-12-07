@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -375,7 +376,7 @@ export default function CollegeAdminParentDetailPage() {
                     <form onSubmit={handleLink} className="mb-4">
                       <div className="row g-2">
                         <div className="col-md-6">
-                          <select
+                          <SearchableSelect searchLabel="Search students" alwaysSearch
                             className="form-select"
                             value={studentProfileId}
                             onChange={(event) =>
@@ -391,7 +392,7 @@ export default function CollegeAdminParentDetailPage() {
                                 {student.name} ({student.admission_number})
                               </option>
                             ))}
-                          </select>
+                          </SearchableSelect>
                         </div>
                         <div className="col-md-3">
                           <select

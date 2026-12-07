@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -232,7 +233,7 @@ export default function CreateSubjectPage() {
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Academic Session</label>
-                        <select
+                        <SearchableSelect searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -248,11 +249,11 @@ export default function CreateSubjectPage() {
                               {session.is_active ? " (Active)" : ""}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Class</label>
-                        <select
+                        <SearchableSelect searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) =>
@@ -266,7 +267,7 @@ export default function CreateSubjectPage() {
                               {item.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Subject Name</label>

@@ -13,6 +13,7 @@ type StudentFeatureKey =
   | "recorded_classes"
   | "recorded_courses"
   | "attendance"
+  | "leave_requests"
   | "assignments"
   | "results"
   | "exams"
@@ -51,6 +52,7 @@ const navSections: StudentNavSection[] = [
     label: "Academics",
     items: [
       { label: "Attendance", href: "/student/attendance", icon: "attendance", featureKey: "attendance" },
+      { label: "Leave Status", href: "/student/leave-requests", icon: "calendar", featureKey: "leave_requests" },
       { label: "Assignments", href: "/student/assignments", icon: "assignments", featureKey: "assignments" },
       { label: "Online Exams", href: "/student/online-exams", icon: "exams", featureKey: "results" },
       { label: "Results", href: "/student/results", icon: "results", featureKey: "results" },

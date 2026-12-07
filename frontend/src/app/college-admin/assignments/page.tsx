@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
 
@@ -251,7 +252,7 @@ export default function CollegeAdminAssignmentsPage() {
               <div className="card-body p-4">
                 <div className="row g-2">
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search teachers"
                       className="form-select"
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
@@ -262,10 +263,10 @@ export default function CollegeAdminAssignmentsPage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search subjects"
                       className="form-select"
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
@@ -276,10 +277,10 @@ export default function CollegeAdminAssignmentsPage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search classes"
                       className="form-select"
                       value={classroom}
                       onChange={(event) => setClassroom(event.target.value)}
@@ -290,10 +291,10 @@ export default function CollegeAdminAssignmentsPage() {
                           {item.name}{item.academic_session_name ? ` (${item.academic_session_name})` : ""}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div className="col-lg-2 col-md-4">
-                    <select
+                    <SearchableSelect searchLabel="Search sections"
                       className="form-select"
                       value={section}
                       onChange={(event) => setSection(event.target.value)}
@@ -304,7 +305,7 @@ export default function CollegeAdminAssignmentsPage() {
                           {item.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchableSelect>
                   </div>
                   <div className="col-lg-2 col-md-4">
                     <select

@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from academics.feature_access import get_student_profile_active_enrollment, ParentChildFeaturePermission, parent_child_feature_is_enabled
+from academics.feature_access import get_student_profile_active_enrollment, ParentChildFeaturePermission, parent_child_feature_is_enabled, StudentClassFeaturePermission
 from academics.models import ParentStudent
 from academics.subject_access import allowed_subject_ids_for_student
 from accounts.models import User
@@ -187,6 +187,11 @@ def _notify_review(leave):
     when = leave.live_class.class_date.strftime("%d %b %Y")
     message = f"Your leave request for {class_name} on {when} was {state} by the college admin."
     parent_user = leave.parent.user
+    student_user = leave.student.user
+    if student_user.is_active and student_user.organization_id == leave.organization_id:
+        create_notification(organization=leave.organization, user=student_user,
+                            title=f"Leave Request {leave.get_status_display()}", message=message,
+                            notification_type=Notification.Type.GENERAL, related_url="/student/leave-requests")
 
     if parent_user.is_active and parent_user.organization_id == leave.organization_id:
         create_notification(
@@ -207,6 +212,19 @@ def _notify_review(leave):
             notification_type=Notification.Type.GENERAL,
             related_url="/teacher/leave-requests",
         )
+
+
+class StudentLeaveRequestsAPIView(APIView):
+    permission_classes = [IsAuthenticated, StudentClassFeaturePermission]
+    student_feature_key = "leave_requests"
+
+    def get(self, request):
+        user = _authorized_user(request, User.Role.STUDENT)
+        if not user:
+            return Response({"detail": "Student access required."}, status=403)
+        records = _request_queryset().filter(organization=user.organization,
+            live_class__organization=user.organization, student__user=user)[:200]
+        return Response({"requests": [_serialize_request(item) for item in records]})
 
 
 class ParentLeaveRequestsAPIView(APIView):

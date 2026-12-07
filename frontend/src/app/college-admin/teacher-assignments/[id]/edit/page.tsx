@@ -1,4 +1,5 @@
 "use client";
+import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -330,7 +331,7 @@ export default function EditTeacherAssignmentPage() {
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Teacher</label>
-                        <select
+                        <SearchableSelect searchLabel="Search teachers" alwaysSearch
                           className="form-select"
                           value={teacherId}
                           onChange={(event) =>
@@ -344,11 +345,11 @@ export default function EditTeacherAssignmentPage() {
                               {teacher.name} ({teacher.username})
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Academic Session</label>
-                        <select
+                        <SearchableSelect searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -365,11 +366,11 @@ export default function EditTeacherAssignmentPage() {
                               {session.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Class</label>
-                        <select
+                        <SearchableSelect searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) => {
@@ -385,11 +386,11 @@ export default function EditTeacherAssignmentPage() {
                               {item.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Subject</label>
-                        <select
+                        <SearchableSelect searchLabel="Search subjects"
                           className="form-select"
                           value={subjectId}
                           onChange={(event) =>
@@ -404,11 +405,11 @@ export default function EditTeacherAssignmentPage() {
                               {subject.code ? ` (${subject.code})` : ""}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <select
+                        <SearchableSelect searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -422,7 +423,7 @@ export default function EditTeacherAssignmentPage() {
                               {section.name}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </div>
                       <div className="col-12">
                         <div className="form-check">

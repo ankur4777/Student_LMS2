@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import TeacherReopenRequests from "@/components/assignments/TeacherReopenRequests";
 import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
 import TeacherIcon from "@/components/teacher/TeacherIcon";
@@ -563,6 +564,8 @@ const handleDeleteAssignment = async (
               </div>
             )}
 
+            <TeacherReopenRequests />
+
             {/* CREATE ASSIGNMENT */}
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
@@ -806,7 +809,7 @@ const handleDeleteAssignment = async (
                                     : "teacher-assignment-status draft"
                                 }
                               >
-                                {assignment.status === "closed" ? "Closed" : assignment.status === "overdue" ? "Overdue" : assignment.is_published ? "Published" : "Draft"}
+                                {assignment.status === "closed" ? "Closed" : assignment.status === "overdue" ? "Expired" : assignment.is_published ? "Published" : "Draft"}
                               </span>
                             </div>
 
