@@ -458,3 +458,21 @@ class RecordedClassAccess(models.Model):
 
     def __str__(self):
         return f"{self.student} - {self.recording}"
+
+
+class RecordedLessonProgress(models.Model):
+    access = models.ForeignKey(RecordedCourseAccess, on_delete=models.CASCADE, related_name="lesson_progress")
+    lesson = models.ForeignKey(RecordedLesson, on_delete=models.CASCADE, related_name="student_progress")
+    duration_seconds = models.FloatField(default=0)
+    position_seconds = models.FloatField(default=0)
+    watched_ranges = models.JSONField(default=list, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["access", "lesson"], name="unique_recorded_lesson_progress")]
+
+    def clean(self):
+        super().clean()
+        if self.access_id and self.lesson_id and self.access.course_id != self.lesson.course_id:
+            raise ValidationError({"lesson": "Lesson must belong to the accessed course."})

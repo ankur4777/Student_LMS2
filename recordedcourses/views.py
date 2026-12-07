@@ -21,6 +21,7 @@ from rest_framework.views import APIView
 from accounts.models import ParentProfile, StudentProfile
 from academics.models import ParentStudent
 from liveclasses.models import LiveClass, LiveClassRecording
+from .progress import progress_payload
 from .models import (
     RecordedClassAccess,
     RecordedClassPurchase,
@@ -29,6 +30,7 @@ from .models import (
     RecordedCoursePurchase,
     RecordedLesson,
     RecordedModule,
+    RecordedLessonProgress,
 )
 
 
@@ -527,12 +529,16 @@ class CollegeAdminRecordedLessonDetailAPIView(APIView):
             lesson.is_active = parse_bool(request.data.get("is_active"))
         if "module_id" in request.data and not assign_lesson_module(lesson, request.data["module_id"]):
             return Response({"detail": "Module must belong to this course."}, status=400)
-        if request.FILES.get("video"):
-            lesson.video = request.FILES["video"]
+        replacement = request.FILES.get("video")
+        if replacement:
+            lesson.video = replacement
 
         try:
-            lesson.full_clean()
-            lesson.save()
+            with transaction.atomic():
+                lesson.full_clean()
+                lesson.save()
+                if replacement:
+                    RecordedLessonProgress.objects.filter(lesson=lesson).delete()
         except (ValidationError, IntegrityError):
             return Response({"detail": "Lesson update is invalid or that position is already in use."}, status=400)
 
@@ -1210,6 +1216,7 @@ class StudentPurchasedRecordedCourseDetailAPIView(APIView):
             return Response({"detail": "You do not have active access to this recorded course."}, status=403)
         lessons = access.course.lessons.filter(is_active=True)
         modules = access.course.modules.filter(lessons__course=access.course, lessons__is_active=True).distinct()
+        progress_by_lesson = {p.lesson_id: p for p in access.lesson_progress.filter(lesson__course=access.course, lesson__is_active=True)}
         return Response({
             "course": {
                 "id": access.course_id,
@@ -1217,7 +1224,7 @@ class StudentPurchasedRecordedCourseDetailAPIView(APIView):
                 "description": access.course.description,
                 "access_expires_at": access.expires_at,
                 "modules": [serialize_module(module) for module in modules],
-                "lessons": [serialize_lesson(lesson) for lesson in lessons],
+                "lessons": [{**serialize_lesson(lesson), "progress": progress_payload(progress_by_lesson.get(lesson.id))} for lesson in lessons],
             }
         })
 

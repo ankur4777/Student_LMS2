@@ -33,6 +33,7 @@ from recordedcourses.models import (
     RecordedCoursePurchase,
     RecordedLesson,
     RecordedModule,
+    RecordedLessonProgress,
 )
 
 
@@ -639,6 +640,41 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertNotIn("video", payload["lessons"][0])
         self.client.force_authenticate(user=self.other_student_user_a)
         self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_progress_merges_watched_ranges_and_does_not_complete_by_seeking(self):
+        access = self.grant_access()
+        self.client.force_authenticate(user=self.student_user_a)
+        url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
+        def report(position, ranges, duration=100):
+            return self.client.post(url, {"duration_seconds": duration, "position_seconds": position, "watched_ranges": ranges}, format="json")
+        first = report(99, [[95, 99]])
+        self.assertEqual(first.status_code, 200)
+        self.assertFalse(first.data["progress"]["completed"])
+        self.assertEqual(first.data["progress"]["watched_percent"], 4)
+        second = report(50, [[0, 50]])
+        self.assertEqual(second.data["progress"]["watched_percent"], 54)
+        third = report(96, [[40, 96]])
+        self.assertTrue(third.data["progress"]["completed"])
+        self.assertEqual(report(5, [[0, 5]]).data["progress"]["watched_percent"], 100)
+        self.assertEqual(report(10, [[0, 101]]).status_code, 400)
+        self.assertEqual(report(10, [[0, 10]], duration=200).status_code, 400)
+        detail = self.client.get(f"/api/recorded-courses/student/my-courses/{self.course_a.id}/")
+        self.assertEqual(detail.data["course"]["lessons"][0]["progress"]["position_seconds"], 5)
+        self.assertEqual(RecordedLessonProgress.objects.filter(access=access, lesson=self.lesson_a).count(), 1)
+
+    def test_progress_requires_own_active_access(self):
+        access = self.grant_access()
+        url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
+        data = {"duration_seconds": 100, "position_seconds": 25, "watched_ranges": [[0, 25]]}
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
+        self.client.force_authenticate(user=self.student_user_a)
+        foreign = f"/api/recorded-courses/student/lessons/{self.lesson_b.id}/progress/"
+        self.assertEqual(self.client.post(foreign, data, format="json").status_code, 404)
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
+        access.is_active = False
+        access.save()
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
 
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()

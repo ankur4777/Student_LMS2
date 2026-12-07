@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
@@ -15,12 +15,20 @@ import "../recorded-courses.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
+type LessonProgress = {
+  position_seconds: number;
+  watched_percent: number;
+  completed: boolean;
+  updated_at: string | null;
+};
+
 type Lesson = {
   id: number;
   title: string;
   description: string;
   position: number;
   module_id?: number | null;
+  progress?: LessonProgress;
 };
 
 type CourseModule = {
@@ -89,6 +97,59 @@ export default function PurchasedCoursePage() {
   const [videoLoading, setVideoLoading] = useState(false);
   const [error, setError] = useState("");
   const currentUrl = useRef("");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const lastSaved = useRef(0);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const [videoLessonId, setVideoLessonId] = useState<number | null>(null);
+  const [progressError, setProgressError] = useState("");
+
+  const saveProgress = useCallback((video: HTMLVideoElement, lessonId: number, immediate = false) => {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    const ranges: number[][] = [];
+    for (let i = 0; i < video.played.length; i++) {
+      const start = video.played.start(i), end = video.played.end(i);
+      if (end > start) ranges.push([start, end]);
+    }
+    if (!ranges.length) return;
+    const token = localStorage.getItem("student_access_token");
+    if (!token) return;
+    const body = JSON.stringify({
+      duration_seconds: video.duration,
+      position_seconds: video.currentTime,
+      watched_ranges: ranges,
+    });
+    const send = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/recorded-courses/student/lessons/${lessonId}/progress/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body, keepalive: true,
+        });
+        const result = await readJsonSafely(response);
+        if (!response.ok || !result.progress) throw new Error(result.detail || "Unable to save video progress.");
+        setCourse(old => old ? {...old, lessons: old.lessons.map(item => item.id === lessonId ? {...item, progress: result.progress} : item)} : old);
+        setProgressError("");
+      } catch (err) {
+        setProgressError(err instanceof Error ? err.message : "Unable to save video progress.");
+      }
+    };
+    if (immediate) void send();
+    else saveQueue.current = saveQueue.current.then(send, send);
+  }, []);
+
+  useEffect(() => {
+    const flush = () => {
+      if (videoRef.current && videoLessonId !== null) saveProgress(videoRef.current, videoLessonId, true);
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, [videoLessonId, saveProgress]);
+
+  const chooseLesson = (id: number) => {
+    if (id === selected) return;
+    if (videoRef.current && videoLessonId !== null) saveProgress(videoRef.current, videoLessonId);
+    setSelected(id);
+  };
 
   useEffect(() => {
     try {
@@ -146,7 +207,10 @@ export default function PurchasedCoursePage() {
 
         if (active) {
           setCourse(nextCourse);
-          setSelected(groupCourseLessons(nextCourse)[0]?.lessons[0]?.id ?? null);
+          const ordered = groupCourseLessons(nextCourse).flatMap(group => group.lessons);
+          const recent = ordered.filter(item => !item.progress?.completed && item.progress?.updated_at)
+            .sort((a,b) => Date.parse(b.progress!.updated_at!) - Date.parse(a.progress!.updated_at!))[0];
+          setSelected(recent?.id ?? ordered.find(item => !item.progress?.completed)?.id ?? ordered[0]?.id ?? null);
         }
       } catch (err) {
         if (active) {
@@ -191,6 +255,7 @@ export default function PurchasedCoursePage() {
 
     async function loadVideo() {
       setVideoLoading(true);
+      setVideoLessonId(null);
       setError("");
 
       try {
@@ -225,6 +290,8 @@ export default function PurchasedCoursePage() {
         const nextUrl = URL.createObjectURL(blob);
         currentUrl.current = nextUrl;
         setVideoUrl(nextUrl);
+        setVideoLessonId(selected);
+        lastSaved.current = Date.now();
       } catch (err) {
         if (active) {
           setVideoUrl("");
@@ -256,6 +323,8 @@ export default function PurchasedCoursePage() {
   const totalLessons = orderedLessons.length;
   const moduleCount = groups.filter((group) => group.id !== 0).length;
   const position = selectedIndex >= 0 ? selectedIndex + 1 : 0;
+  const completedLessons = orderedLessons.filter(item => item.progress?.completed).length;
+  const coursePercent = totalLessons ? Math.floor(100 * completedLessons / totalLessons) : 0;
 
   const accessDate = course?.access_expires_at
     ? new Date(course.access_expires_at).toLocaleDateString(undefined, {
@@ -270,7 +339,7 @@ export default function PurchasedCoursePage() {
       return;
     }
 
-    setSelected(orderedLessons[selectedIndex - 1].id);
+    chooseLesson(orderedLessons[selectedIndex - 1].id);
   };
 
   const selectNextLesson = () => {
@@ -278,7 +347,7 @@ export default function PurchasedCoursePage() {
       return;
     }
 
-    setSelected(orderedLessons[selectedIndex + 1].id);
+    chooseLesson(orderedLessons[selectedIndex + 1].id);
   };
 
   return (
@@ -376,16 +445,30 @@ export default function PurchasedCoursePage() {
                     </div>
 
                     <div className="recorded-video-shell">
-                      {videoLoading ? (
+                      {videoLoading || (selected !== null && videoLessonId !== selected && !error) ? (
                         <div className="recorded-video-state">
                           <div>
                             <div className="recorded-video-spinner" />
                             <strong>Loading secure video...</strong>
                           </div>
                         </div>
-                      ) : videoUrl ? (
+                      ) : videoUrl && videoLessonId === selected ? (
                         <video
                           key={videoUrl}
+                          ref={videoRef}
+                          onLoadedMetadata={(event) => {
+                            const video = event.currentTarget;
+                            const resume = lesson?.progress?.position_seconds || 0;
+                            if (!lesson?.progress?.completed && resume > 0 && resume < video.duration) video.currentTime = resume;
+                          }}
+                          onTimeUpdate={(event) => {
+                            if (videoLessonId !== null && Date.now() - lastSaved.current >= 10000) {
+                              lastSaved.current = Date.now();
+                              saveProgress(event.currentTarget, videoLessonId);
+                            }
+                          }}
+                          onPause={(event) => { if (videoLessonId !== null) saveProgress(event.currentTarget, videoLessonId); }}
+                          onEnded={(event) => { if (videoLessonId !== null) saveProgress(event.currentTarget, videoLessonId); }}
                           controls
                           controlsList="nodownload"
                           disablePictureInPicture
@@ -405,6 +488,8 @@ export default function PurchasedCoursePage() {
                     </div>
 
                     <div className="recorded-lesson-info">
+                      {progressError && <div className="alert alert-warning" role="status">{progressError}</div>}
+                      {lesson && <div className="small mb-2">{lesson.progress?.completed ? "✓ Lesson completed" : `${lesson.progress?.watched_percent || 0}% video watched`}</div>}
                       <p>
                         {lesson?.description ||
                           "Select a lesson from the course content to begin watching."}
@@ -440,7 +525,8 @@ export default function PurchasedCoursePage() {
                         <span>{totalLessons} lessons</span>
                       </div>
 
-                      {position > 0 && <small className="text-muted">Viewing lesson {position} of {totalLessons}</small>}
+                      <div className="d-flex justify-content-between small mb-2"><span>{completedLessons} of {totalLessons} completed</span><strong>{coursePercent}%</strong></div>
+                      <div className="recorded-progress" role="progressbar" aria-label="Course completion" aria-valuenow={coursePercent} aria-valuemin={0} aria-valuemax={100}><div style={{width: `${coursePercent}%`}} /></div>
                     </div>
 
                     <div className="recorded-lesson-list">
@@ -457,20 +543,21 @@ export default function PurchasedCoursePage() {
                                 <h3>{group.title}</h3>
                                 {group.description && <p>{group.description}</p>}
                               </div>
-                              <span>{group.lessons.length} {group.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                              <span>{group.lessons.filter(item => item.progress?.completed).length}/{group.lessons.length} complete</span>
                             </div>
+                            <div className="recorded-progress" role="progressbar" aria-label={`${group.title} completion`} aria-valuenow={Math.floor(100 * group.lessons.filter(item => item.progress?.completed).length / group.lessons.length)} aria-valuemin={0} aria-valuemax={100}><div style={{width: `${100 * group.lessons.filter(item => item.progress?.completed).length / group.lessons.length}%`}} /></div>
                             {group.lessons.map((item, index) => (
                               <button
                                 key={item.id}
                                 type="button"
                                 className={"recorded-lesson-item " + (selected === item.id ? "active" : "")}
                                 aria-current={selected === item.id ? "true" : undefined}
-                                onClick={() => setSelected(item.id)}
+                                onClick={() => chooseLesson(item.id)}
                               >
-                                <span className="recorded-lesson-number">{index + 1}</span>
+                                <span className="recorded-lesson-number">{item.progress?.completed ? "✓" : index + 1}</span>
                                 <span className="recorded-lesson-copy">
                                   <strong>{item.title}</strong>
-                                  <span>{item.description || `Lesson ${index + 1}`}</span>
+                                  <span>{item.progress?.completed ? "Completed" : `${item.progress?.watched_percent || 0}% watched`}</span>
                                 </span>
                                 <span className="recorded-lesson-arrow">›</span>
                               </button>
