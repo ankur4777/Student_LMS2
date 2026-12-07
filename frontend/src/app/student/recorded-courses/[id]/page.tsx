@@ -546,6 +546,7 @@ export default function PurchasedCoursePage() {
                   </section>
                   {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <ModuleMaterials key={`materials-${courseId}-${currentGroup.id}`} courseId={courseId} studentModuleId={currentGroup.id}/>}
                   {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length} onModuleStates={updateModuleStates}/>}
+                  <StudentModuleQuiz key={`final-exam-${courseId}`} courseId={courseId} completedLessons={completedLessons} completionKey={(course.module_states || []).map(state => `${state.module_id}:${state.status}:${state.quiz_passed}`).join("|")} onModuleStates={updateModuleStates} finalExam/>
                   </div>
 
                   <aside className="recorded-lessons-card">

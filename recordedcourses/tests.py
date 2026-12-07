@@ -37,6 +37,8 @@ from recordedcourses.models import (
     RecordedModuleQuiz,
     RecordedQuizAttempt,
     RecordedModuleMaterial,
+    RecordedFinalExam,
+    RecordedFinalExamAttempt,
 )
 
 
@@ -803,6 +805,45 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
             self.assertEqual(b"".join(download.streaming_content), b"%PDF-1.4\nnotes")
             download.close()
 
+    def test_final_exam_requires_all_lessons_and_required_quizzes(self):
+        module = RecordedModule.objects.create(course=self.course_a, title="First", position=1)
+        self.lesson_a.module = module
+        self.lesson_a.save()
+        legacy = RecordedLesson.objects.create(course=self.course_a, title="Legacy", position=2, video="legacy.mp4")
+        question = {"prompt":"2+2?", "options":["1","2","3","4"], "correct_index":3}
+        module_quiz = RecordedModuleQuiz.objects.create(module=module, title="Module quiz", questions=[question], is_published=True)
+        exam = RecordedFinalExam.objects.create(course=self.course_a, title="Final", questions=[question], is_published=True, max_attempts=2, passing_percent=100)
+        access = self.grant_access()
+        url = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/final-exam/"
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertFalse(self.client.get(url).data["quiz"]["eligible"])
+        self.assertEqual(self.client.post(url, {"action":"start"}, format="json").status_code, 403)
+        RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, completed_at=timezone.now())
+        RecordedQuizAttempt.objects.create(access=access, quiz=module_quiz, number=1, title="Module", questions=[question], passing_percent=70, deadline=timezone.now(), submitted_at=timezone.now(), correct_count=1, passed=True)
+        self.assertFalse(self.client.get(url).data["quiz"]["eligible"])
+        RecordedLessonProgress.objects.create(access=access, lesson=legacy, completed_at=timezone.now())
+        self.assertTrue(self.client.get(url).data["quiz"]["eligible"])
+        started = self.client.post(url, {"action":"start"}, format="json")
+        self.assertEqual(started.status_code, 201)
+        self.assertNotIn("correct_index", str(started.data))
+        attempt = started.data["quiz"]["active_attempt"]
+        RecordedFinalExamAttempt.objects.filter(pk=attempt["id"]).update(deadline=timezone.now()-timedelta(seconds=1))
+        expired = self.client.post(url, {"action":"answer", "attempt_id":attempt["id"], "question_index":0, "option_index":3}, format="json")
+        self.assertFalse(expired.data["quiz"]["passed"])
+        self.assertEqual(expired.data["quiz"]["remaining_attempts"], 1)
+        second = self.client.post(url, {"action":"start"}, format="json").data["quiz"]["active_attempt"]
+        exam.questions = [{**question, "correct_index":0}]
+        exam.save()
+        self.assertEqual(self.client.post(url, {"action":"answer","attempt_id":second["id"],"question_index":0,"option_index":3}, format="json").status_code, 200)
+        result = self.client.post(url, {"action":"submit","attempt_id":second["id"]}, format="json")
+        self.assertTrue(result.data["quiz"]["passed"])
+        self.assertTrue(result.data["quiz"]["certificate_eligible"])
+        self.assertEqual(result.data["quiz"]["results"][-1]["score_percent"], 100)
+        self.assertEqual(self.client.post(url, {"action":"start"}, format="json").status_code, 403)
+        self.assertEqual(RecordedFinalExamAttempt.objects.filter(access=access).count(), 2)
+
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()
         self.client.force_authenticate(user=self.student_user_a)
@@ -1551,3 +1592,24 @@ class RecordedModuleAPITests(APITestCase):
             self.client.force_authenticate(self.admin)
             self.assertEqual(self.client.delete(detail).status_code, 204)
             self.assertFalse(RecordedModuleMaterial.objects.filter(pk=row["id"]).exists())
+
+
+    def test_final_exam_admin_configuration_and_isolation(self):
+        url = f"/api/recorded-courses/college-admin/courses/{self.course.id}/final-exam/"
+        foreign = f"/api/recorded-courses/college-admin/courses/{self.other_course.id}/final-exam/"
+        question = {"prompt":"Question", "options":["A","B","C","D"], "correct_index":1}
+        data = {"title":"Final Examination", "passing_percent":70, "duration_minutes":60, "max_attempts":3, "questions":[question], "is_published":False}
+        self.assertIsNone(self.client.get(url).data["quiz"])
+        self.assertEqual(self.client.put(url, data, format="json").status_code, 201)
+        self.assertEqual(self.client.put(url, {**data,"is_published":True}, format="json").status_code, 400)
+        RecordedLesson.objects.create(course=self.course, title="Lesson", position=1, video="lesson.mp4")
+        self.assertEqual(self.client.put(url, {**data,"is_published":True}, format="json").status_code, 200)
+        self.assertEqual(self.client.get(url).data["quiz"]["questions"][0]["correct_index"], 1)
+        self.assertEqual(self.client.delete(url).status_code, 400)
+        self.assertEqual(self.client.get(foreign).status_code, 404)
+        self.assertEqual(self.client.put(foreign, data, format="json").status_code, 404)
+        self.client.force_authenticate(self.student)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.put(url, data, format="json").status_code, 200)
+        self.assertEqual(self.client.delete(url).status_code, 204)

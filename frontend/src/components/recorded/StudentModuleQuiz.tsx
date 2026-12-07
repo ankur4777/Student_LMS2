@@ -15,13 +15,13 @@ type Quiz = {
   title: string; duration_minutes: number; passing_percent: number;
   question_count: number; max_attempts: number; remaining_attempts: number;
   eligible: boolean; passed: boolean; can_start: boolean;
-  active_attempt: Attempt | null; results: Attempt[];
+  active_attempt: Attempt | null; results: Attempt[]; certificate_eligible?: boolean;
 };
 
 type ModuleState = {module_id: number; locked: boolean; status: "locked" | "available" | "in_progress" | "completed"; quiz_required: boolean; quiz_passed: boolean; lessons_complete: boolean};
 
-export default function StudentModuleQuiz({courseId, moduleId, completedLessons, onModuleStates}: {
-  courseId: string; moduleId: number; completedLessons: number; onModuleStates: (states: ModuleState[]) => void;
+export default function StudentModuleQuiz({courseId, moduleId, completedLessons, onModuleStates, finalExam = false, completionKey = ""}: {
+  courseId: string; moduleId?: number; completedLessons: number; onModuleStates: (states: ModuleState[]) => void; finalExam?: boolean; completionKey?: string;
 }) {
   const router = useRouter();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -32,7 +32,8 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
   const clockOffset = useRef(0);
   const pending = useRef(false);
   const mounted = useRef(true);
-  const url = `${API_BASE}/api/recorded-courses/student/my-courses/${courseId}/modules/${moduleId}/quiz/`;
+  const url = `${API_BASE}/api/recorded-courses/student/my-courses/${courseId}/${finalExam ? "final-exam/" : `modules/${moduleId}/quiz/`}`;
+  const idPrefix = finalExam ? "final" : `module-${moduleId}`;
 
   const request = useCallback(async (body?: object) => {
     const token = localStorage.getItem("student_access_token");
@@ -59,7 +60,7 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
     setLoading(true);
     request().catch(err => {if (active) setError(err.message);}).finally(() => {if (active) setLoading(false);});
     return () => {active = false;};
-  }, [request, completedLessons]);
+  }, [request, completedLessons, completionKey]);
 
   const act = useCallback(async (body: object) => {
     if (pending.current) return;
@@ -85,12 +86,13 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
   if (loading && !quiz) return <div className="card card-body mt-3">Loading module quiz...</div>;
   if (!quiz && !error) return null;
 
-  return <section className="card border-0 shadow-sm mt-3" aria-label="Module quiz"><div className="card-body">
-    <h5 className="fw-bold">{quiz?.title || "Module Quiz"}</h5>
+  return <section className="card border-0 shadow-sm mt-3" aria-label={finalExam ? "Final examination" : "Module quiz"}><div className="card-body">
+    <h5 className="fw-bold">{quiz?.title || (finalExam ? "Final Examination" : "Module Quiz")}</h5>
     {error && <div className="alert alert-danger" role="alert">{error}<button type="button" className="btn btn-sm btn-outline-danger ms-2" disabled={busy} onClick={() => {setError(""); void request().catch(err => setError(err.message));}}>Retry</button></div>}
     {quiz && <>
       <p className="small text-muted">{quiz.question_count} questions · {quiz.duration_minutes} minutes · Passing marks {quiz.passing_percent}% · {quiz.remaining_attempts} new attempts remaining</p>
-      {quiz.passed && <div className="alert alert-success">Module quiz passed.</div>}
+      {quiz.passed && <div className="alert alert-success">{finalExam ? "Final examination passed." : "Module quiz passed."}</div>}
+      {finalExam && quiz.certificate_eligible && <div className="alert alert-success">You have met the course completion and final exam requirements for a certificate.</div>}
       {attempt ? <>
         <div className="d-flex justify-content-between mb-3"><strong>Attempt {attempt.number}</strong><strong className={remaining <= 60 ? "text-danger" : ""}>Time left: {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</strong></div>
         <p className="small text-muted">Answers are saved automatically. The timer continues if you leave this page.</p>
@@ -98,15 +100,15 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
           {attempt.questions?.map((question, index) => <div key={index} className="border rounded p-3 mb-3">
             <div className="fw-semibold mb-2">{index+1}. {question.prompt}</div>
             {question.options.map((option,i) => <div className="form-check mb-1" key={i}>
-              <input className="form-check-input" type="radio" id={`attempt-${attempt.id}-${index}-${i}`} name={`attempt-${attempt.id}-${index}`} checked={attempt.answers?.[String(index)]===i} onChange={() => void act({action:"answer",attempt_id:attempt.id,question_index:index,option_index:i})}/>
-              <label className="form-check-label" htmlFor={`attempt-${attempt.id}-${index}-${i}`}>{String.fromCharCode(65+i)}. {option}</label>
+              <input className="form-check-input" type="radio" id={`${idPrefix}-attempt-${attempt.id}-${index}-${i}`} name={`${idPrefix}-attempt-${attempt.id}-${index}`} checked={attempt.answers?.[String(index)]===i} onChange={() => void act({action:"answer",attempt_id:attempt.id,question_index:index,option_index:i})}/>
+              <label className="form-check-label" htmlFor={`${idPrefix}-attempt-${attempt.id}-${index}-${i}`}>{String.fromCharCode(65+i)}. {option}</label>
             </div>)}
           </div>)}
-          <button type="button" className="btn btn-primary" onClick={() => {if (window.confirm("Submit this attempt? You cannot change answers afterward.")) void act({action:"submit",attempt_id:attempt.id});}}>Submit Quiz</button>
+          <button type="button" className="btn btn-primary" onClick={() => {if (window.confirm("Submit this attempt? You cannot change answers afterward.")) void act({action:"submit",attempt_id:attempt.id});}}>{finalExam ? "Submit Exam" : "Submit Quiz"}</button>
         </fieldset>
-      </> : quiz.can_start ? <button type="button" className="btn btn-primary" disabled={busy} onClick={() => {if(window.confirm("Start the timed quiz now?")) void act({action:"start"});}}>Start Quiz</button>
-        : !quiz.passed && <p className="text-muted mb-2">{!quiz.eligible ? "Complete all active module lessons to unlock the quiz." : quiz.remaining_attempts === 0 ? "No quiz attempts remaining." : "Quiz is currently unavailable."}</p>}
-      {quiz.results.length > 0 && <div className="mt-3"><h6>Quiz results</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Attempt</th><th>Score</th><th>Result</th></tr></thead><tbody>{quiz.results.map(result => <tr key={result.id}><td>{result.number}</td><td>{result.correct_count}/{result.total_questions} ({result.score_percent}%)</td><td className={result.passed ? "text-success" : "text-danger"}>{result.passed ? "Passed" : "Failed"}</td></tr>)}</tbody></table></div></div>}
+      </> : quiz.can_start ? <button type="button" className="btn btn-primary" disabled={busy} onClick={() => {if(window.confirm("Start the timed quiz now?")) void act({action:"start"});}}>{finalExam ? "Start Final Exam" : "Start Quiz"}</button>
+        : !quiz.passed && <p className="text-muted mb-2">{!quiz.eligible ? (finalExam ? "Complete all course lessons and pass required module quizzes to unlock the final exam." : "Complete all active module lessons to unlock the quiz.") : quiz.remaining_attempts === 0 ? "No quiz attempts remaining." : "Quiz is currently unavailable."}</p>}
+      {quiz.results.length > 0 && <div className="mt-3"><h6>{finalExam ? "Final exam results" : "Quiz results"}</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Attempt</th><th>Score</th><th>Result</th></tr></thead><tbody>{quiz.results.map(result => <tr key={result.id}><td>{result.number}</td><td>{result.correct_count}/{result.total_questions} ({result.score_percent}%)</td><td className={result.passed ? "text-success" : "text-danger"}>{result.passed ? "Passed" : "Failed"}</td></tr>)}</tbody></table></div></div>}
     </>}
   </div></section>;
 }

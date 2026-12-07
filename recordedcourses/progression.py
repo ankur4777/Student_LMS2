@@ -68,3 +68,17 @@ def module_is_unlocked(access, module_id):
     if module_id is None:
         return True
     return any(state["module_id"] == module_id and not state["locked"] for state in module_states(access))
+
+
+def final_exam_eligible(access, now=None):
+    lesson_ids = list(RecordedLesson.objects.filter(
+        course_id=access.course_id, is_active=True,
+    ).values_list("id", flat=True))
+    if not lesson_ids:
+        return False
+    completed_count = access.lesson_progress.filter(
+        lesson_id__in=lesson_ids, completed_at__isnull=False,
+    ).count()
+    return completed_count == len(lesson_ids) and all(
+        state["status"] == "completed" for state in module_states(access, now)
+    )

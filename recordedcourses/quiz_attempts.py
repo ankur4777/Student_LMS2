@@ -7,8 +7,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from academics.feature_access import StudentClassFeaturePermission
-from .models import RecordedCourseAccess, RecordedModuleQuiz, RecordedQuizAttempt
-from .progression import module_is_unlocked, module_states
+from .models import RecordedCourseAccess, RecordedModuleQuiz, RecordedQuizAttempt, RecordedFinalExam, RecordedFinalExamAttempt
+from .progression import module_is_unlocked, module_states, final_exam_eligible
 
 
 def finalize_attempt(attempt, now):
@@ -43,6 +43,8 @@ def attempt_payload(attempt):
 class StudentModuleQuizAPIView(APIView):
     permission_classes = [IsAuthenticated, StudentClassFeaturePermission]
     student_feature_key = "recorded_courses"
+    quiz_model = RecordedModuleQuiz
+    attempt_model = RecordedQuizAttempt
 
     def context(self, request, course_id, module_id):
         from .views import active_recorded_course_access
@@ -61,14 +63,17 @@ class StudentModuleQuizAPIView(APIView):
             return None, None, Response({"detail": "This module is locked. Complete the previous module first."}, status=403)
         return access, quiz, None
 
+    def eligible(self, access, quiz, now):
+        lesson_ids = list(quiz.module.lessons.filter(course_id=access.course_id, is_active=True).values_list("id", flat=True))
+        complete_count = access.lesson_progress.filter(lesson_id__in=lesson_ids, completed_at__isnull=False).count()
+        return bool(lesson_ids) and complete_count == len(lesson_ids)
+
     def state(self, access, quiz, now):
-        attempts = list(RecordedQuizAttempt.objects.filter(access=access, quiz=quiz).order_by("number"))
+        attempts = list(self.attempt_model.objects.filter(access=access, quiz=quiz).order_by("number"))
         for attempt in attempts:
             if not attempt.submitted_at and attempt.deadline <= now:
                 finalize_attempt(attempt, now)
-        lesson_ids = list(quiz.module.lessons.filter(course_id=access.course_id, is_active=True).values_list("id", flat=True))
-        complete_count = access.lesson_progress.filter(lesson_id__in=lesson_ids, completed_at__isnull=False).count()
-        eligible = bool(lesson_ids) and complete_count == len(lesson_ids)
+        eligible = self.eligible(access, quiz, now)
         active = next((a for a in attempts if not a.submitted_at), None)
         passed = any(a.passed for a in attempts)
         return attempts, active, passed, eligible
@@ -93,7 +98,7 @@ class StudentModuleQuizAPIView(APIView):
         }
 
     @transaction.atomic
-    def get(self, request, course_id, module_id):
+    def get(self, request, course_id, module_id=None):
         access, quiz, error = self.context(request, course_id, module_id)
         if error is not None:
             return error
@@ -101,14 +106,16 @@ class StudentModuleQuizAPIView(APIView):
         return Response(self.payload(access, quiz, now) if quiz else {"quiz": None, "server_now": now, "module_states": module_states(access, now)})
 
     @transaction.atomic
-    def post(self, request, course_id, module_id):
+    def post(self, request, course_id, module_id=None):
         access, quiz, error = self.context(request, course_id, module_id)
         if error is not None:
             return error
         if not quiz:
             return Response({"detail": "Quiz not available."}, status=404)
         # Lock the quiz as well, so the saved question snapshot and settings are consistent.
-        quiz = RecordedModuleQuiz.objects.select_for_update().get(pk=quiz.pk)
+        quiz = self.quiz_model.objects.select_for_update().filter(pk=quiz.pk).first()
+        if not quiz:
+            return Response({"detail": "Assessment not available."}, status=404)
         now = timezone.now()
         attempts, active, passed, eligible = self.state(access, quiz, now)
         action = request.data.get("action")
@@ -120,7 +127,7 @@ class StudentModuleQuizAPIView(APIView):
             deadline = now + timedelta(minutes=quiz.duration_minutes)
             if access.expires_at:
                 deadline = min(deadline, access.expires_at)
-            RecordedQuizAttempt.objects.create(
+            self.attempt_model.objects.create(
                 access=access, quiz=quiz, number=len(attempts) + 1,
                 title=quiz.title, questions=quiz.questions, passing_percent=quiz.passing_percent,
                 started_at=now, deadline=deadline,
@@ -145,3 +152,29 @@ class StudentModuleQuizAPIView(APIView):
         else:
             finalize_attempt(attempt, now)
         return Response(self.payload(access, quiz, now))
+
+
+class StudentFinalExamAPIView(StudentModuleQuizAPIView):
+    quiz_model = RecordedFinalExam
+    attempt_model = RecordedFinalExamAttempt
+
+    def context(self, request, course_id, module_id=None):
+        from .views import active_recorded_course_access
+
+        _, access = active_recorded_course_access(request.user, course_id)
+        if not access:
+            return None, None, Response({"detail": "Active course access is required."}, status=403)
+        access = RecordedCourseAccess.objects.select_for_update().select_related("course").get(pk=access.pk)
+        if not access.has_access or not access.course.is_active:
+            return None, None, Response({"detail": "Active course access is required."}, status=403)
+        exam = self.quiz_model.objects.filter(course_id=course_id, course__organization=request.user.organization).first()
+        return access, exam, None
+
+    def eligible(self, access, quiz, now):
+        return final_exam_eligible(access, now)
+
+    def payload(self, access, quiz, now):
+        data = super().payload(access, quiz, now)
+        if data["quiz"]:
+            data["quiz"]["certificate_eligible"] = bool(data["quiz"]["passed"] and data["quiz"]["eligible"])
+        return data

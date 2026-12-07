@@ -4,7 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import RecordedModule, RecordedModuleQuiz
+from .models import RecordedModule, RecordedModuleQuiz, RecordedCourse, RecordedFinalExam
 
 
 class QuizQuestionSerializer(serializers.Serializer):
@@ -96,4 +96,58 @@ class CollegeAdminModuleQuizAPIView(APIView):
         if quiz.attempts.exists():
             return Response({"detail": "A quiz with student attempts cannot be deleted."}, status=400)
         quiz.delete()
+        return Response(status=204)
+
+
+class FinalExamSerializer(ModuleQuizSerializer):
+    class Meta(ModuleQuizSerializer.Meta):
+        model = RecordedFinalExam
+
+
+class CollegeAdminFinalExamAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def find_course(self, request, course_id, lock=False):
+        from .views import college_admin_organization
+
+        organization = college_admin_organization(request.user)
+        if not organization:
+            return None, Response({"detail": "Only college admins can manage final exams."}, status=403)
+        courses = RecordedCourse.objects.filter(pk=course_id, organization=organization)
+        course = (courses.select_for_update() if lock else courses).first()
+        if not course:
+            return None, Response({"detail": "Course not found."}, status=404)
+        return course, None
+
+    def get(self, request, course_id):
+        course, error = self.find_course(request, course_id)
+        if error is not None:
+            return error
+        exam = RecordedFinalExam.objects.filter(course=course).first()
+        return Response({"quiz": FinalExamSerializer(exam).data if exam else None})
+
+    @transaction.atomic
+    def put(self, request, course_id):
+        course, error = self.find_course(request, course_id, lock=True)
+        if error is not None:
+            return error
+        exam = RecordedFinalExam.objects.select_for_update().filter(course=course).first()
+        serializer = FinalExamSerializer(exam, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["is_published"] and not course.lessons.filter(is_active=True).exists():
+            return Response({"detail": "Add an active lesson before publishing the final exam."}, status=400)
+        serializer.save(course=course)
+        return Response({"quiz": serializer.data}, status=200 if exam else 201)
+
+    @transaction.atomic
+    def delete(self, request, course_id):
+        course, error = self.find_course(request, course_id, lock=True)
+        if error is not None:
+            return error
+        exam = RecordedFinalExam.objects.select_for_update().filter(course=course).first()
+        if not exam:
+            return Response(status=204)
+        if exam.is_published or exam.attempts.exists():
+            return Response({"detail": "Only unpublished exams without attempts can be deleted."}, status=400)
+        exam.delete()
         return Response(status=204)
