@@ -1,4 +1,5 @@
 "use client";
+import { PortalBackButton } from "@/components/common/PortalNavigation";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { avatarInitials } from "@/utils/avatarInitials";
@@ -86,6 +87,7 @@ export default function StudentTopbar({
 
       <header className="student-topbar student-portal-topbar">
         <div className="student-portal-topbar-title">
+          <PortalBackButton />
           <h4 className="mb-1">Student Portal</h4>
           <p className="mb-0">Classes, attendance, assignments and learning resources.</p>
         </div>

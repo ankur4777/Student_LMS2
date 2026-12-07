@@ -1,4 +1,5 @@
 "use client";
+import { PortalBackButton } from "@/components/common/PortalNavigation";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useRouter } from "next/navigation";
@@ -53,6 +54,7 @@ export default function TeacherTopbar({
 
       <header className="teacher-topbar teacher-portal-topbar">
         <div className="teacher-portal-topbar-title">
+          <PortalBackButton />
           <h4 className="mb-1">Teacher Portal</h4>
           <p className="mb-0">Manage classes, attendance, assignments and academic work.</p>
         </div>

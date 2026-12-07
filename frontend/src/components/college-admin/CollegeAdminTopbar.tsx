@@ -1,4 +1,5 @@
 "use client";
+import { PortalBackButton } from "@/components/common/PortalNavigation";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -48,6 +49,7 @@ export default function CollegeAdminTopbar({
 
       <header className="teacher-topbar">
         <div>
+          <PortalBackButton />
           <h4 className="mb-1">
             College Admin Dashboard
           </h4>

@@ -1,4 +1,5 @@
 "use client";
+import { PortalBackButton } from "@/components/common/PortalNavigation";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
@@ -56,6 +57,7 @@ export default function ParentTopbar({
 
       <header className="student-topbar parent-topbar">
         <div className="parent-topbar-title">
+          <PortalBackButton />
           <h4 className="mb-1">Parent Portal</h4>
           <p className="mb-0">Welcome back, {formatPortalName(name)}</p>
         </div>

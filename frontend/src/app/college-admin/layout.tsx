@@ -1,3 +1,4 @@
+import { PortalNavigation } from "@/components/common/PortalNavigation";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
@@ -13,5 +14,5 @@ export default function CollegeAdminLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <div className="college-admin-ui-scope">{children}</div>;
+  return <PortalNavigation portal="college-admin"><div className="college-admin-ui-scope">{children}</div></PortalNavigation>;
 }
