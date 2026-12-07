@@ -560,3 +560,18 @@ class RecordedFinalExamAttempt(models.Model):
     class Meta:
         ordering = ["number"]
         constraints = [models.UniqueConstraint(fields=["access", "quiz", "number"], name="unique_recorded_final_attempt")]
+
+
+class RecordedCourseCertificate(models.Model):
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    access = models.OneToOneField(RecordedCourseAccess, on_delete=models.CASCADE, related_name="certificate")
+    exam_attempt = models.OneToOneField(RecordedFinalExamAttempt, on_delete=models.CASCADE, related_name="certificate")
+    student_name = models.CharField(max_length=300)
+    course_name = models.CharField(max_length=180)
+    college_name = models.CharField(max_length=255)
+    completion_date = models.DateTimeField()
+    score_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-issued_at"]

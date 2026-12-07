@@ -3,6 +3,7 @@ from .proofs import RecordedPurchaseProofAPIView
 from .progress import StudentRecordedLessonProgressAPIView
 from .quizzes import CollegeAdminModuleQuizAPIView, CollegeAdminFinalExamAPIView
 from .quiz_attempts import StudentModuleQuizAPIView, StudentFinalExamAPIView
+from .certificates import StudentCertificatesAPIView, PublicCertificateVerificationAPIView
 from .materials import AdminModuleMaterialsAPIView, AdminModuleMaterialDetailAPIView, StudentModuleMaterialsAPIView
 
 from .views import (
@@ -29,6 +30,9 @@ from .views import (
 )
 
 urlpatterns = [
+    path("student/certificates/", StudentCertificatesAPIView.as_view(), name="student-recorded-certificates"),
+    path("student/certificates/<uuid:certificate_id>/download/", StudentCertificatesAPIView.as_view(), name="student-recorded-certificate-download"),
+    path("certificates/verify/<uuid:certificate_id>/", PublicCertificateVerificationAPIView.as_view(), name="recorded-certificate-verify"),
     path("purchase-proofs/<str:purchase_type>/<int:purchase_id>/", RecordedPurchaseProofAPIView.as_view(), name="recorded-purchase-proof"),
     path("college-admin/courses/", CollegeAdminRecordedCoursesAPIView.as_view(), name="college-admin-recorded-courses"),
     path("college-admin/courses/<int:course_id>/", CollegeAdminRecordedCourseDetailAPIView.as_view(), name="college-admin-recorded-course-detail"),

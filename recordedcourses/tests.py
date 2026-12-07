@@ -39,6 +39,7 @@ from recordedcourses.models import (
     RecordedModuleMaterial,
     RecordedFinalExam,
     RecordedFinalExamAttempt,
+    RecordedCourseCertificate,
 )
 
 
@@ -843,6 +844,47 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertEqual(result.data["quiz"]["results"][-1]["score_percent"], 100)
         self.assertEqual(self.client.post(url, {"action":"start"}, format="json").status_code, 403)
         self.assertEqual(RecordedFinalExamAttempt.objects.filter(access=access).count(), 2)
+
+    def test_certificate_issue_download_and_public_verification(self):
+        self.student_user_a.first_name = "Example"
+        self.student_user_a.last_name = "Learner"
+        self.student_user_a.save()
+        access = self.grant_access()
+        question = {"prompt":"Question", "options":["A","B","C","D"], "correct_index":0}
+        exam = RecordedFinalExam.objects.create(course=self.course_a, title="Final", questions=[question], is_published=True)
+        url = f"/api/recorded-courses/student/my-courses/{self.course_a.id}/final-exam/"
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertIsNone(self.client.get(url).data["quiz"]["certificate"])
+        RecordedLessonProgress.objects.create(access=access, lesson=self.lesson_a, completed_at=timezone.now())
+        started = self.client.post(url, {"action":"start"}, format="json").data["quiz"]["active_attempt"]
+        self.client.post(url, {"action":"answer", "attempt_id":started["id"], "question_index":0, "option_index":0}, format="json")
+        result = self.client.post(url, {"action":"submit", "attempt_id":started["id"]}, format="json")
+        self.assertEqual(result.status_code, 200)
+        cert = RecordedCourseCertificate.objects.get(access=access)
+        self.assertEqual(cert.student_name, "Example Learner")
+        self.assertEqual(result.data["quiz"]["certificate"]["certificate_id"], str(cert.public_id))
+        self.client.get(url)
+        self.assertEqual(RecordedCourseCertificate.objects.filter(access=access).count(), 1)
+        listing = "/api/recorded-courses/student/certificates/"
+        download = f"{listing}{cert.public_id}/download/"
+        self.assertEqual(len(self.client.get(listing).data["certificates"]), 1)
+        access.expires_at = timezone.now() - timedelta(seconds=1)
+        access.save()
+        pdf = self.client.get(download)
+        self.assertEqual(pdf.status_code, 200)
+        self.assertEqual(pdf["Content-Type"], "application/pdf")
+        self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF-"))
+        pdf.close()
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.get(download).status_code, 404)
+        self.assertEqual(self.client.get(listing).data["certificates"], [])
+        self.client.force_authenticate(user=None)
+        verified = self.client.get(f"/api/recorded-courses/certificates/verify/{cert.public_id}/")
+        self.assertTrue(verified.data["valid"])
+        self.assertEqual(verified.data["certificate"]["student_name"], "Example Learner")
+        self.assertNotIn("score_percent", verified.data["certificate"])
+        self.assertNotIn("email", verified.data["certificate"])
+        self.assertEqual(self.client.get("/api/recorded-courses/certificates/verify/00000000-0000-0000-0000-000000000000/").status_code, 404)
 
     def test_valid_student_can_open_course_and_stream_lesson(self):
         self.grant_access()

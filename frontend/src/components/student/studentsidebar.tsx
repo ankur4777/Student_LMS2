@@ -46,6 +46,7 @@ const navSections: StudentNavSection[] = [
       { label: "My Classes", href: "/student/classes", icon: "classes", featureKey: "classes" },
       { label: "Recorded Classes", href: "/student/recorded-classes", icon: "recordings", featureKey: "recorded_classes" },
       { label: "Buy Recorded Courses", href: "/student/recorded-courses", icon: "courses", featureKey: "recorded_courses" },
+      { label: "My Certificates", href: "/student/certificates", icon: "documents" },
     ],
   },
   {

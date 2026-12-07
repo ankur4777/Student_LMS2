@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import CertificateCard, { type Certificate } from "./CertificateCard";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Attempt = {
@@ -16,6 +17,7 @@ type Quiz = {
   question_count: number; max_attempts: number; remaining_attempts: number;
   eligible: boolean; passed: boolean; can_start: boolean;
   active_attempt: Attempt | null; results: Attempt[]; certificate_eligible?: boolean;
+  certificate?: Certificate | null; certificate_name_required?: boolean;
 };
 
 type ModuleState = {module_id: number; locked: boolean; status: "locked" | "available" | "in_progress" | "completed"; quiz_required: boolean; quiz_passed: boolean; lessons_complete: boolean};
@@ -92,7 +94,8 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
     {quiz && <>
       <p className="small text-muted">{quiz.question_count} questions · {quiz.duration_minutes} minutes · Passing marks {quiz.passing_percent}% · {quiz.remaining_attempts} new attempts remaining</p>
       {quiz.passed && <div className="alert alert-success">{finalExam ? "Final examination passed." : "Module quiz passed."}</div>}
-      {finalExam && quiz.certificate_eligible && <div className="alert alert-success">You have met the course completion and final exam requirements for a certificate.</div>}
+      {finalExam && quiz.certificate && <CertificateCard certificate={quiz.certificate}/>}
+      {finalExam && quiz.certificate_name_required && <div className="alert alert-warning">You have qualified for a certificate. Ask your college to complete your profile name, then reopen this course to issue it.</div>}
       {attempt ? <>
         <div className="d-flex justify-content-between mb-3"><strong>Attempt {attempt.number}</strong><strong className={remaining <= 60 ? "text-danger" : ""}>Time left: {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</strong></div>
         <p className="small text-muted">Answers are saved automatically. The timer continues if you leave this page.</p>

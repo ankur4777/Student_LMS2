@@ -177,4 +177,8 @@ class StudentFinalExamAPIView(StudentModuleQuizAPIView):
         data = super().payload(access, quiz, now)
         if data["quiz"]:
             data["quiz"]["certificate_eligible"] = bool(data["quiz"]["passed"] and data["quiz"]["eligible"])
+            from .certificates import issue_certificate, certificate_payload
+            cert = issue_certificate(access, now) if data["quiz"]["certificate_eligible"] else None
+            data["quiz"]["certificate"] = certificate_payload(cert) if cert else None
+            data["quiz"]["certificate_name_required"] = bool(data["quiz"]["certificate_eligible"] and not cert)
         return data
