@@ -713,7 +713,7 @@ export default function StudentAssignmentsPage() {
                         {!assignment.submitted ? (
                           <button
                             type="button"
-                            className="btn assignment-submit-action"
+                            className={`btn ${assignment.status === "closed" || getAssignmentStatus(assignment) === "expired" ? "assignment-expired-action" : "assignment-submit-action"}`}
                             disabled={assignment.can_submit === false || getAssignmentStatus(assignment) === "expired"}
                             onClick={() =>
                               openSubmitForm(assignment)
