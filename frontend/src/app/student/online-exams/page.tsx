@@ -150,6 +150,7 @@ export default function StudentOnlineExamsPage() {
                                 </div>
                               </div>
                             </div>
+                            <div className="student-exam-summary">
                             <div className="student-exam-meta">
                               <div className="teacher-assignment-meta">
                                 <span className="teacher-assignment-meta-icon"><StudentIcon name="assignments" size={17} /></span>
@@ -160,7 +161,6 @@ export default function StudentOnlineExamsPage() {
                                 <div><small>Duration</small><strong>{exam.duration_minutes} min</strong></div>
                               </div>
                             </div>
-                            <div className="student-exam-timing">
                               <div className="student-exam-dates">
                                 <ExamDateTile value={exam.starts_at} label="Starts" />
                                 <ExamDateTile value={exam.ends_at} label="Ends" />
