@@ -289,7 +289,7 @@ export default function CollegeAdminLiveClassesPage() {
                       value={status}
                       onChange={(event) => setStatus(event.target.value)}
                     >
-                      <option value="">All Statuses</option>
+                      <option value="">All Status</option>
                       <option value="scheduled">Scheduled</option>
                       <option value="live">Live</option>
                       <option value="completed">Completed</option>
