@@ -496,8 +496,10 @@ class CollegeAdminRecordedCourseLessonsAPIView(APIView):
                     return Response({"detail": "Module must belong to this course."}, status=400)
                 lesson.full_clean()
                 lesson.save()
-        except (ValidationError, IntegrityError):
-            return Response({"detail": "Lesson is invalid or that position is already in use."}, status=400)
+        except ValidationError as exc:
+            return Response(exc.message_dict if hasattr(exc, "message_dict") else {"detail": exc.messages}, status=400)
+        except IntegrityError:
+            return Response({"position": "This position is already in use in the selected module or unassigned lessons."}, status=400)
 
         return Response({"message": "Recorded lesson uploaded successfully.", "lesson": serialize_lesson(lesson)}, status=201)
 
@@ -545,8 +547,10 @@ class CollegeAdminRecordedLessonDetailAPIView(APIView):
                 lesson.save()
                 if replacement:
                     RecordedLessonProgress.objects.filter(lesson=lesson).delete()
-        except (ValidationError, IntegrityError):
-            return Response({"detail": "Lesson update is invalid or that position is already in use."}, status=400)
+        except ValidationError as exc:
+            return Response(exc.message_dict if hasattr(exc, "message_dict") else {"detail": exc.messages}, status=400)
+        except IntegrityError:
+            return Response({"position": "This position is already in use in the selected module or unassigned lessons."}, status=400)
 
         return Response({"message": "Recorded lesson updated successfully.", "lesson": serialize_lesson(lesson)})
 
