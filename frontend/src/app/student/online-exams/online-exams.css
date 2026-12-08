@@ -1,0 +1,46 @@
+/* Student exam list: teacher-style cards with compact calendar and digital timer. */
+.student-exam-card { container-type: inline-size; }
+.student-exam-card .teacher-assignment-card-main { padding: 18px 20px; }
+.student-exam-card .student-exam-meta {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px;
+}
+.student-exam-card .student-exam-timing {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 12px; align-items: center; margin-top: 14px;
+}
+.student-exam-card .student-exam-dates {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+  padding: 8px 12px; border-radius: 8px; background: #f7f8fa; border: 1px solid #edf0f3;
+}
+.student-exam-card .student-exam-date { min-width: 74px; flex: 1; text-align: center; }
+.student-exam-card .student-exam-date-label { display: block; color: #667085; font-size: 11px; font-weight: 650; margin-bottom: 4px; }
+.student-exam-card .student-exam-calendar { background: #e8eaed; border-radius: 5px; padding: 5px; color: #344054; }
+.student-exam-card .student-exam-calendar span { display: block; font-size: 11px; }
+.student-exam-card .student-exam-calendar strong { display: block; font-size: 23px; line-height: 1.2; font-weight: 750; }
+.student-exam-card .student-exam-date-time { display: block; font-size: 11px; font-weight: 650; margin-top: 4px; color: #344054; }
+.student-exam-card .student-exam-expiry {
+  background: #f7f8fa; border: 1px solid #edf0f3; border-radius: 8px;
+  padding: 10px; text-align: center; min-width: 0;
+}
+.student-exam-card .student-exam-expiry-title { font-weight: 750; font-size: 14px; margin-bottom: 6px; color: #344054; }
+.student-exam-card .student-exam-clock { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 7px; }
+.student-exam-card .student-exam-clock-part > span { font-size: 10px; color: #475467; display: block; margin-bottom: 3px; }
+.student-exam-card .student-exam-clock-digits { display: flex; justify-content: center; gap: 2px; }
+.student-exam-card .student-exam-clock-digits b {
+  min-width: 16px; padding: 4px 3px; border-radius: 4px; color: #fff; font-size: 16px;
+  line-height: 1.15; font-variant-numeric: tabular-nums;
+  background: linear-gradient(#484848 0%, #353535 48%, #222 50%, #292929 100%);
+  box-shadow: 0 2px 3px rgba(0,0,0,.18);
+}
+.student-exam-card .student-exam-action { justify-self: end; grid-column: -2 / -1; }
+.student-exam-card .student-exam-action .btn { white-space: nowrap; }
+@container (max-width: 650px) {
+  .student-exam-card .student-exam-timing { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .student-exam-card .student-exam-action { grid-column: 1 / -1; }
+}
+@container (max-width: 420px) {
+  .student-exam-card .teacher-assignment-card-main { padding: 14px; }
+  .student-exam-card .student-exam-timing { grid-template-columns: minmax(0,1fr); }
+  .student-exam-card .student-exam-action { justify-self: stretch; }
+  .student-exam-card .student-exam-action .btn { width: 100%; }
+}
