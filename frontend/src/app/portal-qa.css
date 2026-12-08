@@ -137,3 +137,10 @@
   --bs-btn-disabled-bg: #edf8ef;
   --bs-btn-disabled-border-color: #b8d9c0;
 }
+
+/* Badges use a pale green surface with readable dark text; completed buttons stay solid. */
+.student-ui-scope .student-dashboard-content .badge.portal-submitted {
+  background: #eaf8f0 !important;
+  color: #166534 !important;
+  border-color: #b8d9c0 !important;
+}
