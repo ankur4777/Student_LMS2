@@ -362,7 +362,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                 >
                   {classes.length === 0 ? (
                     <option value="">
-                      No classes available
+                      No Classes Available
                     </option>
                   ) : (
                     classes.map((item) => (

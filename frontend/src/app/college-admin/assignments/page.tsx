@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
@@ -257,7 +258,7 @@ export default function CollegeAdminAssignmentsPage() {
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
                     >
-                      <option value="">All teachers</option>
+                      <option value="">All Teachers</option>
                       {setup.teachers.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -271,7 +272,7 @@ export default function CollegeAdminAssignmentsPage() {
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
                     >
-                      <option value="">All subjects</option>
+                      <option value="">All Subjects</option>
                       {setup.subjects.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -285,7 +286,7 @@ export default function CollegeAdminAssignmentsPage() {
                       value={classroom}
                       onChange={(event) => setClassroom(event.target.value)}
                     >
-                      <option value="">All classes</option>
+                      <option value="">All Classes</option>
                       {setup.classes.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}{item.academic_session_name ? ` (${item.academic_session_name})` : ""}
@@ -299,7 +300,7 @@ export default function CollegeAdminAssignmentsPage() {
                       value={section}
                       onChange={(event) => setSection(event.target.value)}
                     >
-                      <option value="">All sections</option>
+                      <option value="">All Sections</option>
                       {setup.sections.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -421,7 +422,7 @@ export default function CollegeAdminAssignmentsPage() {
                           </td>
                           <td>
                             <span className={statusClass(assignment.status)}>
-                              {assignment.status}
+                              {formatUiLabel(assignment.status)}
                             </span>
                           </td>
                           <td>

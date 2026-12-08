@@ -138,7 +138,7 @@ export default function TeacherOnlineExamsPage() {
                     <div className="col-md-6">
                       <label className="form-label">Class / Section / Subject <span aria-hidden="true">*</span></label>
                       <select className="form-select" value={assignmentId} onChange={e => setAssignmentId(e.target.value)} required>
-                        <option value="">Select your assigned class and subject</option>
+                        <option value="">Select Your Assigned Class and Subject</option>
                         {assignments.map(a => <option key={a.teacher_assignment_id} value={a.teacher_assignment_id}>{a.classroom_name} / {a.section_name} — {a.subject_name}</option>)}
                       </select>
                     </div>

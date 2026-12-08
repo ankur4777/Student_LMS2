@@ -256,7 +256,7 @@ export default function CreateEnrollmentPage() {
                           }
                           required
                         >
-                          <option value="">Select student</option>
+                          <option value="">Select Student</option>
                           {students.map((student) => (
                             <option key={student.id} value={student.id}>
                               {student.name} ({student.username}){student.admission_number ? ` · ${student.admission_number}` : ""}
@@ -280,7 +280,7 @@ export default function CreateEnrollmentPage() {
                           }}
                           required
                         >
-                          <option value="">Select session</option>
+                          <option value="">Select Session</option>
                           {sessions.map((session) => (
                             <option key={session.id} value={session.id}>
                               {session.name}
@@ -309,7 +309,7 @@ export default function CreateEnrollmentPage() {
                           }}
                           required
                         >
-                          <option value="">Select class</option>
+                          <option value="">Select Class</option>
                           {filteredClasses.map((item) => (
                             <option key={item.id} value={item.id}>
                               {item.name}
@@ -327,7 +327,7 @@ export default function CreateEnrollmentPage() {
                           }
                           required
                         >
-                          <option value="">Select section</option>
+                          <option value="">Select Section</option>
                           {filteredSections.map((section) => (
                             <option key={section.id} value={section.id}>
                               {section.name}

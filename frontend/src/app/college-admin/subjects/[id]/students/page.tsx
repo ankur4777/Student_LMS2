@@ -312,7 +312,7 @@ export default function SubjectStudentsPage() {
                           }
                         >
                           <option value="all">
-                            All Students — exclude exceptions
+                            All Students — Exclude Exceptions
                           </option>
                           <option value="selected">
                             Selected Students Only
@@ -346,7 +346,7 @@ export default function SubjectStudentsPage() {
                             setSectionFilter(event.target.value)
                           }
                         >
-                          <option value="">All sections</option>
+                          <option value="">All Sections</option>
                           {sections.map((section) => (
                             <option key={section} value={section}>
                               {section}

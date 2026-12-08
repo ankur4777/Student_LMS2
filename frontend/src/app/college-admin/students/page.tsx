@@ -307,7 +307,7 @@ export default function CollegeAdminStudentsPage() {
               ) : visibleStudents.length === 0 ? (
                 <div className="student-empty-state">
                   <span><AdminIcon name="students" size={28} /></span>
-                  <h3>No students found</h3>
+                  <h3>No Students Found</h3>
                   <p>Try another search or add a new student account.</p>
                   <Link href="/college-admin/students/create">Add Student</Link>
                 </div>

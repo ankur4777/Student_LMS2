@@ -435,7 +435,7 @@ export default function CollegeAdminNoticesPage() {
                             setForm({ ...form, classroom: e.target.value })
                           }
                         >
-                          <option value="">Select class</option>
+                          <option value="">Select Class</option>
                           {classes.map((item) => (
                             <option key={item.id} value={item.id}>
                               {item.name}
@@ -460,7 +460,7 @@ export default function CollegeAdminNoticesPage() {
                               })
                             }
                           >
-                            <option value="">All classes</option>
+                            <option value="">All Classes</option>
                             {classes.map((item) => (
                               <option key={item.id} value={item.id}>
                                 {item.name}
@@ -479,7 +479,7 @@ export default function CollegeAdminNoticesPage() {
                               setForm({ ...form, section: e.target.value })
                             }
                           >
-                            <option value="">Select section</option>
+                            <option value="">Select Section</option>
                             {availableSections.map((item) => (
                               <option key={item.id} value={item.id}>
                                 {item.name}
@@ -645,7 +645,7 @@ export default function CollegeAdminNoticesPage() {
                       value={audienceFilter}
                       onChange={(e) => setAudienceFilter(e.target.value)}
                     >
-                      <option value="">All audiences</option>
+                      <option value="">All Audiences</option>
                       <option value="everyone">Everyone</option>
                       <option value="students">Students</option>
                       <option value="teachers">Teachers</option>

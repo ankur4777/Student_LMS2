@@ -22,17 +22,17 @@ export const metadata: Metadata = {
 const highlights = [
   {
     icon: "bi-book-half",
-    heading: "Share what you know",
+    heading: "Share What You Know",
     text: "Tell us about the subjects, learning levels and teaching strengths you're passionate about.",
   },
   {
     icon: "bi-people-fill",
-    heading: "Put learners first",
+    heading: "Put Learners First",
     text: "Help students build understanding through clear explanations, patience and encouragement.",
   },
   {
     icon: "bi-stars",
-    heading: "Make your experience count",
+    heading: "Make Your Experience Count",
     text: "Showcase your education, classroom experience and individual teaching approach.",
   },
 ];
@@ -40,22 +40,22 @@ const highlights = [
 const qualities = [
   {
     icon: "bi-mortarboard",
-    title: "Strong subject knowledge",
+    title: "Strong Subject Knowledge",
     description: "A solid understanding of the topics and academic levels you're interested in teaching.",
   },
   {
     icon: "bi-chat-dots",
-    title: "Clear communication",
+    title: "Clear Communication",
     description: "The ability to explain concepts in an approachable, student-friendly way.",
   },
   {
     icon: "bi-heart",
-    title: "A student-first approach",
+    title: "A Student-First Approach",
     description: "Patience, encouragement and willingness to adapt to different learners.",
   },
   {
     icon: "bi-calendar2-check",
-    title: "Professional commitment",
+    title: "Professional Commitment",
     description: "A thoughtful, dependable approach to lesson preparation and communication.",
   },
 ];
@@ -72,19 +72,19 @@ const subjects = [
 const steps = [
   {
     number: "01",
-    title: "Tell us about yourself",
+    title: "Tell Us About Yourself",
     description:
       "Complete the tutor application with your subject expertise, qualifications and contact details.",
   },
   {
     number: "02",
-    title: "We review your interest",
+    title: "We Review Your Interest",
     description:
       "The team can assess your information and compare it with relevant teaching requirements.",
   },
   {
     number: "03",
-    title: "We'll reach out if there's a match",
+    title: "We'll Reach Out If There's a Match",
     description:
       "If a suitable opportunity is available, the team may contact you to discuss the next steps.",
   },
@@ -228,7 +228,7 @@ export default function TutorHiringPage() {
               <small>Teaching opportunities depend on subject demand and available positions.</small>
             </div>
             <a href="#apply" className="lms-hiring-text-link">
-              Share your teaching background <Icon name="bi-arrow-right" size={16} />
+              Share Your Teaching Background <Icon name="bi-arrow-right" size={16} />
             </a>
           </div>
           <div className="lms-hiring-quality-grid">
@@ -249,7 +249,7 @@ export default function TutorHiringPage() {
         <div className="lms-landing-container">
           <div className="lms-hiring-heading is-centered">
             <span className="lms-landing-eyebrow">A STRAIGHTFORWARD APPLICATION</span>
-            <h2 id="hiring-steps-heading">How the application process works</h2>
+            <h2 id="hiring-steps-heading">How the Application Process Works</h2>
             <p>Send your online tutor application, share your teaching experience and let our team review your profile.</p>
           </div>
           <div className="lms-hiring-steps">
@@ -268,7 +268,7 @@ export default function TutorHiringPage() {
         <div className="lms-landing-container lms-hiring-apply-grid">
           <div className="lms-hiring-apply-copy">
             <span className="lms-landing-eyebrow">YOUR NEXT STEP</span>
-            <h2 id="hiring-apply-heading">Apply to teach online with MySLS</h2>
+            <h2 id="hiring-apply-heading">Apply to Teach Online with MySLS</h2>
             <p>
               Tell us about your background and the subjects you enjoy teaching.
               Our team can review your application and contact you if a suitable
@@ -304,7 +304,7 @@ export default function TutorHiringPage() {
             <h2 id="hiring-faq-heading">Have questions about applying?</h2>
             <p>Learn what to include in your application and how our tutor recruitment process works.</p>
             <a href="#apply" className="lms-hiring-text-link">
-              Go to application form <Icon name="bi-arrow-right" size={16} />
+              Go to Application Form <Icon name="bi-arrow-right" size={16} />
             </a>
           </div>
           <div className="lms-hiring-faq-list">

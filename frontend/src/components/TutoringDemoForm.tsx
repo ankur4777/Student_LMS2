@@ -79,7 +79,7 @@ export default function TutoringDemoForm() {
     <form className="lms-home-contact-form lms-service-demo-form" onSubmit={handleSubmit}>
       <div className="lms-home-contact-heading">
         <span className="lms-landing-eyebrow">REQUEST A TUTORING DEMO</span>
-        <h3>Tell us about your learner</h3>
+        <h3>Tell Us About Your Learner</h3>
         <p>Share a few details so we can discuss a suitable demo session. The time is confirmed by our team.</p>
       </div>
 
@@ -99,7 +99,7 @@ export default function TutoringDemoForm() {
         <label>
           Country / region <span aria-hidden="true">*</span>
           <select name="region" defaultValue="" required>
-            <option value="" disabled>Choose your region</option>
+            <option value="" disabled>Choose Your Region</option>
             <option value="canada">Canada</option>
             <option value="australia">Australia</option>
             <option value="other">Other</option>
@@ -108,38 +108,38 @@ export default function TutoringDemoForm() {
         <label>
           Student grade <span aria-hidden="true">*</span>
           <select name="grade" defaultValue="" required>
-            <option value="" disabled>Select grade</option>
+            <option value="" disabled>Select Grade</option>
             {grades.map(grade => <option key={grade} value={grade}>Grade {grade}</option>)}
           </select>
         </label>
         <label>
           Subject <span aria-hidden="true">*</span>
           <select name="subject" defaultValue="" required>
-            <option value="" disabled>Select subject</option>
+            <option value="" disabled>Select Subject</option>
             <option value="Mathematics">Mathematics</option>
             <option value="General Science">General Science</option>
             <option value="Physics">Physics</option>
             <option value="Chemistry">Chemistry</option>
             <option value="Biology">Biology</option>
-            <option value="Other / need guidance">Other / need guidance</option>
+            <option value="Other / need guidance">Other / Need Guidance</option>
           </select>
         </label>
         <label>
           Preferred class type <span aria-hidden="true">*</span>
           <select name="format" defaultValue="" required>
-            <option value="" disabled>Select a format</option>
-            <option value="one_to_one">One-to-one tutoring</option>
-            <option value="group">Group classes</option>
-            <option value="unsure">Help me choose</option>
+            <option value="" disabled>Select a Format</option>
+            <option value="one_to_one">One-to-One Tutoring</option>
+            <option value="group">Group Classes</option>
+            <option value="unsure">Help Me Choose</option>
           </select>
         </label>
         <label>
           Preferred availability <span className="lms-home-contact-optional">(optional)</span>
           <select name="timing" defaultValue="">
-            <option value="">Flexible / discuss with team</option>
-            <option value="Weekday mornings">Weekday mornings</option>
-            <option value="Weekday afternoons">Weekday afternoons</option>
-            <option value="Weekday evenings">Weekday evenings</option>
+            <option value="">Flexible / Discuss with Team</option>
+            <option value="Weekday mornings">Weekday Mornings</option>
+            <option value="Weekday afternoons">Weekday Afternoons</option>
+            <option value="Weekday evenings">Weekday Evenings</option>
             <option value="Weekends">Weekends</option>
           </select>
         </label>
@@ -164,7 +164,7 @@ export default function TutoringDemoForm() {
       )}
 
       <button className="lms-landing-button lms-home-contact-submit" type="submit" disabled={submitting}>
-        {submitting ? "Sending request..." : "Request my demo"}
+        {submitting ? "Sending request..." : "Request My Demo"}
         {!submitting && <i className="bi bi-arrow-right" aria-hidden="true" />}
       </button>
       <p className="lms-home-contact-small">Submitting a request does not confirm a demo time. Our team will contact you about availability. Please do not include sensitive student records.</p>

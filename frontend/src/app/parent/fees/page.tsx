@@ -344,7 +344,7 @@ export default function ParentFeesPage() {
                     disabled={!children.length}
                   >
                     {!children.length && (
-                      <option value="">No linked children</option>
+                      <option value="">No Linked Children</option>
                     )}
                     {children.map((child) => (
                       <option

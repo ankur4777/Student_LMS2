@@ -353,7 +353,7 @@ export default function CollegeAdminEditStudentPage() {
                   </div>
 
                   <aside className="student-side-card">
-                    <h3>Editing guidance</h3>
+                    <h3>Editing Guidance</h3>
                     <ul>
                       <li>Changing username affects the student&apos;s login name.</li>
                       <li>Admission number should remain unique to the student.</li>

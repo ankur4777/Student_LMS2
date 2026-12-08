@@ -23,31 +23,31 @@ export const metadata: Metadata = {
 
 const modules = [
   {
-    icon: "people-fill", title: "Students & enrollments",
+    icon: "people-fill", title: "Students & Enrollments",
     detail: "Keep student profiles, class sections and enrolled subjects organized in one system.",
   },
   {
-    icon: "person-workspace", title: "Teachers & classes",
+    icon: "person-workspace", title: "Teachers & Classes",
     detail: "Manage teaching assignments, class schedules and the learning activities teachers deliver.",
   },
   {
-    icon: "calendar2-check", title: "Attendance tracking",
+    icon: "calendar2-check", title: "Attendance Tracking",
     detail: "Record and review attendance through the authorized teacher, student and administrative workflows.",
   },
   {
-    icon: "clipboard-check", title: "Assignments & online exams",
+    icon: "clipboard-check", title: "Assignments & Online Exams",
     detail: "Support submissions, online assessments, evaluation and publication of eligible results.",
   },
   {
-    icon: "credit-card-2-front", title: "Fee management",
+    icon: "credit-card-2-front", title: "Fee Management",
     detail: "Track institution fee structures, student balances, payment proofs and verification records.",
   },
   {
-    icon: "folder2-open", title: "Documents & notices",
+    icon: "folder2-open", title: "Documents & Notices",
     detail: "Share study materials and institutional updates with the right audience.",
   },
   {
-    icon: "camera-video", title: "Live & recorded classes",
+    icon: "camera-video", title: "Live & Recorded Classes",
     detail: "Enable scheduled online lessons, recordings and permitted access to learning courses.",
   },
   {
@@ -134,10 +134,10 @@ export default function SchoolCollegeLMSPage() {
             <p>MySLS is a learning management system for schools and colleges. Manage student records, teachers, attendance, fees, classes, online exams and learning resources with secure role-based access.</p>
             <div className="lms-service-actions">
               <Link className="lms-landing-button" href="/contact-us">
-                Enquire about MySLS <i className="bi bi-arrow-right" aria-hidden="true" />
+                Enquire About MySLS <i className="bi bi-arrow-right" aria-hidden="true" />
               </Link>
               <a href="#lms-modules" className="lms-landing-button lms-landing-button-outline">
-                Explore LMS features <i className="bi bi-arrow-down" aria-hidden="true" />
+                Explore LMS Features <i className="bi bi-arrow-down" aria-hidden="true" />
               </a>
             </div>
             <div className="lms-service-highlights">
@@ -237,7 +237,7 @@ export default function SchoolCollegeLMSPage() {
               <li><i className="bi bi-check-circle" aria-hidden="true" /> Help families see relevant updates through the Parent Portal.</li>
             </ul>
             <Link href="/contact-us" className="lms-landing-button">
-              Discuss your institution's needs <i className="bi bi-arrow-right" aria-hidden="true" />
+              Discuss Your Institution's Needs <i className="bi bi-arrow-right" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -253,17 +253,17 @@ export default function SchoolCollegeLMSPage() {
           <div className="lms-service-step-grid">
             <article>
               <span className="lms-service-step-num">01</span>
-              <h3>Share your requirements</h3>
+              <h3>Share Your Requirements</h3>
               <p>Tell us about your school or college and the academic activities you want to manage.</p>
             </article>
             <article>
               <span className="lms-service-step-num">02</span>
-              <h3>Explore the platform</h3>
+              <h3>Explore the Platform</h3>
               <p>Discuss available modules, suitable configurations and how each portal supports your teams.</p>
             </article>
             <article>
               <span className="lms-service-step-num">03</span>
-              <h3>Plan your onboarding</h3>
+              <h3>Plan Your Onboarding</h3>
               <p>Agree on the next setup steps and the account access your institution needs.</p>
             </article>
           </div>
@@ -277,7 +277,7 @@ export default function SchoolCollegeLMSPage() {
             <h2>Considering an LMS for your institution?</h2>
             <p>Learn how MySLS supports institutional workflows, teachers, students and families.</p>
             <Link href="/contact-us" className="lms-landing-inline-link">
-              Ask our team <i className="bi bi-arrow-right" aria-hidden="true" />
+              Ask Our Team <i className="bi bi-arrow-right" aria-hidden="true" />
             </Link>
           </div>
           <div className="lms-landing-faq-list">
@@ -298,7 +298,7 @@ export default function SchoolCollegeLMSPage() {
           <p>Tell us about your school or college, current challenges and the tools you need. Our team can discuss a suitable MySLS setup.</p>
         </div>
         <Link href="/contact-us" className="lms-landing-button">
-          Enquire about the LMS <i className="bi bi-arrow-right" aria-hidden="true" />
+          Enquire About the LMS <i className="bi bi-arrow-right" aria-hidden="true" />
         </Link>
       </section>
       <MarketingFooter />

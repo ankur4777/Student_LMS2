@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -307,7 +308,7 @@ export default function ParentAttendancePage() {
                       <option value="">
                         {loadingChildren
                           ? "Loading children..."
-                          : "Select child"}
+                          : "Select Child"}
                       </option>
 
                       {children.map((child) => (
@@ -534,7 +535,7 @@ export default function ParentAttendancePage() {
                                       record.status
                                     )}`}
                                   >
-                                    {record.status}
+                                    {formatUiLabel(record.status)}
                                   </span>
                                 </td>
 

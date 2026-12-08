@@ -95,17 +95,17 @@ export default function ModuleMaterials({courseId, modules, studentModuleId}: {
 
   return <section className="card border-0 shadow-sm mb-4 mt-3"><div className="card-body">
     <h5 className="fw-bold">Study Materials</h5>
-    {admin && <><label htmlFor="materials-module" className="form-label">Select module</label><select id="materials-module" className="form-select mb-3" disabled={busy} value={selected} onChange={e=>setSelected(e.target.value)}>
-      <option value="">Choose module</option>{modules?.map(m=><option key={m.id} value={m.id}>Module {m.position}: {m.title}</option>)}
+    {admin && <><label htmlFor="materials-module" className="form-label">Select Module</label><select id="materials-module" className="form-select mb-3" disabled={busy} value={selected} onChange={e=>setSelected(e.target.value)}>
+      <option value="">Choose Module</option>{modules?.map(m=><option key={m.id} value={m.id}>Module {m.position}: {m.title}</option>)}
     </select></>}
     {error && <div role="alert" className="alert alert-danger">{error}</div>}
     {success && <div role="status" className="alert alert-success">{success}</div>}
     {moduleId && validModule && <>
       {admin && <form onSubmit={save} className="row g-3 mb-4">
         <div className="col-md-6"><label htmlFor="material-title" className="form-label">Title</label><input id="material-title" required maxLength={180} className="form-control" disabled={busy} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></div>
-        <div className="col-md-6"><label htmlFor="material-file" className="form-label">{form.id?"Replace file (optional)":"Document"}</label><input ref={fileInput} id="material-file" type="file" accept=".pdf,.docx,.pptx" required={!form.id} className="form-control" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/><small className="text-muted">PDF, DOCX, PPTX · max 25 MB</small></div>
+        <div className="col-md-6"><label htmlFor="material-file" className="form-label">{form.id?"Replace File (Optional)":"Document"}</label><input ref={fileInput} id="material-file" type="file" accept=".pdf,.docx,.pptx" required={!form.id} className="form-control" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/><small className="text-muted">PDF, DOCX, PPTX · max 25 MB</small></div>
         <div className="col-12"><label htmlFor="material-description" className="form-label">Description</label><textarea id="material-description" className="form-control" disabled={busy} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></div>
-        <div className="col-12"><div className="form-check"><input id="material-published" type="checkbox" className="form-check-input" checked={form.is_published} disabled={busy} onChange={e=>setForm({...form,is_published:e.target.checked})}/><label htmlFor="material-published" className="form-check-label">Publish for students</label></div></div>
+        <div className="col-12"><div className="form-check"><input id="material-published" type="checkbox" className="form-check-input" checked={form.is_published} disabled={busy} onChange={e=>setForm({...form,is_published:e.target.checked})}/><label htmlFor="material-published" className="form-check-label">Publish for Students</label></div></div>
         <div className="col-12 d-flex gap-2 justify-content-end">{form.id!==0&&<button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={reset}>Cancel</button>}<button className="btn btn-primary" disabled={busy||loading}>{busy?"Saving...":form.id?"Save Changes":"Upload Material"}</button></div>
       </form>}
       {loading ? <p className="text-muted">Loading study materials...</p> : items.length===0 ? <p className="text-muted mb-0">No study materials available.</p> : items.map(item=><div key={item.id} className="border rounded p-3 mb-2">
@@ -118,7 +118,7 @@ export default function ModuleMaterials({courseId, modules, studentModuleId}: {
           {admin&&<><button type="button" className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={()=>{reset();setForm({id:item.id,title:item.title,description:item.description,is_published:item.is_published});}}>Edit</button><button type="button" className="btn btn-sm btn-outline-danger" disabled={busy} onClick={()=>void remove(item)}>Delete</button></>}
         </div>
       </div>)}
-      {preview&&<div className="border rounded p-2 mt-3"><div className="d-flex justify-content-between align-items-center mb-2"><strong>{preview.title}</strong><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setPreview(null)}>Close preview</button></div><iframe title={preview.title} src={preview.url} sandbox="" style={{width:"100%",height:480,border:0}}/><small className="text-muted">If your browser blocks PDF previews, use Download.</small></div>}
+      {preview&&<div className="border rounded p-2 mt-3"><div className="d-flex justify-content-between align-items-center mb-2"><strong>{preview.title}</strong><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setPreview(null)}>Close Preview</button></div><iframe title={preview.title} src={preview.url} sandbox="" style={{width:"100%",height:480,border:0}}/><small className="text-muted">If your browser blocks PDF previews, use Download.</small></div>}
     </>}
   </div></section>;
 }

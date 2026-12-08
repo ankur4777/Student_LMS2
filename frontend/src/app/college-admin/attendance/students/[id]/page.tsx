@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -271,7 +272,7 @@ export default function CollegeAdminStudentAttendancePage() {
                                 </td>
                                 <td>
                                   <span className="badge bg-light text-dark border">
-                                    {record.status}
+                                    {formatUiLabel(record.status)}
                                   </span>
                                 </td>
                                 <td>{record.remarks || "-"}</td>

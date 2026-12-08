@@ -299,7 +299,7 @@ export default function EditEnrollmentPage() {
                           }}
                           required
                         >
-                          <option value="">Select session</option>
+                          <option value="">Select Session</option>
                           {sessions.map((session) => (
                             <option key={session.id} value={session.id}>
                               {session.name}
@@ -327,7 +327,7 @@ export default function EditEnrollmentPage() {
                           }}
                           required
                         >
-                          <option value="">Select class</option>
+                          <option value="">Select Class</option>
                           {filteredClasses.map((item) => (
                             <option key={item.id} value={item.id}>
                               {item.name}
@@ -345,7 +345,7 @@ export default function EditEnrollmentPage() {
                           }
                           required
                         >
-                          <option value="">Select section</option>
+                          <option value="">Select Section</option>
                           {filteredSections.map((section) => (
                             <option key={section.id} value={section.id}>
                               {section.name}
@@ -381,7 +381,7 @@ export default function EditEnrollmentPage() {
                             className="form-check-label"
                             htmlFor="is-active"
                           >
-                            Active enrollment
+                            Active Enrollment
                           </label>
                         </div>
                       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminMoney as money } from "@/utils/adminFormat";
@@ -491,7 +492,7 @@ export default function AssignFeePage() {
           disabled={mode === "individual" ? !enrollmentId : !classroomId}
           required
         >
-          <option value="">Select fee structure</option>
+          <option value="">Select Fee Structure</option>
           {compatibleStructures.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name} - {money(item.total_amount)}
@@ -591,10 +592,10 @@ export default function AssignFeePage() {
                             }}
                             required
                           >
-                            <option value="">Select class</option>
+                            <option value="">Select Class</option>
                             {classes.map((item) => (
                               <option key={item.id} value={item.id}>
-                                {item.name} - {sessions.find((session) => session.id === item.academic_session_id)?.name || "Academic session"}
+                                {item.name} - {sessions.find((session) => session.id === item.academic_session_id)?.name || "Academic Session"}
                               </option>
                             ))}
                           </SearchableSelect>
@@ -608,7 +609,7 @@ export default function AssignFeePage() {
                         <div className="col-md-6">
                           <label className="form-label" htmlFor="individual-fee-student">Student</label>
                           <SearchableSelect searchLabel="Search students by name, admission or section" alwaysSearch id="individual-fee-student" className="form-select" value={enrollmentId} onChange={(event) => { setEnrollmentId(event.target.value); resetFeeDetails(); }} disabled={!classroomId || classStudents.length === 0} required>
-                            <option value="">{!classroomId ? "Select a class first" : "Select student"}</option>
+                            <option value="">{!classroomId ? "Select a Class First" : "Select Student"}</option>
                             {classStudents.map((item) => (
                               <option key={item.enrollment_id} value={item.enrollment_id}>
                                 {item.name} - {item.admission_number || item.username} - {classSections.find((section) => section.id === item.section_id)?.name || "Section"}
@@ -634,14 +635,14 @@ export default function AssignFeePage() {
                         <div className="col-md-4">
                           <label className="form-label">Academic Session</label>
                           <SearchableSelect searchLabel="Search academic sessions" className="form-select" value={academicSessionId} onChange={(event) => { setAcademicSessionId(event.target.value); setClassroomId(""); setSectionId(""); resetFeeDetails(); }} required>
-                            <option value="">Select academic session</option>
+                            <option value="">Select Academic Session</option>
                             {sessions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                           </SearchableSelect>
                         </div>
                         <div className="col-md-4">
                           <label className="form-label">Class</label>
                           <SearchableSelect searchLabel="Search classes" className="form-select" value={classroomId} onChange={(event) => { setClassroomId(event.target.value); setSectionId(""); resetFeeDetails(); }} disabled={!academicSessionId} required>
-                            <option value="">Select class</option>
+                            <option value="">Select Class</option>
                             {sessionClasses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                           </SearchableSelect>
                         </div>
@@ -686,7 +687,7 @@ export default function AssignFeePage() {
                                           </td>
                                           <td>{item.class_room_name}</td>
                                           <td>{item.section_name}</td>
-                                          <td><span className="badge bg-success">{item.status}</span></td>
+                                          <td><span className="badge bg-success">{formatUiLabel(item.status)}</span></td>
                                         </tr>
                                       ))}
                                     </tbody>

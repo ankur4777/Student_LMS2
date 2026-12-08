@@ -253,7 +253,7 @@ export default function EditAcademicSessionPage() {
                             className="form-check-label"
                             htmlFor="is-active"
                           >
-                            Active session
+                            Active Session
                           </label>
                         </div>
                       </div>

@@ -124,7 +124,7 @@ export default function CollegeAdminLoginPage() {
               className="btn btn-primary w-100"
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Login"}
+              {loading ? "Signing in..." : "Log In"}
             </button>
           </form>
         </div>

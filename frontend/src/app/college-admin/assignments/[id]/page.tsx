@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
 
@@ -215,7 +216,7 @@ export default function CollegeAdminAssignmentDetailPage() {
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
               <div>
-                <h2 className="fw-bold mb-1">Assignment Detail</h2>
+                <h2 className="fw-bold mb-1">Assignment Details</h2>
                 <p className="text-muted mb-0">
                   View assignment instructions, download files and monitor submissions.
                 </p>
@@ -252,7 +253,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                           {formatTime(assignment.due_time)}
                         </div>
                         <span className="badge bg-info text-dark mt-2">
-                          {assignment.status}
+                          {formatUiLabel(assignment.status)}
                         </span>
                         <div className="mt-3 pt-3 border-top">
                           {assignment.has_attachment ? (
@@ -402,7 +403,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                                 </td>
                                 <td>
                                   <span className={statusClass(student.status)}>
-                                    {student.status}
+                                    {formatUiLabel(student.status)}
                                   </span>
                                 </td>
                                 <td>{student.submitted_at || "-"}</td>

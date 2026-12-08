@@ -224,7 +224,7 @@ export default function StudentLiveClassPopup() {
           className="student-live-class-popup-join"
           disabled
         >
-          Join link unavailable
+          Join Link Unavailable
         </button>
       )}
     </aside>

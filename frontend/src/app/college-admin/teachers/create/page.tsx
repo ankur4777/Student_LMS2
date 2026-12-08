@@ -281,7 +281,7 @@ export default function CollegeAdminCreateTeacherPage() {
               </div>
 
               <aside className="teacher-side-card">
-                <h3>Before you create the account</h3>
+                <h3>Before You Create the Account</h3>
                 <ul>
                   <li>Use a unique username and employee ID.</li>
                   <li>Qualification and joining date can be updated later.</li>

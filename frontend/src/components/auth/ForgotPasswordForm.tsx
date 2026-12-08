@@ -104,7 +104,7 @@ export default function ForgotPasswordForm({
 
           <div className="text-center mt-4">
             <Link href={loginPath} className="text-decoration-none">
-              Back to login
+              Back to Login
             </Link>
           </div>
         </div>

@@ -616,7 +616,7 @@ export default function TeacherResultsPage() {
                           }
                         >
                           <option value="">
-                            Select class and subject
+                            Select Class and Subject
                           </option>
 
                           {assignments.map((item) => (
@@ -647,7 +647,7 @@ export default function TeacherResultsPage() {
                           }}
                         >
                           <option value="">
-                            Select exam
+                            Select Exam
                           </option>
 
                           {availableExams.map((exam) => (

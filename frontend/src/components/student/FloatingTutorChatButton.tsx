@@ -25,7 +25,7 @@ async function readStudentApiJson(response: Response) {
       );
     }
     throw new Error(
-      `The MySLS returned an unexpected response (HTTP ${response.status}). Check the API URL and Django terminal.`
+      `The MySLS API returned an unexpected response (HTTP ${response.status}). Check the API URL and Django terminal.`
     );
   }
   try {
@@ -543,7 +543,7 @@ export default function FloatingTutorChatButton() {
                 >
                   {context?.subjects.length ? context.subjects.map((subject) => (
                     <option value={subject.id} key={subject.id}>{subject.name}</option>
-                  )) : <option value="">No enrolled subjects available</option>}
+                  )) : <option value="">No Enrolled Subjects Available</option>}
                 </select>
               </label>
             )}

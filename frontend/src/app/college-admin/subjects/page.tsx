@@ -258,7 +258,7 @@ export default function CollegeAdminSubjectsPage() {
                             >
                               {subject.name}
                             </Link>
-                            {subject.has_active_teacher === false && <Link href="/college-admin/teacher-assignments" className="d-block small text-warning">Unassigned teacher</Link>}
+                            {subject.has_active_teacher === false && <Link href="/college-admin/teacher-assignments" className="d-block small text-warning">Unassigned Teacher</Link>}
                           </td>
                           <td>
                             <Link

@@ -693,7 +693,7 @@ export default function CollegeAdminCreateStudentPage() {
                                   <option value="">
                                     {parentOptionsLoading
                                       ? "Loading parents..."
-                                      : "Select an existing parent"}
+                                      : "Select an Existing Parent"}
                                   </option>
                                   {matches.map((existingParent) => (
                                     <option
@@ -873,7 +873,7 @@ export default function CollegeAdminCreateStudentPage() {
               </div>
 
               <aside className="student-side-card">
-                <h3>Student & Parent setup</h3>
+                <h3>Student & Parent Setup</h3>
                 <ul>
                   <li>
                     The student username is generated automatically from the

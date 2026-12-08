@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -311,7 +312,7 @@ export default function TeacherOnlineExamManagePage() {
                                 <button key={s.student_id} className={`list-group-item list-group-item-action ${activeStudent?.student_id === s.student_id ? "active" : ""}`}
                                   onClick={() => setSelected(s.student_id)}>
                                   <span className="fw-semibold">{s.student_name}</span><br />
-                                  <small>{s.username} · {s.attempt.state.replace("_", " ")}</small>
+                                  <small>{s.username} · {formatUiLabel(s.attempt.state)}</small>
                                 </button>
                               ))}
                             </div>
@@ -336,7 +337,7 @@ export default function TeacherOnlineExamManagePage() {
                                       <div className="bg-light rounded-2 p-3 my-3" style={{whiteSpace:"pre-wrap"}}>{q.answer?.text_answer || "No answer submitted"}</div>
                                       <div className="row g-2">
                                         <div className="col-sm-4">
-                                          <label className="form-label">Marks awarded</label>
+                                          <label className="form-label">Marks Awarded</label>
                                           <input type="number" className="form-control" min={0} max={q.marks} step=".01" disabled={exam.result_published || activeStudent.attempt.state === "in_progress"} value={savedGrade.marks}
                                             onChange={e => setGrades(prev => ({ ...prev, [key]: { ...savedGrade, marks: e.target.value } }))} />
                                         </div>

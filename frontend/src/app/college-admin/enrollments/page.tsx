@@ -252,7 +252,7 @@ export default function CollegeAdminEnrollmentsPage() {
               </div>
             </div>
 
-            {roleConflicts.length > 0 && <div className="alert alert-warning" role="alert"><h5 className="fw-semibold">Enrollment role conflicts</h5><p>Review these active enrollments. Shared email addresses may indicate separate accounts for the same person. Correct the email or deactivate the student enrollment after checking the records. No records are deleted automatically.</p><div className="table-responsive"><table className="table table-sm mb-0"><thead><tr><th>Student</th><th>Enrollment ID</th><th>Reason</th></tr></thead><tbody>{roleConflicts.map(item => <tr key={item.enrollment_id}><td>{item.student_name} (@{item.username})</td><td>{item.enrollment_id}</td><td>{item.reason}</td></tr>)}</tbody></table></div></div>}
+            {roleConflicts.length > 0 && <div className="alert alert-warning" role="alert"><h5 className="fw-semibold">Enrollment Role Conflicts</h5><p>Review these active enrollments. Shared email addresses may indicate separate accounts for the same person. Correct the email or deactivate the student enrollment after checking the records. No records are deleted automatically.</p><div className="table-responsive"><table className="table table-sm mb-0"><thead><tr><th>Student</th><th>Enrollment ID</th><th>Reason</th></tr></thead><tbody>{roleConflicts.map(item => <tr key={item.enrollment_id}><td>{item.student_name} (@{item.username})</td><td>{item.enrollment_id}</td><td>{item.reason}</td></tr>)}</tbody></table></div></div>}
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">

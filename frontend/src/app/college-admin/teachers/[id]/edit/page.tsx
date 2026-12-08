@@ -352,7 +352,7 @@ export default function CollegeAdminEditTeacherPage() {
                   </div>
 
                   <aside className="teacher-side-card">
-                    <h3>Editing guidance</h3>
+                    <h3>Editing Guidance</h3>
                     <ul>
                       <li>Changing username affects the teacher&apos;s login name.</li>
                       <li>Employee ID should remain unique to this teacher.</li>

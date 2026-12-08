@@ -46,8 +46,8 @@ export default function CertificateCard({certificate}: {certificate: Certificate
     {error && <div className="alert alert-warning" role="alert">{error}</div>}
     <div className="d-flex gap-2 flex-wrap">
       <button type="button" className="btn btn-primary" disabled={busy} onClick={()=>void download()}>{busy?"Downloading...":"Download PDF"}</button>
-      <Link className="btn btn-outline-primary" href={certificate.verification_path} target="_blank" rel="noopener noreferrer">Verify certificate</Link>
-      <button type="button" className="btn btn-outline-secondary" onClick={()=>void copy()}>{copied?"Link copied":"Copy verification link"}</button>
+      <Link className="btn btn-outline-primary" href={certificate.verification_path} target="_blank" rel="noopener noreferrer">Verify Certificate</Link>
+      <button type="button" className="btn btn-outline-secondary" onClick={()=>void copy()}>{copied?"Link Copied":"Copy Verification Link"}</button>
     </div>
     <small className="text-muted d-block mt-2">Anyone with the verification link can see your name, course, college and completion date.</small>
   </div></article>;

@@ -141,7 +141,7 @@ export default function StudentLoginPage() {
               className="btn btn-primary w-100 py-2"
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Login"}
+              {loading ? "Signing in..." : "Log In"}
             </button>
 
           </form>

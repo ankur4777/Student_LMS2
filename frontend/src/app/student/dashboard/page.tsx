@@ -423,7 +423,7 @@ export default function StudentDashboard() {
                         <p>Your classes and joining links for today.</p>
                       </div>
 
-                      <Link href="/student/classes">View all</Link>
+                      <Link href="/student/classes">View All</Link>
                     </div>
 
                     <div className="student-class-list">
@@ -490,7 +490,7 @@ export default function StudentDashboard() {
                       </div>
 
                       <Link href="/student/attendance">
-                        View details
+                        View Details
                       </Link>
                     </div>
 
@@ -542,7 +542,7 @@ export default function StudentDashboard() {
                       </div>
 
                       <Link href="/student/recorded-classes">
-                        View all
+                        View All
                       </Link>
                     </div>
 

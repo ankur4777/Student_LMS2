@@ -231,7 +231,7 @@ export default function CreateParentStudentLinkPage() {
                           }
                           required
                         >
-                          <option value="">Select parent</option>
+                          <option value="">Select Parent</option>
                           {parents.map((parent) => (
                             <option
                               key={parent.parent_profile_id}
@@ -253,7 +253,7 @@ export default function CreateParentStudentLinkPage() {
                           }
                           required
                         >
-                          <option value="">Select student</option>
+                          <option value="">Select Student</option>
                           {students.map((student) => (
                             <option
                               key={student.student_profile_id}

@@ -243,7 +243,7 @@ function DashboardPreview({ portal }: { portal: Portal }) {
         </div>
       </div>
       <Link href={portal.href} className="lms-landing-preview-link">
-        Open portal <Icon name="arrow" size={16} />
+        Open Portal <Icon name="arrow" size={16} />
       </Link>
     </article>
   );
@@ -260,14 +260,14 @@ export default function Home() {
         <div className="lms-landing-container">
           <div className="lms-landing-section-heading is-centered">
             <span className="lms-landing-eyebrow">WHAT WE OFFER</span>
-            <h2 id="lms-home-services-title">School &amp; college LMS software and online tutoring</h2>
+            <h2 id="lms-home-services-title">School &amp; College LMS Software and Online Tutoring</h2>
             <p>Explore our two education services: a learning management system for institutions and live online tuition for students in Grades 7–12.</p>
           </div>
           <div className="lms-home-services-grid">
             <article className="lms-home-service-card">
               <span className="lms-home-service-label">FOR SCHOOLS &amp; COLLEGES</span>
               <span className="lms-landing-icon is-blue"><Icon name="admin" size={29} /></span>
-              <h3>School and college management software</h3>
+              <h3>School and College Management Software</h3>
               <p>MySLS brings student admissions, enrollments, class schedules, teacher assignments, attendance, online exams, learning resources and fee management into one secure platform.</p>
               <div className="lms-home-service-tags"><span>College Management</span><span>School Management</span><span>Four Dedicated Portals</span></div>
               <Link className="lms-landing-inline-link" href="/services/school-college-lms">Explore School &amp; College LMS <Icon name="arrow" size={17} /></Link>
@@ -275,7 +275,7 @@ export default function Home() {
             <article className="lms-home-service-card">
               <span className="lms-home-service-label">FOR STUDENTS &amp; FAMILIES</span>
               <span className="lms-landing-icon is-coral"><Icon name="video" size={29} /></span>
-              <h3>One-to-one and group online tutoring</h3>
+              <h3>One-to-One and Group Online Tutoring</h3>
               <p>Choose individual or group tuition for Grades 7–12. Get help with Mathematics, Physics, Chemistry, Biology, homework and assignments through live online classes.</p>
               <div className="lms-home-service-tags"><span>One-to-One Classes</span><span>Group Classes</span><span>Homework &amp; Assignment Help</span></div>
               <Link className="lms-landing-inline-link" href="/services/online-tutoring">Explore Online Tutoring <Icon name="arrow" size={17} /></Link>
@@ -302,7 +302,7 @@ export default function Home() {
                 <h3>{portal.name}</h3>
                 <p>{portal.description}</p>
                 <Link href={portal.href} className="lms-landing-portal-action">
-                  Login to portal <Icon name="arrow" size={17} />
+                  Log In to Portal <Icon name="arrow" size={17} />
                 </Link>
               </article>
             ))}
@@ -353,21 +353,21 @@ export default function Home() {
               focuses on practical tools, clear communication and helpful learning support.
             </p>
             <a className="lms-landing-inline-link" href="#contact">
-              Let's talk about your needs <Icon name="arrow" size={17} />
+              Let's Talk About Your Needs <Icon name="arrow" size={17} />
             </a>
           </div>
           <div className="lms-landing-why-items">
             <div>
               <span className="lms-landing-icon is-blue"><Icon name="link" size={23} /></span>
-              <div><h3>Built for schools and colleges</h3><p>Bring student records, fees, assessments, teachers and classes into a single platform with dedicated roles and access controls.</p></div>
+              <div><h3>Built for Schools and Colleges</h3><p>Bring student records, fees, assessments, teachers and classes into a single platform with dedicated roles and access controls.</p></div>
             </div>
             <div>
               <span className="lms-landing-icon is-purple"><Icon name="lock" size={23} /></span>
-              <div><h3>Flexible tutoring formats</h3><p>Choose focused one-to-one support or interactive group online classes based on learning needs.</p></div>
+              <div><h3>Flexible Tutoring Formats</h3><p>Choose focused one-to-one support or interactive group online classes based on learning needs.</p></div>
             </div>
             <div>
               <span className="lms-landing-icon is-green"><Icon name="chart" size={23} /></span>
-              <div><h3>Support across the learning journey</h3><p>From homework and tuition to assignment support, we help learners find the kind of study help they need.</p></div>
+              <div><h3>Support Across the Learning Journey</h3><p>From homework and tuition to assignment support, we help learners find the kind of study help they need.</p></div>
             </div>
           </div>
         </div>
@@ -385,19 +385,19 @@ export default function Home() {
             <div className="lms-landing-step">
               <span className="lms-landing-step-number">01</span>
               <span className="lms-landing-icon is-coral"><Icon name="parent" size={27} /></span>
-              <h3>Choose your portal</h3>
+              <h3>Choose Your Portal</h3>
               <p>Choose College Admin, Teacher, Student or Parent to open the workspace that matches your role.</p>
             </div>
             <div className="lms-landing-step">
               <span className="lms-landing-step-number">02</span>
               <span className="lms-landing-icon is-blue"><Icon name="lock" size={27} /></span>
-              <h3>Sign in securely</h3>
+              <h3>Sign in Securely</h3>
               <p>Enter your institution-provided credentials to access the features available to your account.</p>
             </div>
             <div className="lms-landing-step">
               <span className="lms-landing-step-number">03</span>
               <span className="lms-landing-icon is-green"><Icon name="chart" size={27} /></span>
-              <h3>Get things done</h3>
+              <h3>Get Things Done</h3>
               <p>Manage your responsibilities, take part in learning and keep important academic information within reach.</p>
             </div>
           </div>
@@ -416,25 +416,25 @@ export default function Home() {
             <article className="lms-landing-journey-card">
               <span className="lms-landing-journey-count">01 / ORGANIZE</span>
               <span className="lms-landing-icon is-blue"><Icon name="admin" size={26} /></span>
-              <h3>Set the foundation</h3>
+              <h3>Set the Foundation</h3>
               <p>Bring classes, sections, subjects and student enrollment details together so academic work starts with the right information.</p>
             </article>
             <article className="lms-landing-journey-card">
               <span className="lms-landing-journey-count">02 / ENGAGE</span>
               <span className="lms-landing-icon is-green"><Icon name="video" size={26} /></span>
-              <h3>Keep learning active</h3>
+              <h3>Keep Learning Active</h3>
               <p>Help teachers and students stay engaged through live sessions, recorded content, shared resources and coursework.</p>
             </article>
             <article className="lms-landing-journey-card">
               <span className="lms-landing-journey-count">03 / ASSESS</span>
               <span className="lms-landing-icon is-purple"><Icon name="file" size={26} /></span>
-              <h3>Understand achievement</h3>
+              <h3>Understand Achievement</h3>
               <p>Use assignments, examinations and results to see how learning is progressing and where additional support may help.</p>
             </article>
             <article className="lms-landing-journey-card">
               <span className="lms-landing-journey-count">04 / CONNECT</span>
               <span className="lms-landing-icon is-orange"><Icon name="parent" size={26} /></span>
-              <h3>Keep people informed</h3>
+              <h3>Keep People Informed</h3>
               <p>Make notices, relevant academic updates and fee information easier to access for the people who need them.</p>
             </article>
           </div>
@@ -470,27 +470,27 @@ export default function Home() {
               Learn about our teaching opportunities and submit your application on the Tutor Hiring page.
             </p>
             <Link href="/tutor-hiring#apply" className="lms-landing-inline-link">
-              Apply to become a tutor <Icon name="arrow" size={17} />
+              Apply to Become a Tutor <Icon name="arrow" size={17} />
             </Link>
             <div className="lms-landing-tutor-benefits">
               <div>
                 <span className="lms-landing-tutor-benefit-icon"><Icon name="book" size={22} /></span>
                 <div>
-                  <h3>Teach what you know best</h3>
+                  <h3>Teach What You Know Best</h3>
                   <p>Tell us the subjects and student levels where you can make a difference.</p>
                 </div>
               </div>
               <div>
                 <span className="lms-landing-tutor-benefit-icon"><Icon name="video" size={22} /></span>
                 <div>
-                  <h3>Highlight your experience</h3>
+                  <h3>Highlight Your Experience</h3>
                   <p>Share your background and teaching approach so we can understand your strengths.</p>
                 </div>
               </div>
               <div>
                 <span className="lms-landing-tutor-benefit-icon"><Icon name="shield" size={22} /></span>
                 <div>
-                  <h3>Simple application process</h3>
+                  <h3>Simple Application Process</h3>
                   <p>Send your details directly to our recruitment team for consideration.</p>
                 </div>
               </div>
@@ -533,23 +533,23 @@ export default function Home() {
             <article className="lms-home-testimonial-card">
               <span className="lms-home-testimonial-icon"><Icon name="parent" size={23} /></span>
               <span className="lms-home-testimonial-label">PARENTS &amp; STUDENTS</span>
-              <h3>Tell us about your learning journey</h3>
+              <h3>Tell Us About Your Learning Journey</h3>
               <p>Share your experience with individual tuition, group classes or homework support.</p>
-              <Link href="#contact" className="lms-home-testimonial-pending">Share your feedback <Icon name="arrow" size={15} /></Link>
+              <Link href="#contact" className="lms-home-testimonial-pending">Share Your Feedback <Icon name="arrow" size={15} /></Link>
             </article>
             <article className="lms-home-testimonial-card">
               <span className="lms-home-testimonial-icon"><Icon name="teacher" size={23} /></span>
               <span className="lms-home-testimonial-label">TUTORS &amp; EDUCATORS</span>
-              <h3>Help us improve the teaching experience</h3>
+              <h3>Help Us Improve the Teaching Experience</h3>
               <p>Let us know how our teaching tools and academic resources support your work.</p>
-              <Link href="#contact" className="lms-home-testimonial-pending">Get in touch <Icon name="arrow" size={15} /></Link>
+              <Link href="#contact" className="lms-home-testimonial-pending">Get in Touch <Icon name="arrow" size={15} /></Link>
             </article>
             <article className="lms-home-testimonial-card">
               <span className="lms-home-testimonial-icon"><Icon name="admin" size={23} /></span>
               <span className="lms-home-testimonial-label">SCHOOLS &amp; COLLEGES</span>
-              <h3>Share your institution&apos;s perspective</h3>
+              <h3>Share Your Institution&apos;s Perspective</h3>
               <p>Tell us which campus management processes are working well and where you need more support.</p>
-              <Link href="#contact" className="lms-home-testimonial-pending">Contact our team <Icon name="arrow" size={15} /></Link>
+              <Link href="#contact" className="lms-home-testimonial-pending">Contact Our Team <Icon name="arrow" size={15} /></Link>
             </article>
           </div>
         </div>
@@ -606,12 +606,12 @@ export default function Home() {
             <h2>Let's make learning <span>work better together.</span></h2>
             <p>Looking for an LMS for your school or college? Interested in one-to-one lessons, group classes, homework help or assignment support? Send us a message and tell us what you need.</p>
             <div className="lms-home-contact-points">
-              <div><span className="lms-landing-icon is-blue"><Icon name="admin" size={22} /></span><div><h3>For institutions</h3><p>Discuss LMS setup and management for your school or college.</p></div></div>
-              <div><span className="lms-landing-icon is-green"><Icon name="video" size={22} /></span><div><h3>For students &amp; families</h3><p>Enquire about subjects, levels and online class formats.</p></div></div>
-              <div><span className="lms-landing-icon is-purple"><Icon name="shield" size={22} /></span><div><h3>Private, direct enquiry</h3><p>Your message goes to our team rather than being posted publicly.</p></div></div>
+              <div><span className="lms-landing-icon is-blue"><Icon name="admin" size={22} /></span><div><h3>For Institutions</h3><p>Discuss LMS setup and management for your school or college.</p></div></div>
+              <div><span className="lms-landing-icon is-green"><Icon name="video" size={22} /></span><div><h3>For Students &amp; Families</h3><p>Enquire about subjects, levels and online class formats.</p></div></div>
+              <div><span className="lms-landing-icon is-purple"><Icon name="shield" size={22} /></span><div><h3>Private, Direct Enquiry</h3><p>Your message goes to our team rather than being posted publicly.</p></div></div>
             </div>
             <address className="lms-home-contact-details" aria-label="Our Canada and India contact information">
-              <h3>Get in touch directly</h3>
+              <h3>Get in Touch Directly</h3>
               <h4 className="lms-home-contact-region">Canada</h4>
               <a href={publicContact.phoneHref}>
                 <span className="lms-home-contact-detail-icon"><i className="bi bi-telephone" aria-hidden="true" /></span>

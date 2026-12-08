@@ -28,10 +28,10 @@ export default function ChangePasswordCard({
   const [error, setError] = useState("");
 
   const checks = [
-    { label: "8–128 characters", passed: newPassword.length >= 8 && newPassword.length <= 128 },
-    { label: "At least one letter", passed: /\p{L}/u.test(newPassword) },
-    { label: "At least one digit", passed: /\p{Nd}/u.test(newPassword) },
-    { label: "No spaces", passed: newPassword.length > 0 && !/\s/.test(newPassword) },
+    { label: "8–128 Characters", passed: newPassword.length >= 8 && newPassword.length <= 128 },
+    { label: "At Least One Letter", passed: /\p{L}/u.test(newPassword) },
+    { label: "At Least One Digit", passed: /\p{Nd}/u.test(newPassword) },
+    { label: "No Spaces", passed: newPassword.length > 0 && !/\s/.test(newPassword) },
   ];
   const valid = checks.every(check => check.passed);
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

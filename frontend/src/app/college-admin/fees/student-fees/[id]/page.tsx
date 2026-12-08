@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminMoney as money, formatAdminDate } from "@/utils/adminFormat";
 
@@ -125,14 +126,14 @@ export default function StudentFeeDetailPage() {
           <div className="col-md-1"><input type="number" min="1" className="form-control" value={installment.sequence} onChange={e=>setInstallment({...installment,sequence:e.target.value})}/></div>
           <div className="col-md-2 d-grid"><button className="btn btn-outline-primary">Add</button></div>
         </form></div></div>
-        <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Name</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{formatAdminDate(x.due_date)}</td><td className="text-capitalize">{x.status}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
+        <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Name</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{formatAdminDate(x.due_date)}</td><td className="text-capitalize">{formatUiLabel(x.status)}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
 
         <h4 className="fw-bold">Record Payment</h4>
         <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form onSubmit={addPayment} className="row g-2">
           <div className="col-md-2"><input type="number" min="0.01" step="0.01" max={fee.outstanding_amount} className="form-control" placeholder="Amount" value={payment.amount} onChange={e=>setPayment({...payment,amount:e.target.value})} required/></div>
           <div className="col-md-2"><input type="date" className="form-control" value={payment.payment_date} onChange={e=>setPayment({...payment,payment_date:e.target.value})} required/></div>
-          <div className="col-md-2"><select className="form-select" value={payment.payment_method} onChange={e=>setPayment({...payment,payment_method:e.target.value})}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>
-          <div className="col-md-2"><select className="form-select" value={payment.installment_id} onChange={e=>setPayment({...payment,installment_id:e.target.value})}><option value="">General payment</option>{fee.installments?.filter((x:any)=>Number(x.outstanding_amount)>0).map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+          <div className="col-md-2"><select className="form-select" value={formatUiLabel(payment.payment_method)} onChange={e=>setPayment({...payment,payment_method:e.target.value})}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>
+          <div className="col-md-2"><select className="form-select" value={payment.installment_id} onChange={e=>setPayment({...payment,installment_id:e.target.value})}><option value="">General Payment</option>{fee.installments?.filter((x:any)=>Number(x.outstanding_amount)>0).map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
           <div className="col-md-2"><input className="form-control" placeholder="Reference" value={payment.reference_number} onChange={e=>setPayment({...payment,reference_number:e.target.value})}/></div>
           <div className="col-md-2 d-grid"><button className="btn btn-primary">Record</button></div>
         </form></div></div>

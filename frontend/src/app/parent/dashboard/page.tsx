@@ -495,7 +495,7 @@ export default function ParentDashboardPage() {
                         <h2>My Children</h2>
                         <p>Quick academic snapshot for each linked child.</p>
                       </div>
-                      <Link href="/parent/children">View all</Link>
+                      <Link href="/parent/children">View All</Link>
                     </div>
 
                     <div className="parent-children-list">

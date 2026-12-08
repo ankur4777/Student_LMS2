@@ -277,7 +277,7 @@ export default function CollegeAdminEditParentPage() {
                             className="form-check-label"
                             htmlFor="is-active"
                           >
-                            Active parent account
+                            Active Parent Account
                           </label>
                         </div>
                       </div>

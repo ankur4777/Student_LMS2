@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminDate } from "@/utils/adminFormat";
 
@@ -244,11 +245,11 @@ export default function CollegeAdminResultDetailPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
             {exam?.metadata_state === "review_required" && exam.status !== "published" && <section className="card border-0 shadow-sm mb-4"><div className="card-body">
-              <h5>Repair exam subject and teacher</h5>
+              <h5>Repair Exam Subject and Teacher</h5>
               <p className="text-muted">Choose the responsible teacher assignment for this section. Existing marks and online exam attempts cannot be reassigned here.</p>
-              <label htmlFor="exam-metadata-assignment" className="form-label">Subject and teacher</label>
+              <label htmlFor="exam-metadata-assignment" className="form-label">Subject and Teacher</label>
               <select id="exam-metadata-assignment" className="form-select mb-3" value={metadataAssignmentId} onChange={e => setMetadataAssignmentId(e.target.value)} disabled={saving}>
-                <option value="">Select assignment</option>
+                <option value="">Select Assignment</option>
                 {metadataAssignments.map(item => <option key={item.id} value={item.id}>{item.subject} — {item.teacher}</option>)}
               </select>
               {!metadataAssignments.length && <p className="text-warning">Assign a teacher to this section before repairing the exam.</p>}
@@ -272,7 +273,7 @@ export default function CollegeAdminResultDetailPage() {
                         <div className="fw-semibold">{exam.name}</div>
                         <div className="mt-2">Exam Date: {formatAdminDate(exam.exam_date)}</div>
                         <span className={statusClass(exam.status)}>
-                          {exam.status}
+                          {formatUiLabel(exam.status)}
                         </span>
                       </div>
                     </div>
@@ -355,7 +356,7 @@ export default function CollegeAdminResultDetailPage() {
                                 </td>
                                 <td>
                                   <span className={statusClass(student.status)}>
-                                    {student.status}
+                                    {formatUiLabel(student.status)}
                                   </span>
                                 </td>
                                 <td>{student.remarks || "-"}</td>

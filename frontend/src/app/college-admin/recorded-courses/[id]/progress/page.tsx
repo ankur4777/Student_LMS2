@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -21,7 +22,7 @@ type Student = {
   modules?:Module[]; lessons?:Lesson[]; final_exam_results?:Attempt[];
 };
 type Report = {course:{id:number;title:string}; summary:{students:number;active_access:number;learning_completed:number;final_exam_passed:number;certificates_issued:number;average_lesson_percent:number}; students:Student[]; page:number; page_size:number};
-const label = (status:string) => status.replaceAll("_"," ").replace(/^./, c=>c.toUpperCase());
+const label = formatUiLabel;
 const date = (value:string|null) => value ? new Date(value).toLocaleString() : "—";
 
 function Attempts({items}:{items:Attempt[]}) {
@@ -88,7 +89,7 @@ export default function CourseProgressPage(){
   const filterFields: {field:keyof typeof filters;title:string;values:string[]}[]=[
     {field:"access_status",title:"Access",values:["active","expired","revoked","inactive","scheduled"]},
     {field:"learning_status",title:"Learning",values:["not_started","in_progress","completed"]},
-    {field:"exam_status",title:"Final exam",values:["not_started","in_progress","passed","failed"]},
+    {field:"exam_status",title:"Final Exam",values:["not_started","in_progress","passed","failed"]},
     {field:"certificate_status",title:"Certificate",values:["issued","eligible","not_eligible"]},
   ];
   return <div className="teacher-dashboard"><CollegeAdminSidebar/><main className="teacher-dashboard-main">
@@ -97,7 +98,7 @@ export default function CourseProgressPage(){
       <Link href={`/college-admin/recorded-courses/${id}`} className="btn btn-link px-0">← Back to Manage Course</Link>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><h2 className="fw-bold mb-1">Student Progress Reports</h2><p className="text-muted mb-0">{report?.course.title||"Recorded course"}</p></div><button type="button" className="btn btn-outline-primary" disabled={exporting||loading} onClick={()=>void download()}>{exporting?"Exporting...":"Export CSV"}</button></div>
       <div className="card card-body border-0 shadow-sm mb-3"><div className="row g-3">
-        <div className="col-lg-4"><label htmlFor="report-search" className="form-label">Search students</label><input id="report-search" className="form-control" placeholder="Name or admission number" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);setDetailId(null);}}/></div>
+        <div className="col-lg-4"><label htmlFor="report-search" className="form-label">Search Students</label><input id="report-search" className="form-control" placeholder="Name or admission number" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);setDetailId(null);}}/></div>
         {filterFields.map(filter=><div className="col-md-6 col-lg-2" key={filter.field}><label htmlFor={filter.field} className="form-label">{filter.title}</label><select id={filter.field} className="form-select" value={filters[filter.field]} onChange={e=>changeFilter(filter.field,e.target.value)}><option value="">All</option>{filter.values.map(v=><option value={v} key={v}>{label(v)}</option>)}</select></div>)}
       </div></div>
       {error&&<div className="alert alert-danger" role="alert">{error}</div>}
@@ -108,21 +109,21 @@ export default function CourseProgressPage(){
           ["Learning completed",report.summary.learning_completed],["Final exam passed",report.summary.final_exam_passed],
           ["Certificates issued",report.summary.certificates_issued],["Avg. lesson completion",report.summary.average_lesson_percent+"%"]
         ].map(([title,value])=><div className="col-6 col-lg-4 col-xl-2" key={title}><div className="card card-body border-0 shadow-sm h-100"><div className="small text-muted">{title}</div><strong className="fs-4">{value}</strong></div></div>)}</div>
-        <div className="card border-0 shadow-sm mb-3"><div className="table-responsive"><table className="table align-middle mb-0"><thead><tr><th>Student</th><th>Access</th><th>Lessons</th><th>Modules</th><th>Required quizzes</th><th>Final exam</th><th>Certificate</th><th>Action</th></tr></thead><tbody>
-          {report.students.length===0?<tr><td colSpan={8} className="text-muted p-4">No matching students.</td></tr>:report.students.map(s=><tr key={s.access_id}><td><strong>{s.student_name}</strong><div className="small text-muted">{s.admission_number}</div></td><td>{label(s.access_status)}</td><td style={{minWidth:120}}>{s.completed_lessons}/{s.lesson_count} ({s.lesson_percent}%)<div className="progress mt-1" style={{height:6}} role="progressbar" aria-label="Lesson completion" aria-valuenow={s.lesson_percent} aria-valuemin={0} aria-valuemax={100}><div className="progress-bar" style={{width:`${s.lesson_percent}%`}}/></div></td><td>{s.completed_modules}/{s.module_count}</td><td>{s.passed_required_quizzes}/{s.required_quizzes}</td><td>{label(s.exam_status)}{s.exam_best_score!==null&&<div className="small">{s.exam_best_score}%</div>}</td><td>{label(s.certificate_status)}</td><td><button type="button" className="btn btn-sm btn-outline-primary" onClick={()=>setDetailId(s.access_id)}>View details</button></td></tr>)}
+        <div className="card border-0 shadow-sm mb-3"><div className="table-responsive"><table className="table align-middle mb-0"><thead><tr><th>Student</th><th>Access</th><th>Lessons</th><th>Modules</th><th>Required Quizzes</th><th>Final Exam</th><th>Certificate</th><th>Action</th></tr></thead><tbody>
+          {report.students.length===0?<tr><td colSpan={8} className="text-muted p-4">No matching students.</td></tr>:report.students.map(s=><tr key={s.access_id}><td><strong>{s.student_name}</strong><div className="small text-muted">{s.admission_number}</div></td><td>{label(s.access_status)}</td><td style={{minWidth:120}}>{s.completed_lessons}/{s.lesson_count} ({s.lesson_percent}%)<div className="progress mt-1" style={{height:6}} role="progressbar" aria-label="Lesson completion" aria-valuenow={s.lesson_percent} aria-valuemin={0} aria-valuemax={100}><div className="progress-bar" style={{width:`${s.lesson_percent}%`}}/></div></td><td>{s.completed_modules}/{s.module_count}</td><td>{s.passed_required_quizzes}/{s.required_quizzes}</td><td>{label(s.exam_status)}{s.exam_best_score!==null&&<div className="small">{s.exam_best_score}%</div>}</td><td>{label(s.certificate_status)}</td><td><button type="button" className="btn btn-sm btn-outline-primary" onClick={()=>setDetailId(s.access_id)}>View Details</button></td></tr>)}
         </tbody></table></div><div className="card-body d-flex justify-content-between align-items-center flex-wrap gap-2"><small>Page {page} · {report.summary.students} matching students</small><div className="d-flex gap-2"><button type="button" className="btn btn-sm btn-outline-secondary" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button><button type="button" className="btn btn-sm btn-outline-secondary" disabled={page*report.page_size>=report.summary.students} onClick={()=>setPage(p=>p+1)}>Next</button></div></div></div>
       </>}
       {detailId!==null&&<section className="card card-body border-0 shadow-sm mb-4" aria-label="Individual student progress">
-        <div className="d-flex justify-content-between align-items-center mb-3"><h5 className="mb-0">Individual student progress</h5><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setDetailId(null)}>Close</button></div>
+        <div className="d-flex justify-content-between align-items-center mb-3"><h5 className="mb-0">Individual Student Progress</h5><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setDetailId(null)}>Close</button></div>
         {detailLoading?<p>Loading student details...</p>:detailError?<div className="alert alert-danger">{detailError}</div>:detail&&<>
           <h5>{detail.student_name} <small className="text-muted">{detail.admission_number}</small></h5>
           <p className="small">Learning: {label(detail.learning_status)} · Average video watched: {detail.average_watched_percent}% · Last activity: {date(detail.last_activity)} · Access expires: {date(detail.access_expires_at)}</p>
-          <h6 className="fw-bold">Modules and quiz attempts</h6>
+          <h6 className="fw-bold">Modules and Quiz Attempts</h6>
           {detail.modules?.length===0&&<p className="text-muted small">No active course modules.</p>}
           {detail.modules?.map(module=><div className="border rounded p-3 mb-2" key={module.module_id}><strong>Module {module.position}: {module.title}</strong><p className="small mb-1">{label(module.status)} · {module.completed_lessons}/{module.lesson_count} lessons complete · {module.quiz_required?(module.quiz_passed?"Required quiz passed":"Required quiz pending"):"No published quiz required"}</p><Attempts items={module.quiz_attempts}/></div>)}
-          <h6 className="fw-bold mt-3">Video lesson progress</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Lesson</th><th>Watched</th><th>Completed</th></tr></thead><tbody>{detail.lessons?.map(l=><tr key={l.id}><td>{l.title}</td><td>{l.watched_percent}%</td><td>{l.completed?"Yes":"No"}</td></tr>)}</tbody></table></div>
-          <h6 className="fw-bold">Final examination history</h6><Attempts items={detail.final_exam_results||[]}/>
-          <h6 className="fw-bold">Certificate</h6><p>{label(detail.certificate_status)}{detail.certificate_id&&<> · <Link href={`/verify-certificate/${detail.certificate_id}`} target="_blank" rel="noopener noreferrer">Verify certificate</Link> · Issued {date(detail.certificate_issued_at)}</>}</p>
+          <h6 className="fw-bold mt-3">Video Lesson Progress</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Lesson</th><th>Watched</th><th>Completed</th></tr></thead><tbody>{detail.lessons?.map(l=><tr key={l.id}><td>{l.title}</td><td>{l.watched_percent}%</td><td>{l.completed?"Yes":"No"}</td></tr>)}</tbody></table></div>
+          <h6 className="fw-bold">Final Examination History</h6><Attempts items={detail.final_exam_results||[]}/>
+          <h6 className="fw-bold">Certificate</h6><p>{label(detail.certificate_status)}{detail.certificate_id&&<> · <Link href={`/verify-certificate/${detail.certificate_id}`} target="_blank" rel="noopener noreferrer">Verify Certificate</Link> · Issued {date(detail.certificate_issued_at)}</>}</p>
         </>}
       </section>}
     </div></div>

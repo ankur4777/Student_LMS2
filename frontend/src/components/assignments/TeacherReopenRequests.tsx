@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import { useCallback, useEffect, useState } from "react";
 import useNow from "@/hooks/useNow";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
@@ -50,14 +51,14 @@ export default function TeacherReopenRequests() {
   };
   return <section id="reopen-requests" className="card border-0 shadow-sm mb-4"><div className="card-body p-4">
     <div className="d-flex justify-content-between flex-wrap gap-2 mb-3"><h5 className="fw-bold mb-0">Assignment Reopen Requests <span className="badge bg-warning text-dark">{items.filter(item => item.status === "pending").length}</span></h5>
-      <select className="form-select w-auto" aria-label="Reopen request status" value={filter} onChange={event => setFilter(event.target.value)}><option value="pending">Pending</option><option value="all">All requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+      <select className="form-select w-auto" aria-label="Reopen request status" value={filter} onChange={event => setFilter(event.target.value)}><option value="pending">Pending</option><option value="all">All Requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}{message && <div className="alert alert-success" role="status">{message}</div>}
     {items.filter(item => filter === "all" || item.status === filter).length === 0 && <p className="text-muted mb-0">No requests for this status.</p>}
     {items.filter(item => filter === "all" || item.status === filter).map(item => <article className="border rounded p-3 mb-3" key={item.id}>
-      <strong>{item.assignment_title}</strong><div>{item.student_name} · {item.admission_number} · <span className={`badge ${item.status === "approved" ? "bg-success" : item.status === "rejected" ? "bg-danger" : "bg-warning text-dark"}`}>{item.status}</span></div>
+      <strong>{item.assignment_title}</strong><div>{item.student_name} · {item.admission_number} · <span className={`badge ${item.status === "approved" ? "bg-success" : item.status === "rejected" ? "bg-danger" : "bg-warning text-dark"}`}>{formatUiLabel(item.status)}</span></div>
       <p className="my-2" style={{ whiteSpace: "pre-wrap" }}>{item.reason}</p>
-      {item.status === "pending" ? <div className="row g-2"><div className="col-md-6"><label className="form-label" htmlFor={`reopen-deadline-${item.id}`}>New deadline (your local time)</label><input id={`reopen-deadline-${item.id}`} type="datetime-local" className="form-control" value={deadlines[item.id] || ""} onChange={event => setDeadlines(old => ({ ...old, [item.id]: event.target.value }))} /></div>
-        <div className="col-md-6"><label className="form-label" htmlFor={`reopen-note-${item.id}`}>Teacher note (optional)</label><input id={`reopen-note-${item.id}`} className="form-control" maxLength={500} value={notes[item.id] || ""} onChange={event => setNotes(old => ({ ...old, [item.id]: event.target.value }))} /></div>
+      {item.status === "pending" ? <div className="row g-2"><div className="col-md-6"><label className="form-label" htmlFor={`reopen-deadline-${item.id}`}>New Deadline (Your Local Time)</label><input id={`reopen-deadline-${item.id}`} type="datetime-local" className="form-control" value={deadlines[item.id] || ""} onChange={event => setDeadlines(old => ({ ...old, [item.id]: event.target.value }))} /></div>
+        <div className="col-md-6"><label className="form-label" htmlFor={`reopen-note-${item.id}`}>Teacher Note (Optional)</label><input id={`reopen-note-${item.id}`} className="form-control" maxLength={500} value={notes[item.id] || ""} onChange={event => setNotes(old => ({ ...old, [item.id]: event.target.value }))} /></div>
         <div className="col-12 d-flex gap-2"><button type="button" className="btn btn-success btn-sm" disabled={busy !== null} onClick={() => void review(item.id, "approved")}>Approve & Reopen</button><button type="button" className="btn btn-outline-danger btn-sm" disabled={busy !== null} onClick={() => void review(item.id, "rejected")}>Reject</button></div></div> : <div className="small text-muted">{item.extended_until && <>New deadline: {new Date(item.extended_until).toLocaleString()} · </>}{item.teacher_note}</div>}
     </article>)}
   </div></section>;

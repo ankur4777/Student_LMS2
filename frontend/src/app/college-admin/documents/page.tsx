@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDateTime } from "@/utils/adminFormat";
@@ -407,7 +408,7 @@ export default function CollegeAdminDocumentsPage() {
                           <td>{document.academic_session_name}</td>
                           <td>
                             <span className={statusClass(document.status)}>
-                              {document.status}
+                              {formatUiLabel(document.status)}
                             </span>
                           </td>
                           <td>{document.created_at && !Number.isNaN(Date.parse(document.created_at))

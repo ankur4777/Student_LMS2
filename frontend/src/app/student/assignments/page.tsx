@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { FormEvent, useEffect, useState } from "react";
@@ -551,7 +552,7 @@ export default function StudentAssignmentsPage() {
             ) : filteredAssignments.length === 0 ? (
               <div className="card border-0 shadow-sm">
                 <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
-                  <h6>No assignments found</h6>
+                  <h6>No Assignments Found</h6>
                   <p className="text-muted mb-0">
                     There are no assignments in this category.
                   </p><PortalEmptyActions links={[["My Classes","/student/classes"]]} />
@@ -599,7 +600,7 @@ export default function StudentAssignmentsPage() {
                           </div>
                         )}
                         {assignment.reopen_request && <div className="small mb-3">
-                          Reopen request: <strong>{assignment.reopen_request.status}</strong>
+                          Reopen request: <strong>{formatUiLabel(assignment.reopen_request.status)}</strong>
                           {assignment.reopen_request.status === "pending" && " — awaiting your teacher's decision"}
                           {assignment.reopen_request.teacher_note && <div>Teacher note: {assignment.reopen_request.teacher_note}</div>}
                         </div>}
@@ -686,7 +687,7 @@ export default function StudentAssignmentsPage() {
                               openSubmitForm(assignment)
                             }
                           >
-                            {assignment.status === "closed" ? "Session closed" : getAssignmentStatus(assignment) === "expired" ? "Expired" : "Submit Assignment"}
+                            {assignment.status === "closed" ? "Session Closed" : getAssignmentStatus(assignment) === "expired" ? "Expired" : "Submit Assignment"}
                           </button>
                         ) : (
                           <button

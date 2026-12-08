@@ -275,7 +275,7 @@ export default function EditSectionPage() {
                           }}
                           required
                         >
-                          <option value="">Select academic session</option>
+                          <option value="">Select Academic Session</option>
                           {sessions.map((session) => (
                             <option key={session.id} value={session.id}>
                               {session.name}
@@ -294,7 +294,7 @@ export default function EditSectionPage() {
                           }
                           required
                         >
-                          <option value="">Select class</option>
+                          <option value="">Select Class</option>
                           {filteredClasses.map((item) => (
                             <option key={item.id} value={item.id}>
                               {item.name}

@@ -141,7 +141,7 @@ export default function TeacherLoginPage() {
             >
               {loading
                 ? "Signing in..."
-                : "Login"}
+                : "Log In"}
             </button>
 
           </form>

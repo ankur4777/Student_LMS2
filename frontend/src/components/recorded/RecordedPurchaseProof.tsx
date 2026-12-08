@@ -88,7 +88,7 @@ export default function RecordedPurchaseProof({ type, purchaseId, hasProof, role
         </div>
       </div>}
     </> : hasProof || uploaded ? <small className="text-success">Payment proof submitted</small> : <>
-      <label className="form-label small mb-1">Upload payment proof</label>
+      <label className="form-label small mb-1">Upload Payment Proof</label>
       <input ref={inputRef} aria-label="Payment proof file" className="form-control form-control-sm" type="file" accept=".pdf,.png,.jpg,.jpeg" disabled={busy} onChange={e => setFile(e.target.files?.[0] || null)} />
       <div className="form-text">PDF, PNG or JPEG, up to 5 MB.</div>
       <button type="button" className="btn btn-sm btn-outline-primary mt-2" disabled={busy || !file} onClick={() => void submit()}>{busy ? "Uploading..." : "Submit Proof"}</button>

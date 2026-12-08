@@ -441,7 +441,7 @@ export default function TeacherRecordingsPage() {
                         }
                       >
                         <option value="">
-                          Select class
+                          Select Class
                         </option>
 
                         {eligibleClasses.map((liveClass) => (
@@ -535,7 +535,7 @@ export default function TeacherRecordingsPage() {
                   recordings.length === 0 && (
                     <div className="text-center py-4">
                       <h6>
-                        No recordings uploaded yet
+                        No Recordings Uploaded Yet
                       </h6>
 
                       <p className="text-muted mb-0">

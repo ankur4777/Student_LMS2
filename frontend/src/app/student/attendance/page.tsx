@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useState } from "react";
@@ -307,7 +308,7 @@ export default function StudentAttendancePage() {
                                     record.status
                                   )}`}
                                 >
-                                  {record.status}
+                                  {formatUiLabel(record.status)}
                                 </span>
                               </td>
                               <td>{record.remarks || "-"}</td>

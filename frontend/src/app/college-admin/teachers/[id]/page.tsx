@@ -273,7 +273,7 @@ export default function CollegeAdminTeacherDetailPage() {
                         {teacher.assignments.length === 0 ? (
                           <div className="teacher-empty-state">
                             <span><AdminIcon name="assignments" size={26} /></span>
-                            <h3>No active assignments</h3>
+                            <h3>No Active Assignments</h3>
                             <p>This teacher has not yet been assigned to a subject and section.</p>
                           </div>
                         ) : (
@@ -329,7 +329,7 @@ export default function CollegeAdminTeacherDetailPage() {
                   </div>
 
                   <aside className="teacher-side-card">
-                    <h3>Teacher actions</h3>
+                    <h3>Teacher Actions</h3>
                     <p>Edit teacher details, manage subject assignments or review teaching activity from the related modules.</p>
                     <div className="d-grid gap-2 mt-3">
                       <Link className="teacher-secondary-action" href={`/college-admin/teachers/${teacher.id}/edit`}>

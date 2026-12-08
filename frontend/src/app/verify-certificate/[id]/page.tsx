@@ -29,7 +29,7 @@ export default function VerifyCertificatePage(){
     <h1 className="h3 fw-bold mb-4">Certificate Verification</h1>
     <div className="card shadow-sm"><div className="card-body p-4">
       {status==="loading"?<p>Verifying certificate...</p>:status==="valid"&&certificate?<>
-        <h2 className="h4 text-success">✓ Valid certificate</h2>
+        <h2 className="h4 text-success">✓ Valid Certificate</h2>
         <p>This certificate was issued by MySLS for the following recorded course completion.</p>
         <dl className="mb-0"><dt>Student</dt><dd className="text-break">{certificate.student_name}</dd><dt>Course</dt><dd className="text-break">{certificate.course_name}</dd><dt>College</dt><dd>{certificate.college_name}</dd><dt>Completion date</dt><dd>{new Date(certificate.completion_date).toLocaleDateString()}</dd><dt>Certificate ID</dt><dd className="text-break">{certificate.certificate_id}</dd></dl>
       </>:status==="invalid"?<div className="alert alert-danger mb-0">Certificate not found. Check the certificate ID.</div>:<div className="alert alert-warning mb-0">Verification is temporarily unavailable. Try again later.</div>}

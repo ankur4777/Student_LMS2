@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
@@ -341,7 +342,7 @@ export default function RecordedContentPurchasesPage() {
                           </td>
                           <td>
                             <span className={purchaseBadge(purchase.status)}>
-                              {purchase.status.toUpperCase()}
+                              {formatUiLabel(purchase.status)}
                             </span>
                           </td>
                           <td>
@@ -441,7 +442,7 @@ export default function RecordedContentPurchasesPage() {
                           </td>
                           <td>
                             <span className={purchaseBadge(purchase.status)}>
-                              {purchase.status.toUpperCase()}
+                              {formatUiLabel(purchase.status)}
                             </span>
                           </td>
                           <td>

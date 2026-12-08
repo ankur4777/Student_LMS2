@@ -284,7 +284,7 @@ export default function CreateTeacherAssignmentPage() {
                           }
                           required
                         >
-                          <option value="">Select teacher</option>
+                          <option value="">Select Teacher</option>
                           {teachers.map((teacher) => (
                             <option key={teacher.id} value={teacher.id}>
                               {teacher.name} ({teacher.username})
@@ -305,7 +305,7 @@ export default function CreateTeacherAssignmentPage() {
                           }}
                           required
                         >
-                          <option value="">Select session</option>
+                          <option value="">Select Session</option>
                           {sessions.map((session) => (
                             <option key={session.id} value={session.id}>
                               {session.name}
@@ -325,7 +325,7 @@ export default function CreateTeacherAssignmentPage() {
                           }}
                           required
                         >
-                          <option value="">Select class</option>
+                          <option value="">Select Class</option>
                           {filteredClasses.map((item) => (
                             <option key={item.id} value={item.id}>
                               {item.name}
@@ -343,7 +343,7 @@ export default function CreateTeacherAssignmentPage() {
                           }
                           required
                         >
-                          <option value="">Select subject</option>
+                          <option value="">Select Subject</option>
                           {filteredSubjects.map((subject) => (
                             <option key={subject.id} value={subject.id}>
                               {subject.name}
@@ -362,7 +362,7 @@ export default function CreateTeacherAssignmentPage() {
                           }
                           required
                         >
-                          <option value="">Select section</option>
+                          <option value="">Select Section</option>
                           {filteredSections.map((section) => (
                             <option key={section.id} value={section.id}>
                               {section.name}

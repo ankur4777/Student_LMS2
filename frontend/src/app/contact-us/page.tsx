@@ -77,8 +77,8 @@ export default function ContactUsPage() {
             <h1 id="contact-title">Let's connect and make <span>learning work better.</span></h1>
             <p>Whether you're planning a better way to manage your school or college, looking for tutoring support, or exploring a teaching opportunity, we'd love to hear what you need.</p>
             <div className="lms-contact-hero-actions">
-              <a className="lms-landing-button" href="#send-enquiry">Send an enquiry <i className="bi bi-arrow-right" aria-hidden="true" /></a>
-              <a className="lms-landing-button lms-landing-button-outline" href="#contact-details">Our contact details <i className="bi bi-arrow-down" aria-hidden="true" /></a>
+              <a className="lms-landing-button" href="#send-enquiry">Send an Enquiry <i className="bi bi-arrow-right" aria-hidden="true" /></a>
+              <a className="lms-landing-button lms-landing-button-outline" href="#contact-details">Our Contact Details <i className="bi bi-arrow-down" aria-hidden="true" /></a>
             </div>
             <div className="lms-contact-hero-notes">
               <span><i className="bi bi-check-circle-fill" aria-hidden="true" /> Schools & colleges</span>
@@ -101,7 +101,7 @@ export default function ContactUsPage() {
               <span className="lms-contact-panel-icon"><i className="bi bi-person-check" aria-hidden="true" /></span>
               <span><strong>For educators</strong><small>Online teaching opportunities</small></span>
             </div>
-            <a href="#send-enquiry" className="lms-contact-panel-link">Tell us about your needs <i className="bi bi-arrow-up-right" aria-hidden="true" /></a>
+            <a href="#send-enquiry" className="lms-contact-panel-link">Tell Us About Your Needs <i className="bi bi-arrow-up-right" aria-hidden="true" /></a>
           </aside>
         </div>
       </section>
@@ -110,7 +110,7 @@ export default function ContactUsPage() {
         <div className="lms-landing-container">
           <div className="lms-contact-section-intro">
             <span className="lms-landing-eyebrow">DIRECT CONTACT</span>
-            <h2 id="reach-us-title">Reach us in Canada or India</h2>
+            <h2 id="reach-us-title">Reach Us in Canada or India</h2>
             <p>Prefer to connect directly? Choose the contact details that work best for you. You can also use the enquiry form below.</p>
           </div>
           <div className="lms-contact-offices">
@@ -158,7 +158,7 @@ export default function ContactUsPage() {
         <div className="lms-landing-container">
           <div className="lms-contact-section-intro">
             <span className="lms-landing-eyebrow">WHAT CAN WE HELP WITH?</span>
-            <h2 id="contact-topics-title">Explore the right service</h2>
+            <h2 id="contact-topics-title">Explore the Right Service</h2>
             <p>Find the information you need before reaching out, or send us an enquiry and we'll guide you to the right next step.</p>
           </div>
           <div className="lms-contact-topic-grid">
@@ -195,9 +195,9 @@ export default function ContactUsPage() {
         <div className="lms-landing-container lms-contact-faq-grid">
           <div className="lms-contact-section-intro">
             <span className="lms-landing-eyebrow">HELPFUL INFORMATION</span>
-            <h2 id="contact-faq-title">Frequently asked questions</h2>
+            <h2 id="contact-faq-title">Frequently Asked Questions</h2>
             <p>Quick answers and useful links to help you get started.</p>
-            <Link href="/services/online-tutoring#book-demo" className="lms-contact-text-link">Book a tutoring demo <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+            <Link href="/services/online-tutoring#book-demo" className="lms-contact-text-link">Book a Tutoring Demo <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
           </div>
           <div className="lms-contact-faq-list">
             {questions.map(item => (

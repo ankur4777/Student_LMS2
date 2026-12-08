@@ -5,10 +5,10 @@ import { FormEvent, useState } from "react";
 type Feedback = {kind:"success"|"error";message:string} | null;
 
 const options = [
-  { value: "lms", label: "LMS for my school or college" },
-  { value: "one_to_one", label: "One-to-one online classes" },
-  { value: "group", label: "Group online classes" },
-  { value: "general", label: "Other enquiry" },
+  { value: "lms", label: "LMS for My School or College" },
+  { value: "one_to_one", label: "One-to-One Online Classes" },
+  { value: "group", label: "Group Online Classes" },
+  { value: "general", label: "Other Enquiry" },
 ];
 
 export default function ContactInquiryForm() {
@@ -88,7 +88,7 @@ export default function ContactInquiryForm() {
         <label>
           Your region <span aria-hidden="true">*</span>
           <select name="region" defaultValue="" required>
-            <option value="" disabled>Choose your region</option>
+            <option value="" disabled>Choose Your Region</option>
             <option value="canada">Canada</option>
             <option value="australia">Australia</option>
             <option value="other">Other</option>
@@ -97,7 +97,7 @@ export default function ContactInquiryForm() {
         <label className="lms-home-contact-wide">
           I'm interested in <span aria-hidden="true">*</span>
           <select name="service" defaultValue="" required>
-            <option value="" disabled>Select a service</option>
+            <option value="" disabled>Select a Service</option>
             {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
@@ -119,7 +119,7 @@ export default function ContactInquiryForm() {
         </p>
       )}
       <button type="submit" className="lms-landing-button lms-home-contact-submit" disabled={submitting}>
-        {submitting ? "Sending enquiry..." : "Send your enquiry"} <span aria-hidden="true">→</span>
+        {submitting ? "Sending enquiry..." : "Send Your Enquiry"} <span aria-hidden="true">→</span>
       </button>
       <p className="lms-home-contact-small">Fields marked * are required. Please do not share passwords, IDs or sensitive student records.</p>
     </form>

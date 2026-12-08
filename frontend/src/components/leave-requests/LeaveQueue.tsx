@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
 
@@ -158,7 +159,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
       </div>
       <section className="lms-leave-card">
         <div className="lms-leave-card-head">
-          <h3>{role === "student" ? "My leave requests and decisions" : role === "teacher" ? "Requests for my classes" : "Requests awaiting review and history"}</h3>
+          <h3>{role === "student" ? "My Leave Requests and Decisions" : role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
           <select
             aria-label="Filter by request status"
             className="lms-leave-filter"
@@ -186,7 +187,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
                         Parent: {item.parent_name} · Teacher: {item.live_class.teacher}
                       </div>
                     </div>
-                    <span className={"lms-leave-badge is-" + item.status}>{item.status}</span>
+                    <span className={"lms-leave-badge is-" + item.status}>{formatUiLabel(item.status)}</span>
                   </div>
                   <p><span className="lms-leave-label">Reason:</span>{item.reason}</p>
                   {item.reviewed_at &&
@@ -196,7 +197,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
                   {role === "college-admin" && item.status === "pending" && (
                     <div className="lms-leave-review">
                       <div className="lms-leave-field">
-                        <label htmlFor={"leave-admin-note-" + item.id}>Decision note (optional)</label>
+                        <label htmlFor={"leave-admin-note-" + item.id}>Decision Note (Optional)</label>
                         <textarea
                           id={"leave-admin-note-" + item.id}
                           rows={2}

@@ -366,7 +366,7 @@ export default function CollegeAdminStudentDetailPage() {
                         ) : (
                           <div className="student-empty-state">
                             <span><AdminIcon name="enrollments" size={26} /></span>
-                            <h3>No active enrollment</h3>
+                            <h3>No Active Enrollment</h3>
                             <p>This student has not yet been assigned to a class and section.</p>
                           </div>
                         )}
@@ -375,7 +375,7 @@ export default function CollegeAdminStudentDetailPage() {
                   </div>
 
                   <aside className="student-side-card">
-                    <h3>Student actions</h3>
+                    <h3>Student Actions</h3>
                     <p>Use Edit Student to update safe profile fields or change account status. Enrollment is managed separately to keep academic assignments clear.</p>
                     <div className="d-grid gap-2 mt-3">
                       <Link className="student-secondary-action" href={`/college-admin/students/${student.id}/edit`}>

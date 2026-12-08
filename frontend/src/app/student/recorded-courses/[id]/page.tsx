@@ -467,7 +467,7 @@ export default function PurchasedCoursePage() {
                     <div className="recorded-player-head">
                       <div>
                         <small>{currentGroup?.id ? `Module ${currentGroup.position} · ${currentGroup.title}` : "Now Playing"}</small>
-                        <h2>{lesson?.title || "Select a lesson"}</h2>
+                        <h2>{lesson?.title || "Select a Lesson"}</h2>
                       </div>
 
                       {position > 0 && (
@@ -534,7 +534,7 @@ export default function PurchasedCoursePage() {
                           onClick={selectPreviousLesson}
                           disabled={selectedIndex <= 0 || previousLocked}
                         >
-                          ← Previous lesson
+                          ← Previous Lesson
                         </button>
 
                         <button
@@ -545,7 +545,7 @@ export default function PurchasedCoursePage() {
                             selectedIndex >= totalLessons - 1 || nextLocked
                           }
                         >
-                          {nextLocked ? "Next module locked" : "Next lesson →"}
+                          {nextLocked ? "Next Module Locked" : "Next Lesson →"}
                         </button>
                       </div>
                     </div>

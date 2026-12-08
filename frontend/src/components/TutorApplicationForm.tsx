@@ -69,7 +69,7 @@ export default function TutorApplicationForm() {
     <form className="lms-landing-tutor-form" onSubmit={handleSubmit}>
       <div className="lms-landing-tutor-form-heading">
         <span className="lms-landing-tutor-form-kicker">TUTOR APPLICATION</span>
-        <h3>Tell us about yourself</h3>
+        <h3>Tell Us About Yourself</h3>
         <p>Complete the details below so our team can review your interest in teaching with us.</p>
       </div>
 
@@ -101,22 +101,22 @@ export default function TutorApplicationForm() {
         <label>
           Preferred teaching level <span aria-hidden="true">*</span>
           <select name="teaching_level" defaultValue="" required>
-            <option value="" disabled>Select a level</option>
-            <option value="primary">Primary school</option>
-            <option value="secondary">Secondary school</option>
-            <option value="senior_secondary">Senior secondary</option>
-            <option value="college">College / university</option>
-            <option value="competitive">Competitive exams</option>
+            <option value="" disabled>Select a Level</option>
+            <option value="primary">Primary School</option>
+            <option value="secondary">Secondary School</option>
+            <option value="senior_secondary">Senior Secondary</option>
+            <option value="college">College / University</option>
+            <option value="competitive">Competitive Exams</option>
           </select>
         </label>
         <label>
           Teaching experience <span aria-hidden="true">*</span>
           <select name="experience_years" defaultValue="" required>
-            <option value="" disabled>Years of experience</option>
-            <option value="0-1">0–1 years</option>
-            <option value="2-3">2–3 years</option>
-            <option value="4-6">4–6 years</option>
-            <option value="7-plus">7+ years</option>
+            <option value="" disabled>Years of Experience</option>
+            <option value="0-1">0–1 Years</option>
+            <option value="2-3">2–3 Years</option>
+            <option value="4-6">4–6 Years</option>
+            <option value="7-plus">7+ Years</option>
           </select>
         </label>
         <label className="lms-landing-tutor-wide">
@@ -145,7 +145,7 @@ export default function TutorApplicationForm() {
       )}
 
       <button type="submit" className="lms-landing-button lms-landing-tutor-submit" disabled={submitting}>
-        {submitting ? "Sending application..." : "Submit tutor application"}
+        {submitting ? "Sending application..." : "Submit Tutor Application"}
         {!submitting && <span aria-hidden="true">→</span>}
       </button>
       <p className="lms-landing-tutor-fineprint">Required fields are marked *. Please do not include government ID numbers or sensitive personal documents.</p>

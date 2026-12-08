@@ -514,7 +514,7 @@ export default function TeacherAttendancePage() {
                       }
                     >
                       <option value="">
-                        Select class
+                        Select Class
                       </option>
 
                       {assignments.map(
@@ -629,7 +629,7 @@ export default function TeacherAttendancePage() {
                   {activeAssignment.students.length ===
                   0 ? (
                     <div className="text-center py-4">
-                      <h6>No students found</h6>
+                      <h6>No Students Found</h6>
 
                       <p className="text-muted mb-0">
                         No active students are enrolled

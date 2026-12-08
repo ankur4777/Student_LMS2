@@ -24,7 +24,7 @@ const tutoringFormats = [
   {
     icon: "person-video3",
     kind: "ONE-TO-ONE",
-    heading: "One-to-one online tutoring",
+    heading: "One-to-One Online Tutoring",
     description:
       "Dedicated teaching time for a learner who wants focused explanations, help with tricky concepts or support with everyday schoolwork.",
     points: [
@@ -37,7 +37,7 @@ const tutoringFormats = [
   {
     icon: "people-fill",
     kind: "GROUP CLASSES",
-    heading: "Learn together in a group",
+    heading: "Learn Together in a Group",
     description:
       "Online learning with other students in a group format, where learners can explore concepts, discuss questions and build understanding.",
     points: [
@@ -52,22 +52,22 @@ const tutoringFormats = [
 const helpAreas = [
   {
     icon: "book-half",
-    title: "Tuition classes",
+    title: "Tuition Classes",
     detail: "Build confidence with guided support for the topics learners cover at school.",
   },
   {
     icon: "journal-check",
-    title: "Homework help",
+    title: "Homework Help",
     detail: "Work through homework questions with explanations that focus on understanding.",
   },
   {
     icon: "pencil-square",
-    title: "Assignment help",
+    title: "Assignment Help",
     detail: "Get guidance on concepts, planning and problem-solving while completing your own work.",
   },
   {
     icon: "calculator",
-    title: "Subject support",
+    title: "Subject Support",
     detail: "Ask about Mathematics, Science and the relevant topics for your grade.",
   },
 ];
@@ -113,10 +113,10 @@ export default function OnlineTutoringPage() {
             <p>ShabddLearningSolution (MySLS) provides online tuition for students in Grades 7–12, with individual lessons, group classes, homework help and assignment guidance in Mathematics and Science subjects.</p>
             <div className="lms-service-actions">
               <Link className="lms-landing-button" href="#book-demo">
-                Book a tutoring demo <i className="bi bi-arrow-right" aria-hidden="true" />
+                Book a Tutoring Demo <i className="bi bi-arrow-right" aria-hidden="true" />
               </Link>
               <a href="#class-formats" className="lms-landing-button lms-landing-button-outline">
-                Explore class formats <i className="bi bi-arrow-down" aria-hidden="true" />
+                Explore Class Formats <i className="bi bi-arrow-down" aria-hidden="true" />
               </a>
             </div>
             <div className="lms-service-highlights">
@@ -132,7 +132,7 @@ export default function OnlineTutoringPage() {
         <div className="lms-landing-container">
           <div className="lms-landing-section-heading is-centered">
             <span className="lms-landing-eyebrow">CHOOSE YOUR CLASS FORMAT</span>
-            <h2>Choose one-to-one tutoring or group tuition</h2>
+            <h2>Choose One-to-One Tutoring or Group Tuition</h2>
             <p>Build subject confidence through individual attention or learn alongside other students in a structured online group class.</p>
           </div>
           <div className="lms-service-two-col">
@@ -163,7 +163,7 @@ export default function OnlineTutoringPage() {
         <div className="lms-landing-container">
           <div className="lms-landing-section-heading is-centered">
             <span className="lms-landing-eyebrow">WHAT WE HELP WITH</span>
-            <h2>Online tuition, homework help and assignment guidance</h2>
+            <h2>Online Tuition, Homework Help and Assignment Guidance</h2>
             <p>Get additional explanations, guided practice and subject support for schoolwork and exam preparation.</p>
           </div>
           <div className="lms-service-feature-grid">
@@ -199,7 +199,7 @@ export default function OnlineTutoringPage() {
             </div>
             <div className="lms-service-actions">
               <Link className="lms-landing-button" href="/contact-us">
-                Ask about your subject <i className="bi bi-arrow-right" aria-hidden="true" />
+                Ask About Your Subject <i className="bi bi-arrow-right" aria-hidden="true" />
               </Link>
               <Link className="lms-landing-button lms-landing-button-outline" href="/fee-structure">
                 View Fee Structure <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -230,9 +230,9 @@ export default function OnlineTutoringPage() {
             <p>Start with a short enquiry so we can understand the learner's needs.</p>
           </div>
           <div className="lms-service-step-grid">
-            <article><span className="lms-service-step-num">01</span><h3>Tell us your needs</h3><p>Share your grade, subjects and what you want to work on.</p></article>
-            <article><span className="lms-service-step-num">02</span><h3>Choose a format</h3><p>Discuss one-to-one or group tutoring, timing and applicable terms.</p></article>
-            <article><span className="lms-service-step-num">03</span><h3>Begin learning</h3><p>Once availability is confirmed, follow the agreed session schedule.</p></article>
+            <article><span className="lms-service-step-num">01</span><h3>Tell Us Your Needs</h3><p>Share your grade, subjects and what you want to work on.</p></article>
+            <article><span className="lms-service-step-num">02</span><h3>Choose a Format</h3><p>Discuss one-to-one or group tutoring, timing and applicable terms.</p></article>
+            <article><span className="lms-service-step-num">03</span><h3>Begin Learning</h3><p>Once availability is confirmed, follow the agreed session schedule.</p></article>
           </div>
         </div>
       </section>
@@ -244,9 +244,9 @@ export default function OnlineTutoringPage() {
             <h2 id="tutoring-demo-title">Experience a more personal way to learn.</h2>
             <p>Interested in online tutoring for Grades 7–12? Request a demo and speak with our team about your learner's subject, preferred format and next steps.</p>
             <div className="lms-service-demo-benefits">
-              <div><span className="lms-service-demo-icon"><i className="bi bi-person-video3" aria-hidden="true" /></span><div><h3>Find your learning format</h3><p>Explore one-to-one or group tutoring based on your needs.</p></div></div>
-              <div><span className="lms-service-demo-icon"><i className="bi bi-journal-check" aria-hidden="true" /></span><div><h3>Discuss grades and subjects</h3><p>Tell us where your learner would benefit from support.</p></div></div>
-              <div><span className="lms-service-demo-icon"><i className="bi bi-calendar2-check" aria-hidden="true" /></span><div><h3>Arrange a suitable time</h3><p>Our team will follow up to confirm options and availability.</p></div></div>
+              <div><span className="lms-service-demo-icon"><i className="bi bi-person-video3" aria-hidden="true" /></span><div><h3>Find Your Learning Format</h3><p>Explore one-to-one or group tutoring based on your needs.</p></div></div>
+              <div><span className="lms-service-demo-icon"><i className="bi bi-journal-check" aria-hidden="true" /></span><div><h3>Discuss Grades and Subjects</h3><p>Tell us where your learner would benefit from support.</p></div></div>
+              <div><span className="lms-service-demo-icon"><i className="bi bi-calendar2-check" aria-hidden="true" /></span><div><h3>Arrange a Suitable Time</h3><p>Our team will follow up to confirm options and availability.</p></div></div>
             </div>
           </div>
           <TutoringDemoForm />
@@ -259,7 +259,7 @@ export default function OnlineTutoringPage() {
             <span className="lms-landing-eyebrow">QUESTIONS &amp; ANSWERS</span>
             <h2>Have a question about online tutoring?</h2>
             <p>Here are the basics. Our team can discuss class options and confirmed rates directly with you.</p>
-            <Link className="lms-landing-inline-link" href="/contact-us">Send an enquiry <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+            <Link className="lms-landing-inline-link" href="/contact-us">Send an Enquiry <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
           </div>
           <div className="lms-landing-faq-list">
             {faqs.map(item => (
@@ -279,7 +279,7 @@ export default function OnlineTutoringPage() {
           <p>Contact our Surrey-based team about one-to-one sessions, group classes, subjects and tutoring options for Canada or Australia.</p>
         </div>
         <Link className="lms-landing-button" href="/contact-us">
-          Contact our team <i className="bi bi-arrow-right" aria-hidden="true" />
+          Contact Our Team <i className="bi bi-arrow-right" aria-hidden="true" />
         </Link>
       </section>
       <MarketingFooter />

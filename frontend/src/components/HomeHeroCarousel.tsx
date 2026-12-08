@@ -12,7 +12,7 @@ const slides = [
     id: "tutoring" as SlideId,
     label: "Online Tutoring",
     eyebrow: "LEARN WITH MySLS",
-    heading: "Personalized learning,",
+    heading: "Personalized Learning,",
     emphasis: "real progress.",
     description:
       "One-to-one and group online tutoring for Grades 7–12. Learn directly with a tutor, strengthen your concepts, and get guidance with homework and assignments.",

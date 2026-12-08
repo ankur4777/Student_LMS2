@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate as formatExamDate } from "@/utils/adminFormat";
@@ -266,7 +267,7 @@ export default function CollegeAdminResultsPage() {
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
                     >
-                      <option value="">All teachers</option>
+                      <option value="">All Teachers</option>
                       {setup.teachers.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -280,7 +281,7 @@ export default function CollegeAdminResultsPage() {
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
                     >
-                      <option value="">All subjects</option>
+                      <option value="">All Subjects</option>
                       {setup.subjects.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -294,7 +295,7 @@ export default function CollegeAdminResultsPage() {
                       value={classroom}
                       onChange={(event) => setClassroom(event.target.value)}
                     >
-                      <option value="">All classes</option>
+                      <option value="">All Classes</option>
                       {setup.classes.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}{item.academic_session_name ? ` (${item.academic_session_name})` : ""}
@@ -308,7 +309,7 @@ export default function CollegeAdminResultsPage() {
                       value={section}
                       onChange={(event) => setSection(event.target.value)}
                     >
-                      <option value="">All sections</option>
+                      <option value="">All Sections</option>
                       {setup.sections.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -324,7 +325,7 @@ export default function CollegeAdminResultsPage() {
                         setAcademicSession(event.target.value)
                       }
                     >
-                      <option value="">All sessions</option>
+                      <option value="">All Sessions</option>
                       {setup.academic_sessions.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -341,7 +342,7 @@ export default function CollegeAdminResultsPage() {
                       <option value="">All Statuses</option>
                       <option value="published">Published</option>
                       <option value="unpublished">Unpublished</option>
-                      <option value="review_required">Needs metadata review</option>
+                      <option value="review_required">Needs Metadata Review</option>
                     </select>
                   </div>
                   <div className="col-lg-8 col-md-6">
@@ -404,7 +405,7 @@ export default function CollegeAdminResultsPage() {
                           <td className="text-nowrap">{formatExamDate(exam.exam_date)}</td>
                           <td>
                             <span className={statusClass(exam.status)}>
-                              {exam.status}
+                              {formatUiLabel(exam.status)}
                             </span>
                           </td>
                           <td>

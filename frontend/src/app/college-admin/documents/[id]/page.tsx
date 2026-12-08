@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminDateTime } from "@/utils/adminFormat";
 
@@ -249,7 +250,7 @@ export default function CollegeAdminDocumentDetailPage() {
                         ? formatAdminDateTime(document.created_at)
                         : "—"}</div>
                       <span className={statusClass(document.status)}>
-                        {document.status}
+                        {formatUiLabel(document.status)}
                       </span>
                     </div>
                   </div>

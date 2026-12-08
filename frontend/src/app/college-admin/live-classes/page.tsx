@@ -308,7 +308,7 @@ export default function CollegeAdminLiveClassesPage() {
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
                     >
-                      <option value="">All teachers</option>
+                      <option value="">All Teachers</option>
                       {teachers.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -322,7 +322,7 @@ export default function CollegeAdminLiveClassesPage() {
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
                     >
-                      <option value="">All subjects</option>
+                      <option value="">All Subjects</option>
                       {subjects.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}

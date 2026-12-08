@@ -212,7 +212,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                           }
                           required
                         >
-                          <option value="">Select teacher assignment</option>
+                          <option value="">Select Teacher Assignment</option>
                           {assignments.map((assignment) => (
                             <option
                               key={assignment.assignment_id}

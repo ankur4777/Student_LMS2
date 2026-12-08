@@ -593,7 +593,7 @@ const handleDeleteAssignment = async (
                         required
                       >
                         <option value="">
-                          Select class and subject
+                          Select Class and Subject
                         </option>
 
                         {teachingAssignments.map((item) => (
@@ -711,7 +711,7 @@ const handleDeleteAssignment = async (
                           htmlFor="publish-assignment"
                           className="form-check-label"
                         >
-                          Publish immediately
+                          Publish Immediately
                         </label>
                       </div>
                     </div>
@@ -783,7 +783,7 @@ const handleDeleteAssignment = async (
                   <span className="teacher-assignment-empty-icon">
                     <TeacherIcon name="assignments" size={24} />
                   </span>
-                  <h6>No assignments yet</h6>
+                  <h6>No Assignments Yet</h6>
                   <p>{teachingAssignments.length ? "Create your first assignment using the form above." : "No classes assigned yet. Contact your college administrator."}</p>
                 </div>
               ) : (
@@ -925,7 +925,7 @@ const handleDeleteAssignment = async (
                         <div className="teacher-assignment-edit">
                           <div className="teacher-assignment-edit-heading">
                             <span>EDIT ASSIGNMENT</span>
-                            <h6>Update assignment details</h6>
+                            <h6>Update Assignment Details</h6>
                           </div>
 
                           <div className="row g-3">

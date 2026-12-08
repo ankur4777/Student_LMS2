@@ -266,7 +266,7 @@ export default function CollegeAdminTeachersPage() {
               ) : visibleTeachers.length === 0 ? (
                 <div className="teacher-empty-state">
                   <span><AdminIcon name="teachers" size={28} /></span>
-                  <h3>No teachers found</h3>
+                  <h3>No Teachers Found</h3>
                   <p>Try another search or add a new teacher account.</p>
                   <Link href="/college-admin/teachers/create">Add Teacher</Link>
                 </div>

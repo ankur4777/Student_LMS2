@@ -403,9 +403,9 @@ export default function CollegeAdminAttendancePage() {
                           <th>Subject</th>
                           <th>Class / Section</th>
                           <th>Topic</th>
-                          <th>Present (incl. late)</th>
+                          <th>Present (Including Late)</th>
                           <th>Absent</th>
-                          <th>Late (subset)</th>
+                          <th>Late (Subset)</th>
                           <th>Attendance %</th>
                           <th>Action</th>
                         </tr>

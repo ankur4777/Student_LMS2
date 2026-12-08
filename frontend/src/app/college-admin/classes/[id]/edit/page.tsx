@@ -275,7 +275,7 @@ export default function EditClassPage() {
                           }
                           required
                         >
-                          <option value="">Select academic session</option>
+                          <option value="">Select Academic Session</option>
                           {sessions.map((session) => (
                             <option key={session.id} value={session.id}>
                               {session.name}

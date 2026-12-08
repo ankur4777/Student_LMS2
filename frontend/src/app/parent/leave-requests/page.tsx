@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 import Link from "next/link";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -196,29 +197,29 @@ export default function ParentLeaveRequestsPage() {
                 <div className="lms-leave-empty" role="status">
                   <p>Student and class information could not be loaded. This does not mean that you have no linked students.</p>
                   <button type="button" className="lms-leave-button mt-3" onClick={() => void retry()}>
-                    Retry loading
+                    Retry Loading
                   </button>
                 </div>
               ) : (
               <div className="lms-leave-grid">
                 <section className="lms-leave-card">
-                  <h3>Request leave</h3>
+                  <h3>Request Leave</h3>
                   <p>Select a linked student and their upcoming class. Requests must be reviewed by the college admin.</p>
                   {children.length===0 ? <div className="lms-leave-empty">No eligible linked students with active enrollment.</div> : (
                     <form onSubmit={submit}>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-child">Student</label>
                         <select id="leave-child" required value={selectedChild} onChange={event=>{setSelectedChild(event.target.value);setSelectedClass("");}}>
-                          <option value="">Select your child</option>
+                          <option value="">Select Your Child</option>
                           {children.map(child=>(
                             <option key={child.id} value={child.id}>{formatPortalName(child.name)} · {child.classroom} / {child.section}</option>
                           ))}
                         </select>
                       </div>
                       <div className="lms-leave-field">
-                        <label htmlFor="leave-class">Upcoming class</label>
+                        <label htmlFor="leave-class">Upcoming Class</label>
                         <select id="leave-class" required value={selectedClass} disabled={!selectedChild||available.length===0} onChange={event=>setSelectedClass(event.target.value)}>
-                          <option value="">{available.length?"Select a scheduled class":"No unrequested upcoming classes"}</option>
+                          <option value="">{available.length?"Select a Scheduled Class":"No Classes Available for a New Request"}</option>
                           {available.map(item=>(
                             <option key={item.id} value={item.id}>{item.title} · {formatWhen(item)} · {item.subject}</option>
                           ))}
@@ -226,7 +227,7 @@ export default function ParentLeaveRequestsPage() {
                         <small>Only scheduled, authorized classes are available. One request per student and class.</small>
                       </div>
                       <div className="lms-leave-field">
-                        <label htmlFor="leave-reason">Reason for absence</label>
+                        <label htmlFor="leave-reason">Reason for Absence</label>
                         <textarea id="leave-reason" disabled={saving || available.length === 0 || !selectedClass} required minLength={10} maxLength={1000} value={reason}
                           onChange={event=>setReason(event.target.value)}
                           placeholder="Please explain briefly why your child cannot attend this class."
@@ -241,8 +242,8 @@ export default function ParentLeaveRequestsPage() {
                 </section>
                 <section className="lms-leave-card">
                   <div className="lms-leave-card-head">
-                    <h3>My requests</h3>
-                    <span className="lms-leave-badge is-pending">{pending} pending</span>
+                    <h3>My Requests</h3>
+                    <span className="lms-leave-badge is-pending">{pending} Pending</span>
                   </div>
                   {records.length===0 ? <div className="lms-leave-empty">No leave requests yet. Requests you submit will appear here. <Link href="/parent/attendance">Attendance</Link></div> :
                     <div className="lms-leave-list">{records.map(item=>(
@@ -252,7 +253,7 @@ export default function ParentLeaveRequestsPage() {
                             <h4>{item.student_name} · {item.live_class.title}</h4>
                             <div className="lms-leave-meta">{formatWhen(item.live_class)} · {item.live_class.subject} · Teacher: {item.live_class.teacher}</div>
                           </div>
-                          <span className={"lms-leave-badge is-"+item.status}>{item.status}</span>
+                          <span className={"lms-leave-badge is-"+item.status}>{formatUiLabel(item.status)}</span>
                         </div>
                         <p><span className="lms-leave-label">Reason:</span>{item.reason}</p>
                         {item.admin_note && <p><span className="lms-leave-label">Admin note:</span>{item.admin_note}</p>}

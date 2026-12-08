@@ -77,7 +77,7 @@ export default function StudentAIAssistantPage() {
                     Your assistant is enabled for Class {context.student.classroom},
                     Section {context.student.section}.
                   </p>
-                  <h5>Your enrolled subjects</h5>
+                  <h5>Your Enrolled Subjects</h5>
                   <div className="d-flex flex-wrap gap-2 mb-3">
                     {context.subjects.length ? context.subjects.map((subject) => (
                       <span key={subject.id} className="badge bg-primary">
@@ -90,7 +90,7 @@ export default function StudentAIAssistantPage() {
                     AI chat and study-material explanations will be added in the
                     next implementation phase.
                   </p>
-                  <Link href="/student/dashboard">Back to dashboard</Link>
+                  <Link href="/student/dashboard">Back to Dashboard</Link>
                 </div>
               </div>
             )}

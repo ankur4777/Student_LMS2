@@ -473,7 +473,7 @@ export default function TeacherDocumentsPage() {
                               required
                             >
                               <option value="">
-                                Select assignment
+                                Select Assignment
                               </option>
 
                               {assignments.map((assignment) => (
@@ -580,7 +580,7 @@ export default function TeacherDocumentsPage() {
                                 className="form-check-label"
                                 htmlFor="publish-document"
                               >
-                                Publish now
+                                Publish Now
                               </label>
                             </div>
                           </div>

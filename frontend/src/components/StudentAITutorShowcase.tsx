@@ -53,7 +53,7 @@ export default function StudentAITutorShowcase() {
                 <i className="bi bi-clock-history" />
               </span>
               <div>
-                <h3>Saved conversations</h3>
+                <h3>Saved Conversations</h3>
                 <p>
                   Return to earlier discussions using the chatbot&apos;s History
                   option, or start a new conversation whenever you need one.

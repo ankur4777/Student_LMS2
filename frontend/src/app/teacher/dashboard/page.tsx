@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -264,7 +265,7 @@ export default function TeacherDashboard() {
                     Total students you teach in each assigned class.
                   </p>
                 </div>
-                <Link href="/teacher/students">View students</Link>
+                <Link href="/teacher/students">View Students</Link>
               </div>
 
               {data.assigned_classes.length === 0 ? (
@@ -319,7 +320,7 @@ export default function TeacherDashboard() {
                     <h2>Today&apos;s Classes</h2>
                     <p>Your schedule and quick class access for today.</p>
                   </div>
-                  <Link href="/teacher/classes">View all</Link>
+                  <Link href="/teacher/classes">View All</Link>
                 </div>
 
                 <div className="teacher-class-list">
@@ -337,7 +338,7 @@ export default function TeacherDashboard() {
                           </small>
                           <div className="teacher-class-meta">
                             <span>{formatTime12Hour(liveClass.start_time)} - {formatTime12Hour(liveClass.end_time)}</span>
-                            <span>{liveClass.status}</span>
+                            <span>{formatUiLabel(liveClass.status)}</span>
                           </div>
                         </div>
 
@@ -411,7 +412,7 @@ export default function TeacherDashboard() {
                     <h2>Recent Recordings</h2>
                     <p>Your latest uploaded recorded classes.</p>
                   </div>
-                  <Link href="/teacher/recordings">View all</Link>
+                  <Link href="/teacher/recordings">View All</Link>
                 </div>
 
                 <div className="teacher-assignment-list">

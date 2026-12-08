@@ -35,13 +35,13 @@ export const countryFees: Record<FeeCountry, CountryFeeSchedule> = {
     name: "Canada",
     currency: "CAD",
     locale: "en-CA",
-    heading: "Online tutoring fees — Canada",
+    heading: "Online Tutoring Fees — Canada",
     intro: "Compare hourly rates for one-to-one tutoring and online group classes in Canada. The same grade and class-format rates apply to tuition, homework guidance and assignment support.",
     countryNotice: "All rates are in Canadian dollars per hour. Discounted prices and any separately listed post-offer rates are shown for reference. Please contact our team to confirm current eligibility, final pricing, group tuition terms and any applicable taxes before booking.",
     items: [
       {
         key: "ca-g7-10-individual",
-        title: "Grades 7–10 · One-to-one",
+        title: "Grades 7–10 · One-to-One",
         description: "Personalized online tuition, homework guidance and assignment support for students in Grades 7–10.",
         amount: 30,
         discountedAmount: 28,
@@ -61,7 +61,7 @@ export const countryFees: Record<FeeCountry, CountryFeeSchedule> = {
       },
       {
         key: "ca-g11-12-individual",
-        title: "Grades 11–12 · One-to-one",
+        title: "Grades 11–12 · One-to-One",
         description: "Individual online tutoring in Physics, Chemistry, Mathematics and Biology.",
         amount: 45,
         discountedAmount: 35,
@@ -85,13 +85,13 @@ export const countryFees: Record<FeeCountry, CountryFeeSchedule> = {
     name: "Australia",
     currency: "AUD",
     locale: "en-AU",
-    heading: "Online tutoring fees — Australia",
+    heading: "Online Tutoring Fees — Australia",
     intro: "Looking for one-to-one tutoring or group online classes in Australia? Ask our team about hourly rates, subjects and session availability for your grade.",
     countryNotice: "Australian prices vary by programme and class format. Contact ShabddLearningSolution (MySLS) for an individual quote and to confirm session availability before enrolling.",
     items: [
       {
         key: "au-g7-10-individual",
-        title: "Grades 7–10 · One-to-one",
+        title: "Grades 7–10 · One-to-One",
         description: "One-to-one tuition for Grades 7–10. Contact us for Australian hourly rates.",
         amount: null, discountedAmount: null, discountLabel: null,
         afterPromotionAmount: null, billingLabel: "Australian pricing on enquiry",
@@ -105,7 +105,7 @@ export const countryFees: Record<FeeCountry, CountryFeeSchedule> = {
       },
       {
         key: "au-g11-12-individual",
-        title: "Grades 11–12 · One-to-one",
+        title: "Grades 11–12 · One-to-One",
         description: "One-to-one tutoring for Grades 11–12. Request subject and pricing details.",
         amount: null, discountedAmount: null, discountLabel: null,
         afterPromotionAmount: null, billingLabel: "Australian pricing on enquiry",

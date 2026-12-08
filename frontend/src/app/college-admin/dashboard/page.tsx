@@ -1,4 +1,5 @@
 "use client";
+import { formatUiLabel } from "@/utils/uiLabel";
 
 import { adminFeePercent, formatAdminPercent, formatAdminName, formatAdminDate as formatDate, formatAdminMoney as money } from "@/utils/adminFormat";
 import { adminDonutBackground } from "@/utils/adminCharts";
@@ -487,7 +488,7 @@ export default function CollegeAdminDashboardPage() {
                           <p>Overall attendance includes late records. Ring segments show on-time, late, absent and excused separately.</p>
                         </div>
                       </div>
-                      <Link href="/college-admin/attendance">View details</Link>
+                      <Link href="/college-admin/attendance">View Details</Link>
                     </div>
 
                     <div className="cad-attendance-body">
@@ -539,7 +540,7 @@ export default function CollegeAdminDashboardPage() {
                           <p>Overview of collected and pending fees.</p>
                         </div>
                       </div>
-                      <Link href="/college-admin/fees">View fees</Link>
+                      <Link href="/college-admin/fees">View Fees</Link>
                     </div>
 
                     <div className="cad-fee-body">
@@ -604,7 +605,7 @@ export default function CollegeAdminDashboardPage() {
                       <div>
                         <span className="cad-panel-icon"><AdminIcon name="classes" size={18} /></span>
                         <div>
-                          <h2>Class-wise Performance</h2>
+                          <h2>Class-Wise Performance</h2>
                           <p>Students are unique within each class. Enrollment rows include all active class/section registrations; registered accounts include students without enrollment.</p>
                         </div>
                       </div>
@@ -671,7 +672,7 @@ export default function CollegeAdminDashboardPage() {
                               <tr key={payment.id}>
                                 <td>{formatAdminName(payment.student_name)}</td>
                                 <td>{formatDate(payment.payment_date)}</td>
-                                <td>{payment.payment_method}</td>
+                                <td>{formatUiLabel(payment.payment_method)}</td>
                                 <td className="text-end fw-semibold">{money(payment.amount)}</td>
                               </tr>
                             ))}

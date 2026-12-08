@@ -279,7 +279,7 @@ export default function CollegeAdminClassesPage() {
                               href={`/college-admin/classes/${item.id}/edit`}
                               title="Open roll number settings"
                             >
-                              {item.roll_number_prefix || "No prefix"}
+                              {item.roll_number_prefix || "No Prefix"}
                             </Link>
                           </td>
                           <td>

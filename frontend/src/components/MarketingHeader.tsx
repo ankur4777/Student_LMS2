@@ -32,7 +32,7 @@ export function MarketingHeader({ home = false, active }: { home?: boolean; acti
           <Link href="/contact-us" className={active === "contact" ? "is-active" : undefined} aria-current={active === "contact" ? "page" : undefined}>Contact Us</Link>
         </nav>
         <Link href={href("portals")} className="lms-landing-button lms-landing-button-small">
-          Login <i className="bi bi-arrow-right" aria-hidden="true" />
+          Log In <i className="bi bi-arrow-right" aria-hidden="true" />
         </Link>
       </div>
       <Script

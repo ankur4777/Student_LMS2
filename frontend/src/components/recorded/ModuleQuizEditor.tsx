@@ -104,9 +104,9 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
     <h5 className="fw-bold mb-2">{finalExam ? "Final Examination" : "Module Quizzes"}</h5>
     <p className="text-muted small">{finalExam ? "Create the course-level final exam. Students unlock it after completing all lessons and required quizzes." : "Create one quiz per module. Students will take the quiz after completing the module lessons."}</p>
     {!finalExam && !modules.length ? <p className="text-muted mb-0">Create a course module first.</p> : <>
-      {!finalExam && <><label className="form-label" htmlFor="quiz-module">Select module</label>
+      {!finalExam && <><label className="form-label" htmlFor="quiz-module">Select Module</label>
       <select id="quiz-module" className="form-select mb-3" disabled={saving} value={moduleId} onChange={e => setModuleId(e.target.value)}>
-        <option value="">Choose module</option>
+        <option value="">Choose Module</option>
         {modules.map(m => <option key={m.id} value={m.id}>Module {m.position}: {m.title}</option>)}
       </select></>}
       {loading && <p>Loading quiz...</p>}
@@ -115,10 +115,10 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
       {quiz && (finalExam || module) && <form onSubmit={save}>
         <fieldset disabled={saving}>
           <div className="row g-3">
-            <div className="col-12"><label htmlFor={`${prefix}-title`} className="form-label">{finalExam ? "Exam title" : "Quiz title"}</label><input id={`${prefix}-title`} required maxLength={180} className="form-control" value={quiz.title} onChange={e => setQuiz({...quiz, title:e.target.value})}/></div>
-            <div className="col-md-4"><label htmlFor={`${prefix}-pass`} className="form-label">Passing percentage</label><input id={`${prefix}-pass`} type="number" required min={1} max={100} className="form-control" value={quiz.passing_percent || ""} onChange={e => setQuiz({...quiz, passing_percent:Number(e.target.value)})}/></div>
-            <div className="col-md-4"><label htmlFor={`${prefix}-duration`} className="form-label">Duration (minutes)</label><input id={`${prefix}-duration`} type="number" required min={1} max={240} className="form-control" value={quiz.duration_minutes || ""} onChange={e => setQuiz({...quiz, duration_minutes:Number(e.target.value)})}/></div>
-            <div className="col-md-4"><label htmlFor={`${prefix}-attempts`} className="form-label">Maximum attempts</label><input id={`${prefix}-attempts`} type="number" required min={1} max={100} className="form-control" value={quiz.max_attempts || ""} onChange={e => setQuiz({...quiz, max_attempts:Number(e.target.value)})}/></div>
+            <div className="col-12"><label htmlFor={`${prefix}-title`} className="form-label">{finalExam ? "Exam Title" : "Quiz Title"}</label><input id={`${prefix}-title`} required maxLength={180} className="form-control" value={quiz.title} onChange={e => setQuiz({...quiz, title:e.target.value})}/></div>
+            <div className="col-md-4"><label htmlFor={`${prefix}-pass`} className="form-label">Passing Percentage</label><input id={`${prefix}-pass`} type="number" required min={1} max={100} className="form-control" value={quiz.passing_percent || ""} onChange={e => setQuiz({...quiz, passing_percent:Number(e.target.value)})}/></div>
+            <div className="col-md-4"><label htmlFor={`${prefix}-duration`} className="form-label">Duration (Minutes)</label><input id={`${prefix}-duration`} type="number" required min={1} max={240} className="form-control" value={quiz.duration_minutes || ""} onChange={e => setQuiz({...quiz, duration_minutes:Number(e.target.value)})}/></div>
+            <div className="col-md-4"><label htmlFor={`${prefix}-attempts`} className="form-label">Maximum Attempts</label><input id={`${prefix}-attempts`} type="number" required min={1} max={100} className="form-control" value={quiz.max_attempts || ""} onChange={e => setQuiz({...quiz, max_attempts:Number(e.target.value)})}/></div>
           </div>
           <div className="d-flex justify-content-between align-items-center mt-4 mb-3"><h6 className="fw-bold mb-0">Questions ({quiz.questions.length})</h6><button type="button" disabled={quiz.questions.length >= 100} className="btn btn-outline-primary btn-sm" onClick={() => setQuiz({...quiz, questions:[...quiz.questions,newQuestion()]})}>+ Add Question</button></div>
           {quiz.questions.map((q, index) => <div key={index} className="border rounded p-3 mb-3">
@@ -126,11 +126,11 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
             <label htmlFor={`${prefix}-q-${index}`} className="form-label">Question</label>
             <textarea id={`${prefix}-q-${index}`} className="form-control mb-3" rows={2} required maxLength={2000} value={q.prompt} onChange={e => updateQuestion(index,{prompt:e.target.value})}/>
             <div className="row g-2">{q.options.map((option,i) => <div key={i} className="col-md-6"><label className="form-label" htmlFor={`${prefix}-q-${index}-opt-${i}`}>Option {"ABCD"[i]}</label><input id={`${prefix}-q-${index}-opt-${i}`} className="form-control" required maxLength={1000} value={option} onChange={e => updateQuestion(index,{options:q.options.map((o,j) => j===i ? e.target.value:o)})}/></div>)}</div>
-            <label htmlFor={`${prefix}-answer-${index}`} className="form-label mt-3">Correct answer</label><select id={`${prefix}-answer-${index}`} className="form-select" value={q.correct_index} onChange={e => updateQuestion(index,{correct_index:Number(e.target.value)})}>{["A","B","C","D"].map((letter,i) => <option key={letter} value={i}>Option {letter}</option>)}</select>
+            <label htmlFor={`${prefix}-answer-${index}`} className="form-label mt-3">Correct Answer</label><select id={`${prefix}-answer-${index}`} className="form-select" value={q.correct_index} onChange={e => updateQuestion(index,{correct_index:Number(e.target.value)})}>{["A","B","C","D"].map((letter,i) => <option key={letter} value={i}>Option {letter}</option>)}</select>
           </div>)}
-          <div className="form-check my-3"><input id={`${prefix}-publish`} type="checkbox" className="form-check-input" checked={quiz.is_published} onChange={e => setQuiz({...quiz,is_published:e.target.checked})}/><label htmlFor={`${prefix}-publish`} className="form-check-label">{finalExam ? "Publish final exam" : "Publish quiz"}</label></div>
+          <div className="form-check my-3"><input id={`${prefix}-publish`} type="checkbox" className="form-check-input" checked={quiz.is_published} onChange={e => setQuiz({...quiz,is_published:e.target.checked})}/><label htmlFor={`${prefix}-publish`} className="form-check-label">{finalExam ? "Publish Final Exam" : "Publish Quiz"}</label></div>
           <div className="d-flex justify-content-end flex-wrap gap-2">
-            {quiz.id && !quiz.is_published && <button type="button" className="btn btn-outline-danger" onClick={() => void removeQuiz()}>Delete draft</button>}
+            {quiz.id && !quiz.is_published && <button type="button" className="btn btn-outline-danger" onClick={() => void removeQuiz()}>Delete Draft</button>}
             <button type="submit" className="btn btn-primary">{saving ? "Saving..." : quiz.is_published ? "Save & Publish" : "Save Draft"}</button>
           </div>
         </fieldset>

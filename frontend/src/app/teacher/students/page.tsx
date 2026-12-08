@@ -206,7 +206,7 @@ export default function TeacherStudentsPage() {
                     </button>
                   )}
                 </form>
-                <div className="row g-2 mt-1"><div className="col-md-6"><select aria-label="Filter by class" className="form-select" value={classFilter} disabled={searchDisabled} onChange={event => setClassFilter(event.target.value)}><option value="">All classes</option>{classOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div><div className="col-md-6"><select aria-label="Filter by subject" className="form-select" value={subjectFilter} disabled={searchDisabled} onChange={event => setSubjectFilter(event.target.value)}><option value="">All subjects</option>{subjectOptions.map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></div></div>
+                <div className="row g-2 mt-1"><div className="col-md-6"><select aria-label="Filter by class" className="form-select" value={classFilter} disabled={searchDisabled} onChange={event => setClassFilter(event.target.value)}><option value="">All Classes</option>{classOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div><div className="col-md-6"><select aria-label="Filter by subject" className="form-select" value={subjectFilter} disabled={searchDisabled} onChange={event => setSubjectFilter(event.target.value)}><option value="">All Subjects</option>{subjectOptions.map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></div></div>
               </div>
             </div>
 

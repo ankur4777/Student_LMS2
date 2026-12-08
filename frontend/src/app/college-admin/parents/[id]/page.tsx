@@ -383,7 +383,7 @@ export default function CollegeAdminParentDetailPage() {
                               setStudentProfileId(event.target.value)
                             }
                           >
-                            <option value="">Select student</option>
+                            <option value="">Select Student</option>
                             {students.map((student) => (
                               <option
                                 key={student.student_profile_id}

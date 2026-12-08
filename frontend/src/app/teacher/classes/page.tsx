@@ -280,7 +280,7 @@ export default function TeacherClassesPage() {
                 <div className="card border-0 shadow-sm">
                   <div className="card-body text-center portal-empty-state"><PortalEmptyIcon />
                     <button type="button" className="btn btn-outline-secondary btn-sm mb-3" onClick={() => { setLoading(true); setRefreshKey(value => value + 1); }}>Refresh</button>
-                    <h5>{filter === "all" ? "No classes assigned yet" : "No classes in this category"}</h5>
+                    <h5>{filter === "all" ? "No Classes Assigned Yet" : "No Classes in This Category"}</h5>
 
                     <p className="text-muted mb-0">
                       {filter === "all" ? "Contact your college administrator to assign your classes. Your classes will appear here." : "Choose another category or the All tab to see your classes."}

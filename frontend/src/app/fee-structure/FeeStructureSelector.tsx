@@ -48,7 +48,7 @@ export default function FeeStructureSelector() {
           <div className="lms-fees-region-panel">
             <div className="lms-fees-region-intro">
               <span className="lms-fees-section-eyebrow">YOUR LOCATION</span>
-              <h2 id="country-heading">Find tutoring rates for your country</h2>
+              <h2 id="country-heading">Find Tutoring Rates for Your Country</h2>
               <p>Select Canada or Australia to explore one-to-one and group tuition options.</p>
             </div>
             <div className="lms-fees-select-wrap">

@@ -344,7 +344,7 @@ export default function ParentAssignmentsPage() {
                       <option value="">
                         {loadingChildren
                           ? "Loading children..."
-                          : "Select child"}
+                          : "Select Child"}
                       </option>
 
                       {children.map((child) => (
