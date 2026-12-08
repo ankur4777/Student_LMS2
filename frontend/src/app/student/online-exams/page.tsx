@@ -165,7 +165,7 @@ export default function StudentOnlineExamsPage() {
                                 <ExamDateTile value={exam.starts_at} label="Starts" />
                                 <ExamDateTile value={exam.ends_at} label="Ends" />
                               </div>
-                              {!submitted && <ExamExpiry deadline={state === "in_progress" ? exam.attempt!.deadline : now < start ? exam.starts_at : exam.ends_at} now={now} label={state === "in_progress" ? "Attempt Time Remaining" : now < start ? "Exam Starts In" : "Exam Expiry"} expiredLabel={state === "in_progress" ? "Attempt expired — open to view result" : "Exam window closed"} />}
+                              <ExamExpiry deadline={submitted ? exam.ends_at : state === "in_progress" ? exam.attempt!.deadline : now < start ? exam.starts_at : exam.ends_at} now={now} label={submitted ? "Exam Window Expiry" : state === "in_progress" ? "Attempt Time Remaining" : now < start ? "Exam Starts In" : "Exam Expiry"} expiredLabel={!submitted && state === "in_progress" ? "Attempt expired — open to view result" : "Exam window closed"} />
                               <div className="student-exam-action">
                                 <Link href={`/student/online-exams/${exam.id}`} className={`btn ${inWindow || submitted ? "btn-primary" : "btn-outline-secondary"}`}>
                                 {submitted || attemptExpired ? "View Results" : state === "in_progress" ? "Continue Exam" : inWindow ? "Start Exam" : "View Exam"}
@@ -173,10 +173,10 @@ export default function StudentOnlineExamsPage() {
                               </div>
                             </div>
                               {submitted && exam.attempt && (
-                                <div className="border rounded-3 bg-light p-3 mt-3 mb-0">
+                                <div className="student-exam-result border rounded-3 bg-light">
                                   <div className="fw-semibold">Objective score: {exam.attempt.objective_marks} / {exam.attempt.objective_maximum}</div>
                                   <div className="text-muted small">{exam.attempt.objective_percentage === null ? "No objective questions" : `${exam.attempt.objective_percentage}% objective percentage`}</div>
-                                  <div className="mt-2">
+                                  <div className="student-exam-result-final">
                                     {exam.attempt.overall_percentage !== null ? (
                                       <strong>Final result: {exam.attempt.overall_marks} / {exam.attempt.overall_maximum} ({exam.attempt.overall_percentage}%)</strong>
                                     ) : <span className="text-muted">Final result pending teacher evaluation / publication</span>}
