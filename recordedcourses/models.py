@@ -83,12 +83,22 @@ class RecordedLesson(models.Model):
 
     class Meta:
         ordering = ["position", "id"]
-        constraints = [models.UniqueConstraint(fields=["course", "position"], name="unique_recorded_lesson_position")]
+        constraints = [
+            models.UniqueConstraint(fields=["module", "position"], name="unique_module_lesson_position"),
+            models.UniqueConstraint(fields=["course", "position"], condition=models.Q(module__isnull=True), name="unique_unassigned_lesson_position"),
+        ]
 
     def clean(self):
         super().clean()
         if self.module_id and self.module.course_id != self.course_id:
             raise ValidationError({"module": "Module must belong to the lesson course."})
+        if self.course_id and self.position is not None:
+            duplicates = RecordedLesson.objects.filter(
+                course_id=self.course_id, module_id=self.module_id, position=self.position
+            ).exclude(pk=self.pk)
+            if duplicates.exists():
+                scope = "this module" if self.module_id else "the unassigned lessons"
+                raise ValidationError({"position": f"This position is already in use in {scope}."})
 
     def __str__(self):
         return f"{self.course.title} - {self.title}"
