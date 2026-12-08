@@ -1,5 +1,5 @@
 "use client";
-import DeadlineCountdown from "@/components/common/DeadlineCountdown";
+import StudentIcon from "@/components/student/StudentIcon";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import useNow from "@/hooks/useNow";
@@ -11,6 +11,8 @@ import StudentSidebar from "@/components/student/studentsidebar";
 import StudentTopbar from "@/components/student/studentTopbar";
 import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components/student/StudentFeatureRestricted";
 import "../dashboard/dashboard.css";
+import "../../teacher/assignments/assignments.css";
+import "./online-exams.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Attempt = {
@@ -31,6 +33,49 @@ type Exam = {
   total_marks: string; question_count: number;
   result_published: boolean; attempt: Attempt | null;
 };
+
+function ExamDateTile({ value, label }: { value: string; label: string }) {
+  const date = new Date(value);
+  const valid = Number.isFinite(date.getTime());
+  return (
+    <div className="student-exam-date">
+      <span className="student-exam-date-label">{label}</span>
+      <div className="student-exam-calendar">
+        <span>{valid ? date.toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "Unavailable"}</span>
+        <strong>{valid ? date.getDate() : "—"}</strong>
+      </div>
+      <span className="student-exam-date-time">{valid ? date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: true }) : "—"}</span>
+    </div>
+  );
+}
+
+function ExamExpiry({ deadline, now, label, expiredLabel }: { deadline: string; now: number; label: string; expiredLabel: string }) {
+  const end = Date.parse(deadline);
+  if (!Number.isFinite(end) || !Number.isFinite(now)) return <span className="small text-muted">Deadline Unavailable</span>;
+  const seconds = Math.max(0, Math.ceil((end - now) / 1000));
+  const parts = [
+    ["Days", Math.floor(seconds / 86400)],
+    ["Hours", Math.floor(seconds % 86400 / 3600)],
+    ["Minutes", Math.floor(seconds % 3600 / 60)],
+    ["Seconds", seconds % 60],
+  ] as const;
+  return (
+    <div className="student-exam-expiry" role="timer" aria-live="off" aria-label={seconds === 0 ? expiredLabel : label + ": " + parts.map(([name, amount]) => amount + " " + name).join(", ")}>
+      <div className="student-exam-expiry-title">{label}</div>
+      <div className="student-exam-clock" aria-hidden="true">
+        {parts.map(([name, amount]) => (
+          <div key={name} className="student-exam-clock-part">
+            <span>{name}</span>
+            <div className="student-exam-clock-digits">
+              {String(amount).padStart(2, "0").split("").map((digit, index) => <b key={index}>{digit}</b>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      {seconds === 0 ? <div className="small text-danger fw-semibold mt-1">{expiredLabel}</div> : seconds <= 300 ? <div className="small text-danger fw-semibold mt-1">Deadline Approaching</div> : null}
+    </div>
+  );
+}
 
 export default function StudentOnlineExamsPage() {
   const router = useRouter();
@@ -80,7 +125,7 @@ export default function StudentOnlineExamsPage() {
                 {loading ? <div className="card border-0 shadow-sm p-4">Loading online exams...</div> : exams.length === 0 ? (
                   <div className="portal-empty-state card border-0 shadow-sm p-4 text-muted"><PortalEmptyIcon />No online exams are currently available for your class and subjects.<PortalEmptyActions links={[["My Classes","/student/classes"]]} /></div>
                 ) : (
-                  <div className="row g-3">
+                  <div className="d-grid gap-3">
                     {exams.map(exam => {
                       const start = new Date(exam.starts_at).getTime();
                       const end = new Date(exam.ends_at).getTime();
@@ -89,27 +134,46 @@ export default function StudentOnlineExamsPage() {
                       const submitted = state === "submitted" || state === "graded";
                       const attemptExpired = state === "in_progress" && now >= Date.parse(exam.attempt!.deadline);
                       return (
-                        <div className="col-lg-6" key={exam.id}>
-                          <article className="card border-0 shadow-sm h-100">
-                            <div className="card-body p-4">
-                              <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
-                                <div>
-                                  <h5 className="fw-bold mb-1">{exam.title}</h5>
-                                  <div className="text-muted">{exam.subject} · {exam.classroom} / {exam.section}</div>
+                        <article className="teacher-assignment-card student-exam-card" key={exam.id}>
+                          <div className="teacher-assignment-card-main">
+                            <div className="teacher-assignment-title-wrap">
+                              <span className="teacher-assignment-icon"><StudentIcon name="exams" size={20} /></span>
+                              <div className="teacher-assignment-title-content">
+                                <div className="teacher-assignment-title-row">
+                                  <h6>{exam.title}</h6>
+                                  <span className={`badge ${submitted ? "bg-success portal-submitted" : attemptExpired || now >= end ? "bg-danger" : inWindow ? "bg-success" : "bg-secondary"}`}>
+                                    {submitted ? "Submitted" : attemptExpired ? "Attempt Expired" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
+                                  </span>
                                 </div>
-                                <span className={`badge ${submitted ? "bg-success portal-submitted" : inWindow ? "bg-primary" : "bg-secondary"}`}>
-                                  {submitted ? "Submitted" : attemptExpired ? "Attempt expired" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
-                                </span>
+                                <div className="teacher-assignment-context">
+                                  <span>{exam.classroom}</span><span>{exam.section}</span><span>{exam.subject}</span>
+                                </div>
                               </div>
-                              <div className="row g-2 small text-muted mb-3">
-                                <div className="col-sm-6">Starts: {new Date(exam.starts_at).toLocaleString()}</div>
-                                <div className="col-sm-6">Ends: {new Date(exam.ends_at).toLocaleString()}</div>
-                                <div className="col-sm-6">Questions: {exam.question_count}</div>
-                                <div className="col-sm-6">Duration: {exam.duration_minutes} min</div>
+                            </div>
+                            <div className="student-exam-meta">
+                              <div className="teacher-assignment-meta">
+                                <span className="teacher-assignment-meta-icon"><StudentIcon name="assignments" size={17} /></span>
+                                <div><small>Questions</small><strong>{exam.question_count}</strong></div>
                               </div>
-                              {!submitted && <div className="mb-3"><DeadlineCountdown deadline={state === "in_progress" ? exam.attempt!.deadline : now < start ? exam.starts_at : exam.ends_at} now={now} label={state === "in_progress" ? "Attempt time remaining" : now < start ? "Starts in" : "Exam window closes in"} expiredLabel={state === "in_progress" ? "Attempt expired — open to view result" : "Exam window closed"}/></div>}
+                              <div className="teacher-assignment-meta">
+                                <span className="teacher-assignment-meta-icon"><StudentIcon name="clock" size={17} /></span>
+                                <div><small>Duration</small><strong>{exam.duration_minutes} min</strong></div>
+                              </div>
+                            </div>
+                            <div className="student-exam-timing">
+                              <div className="student-exam-dates">
+                                <ExamDateTile value={exam.starts_at} label="Starts" />
+                                <ExamDateTile value={exam.ends_at} label="Ends" />
+                              </div>
+                              {!submitted && <ExamExpiry deadline={state === "in_progress" ? exam.attempt!.deadline : now < start ? exam.starts_at : exam.ends_at} now={now} label={state === "in_progress" ? "Attempt Time Remaining" : now < start ? "Exam Starts In" : "Exam Expiry"} expiredLabel={state === "in_progress" ? "Attempt expired — open to view result" : "Exam window closed"} />}
+                              <div className="student-exam-action">
+                                <Link href={`/student/online-exams/${exam.id}`} className={`btn ${inWindow || submitted ? "btn-primary" : "btn-outline-secondary"}`}>
+                                {submitted || attemptExpired ? "View Results" : state === "in_progress" ? "Continue Exam" : inWindow ? "Start Exam" : "View Exam"}
+                              </Link>
+                              </div>
+                            </div>
                               {submitted && exam.attempt && (
-                                <div className="border rounded-3 bg-light p-3 mb-3">
+                                <div className="border rounded-3 bg-light p-3 mt-3 mb-0">
                                   <div className="fw-semibold">Objective score: {exam.attempt.objective_marks} / {exam.attempt.objective_maximum}</div>
                                   <div className="text-muted small">{exam.attempt.objective_percentage === null ? "No objective questions" : `${exam.attempt.objective_percentage}% objective percentage`}</div>
                                   <div className="mt-2">
@@ -119,12 +183,8 @@ export default function StudentOnlineExamsPage() {
                                   </div>
                                 </div>
                               )}
-                              <Link href={`/student/online-exams/${exam.id}`} className={`btn ${inWindow || submitted ? "btn-primary" : "btn-outline-secondary"}`}>
-                                {submitted || attemptExpired ? "View Results" : state === "in_progress" ? "Continue Exam" : inWindow ? "Start Exam" : "View Exam"}
-                              </Link>
-                            </div>
-                          </article>
-                        </div>
+                          </div>
+                        </article>
                       );
                     })}
                   </div>
