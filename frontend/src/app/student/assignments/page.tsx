@@ -658,7 +658,7 @@ export default function StudentAssignmentsPage() {
                               <div className="small text-muted">Attachment</div>
                               <div className="fw-semibold small text-break">{assignment.has_attachment ? assignment.attachment_filename || "File Attached" : "No Attachment"}</div>
                               {assignment.has_attachment && (
-                                <button type="button" className="btn btn-outline-secondary btn-sm mt-1"
+                                <button type="button" className="btn assignment-download-action btn-sm mt-1"
                                   onClick={() => void handleDownloadAttachment(assignment)}
                                   disabled={downloadingAttachmentId === assignment.id}>
                                   {downloadingAttachmentId === assignment.id ? "Downloading..." : "Download"}
@@ -719,7 +719,7 @@ export default function StudentAssignmentsPage() {
                         {!assignment.submitted ? (
                           <button
                             type="button"
-                            className="btn btn-primary"
+                            className="btn assignment-submit-action"
                             disabled={assignment.can_submit === false || getAssignmentStatus(assignment) === "expired"}
                             onClick={() =>
                               openSubmitForm(assignment)
@@ -854,7 +854,7 @@ export default function StudentAssignmentsPage() {
                           <div className="d-flex flex-wrap gap-2 pt-2">
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn assignment-submit-action"
                               disabled={
                                 submittingId ===
                                 selectedAssignment.id || selectedAssignment.submitted || selectedAssignment.can_submit === false || getAssignmentStatus(selectedAssignment) === "expired"
