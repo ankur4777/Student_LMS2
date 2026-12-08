@@ -1,4 +1,5 @@
 "use client";
+import { attendanceTone } from "@/utils/metricTone";
 import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
@@ -400,7 +401,7 @@ export default function ParentAttendancePage() {
                           Attendance
                         </div>
 
-                        <h3 className="fw-bold mb-0">
+                        <h3 className={`fw-bold mb-0 portal-metric-value portal-tone-${attendanceTone(summary.attendance_percentage)}`}>
                           {summary.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`}
                         </h3>
                       </div>

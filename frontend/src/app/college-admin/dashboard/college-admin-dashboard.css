@@ -1689,3 +1689,10 @@
   }
 
 }
+
+/* Collected is positive; pending is a warning, independently of the red brand theme. */
+.cad-legend-dot.collected { background: #15803d; }
+.cad-legend-dot.pending { background: #f59e0b; }
+.cad-fee-legend .collected ~ strong { color: #15803d; }
+.cad-fee-legend .pending ~ strong { color: #a16207; }
+.cad-stat-tile.success strong { color: #15803d; }

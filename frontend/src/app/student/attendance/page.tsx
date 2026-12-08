@@ -1,4 +1,5 @@
 "use client";
+import { attendanceTone } from "@/utils/metricTone";
 import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions from "@/components/portal/PortalEmptyActions";
 
@@ -209,10 +210,10 @@ export default function StudentAttendancePage() {
 
                 {!loading && !error && summary && (
                   <section className="student-attendance-summary">
-                    <article className="student-attendance-overall-card">
+                    <article className={`student-attendance-overall-card portal-metric portal-tone-${attendanceTone(percentage)}`}>
                       <div className="student-attendance-overall-copy">
                         <span>Overall Attendance</span>
-                        <strong>{percentageLabel}</strong>
+                        <strong className="portal-metric-value">{percentageLabel}</strong>
                         <small>
                           {percentage === null ? "No counted classes yet." : "Present and late classes count toward attendance; excused classes are excluded."}
                         </small>
@@ -223,6 +224,7 @@ export default function StudentAttendancePage() {
                         aria-label={`Overall attendance ${percentageLabel}`}
                       >
                         <span
+                          className="portal-metric-bar"
                           style={{
                             width: `${percentage ?? 0}%`,
                           }}

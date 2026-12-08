@@ -238,3 +238,27 @@ html body .mysls-form-error { padding: .8rem; background: #fff5f5; border: 1px s
 .mysls-success-popup p { margin: .35rem 0 0; }
 .mysls-success-check { font-size: 1.4rem; font-weight: 750; line-height: 1.2; }
 .mysls-success-popup button { flex-shrink: 0; margin-left: auto; border: 0; background: transparent; color: #14532d; font-size: 1.5rem; line-height: 1; padding: .2rem; }
+
+/* Semantic metric colours are separate from the site's red navigation theme. */
+.portal-tone-success { --portal-metric-color: #15803d; --portal-metric-soft: #ecfdf3; }
+.portal-tone-warning { --portal-metric-color: #a16207; --portal-metric-soft: #fffbeb; }
+.portal-tone-danger { --portal-metric-color: #b42318; --portal-metric-soft: #fff1f2; }
+.portal-tone-neutral { --portal-metric-color: #64748b; --portal-metric-soft: #f1f5f9; }
+.portal-tone-info { --portal-metric-color: #2563eb; --portal-metric-soft: #eff6ff; }
+html body .portal-metric-value,
+html body .portal-metric > strong,
+html body .portal-metric .cad-kpi-copy > strong {
+  color: var(--portal-metric-color, inherit) !important;
+}
+html body .portal-metric .cad-icon-box {
+  color: var(--portal-metric-color) !important;
+  background: var(--portal-metric-soft) !important;
+}
+html body .portal-metric-bar,
+html body .portal-metric .cad-bar-track > i {
+  background: var(--portal-metric-color) !important;
+}
+html body .portal-metric-badge {
+  background: var(--portal-metric-soft) !important;
+  color: var(--portal-metric-color) !important;
+}

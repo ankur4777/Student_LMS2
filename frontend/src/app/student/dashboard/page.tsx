@@ -1,4 +1,5 @@
 "use client";
+import { attendanceTone } from "@/utils/metricTone";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
@@ -374,9 +375,7 @@ export default function StudentDashboard() {
 
                       <div className="student-overview-copy">
                         <small>Attendance</small>
-                        <strong>
-                          {data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}
-                        </strong>
+                        <strong className={`portal-metric-value portal-tone-${attendanceTone(data.attendance.attendance_percentage)}`}>{data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}</strong>
                         <span>Overall attendance</span>
                       </div>
                     </div>
@@ -496,15 +495,13 @@ export default function StudentDashboard() {
 
                     <div className="student-attendance-panel">
                       <div className="student-attendance-score">
-                        <strong>
-                          {data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}
-                        </strong>
+                        <strong className={`portal-metric-value portal-tone-${attendanceTone(data.attendance.attendance_percentage)}`}>{data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}</strong>
                         <span>Overall Attendance</span>
                       </div>
 
                       <div className="student-attendance-grid">
                         <div className="student-attendance-stat">
-                          <strong>{data.attendance.present + data.attendance.late}</strong>
+                          <strong className="portal-metric-value portal-tone-success">{data.attendance.present + data.attendance.late}</strong>
                           <span>Present (incl. late)</span>
                         </div>
 

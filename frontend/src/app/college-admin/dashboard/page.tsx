@@ -1,4 +1,5 @@
 "use client";
+import { attendanceTone, collectedTone } from "@/utils/metricTone";
 import { formatUiLabel } from "@/utils/uiLabel";
 
 import { adminFeePercent, formatAdminPercent, formatAdminName, formatAdminDate as formatDate, formatAdminMoney as money } from "@/utils/adminFormat";
@@ -335,6 +336,8 @@ export default function CollegeAdminDashboardPage() {
     [notices]
   );
 
+  const attendanceColor = attendanceTone(reports?.attendance?.overall_percentage ?? data?.summary.attendance_percentage);
+
   const primaryCards = data
     ? [
         {
@@ -360,6 +363,7 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Overall Attendance",
+          tone: attendanceColor,
           value: reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`,
           hint: "Present and late students",
           href: "/college-admin/attendance",
@@ -367,6 +371,7 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Fees Collected",
+          tone: reports?.fees ? collectedTone(collectedFees) : "neutral",
           value: reports?.fees ? money(collectedFees) : "Unavailable",
           hint: "Current academic year",
           href: "/college-admin/fees",
@@ -374,6 +379,7 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Pending Fees",
+          tone: reports?.fees ? pendingFees > 0 ? "warning" : "success" : "neutral",
           value: reports?.fees ? money(pendingFees) : "Unavailable",
           hint: "Outstanding amount",
           href: "/college-admin/fees",
@@ -465,7 +471,7 @@ export default function CollegeAdminDashboardPage() {
 
                 <section className="cad-kpi-grid">
                   {primaryCards.map((card) => (
-                    <Link key={card.label} href={card.href} className="cad-kpi-card">
+                    <Link key={card.label} href={card.href} className={`cad-kpi-card portal-metric portal-tone-${card.tone || "info"}`}>
                       <div className="cad-icon-box">
                         <AdminIcon name={card.icon} size={20} />
                       </div>
@@ -503,7 +509,7 @@ export default function CollegeAdminDashboardPage() {
                           { value: excused, color: "#98a3b5" },
                         ]) }}
                       >
-                        <div className="cad-ring-inner">
+                        <div className={`cad-ring-inner portal-metric portal-tone-${attendanceColor}`}>
                           <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
                           <span>Overall Attendance</span>
                         </div>
@@ -549,8 +555,8 @@ export default function CollegeAdminDashboardPage() {
                         role="img"
                         aria-label={`Fee collection: ${money(collectedFees)} collected, ${money(pendingFees)} pending`}
                         style={{ background: adminDonutBackground([
-                          { value: collectedFees, color: "var(--cad-red)" },
-                          { value: pendingFees, color: "#ffc4ca" },
+                          { value: collectedFees, color: "#15803d" },
+                          { value: pendingFees, color: "#f59e0b" },
                         ]) }}
                       >
                         <div>
@@ -743,25 +749,25 @@ export default function CollegeAdminDashboardPage() {
                   </div>
 
                   <div className="cad-analytics-grid">
-                    <div className="cad-mini-chart">
+                    <div className="cad-mini-chart portal-metric portal-tone-info">
                       <span>Students</span>
                       <strong>{data.summary.total_students}</strong>
                       <div className="cad-bar-track"><i style={{ width: "72%" }} /></div>
                       <small>Registered students</small>
                     </div>
-                    <div className="cad-mini-chart">
+                    <div className={`cad-mini-chart portal-metric portal-tone-${attendanceColor}`}>
                       <span>Attendance</span>
                       <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
                       <div className="cad-bar-track"><i style={{ width: `${attendance}%` }} /></div>
                       <small>Overall attendance</small>
                     </div>
-                    <div className="cad-mini-chart">
+                    <div className={`cad-mini-chart portal-metric portal-tone-${reports?.fees ? collectedTone(collectedFees) : "neutral"}`}>
                       <span>Fee Collection</span>
                       <strong>{formatAdminPercent(feeCollectionPercent)}</strong>
                       <div className="cad-bar-track"><i style={{ width: `${feeCollectionPercent ?? 0}%` }} /></div>
                       <small>{reports?.fees ? `${money(collectedFees)} collected` : "Fee report unavailable"}</small>
                     </div>
-                    <div className="cad-mini-chart">
+                    <div className="cad-mini-chart portal-metric portal-tone-info">
                       <span>Classes</span>
                       <strong>{data.summary.total_classes}</strong>
                       <div className="cad-bar-track"><i style={{ width: data.summary.total_classes ? "68%" : "0%" }} /></div>

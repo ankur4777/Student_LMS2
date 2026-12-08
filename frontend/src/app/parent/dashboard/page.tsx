@@ -1,4 +1,5 @@
 "use client";
+import { attendanceTone } from "@/utils/metricTone";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
@@ -455,7 +456,7 @@ export default function ParentDashboardPage() {
                       </span>
                       <div>
                         <small>Average Attendance</small>
-                        <strong>{formatPercent(averageAttendance)}</strong>
+                        <strong className={`portal-metric-value portal-tone-${attendanceTone(averageAttendance)}`}>{formatPercent(averageAttendance)}</strong>
                         <span>Across allowed linked children</span>
                       </div>
                     </div>
@@ -540,7 +541,7 @@ export default function ParentDashboardPage() {
                                 {child.featureAccess.attendance && (
                                   <div className="parent-child-stat">
                                     <span>Attendance</span>
-                                    <strong>
+                                    <strong className={`portal-metric-value portal-tone-${attendanceTone(child.attendancePercentage)}`}>
                                       {formatPercent(
                                         child.attendancePercentage
                                       )}

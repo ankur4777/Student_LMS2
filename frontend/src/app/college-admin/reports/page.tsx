@@ -1,4 +1,5 @@
 "use client";
+import { attendanceTone, collectedTone } from "@/utils/metricTone";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { adminFeePercent, formatAdminPercent, formatAdminMoney as money } from "@/utils/adminFormat";
@@ -456,7 +457,7 @@ export default function CollegeAdminReportsPage() {
                       <div className="card border-0 shadow-sm h-100">
                         <div className="card-body">
                           <div className="text-muted small mb-2">{label}</div>
-                          <div className="fs-4 fw-bold">{value}</div>
+                          <div className={`fs-4 fw-bold portal-metric-value portal-tone-${label === "Overall Attendance" ? attendanceTone(data.attendance.overall_percentage) : label === "Fees Collected" || label === "Fee Collection" ? collectedTone(data.fees.total_collected_amount) : label === "Pending Fees" ? "warning" : "info"}`}>{value}</div>
                         </div>
                       </div>
                     </div>
@@ -485,7 +486,7 @@ export default function CollegeAdminReportsPage() {
                               Overall attendance includes Present and Late; Late is a subset of Present. No counted records displays N/A.
                             </p>
                           </div>
-                          <span className="badge bg-primary">
+                          <span className={`badge portal-metric-badge portal-tone-${attendanceTone(data.attendance.overall_percentage)}`}>
                             {percentValue(data.attendance.overall_percentage)}
                           </span>
                         </div>
@@ -499,7 +500,7 @@ export default function CollegeAdminReportsPage() {
                           aria-valuemax={100}
                         >
                           <div
-                            className="progress-bar"
+                            className={`progress-bar portal-metric-bar portal-tone-${attendanceTone(data.attendance.overall_percentage)}`}
                             style={{
                               width: progressWidth(data.attendance.overall_percentage),
                             }}
