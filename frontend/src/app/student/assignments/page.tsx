@@ -482,17 +482,6 @@ export default function StudentAssignmentsPage() {
     }
   };
 
-  const formatDue = (assignment: Assignment) => {
-    if (assignment.due_time) {
-      return `${assignment.due_date} at ${assignment.due_time.slice(
-        0,
-        5
-      )}`;
-    }
-
-    return assignment.due_date;
-  };
-
   const statusBadge = (assignment: Assignment) => {
     const status = getAssignmentStatus(assignment);
 
