@@ -320,7 +320,7 @@ export default function CollegeAdminAssignmentsPage() {
                       value={statusFilter}
                       onChange={(event) => setStatusFilter(event.target.value)}
                     >
-                      <option value="">All Statuses</option>
+                      <option value="">All Status</option>
                       <option value="published">Published</option>
                       <option value="draft">Draft</option>
                       <option value="overdue">Overdue</option>
