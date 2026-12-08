@@ -10,7 +10,7 @@
 }
 .student-assignment-compact .teacher-assignment-icon {
   width: 48px; height: 48px; flex-basis: 48px;
-  background: #e6f6ee; color: #18834b;
+  background: var(--brand-primary-soft, #fff1f1); color: var(--brand-primary, #ef4444);
 }
 .student-assignment-compact .teacher-assignment-title-row h6 {
   font-size: 20px; font-weight: 750; line-height: 1.25;
@@ -20,9 +20,6 @@
 }
 .student-assignment-compact .teacher-assignment-context span {
   font-size: 12px; padding: 5px 9px;
-}
-.student-assignment-compact .teacher-assignment-context span:nth-child(3) {
-  color: #166c41; background: #eaf7ef; border-color: #d5ebdd;
 }
 .student-assignment-compact .teacher-assignment-context > div {
   font-size: 13px;
@@ -53,7 +50,7 @@
   border-left: 1px solid #e2e7eb;
 }
 .student-assignment-compact .teacher-assignment-meta-icon {
-  background: transparent; border: 0; color: #18834b;
+  background: #fff; border: 1px solid #edf0f3; color: #667085;
   width: 24px; height: 26px; flex: 0 0 24px;
 }
 .student-assignment-compact .student-assignment-fact > div {
@@ -67,10 +64,10 @@
   min-width: 0;
 }
 .student-assignment-compact .student-assignment-expiry-panel > div[role="timer"] {
-  background: #e9f7f0; border-radius: 10px; padding: 10px 8px;
+  background: transparent; border-radius: 10px; padding: 10px 8px;
 }
 .student-assignment-compact .student-assignment-expiry-title {
-  font-size: 14px; font-weight: 750; color: #19354a; margin-bottom: 7px;
+  font-size: 14px; font-weight: 750; color: #344054; margin-bottom: 7px;
 }
 .student-assignment-compact .student-assignment-clock {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
@@ -78,7 +75,7 @@
 .student-assignment-compact .student-assignment-clock-part { min-width: 0; }
 .student-assignment-compact .student-assignment-clock-label { font-size: 10px; color: #475467; margin-bottom: 3px; }
 .student-assignment-compact .student-assignment-clock-digits {
-  padding: 5px 2px; border-radius: 6px; background: #17364d; color: #fff;
+  padding: 5px 2px; border-radius: 6px; background: linear-gradient(#484848 0%, #353535 48%, #222 50%, #292929 100%); color: #fff;
   font-size: 18px; line-height: 1.2; font-weight: 750; font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
