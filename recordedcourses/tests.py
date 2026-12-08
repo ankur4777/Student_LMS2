@@ -209,6 +209,25 @@ class CollegeAdminRecordedLessonAPITests(APITestCase):
         lesson_b.refresh_from_db()
         self.assertEqual(lesson_b.title, "Private B")
 
+    def test_lesson_positions_are_independent_per_module(self):
+        self.client.force_authenticate(user=self.admin_a)
+        first = RecordedModule.objects.create(course=self.course_a, title="HTML", position=1)
+        second = RecordedModule.objects.create(course=self.course_a, title="Java", position=2)
+        url = f"/api/recorded-courses/college-admin/courses/{self.course_a.id}/lessons/"
+        for module in (first, second):
+            response = self.client.post(
+                url, {"title": "Lesson 5", "module_id": module.id,
+                      "position": "5", "video": self.video()}, format="multipart"
+            )
+            self.assertEqual(response.status_code, 201, response.data)
+        duplicate = self.client.post(
+            url, {"title": "Duplicate", "module_id": second.id,
+                  "position": "5", "video": self.video()}, format="multipart"
+        )
+        self.assertEqual(duplicate.status_code, 400)
+        self.assertIn("position", duplicate.data)
+        self.assertEqual(RecordedLesson.objects.filter(course=self.course_a, position=5).count(), 2)
+
     def test_duplicate_lesson_position_is_rejected(self):
         RecordedLesson.objects.create(
             course=self.course_a, title="Existing", position=1, video=self.video("existing.mp4")
