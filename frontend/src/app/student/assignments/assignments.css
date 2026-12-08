@@ -100,3 +100,15 @@
   .student-assignment-compact .teacher-assignment-title-row { flex-direction: row; flex-wrap: wrap; }
   .student-assignment-compact .student-assignment-expiry-panel { justify-self: stretch; width: 100%; }
 }
+
+/* Expired and closed assignments are unavailable, not positive actions. */
+.student-ui-scope .student-dashboard-content .student-assignment-compact .btn.assignment-expired-action,
+.student-ui-scope .student-dashboard-content .student-assignment-compact .btn.assignment-expired-action:disabled {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+  opacity: 1;
+  min-height: 38px;
+  padding: 8px 16px;
+  font-weight: 700;
+}
