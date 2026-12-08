@@ -97,7 +97,7 @@ export default function StudentOnlineExamsPage() {
                                   <h5 className="fw-bold mb-1">{exam.title}</h5>
                                   <div className="text-muted">{exam.subject} · {exam.classroom} / {exam.section}</div>
                                 </div>
-                                <span className={`badge ${submitted ? "bg-success" : inWindow ? "bg-primary" : "bg-secondary"}`}>
+                                <span className={`badge ${submitted ? "bg-success portal-submitted" : inWindow ? "bg-primary" : "bg-secondary"}`}>
                                   {submitted ? "Submitted" : attemptExpired ? "Attempt expired" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
                                 </span>
                               </div>

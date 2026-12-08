@@ -461,7 +461,7 @@ export default function StudentAssignmentsPage() {
 
     if (status === "submitted") {
       return (
-        <span className="badge bg-success">
+        <span className="badge bg-success portal-submitted">
           Submitted
         </span>
       );
@@ -695,10 +695,10 @@ export default function StudentAssignmentsPage() {
                         ) : (
                           <button
                             type="button"
-                            className="btn btn-outline-success"
+                            className="btn btn-success portal-submitted"
                             disabled
                           >
-                            Submitted
+                            <span aria-hidden="true">✓</span> Submitted
                           </button>
                         )}
 
