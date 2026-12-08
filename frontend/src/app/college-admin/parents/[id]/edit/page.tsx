@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -46,6 +48,7 @@ function getSavedAdmin() {
 }
 
 export default function CollegeAdminEditParentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -84,13 +87,13 @@ export default function CollegeAdminEditParentPage() {
       }
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/college-admin/parents/${params.id}/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackFormRef.current
         );
         if (response.status === 401) {
           clearSession();
@@ -137,7 +140,7 @@ export default function CollegeAdminEditParentPage() {
       if (!token) {
         return;
       }
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/parents/${params.id}/`,
         {
           method: "PATCH",
@@ -154,7 +157,7 @@ export default function CollegeAdminEditParentPage() {
             occupation,
             is_active: isActive,
           }),
-        }
+        }, feedbackFormRef.current
       );
       if (response.status === 401) {
         clearSession();
@@ -202,11 +205,11 @@ export default function CollegeAdminEditParentPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">First Name</label>
-                        <input
+                        <input name="first_name"
                           className="form-control"
                           value={firstName}
                           onChange={(event) =>
@@ -216,7 +219,7 @@ export default function CollegeAdminEditParentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Last Name</label>
-                        <input
+                        <input name="last_name"
                           className="form-control"
                           value={lastName}
                           onChange={(event) =>
@@ -226,7 +229,7 @@ export default function CollegeAdminEditParentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Username</label>
-                        <input
+                        <input name="username"
                           className="form-control"
                           value={username}
                           onChange={(event) =>
@@ -237,7 +240,7 @@ export default function CollegeAdminEditParentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Email</label>
-                        <input
+                        <input name="email"
                           className="form-control"
                           type="email"
                           value={email}
@@ -246,7 +249,7 @@ export default function CollegeAdminEditParentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Phone</label>
-                        <input
+                        <input name="phone"
                           className="form-control"
                           type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone}
                           onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))}
@@ -254,7 +257,7 @@ export default function CollegeAdminEditParentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Occupation</label>
-                        <input
+                        <input name="occupation"
                           className="form-control"
                           value={occupation}
                           onChange={(event) =>
@@ -264,7 +267,7 @@ export default function CollegeAdminEditParentPage() {
                       </div>
                       <div className="col-12">
                         <div className="form-check">
-                          <input
+                          <input name="is_active"
                             className="form-check-input"
                             id="is-active"
                             type="checkbox"

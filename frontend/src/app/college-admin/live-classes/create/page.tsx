@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -43,6 +45,7 @@ function getSavedAdmin() {
 }
 
 export default function CollegeAdminCreateLiveClassPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [assignments, setAssignments] = useState<TeacherAssignment[]>([]);
@@ -81,13 +84,13 @@ export default function CollegeAdminCreateLiveClassPage() {
       }
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/live-classes/college-admin/setup/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackFormRef.current
         );
         if (response.status === 401) {
           clearSession();
@@ -133,7 +136,7 @@ export default function CollegeAdminCreateLiveClassPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/live-classes/college-admin/classes/`,
         {
           method: "POST",
@@ -150,7 +153,7 @@ export default function CollegeAdminCreateLiveClassPage() {
             end_time: endTime,
             meeting_link: meetingLink,
           }),
-        }
+        }, feedbackFormRef.current
       );
       if (response.status === 401) {
         clearSession();
@@ -198,13 +201,13 @@ export default function CollegeAdminCreateLiveClassPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-12">
                         <label className="form-label">
                           Teacher Assignment
                         </label>
-                        <SearchableSelect searchLabel="Search teacher, subject or class"
+                        <SearchableSelect name="teacher_assignment" searchLabel="Search teacher, subject or class"
                           className="form-select"
                           value={teacherAssignmentId}
                           onChange={(event) =>
@@ -231,7 +234,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Title</label>
-                        <input
+                        <input name="title"
                           className="form-control"
                           value={title}
                           onChange={(event) => setTitle(event.target.value)}
@@ -240,7 +243,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Date</label>
-                        <input
+                        <input name="class_date"
                           className="form-control"
                           type="date"
                           value={classDate}
@@ -252,7 +255,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Start Time</label>
-                        <input
+                        <input name="start_time"
                           className="form-control"
                           type="time"
                           value={startTime}
@@ -264,7 +267,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">End Time</label>
-                        <input
+                        <input name="end_time"
                           className="form-control"
                           type="time"
                           value={endTime}
@@ -276,7 +279,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                       </div>
                       <div className="col-12">
                         <label className="form-label">Meeting Link</label>
-                        <input
+                        <input name="meeting_link"
                           className="form-control"
                           type="url"
                           value={meetingLink}
@@ -287,7 +290,7 @@ export default function CollegeAdminCreateLiveClassPage() {
                       </div>
                       <div className="col-12">
                         <label className="form-label">Description</label>
-                        <textarea
+                        <textarea name="description"
                           className="form-control"
                           rows={4}
                           value={description}

@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
@@ -83,7 +84,7 @@ function RecordedCourseThumbnail({
       }
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/recorded-courses/student/lessons/${lessonId}/play/`,
           {
             headers: {
@@ -212,13 +213,13 @@ export default function StudentRecordedClassesPage() {
         };
 
         const [recordingsResponse, coursesResponse, purchasesResponse] = await Promise.all([
-          fetch(`${API_BASE}/api/live-classes/student/recorded/`, {
+          feedbackFetch(`${API_BASE}/api/live-classes/student/recorded/`, {
             headers,
           }),
-          fetch(`${API_BASE}/api/recorded-courses/student/my-courses/`, {
+          feedbackFetch(`${API_BASE}/api/recorded-courses/student/my-courses/`, {
             headers,
           }),
-          fetch(`${API_BASE}/api/recorded-courses/student/recorded-class-purchases/`, {headers}),
+          feedbackFetch(`${API_BASE}/api/recorded-courses/student/recorded-class-purchases/`, {headers}),
         ]);
 
         if (
@@ -281,7 +282,7 @@ export default function StudentRecordedClassesPage() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/recorded-courses/student/recorded-class-purchases/`,
         {
           method: "POST",

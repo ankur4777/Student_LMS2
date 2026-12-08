@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -69,6 +71,7 @@ function getSavedAdmin() {
 }
 
 export default function EditEnrollmentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
 
@@ -132,21 +135,21 @@ export default function EditEnrollmentPage() {
       }
       try {
         const [enrollmentResponse, setupResponse] = await Promise.all([
-          fetch(
+          feedbackFetch(
             `${API_BASE}/api/accounts/college-admin/enrollments/${params.id}/`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            }, feedbackFormRef.current
           ),
-          fetch(
+          feedbackFetch(
             `${API_BASE}/api/accounts/college-admin/enrollments/setup/`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            }, feedbackFormRef.current
           ),
         ]);
 
@@ -217,7 +220,7 @@ export default function EditEnrollmentPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/enrollments/${params.id}/`,
         {
           method: "PATCH",
@@ -230,7 +233,7 @@ export default function EditEnrollmentPage() {
             roll_number: rollNumber,
             is_active: isActive,
           }),
-        }
+        }, feedbackFormRef.current
       );
       if (response.status === 401) {
         clearSession();
@@ -278,7 +281,7 @@ export default function EditEnrollmentPage() {
             ) : enrollment ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <div className="text-muted small">Student</div>
@@ -337,7 +340,7 @@ export default function EditEnrollmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <SearchableSelect searchLabel="Search sections"
+                        <SearchableSelect name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -355,7 +358,7 @@ export default function EditEnrollmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Roll Number</label>
-                        <input
+                        <input name="roll_number"
                           className="form-control"
                           value={rollNumber}
                           onChange={(event) =>
@@ -368,7 +371,7 @@ export default function EditEnrollmentPage() {
                       </div>
                       <div className="col-12">
                         <div className="form-check">
-                          <input
+                          <input name="is_active"
                             id="is-active"
                             className="form-check-input"
                             type="checkbox"

@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useState } from "react";
 
@@ -7,6 +9,7 @@ type Feedback = { kind: "success" | "error"; message: string } | null;
 const grades = ["7", "8", "9", "10", "11", "12"];
 
 export default function TutoringDemoForm() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
 
@@ -42,11 +45,11 @@ export default function TutoringDemoForm() {
     setFeedback(null);
     try {
       const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
-      const response = await fetch(apiBase + "/api/accounts/contact-inquiries/", {
+      const response = await feedbackFetch(apiBase + "/api/accounts/contact-inquiries/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
+      }, feedbackFormRef.current);
 
       const result: unknown = await response.json().catch(() => null);
       const detail = result && typeof result === "object" &&
@@ -76,7 +79,7 @@ export default function TutoringDemoForm() {
   }
 
   return (
-    <form className="lms-home-contact-form lms-service-demo-form" onSubmit={handleSubmit}>
+    <form ref={feedbackFormRef} className="lms-home-contact-form lms-service-demo-form" onSubmit={handleSubmit}>
       <div className="lms-home-contact-heading">
         <span className="lms-landing-eyebrow">REQUEST A TUTORING DEMO</span>
         <h3>Tell Us About Your Learner</h3>

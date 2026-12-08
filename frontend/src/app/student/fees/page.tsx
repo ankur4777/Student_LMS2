@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import PortalEmptyActions from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useMemo, useState } from "react";
@@ -102,6 +104,7 @@ function formatDate(value: string) {
 }
 
 export default function StudentFeesPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const [student] = useState<StudentUser>(getSavedStudent);
   const [fees, setFees] = useState<Fee[]>([]);
@@ -127,14 +130,14 @@ export default function StudentFeesPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/fees/student/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
             cache: "no-store",
-          }
+          }, feedbackScopeRef.current
         );
 
         if (response.status === 401) {
@@ -214,13 +217,13 @@ export default function StudentFeesPage() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}${path}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackScopeRef.current
       );
 
       if (!response.ok) {
@@ -279,7 +282,7 @@ export default function StudentFeesPage() {
       formData.append("amount", proofAmount);
       formData.append("proof_document", proofFile);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/fees/student/${payFee.id}/payment-proof/`,
         {
           method: "POST",
@@ -287,7 +290,7 @@ export default function StudentFeesPage() {
             Authorization: `Bearer ${token}`,
           },
           body: formData,
-        }
+        }, feedbackScopeRef.current
       );
 
       const contentType = response.headers.get("content-type") || "";
@@ -330,7 +333,7 @@ export default function StudentFeesPage() {
     isClassFeatureRestricted(error);
 
   return (
-    <div className="student-dashboard">
+    <div ref={feedbackScopeRef} className="student-dashboard">
       <StudentSidebar />
 
       <main className="student-dashboard-main">

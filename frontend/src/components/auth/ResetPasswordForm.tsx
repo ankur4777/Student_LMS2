@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
@@ -16,6 +18,7 @@ export default function ResetPasswordForm({
   role,
   loginPath,
 }: ResetPasswordFormProps) {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const [uid, setUid] = useState("");
   const [token, setToken] = useState("");
   const [ready, setReady] = useState(false);
@@ -45,7 +48,7 @@ export default function ResetPasswordForm({
     try {
       setSaving(true);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/password-reset/confirm/`,
         {
           method: "POST",
@@ -59,7 +62,7 @@ export default function ResetPasswordForm({
             new_password: newPassword,
             confirm_password: confirmPassword,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       const result = await response.json();
@@ -118,7 +121,7 @@ export default function ResetPasswordForm({
           )}
 
           {!invalidLink && ready && !message && (
-            <form onSubmit={handleSubmit}>
+            <form ref={feedbackFormRef} onSubmit={handleSubmit}>
               <PasswordField
                 label="New Password"
                 value={newPassword}

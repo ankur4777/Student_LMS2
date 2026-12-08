@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
@@ -64,6 +66,7 @@ type FilterType =
   | "graded";
 
 export default function StudentAssignmentsPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [serverOffset, setServerOffset] = useState(0);
   const now = useNow() + serverOffset;
@@ -127,13 +130,13 @@ export default function StudentAssignmentsPage() {
       if (!quiet) setLoading(true);
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/assignments/student/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -301,7 +304,7 @@ export default function StudentAssignmentsPage() {
         formData.append("attachment", submissionFile);
       }
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/assignments/student/${selectedAssignment.id}/submit/`,
         {
           method: "POST",
@@ -309,7 +312,7 @@ export default function StudentAssignmentsPage() {
             Authorization: `Bearer ${token}`,
           },
           body: formData,
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -374,13 +377,13 @@ export default function StudentAssignmentsPage() {
       setDownloadingAttachmentId(assignment.id);
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/assignments/student/${assignment.id}/attachment/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -770,7 +773,7 @@ export default function StudentAssignmentsPage() {
                     {!selectedAssignment.submitted && selectedAssignment.status !== "closed" && <DeadlineCountdown deadline={selectedAssignment.deadline_at} now={now} prominent expiredLabel="Expired — upload blocked until reopening is approved"/>}
                     {selectedAssignment.status === "closed" && <div className="alert alert-danger">Academic session closed. Upload is blocked.</div>}
                     {selectedAssignment.submitted && <div className="alert alert-success">Assignment already submitted.</div>}
-                    <form onSubmit={handleSubmitAssignment}>
+                    <form ref={feedbackFormRef} onSubmit={handleSubmitAssignment}>
                       <div className="row g-3">
                         <div className="col-12">
                           <label className="form-label">

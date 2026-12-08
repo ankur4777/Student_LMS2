@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import Link from "next/link";
 
 import { useEffect, useState } from "react";
@@ -34,6 +36,7 @@ interface TeacherUser {
 }
 
 export default function TeacherRecordingsPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
 
   const [teacher, setTeacher] = useState<TeacherUser>({});
@@ -83,22 +86,22 @@ export default function TeacherRecordingsPage() {
       setError("");
 
       const [eligibleResponse, recordingsResponse] = await Promise.all([
-        fetch(
+        feedbackFetch(
           `${API_BASE}/api/live-classes/teacher/recordings/eligible-classes/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackFormRef.current
         ),
 
-        fetch(
+        feedbackFetch(
           `${API_BASE}/api/live-classes/teacher/recordings/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackFormRef.current
         ),
       ]);
 
@@ -171,7 +174,7 @@ export default function TeacherRecordingsPage() {
       formData.append("title", title.trim());
       formData.append("video", video);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/live-classes/teacher/recordings/upload/`,
         {
           method: "POST",
@@ -179,7 +182,7 @@ export default function TeacherRecordingsPage() {
             Authorization: `Bearer ${token}`,
           },
           body: formData,
-        }
+        }, feedbackFormRef.current
       );
 
       const result = await response.json();
@@ -251,7 +254,7 @@ export default function TeacherRecordingsPage() {
       setMessage("");
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/live-classes/teacher/recordings/${publicId}/`,
         {
           method: "PATCH",
@@ -260,7 +263,7 @@ export default function TeacherRecordingsPage() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -326,7 +329,7 @@ export default function TeacherRecordingsPage() {
       formData.append("video", replaceVideo);
     }
 
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/live-classes/teacher/recordings/${publicId}/`,
       {
         method: "PATCH",
@@ -334,7 +337,7 @@ export default function TeacherRecordingsPage() {
           Authorization: `Bearer ${token}`,
         },
         body: formData,
-      }
+      }, feedbackFormRef.current
     );
 
     if (response.status === 401) {
@@ -423,7 +426,7 @@ export default function TeacherRecordingsPage() {
                 </h5>
 
                 {!loading && eligibleClasses.length === 0 && <div className="alert alert-info">No completed classes are eligible for upload. Complete an assigned live class first. <Link href="/teacher/classes">My Classes</Link></div>}
-                <form onSubmit={handleUpload}>
+                <form ref={feedbackFormRef} onSubmit={handleUpload}>
                   <fieldset disabled={loading || uploading || eligibleClasses.length === 0}>
                   <div className="row g-3">
 

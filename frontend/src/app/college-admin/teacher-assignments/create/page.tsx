@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -65,6 +67,7 @@ function getSavedAdmin() {
 }
 
 export default function CreateTeacherAssignmentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -138,13 +141,13 @@ export default function CreateTeacherAssignmentPage() {
       }
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/college-admin/teacher-assignments/setup/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackFormRef.current
         );
 
         if (response.status === 401) {
@@ -203,7 +206,7 @@ export default function CreateTeacherAssignmentPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/teacher-assignments/`,
         {
           method: "POST",
@@ -216,7 +219,7 @@ export default function CreateTeacherAssignmentPage() {
             subject_id: subjectId,
             section_id: sectionId,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -272,11 +275,11 @@ export default function CreateTeacherAssignmentPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Teacher</label>
-                        <SearchableSelect searchLabel="Search teachers" alwaysSearch
+                        <SearchableSelect name="teacher_id" searchLabel="Search teachers" alwaysSearch
                           className="form-select"
                           value={teacherId}
                           onChange={(event) =>
@@ -335,7 +338,7 @@ export default function CreateTeacherAssignmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Subject</label>
-                        <SearchableSelect searchLabel="Search subjects"
+                        <SearchableSelect name="subject_id" searchLabel="Search subjects"
                           className="form-select"
                           value={subjectId}
                           onChange={(event) =>
@@ -354,7 +357,7 @@ export default function CreateTeacherAssignmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <SearchableSelect searchLabel="Search sections"
+                        <SearchableSelect name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>

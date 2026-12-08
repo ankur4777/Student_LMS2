@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -51,6 +53,7 @@ function getSavedAdmin() {
 }
 
 export default function SubjectStudentsPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
 
@@ -86,14 +89,14 @@ export default function SubjectStudentsPage() {
 
     try {
       setError("");
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/academics/college-admin/subjects/${params.id}/students/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
           cache: "no-store",
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -201,7 +204,7 @@ export default function SubjectStudentsPage() {
       setError("");
       setSuccess("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/academics/college-admin/subjects/${params.id}/students/`,
         {
           method: "PATCH",
@@ -215,7 +218,7 @@ export default function SubjectStudentsPage() {
               .filter((student) => student.studies_subject)
               .map((student) => student.student_profile_id),
           }),
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -242,7 +245,7 @@ export default function SubjectStudentsPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -302,7 +305,7 @@ export default function SubjectStudentsPage() {
                         <label className="form-label">
                           Student Assignment Mode
                         </label>
-                        <select
+                        <select name="student_assignment_mode"
                           className="form-select"
                           value={mode}
                           onChange={(event) =>

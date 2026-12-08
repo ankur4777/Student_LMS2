@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate as formatClassDate } from "@/utils/adminFormat";
@@ -86,6 +88,7 @@ function formatStatus(status: string) {
 }
 
 export default function CollegeAdminLiveClassesPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [classes, setClasses] = useState<LiveClass[]>([]);
@@ -138,13 +141,13 @@ export default function CollegeAdminLiveClassesPage() {
     if (!token) {
       throw new Error("Unauthorized");
     }
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) {
       clearSession();
       router.replace("/college-admin/login");
@@ -251,7 +254,7 @@ export default function CollegeAdminLiveClassesPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-module-ui ca-live-classes-page">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-module-ui ca-live-classes-page">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar

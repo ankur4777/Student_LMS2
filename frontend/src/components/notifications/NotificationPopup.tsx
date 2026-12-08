@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -87,7 +88,7 @@ async function refreshStoredAccessToken(tokenKey: string) {
   }
 
   try {
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/auth/token/refresh/`,
       {
         method: "POST",
@@ -168,7 +169,7 @@ export default function NotificationPopup({
 
     fetchingRef.current = true;
     try {
-      let response = await fetch(`${API_BASE}/api/notifications/`, {
+      let response = await feedbackFetch(`${API_BASE}/api/notifications/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -184,7 +185,7 @@ export default function NotificationPopup({
           return;
         }
 
-        response = await fetch(`${API_BASE}/api/notifications/`, {
+        response = await feedbackFetch(`${API_BASE}/api/notifications/`, {
           headers: {
             Authorization: `Bearer ${refreshedAccess}`,
           },
@@ -307,7 +308,7 @@ export default function NotificationPopup({
     }
 
     try {
-      const response = await fetch(`${API_BASE}/api/notifications/${item.id}/read/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/notifications/${item.id}/read/`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,

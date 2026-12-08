@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -70,6 +72,7 @@ function formatRelationship(value: string) {
 }
 
 export default function CollegeAdminParentStudentLinksPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [links, setLinks] = useState<ParentStudentLink[]>([]);
@@ -103,13 +106,13 @@ export default function CollegeAdminParentStudentLinksPage() {
     if (!token) {
       throw new Error("Unauthorized");
     }
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) {
       clearSession();
       router.replace("/college-admin/login");
@@ -241,7 +244,7 @@ export default function CollegeAdminParentStudentLinksPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar

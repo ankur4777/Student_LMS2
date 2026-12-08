@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -47,6 +49,7 @@ function getSavedAdmin() {
 }
 
 export default function CollegeAdminClassesPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [classes, setClasses] = useState<ClassRoom[]>([]);
@@ -81,13 +84,13 @@ export default function CollegeAdminClassesPage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackScopeRef.current);
 
     if (response.status === 401) {
       clearSession();
@@ -173,7 +176,7 @@ export default function CollegeAdminClassesPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar

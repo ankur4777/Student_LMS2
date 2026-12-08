@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 import useNow from "@/hooks/useNow";
 import Link from "next/link";
@@ -64,6 +66,7 @@ function formatAssignmentDate(value: string) {
 }
 
 export default function TeacherAssignmentsPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [serverOffset, setServerOffset] = useState(0);
   const now = useNow() + serverOffset;
@@ -132,17 +135,17 @@ const [deletingId, setDeletingId] = useState<number | null>(null);
       setError("");
 
       const [setupResponse, assignmentsResponse] = await Promise.all([
-        fetch(`${API_BASE}/api/assignments/teacher/setup/`, {
+        feedbackFetch(`${API_BASE}/api/assignments/teacher/setup/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }),
+        }, feedbackFormRef.current),
 
-        fetch(`${API_BASE}/api/assignments/teacher/`, {
+        feedbackFetch(`${API_BASE}/api/assignments/teacher/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }),
+        }, feedbackFormRef.current),
       ]);
 
       if (
@@ -258,7 +261,7 @@ const [deletingId, setDeletingId] = useState<number | null>(null);
         formData.append("attachment", attachment);
       }
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/assignments/teacher/create/`,
         {
           method: "POST",
@@ -266,7 +269,7 @@ const [deletingId, setDeletingId] = useState<number | null>(null);
             Authorization: `Bearer ${token}`,
           },
           body: formData,
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -388,7 +391,7 @@ const handleUpdateAssignment = async (
       );
     }
 
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/assignments/teacher/${assignmentId}/`,
       {
         method: "PATCH",
@@ -396,7 +399,7 @@ const handleUpdateAssignment = async (
           Authorization: `Bearer ${token}`,
         },
         body: formData,
-      }
+      }, feedbackFormRef.current
     );
 
     if (response.status === 401) {
@@ -475,14 +478,14 @@ const handleDeleteAssignment = async (
     setMessage("");
     setError("");
 
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/assignments/teacher/${assignment.id}/`,
       {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      }, feedbackFormRef.current
     );
 
     if (response.status === 401) {
@@ -580,7 +583,7 @@ const handleDeleteAssignment = async (
                 </h5>
 
                 {!loading && teachingAssignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator for a teaching assignment. <Link href="/teacher/classes">My Classes</Link></div>}
-                <form onSubmit={handleCreateAssignment}>
+                <form ref={feedbackFormRef} onSubmit={handleCreateAssignment}>
                   <fieldset disabled={loading || creating || teachingAssignments.length === 0}>
                   <div className="row g-3">
                     <div className="col-lg-6">

@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -106,6 +108,7 @@ function RobotTutorIcon() {
 
 
 export default function FloatingTutorChatButton() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const pathname = usePathname();
   const hiddenRoute = HIDDEN_ROUTES.test(pathname);
   const [enabled, setEnabled] = useState(false);
@@ -166,13 +169,13 @@ export default function FloatingTutorChatButton() {
         return;
       }
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/academics/student/feature-access/`,
           {
             headers: { Authorization: `Bearer ${token}` },
             cache: "no-store",
             signal: controller.signal,
-          }
+          }, feedbackFormRef.current
         );
         const data = response.ok ? await readStudentApiJson(response) : null;
         if (!active) return;
@@ -240,10 +243,10 @@ export default function FloatingTutorChatButton() {
   }, [open]);
 
   const refreshConversations = async (token: string) => {
-    const response = await fetch(`${API_BASE}/api/ai-assistant/conversations/`, {
+    const response = await feedbackFetch(`${API_BASE}/api/ai-assistant/conversations/`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
-    });
+    }, feedbackFormRef.current);
     const data = await readStudentApiJson(response);
     if (!response.ok) throw new Error(data.detail || "Unable to load chat history.");
     const rows = (data.conversations ?? []) as ChatConversation[];
@@ -252,9 +255,9 @@ export default function FloatingTutorChatButton() {
   };
 
   const loadConversation = async (id: string, token: string) => {
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/ai-assistant/conversations/${id}/`,
-      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }, feedbackFormRef.current
     );
     const data = await readStudentApiJson(response);
     if (!response.ok) throw new Error(data.detail || "Chat is no longer available.");
@@ -320,10 +323,10 @@ export default function FloatingTutorChatButton() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/api/ai-assistant/context/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/ai-assistant/context/`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
-      });
+      }, feedbackFormRef.current);
       const data = await readStudentApiJson(response);
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
@@ -391,7 +394,7 @@ export default function FloatingTutorChatButton() {
     const token = localStorage.getItem("student_access_token");
 
     try {
-      const response = await fetch(`${API_BASE}/api/ai-assistant/chat/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/ai-assistant/chat/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -404,7 +407,7 @@ export default function FloatingTutorChatButton() {
           ...(activeConversationId ? { conversation_id: activeConversationId } : {}),
           ...(mode === "tutor" ? { subject_id: selectedSubjectId } : {}),
         }),
-      });
+      }, feedbackFormRef.current);
 
       const result = await readStudentApiJson(response);
       if (!response.ok) {
@@ -588,7 +591,7 @@ export default function FloatingTutorChatButton() {
           </div>
 
           {error && <p className="student-tutor-chat-error" role="alert">{error}</p>}
-          <form className="student-tutor-chat-form" onSubmit={(event) => void sendMessage(event)}>
+          <form ref={feedbackFormRef} className="student-tutor-chat-form" onSubmit={(event) => void sendMessage(event)}>
             <textarea
               ref={inputRef}
               rows={2}

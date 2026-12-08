@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -44,6 +46,7 @@ function getSavedAdmin() {
 }
 
 export default function CreateClassPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -85,21 +88,21 @@ export default function CreateClassPage() {
       try {
         const [sessionsResponse, classesResponse] =
           await Promise.all([
-            fetch(
+            feedbackFetch(
               `${API_BASE}/api/academics/college-admin/academic-sessions/`,
               {
                 headers: {
                   Authorization: `Bearer ${token}`,
                 },
-              }
+              }, feedbackFormRef.current
             ),
-            fetch(
+            feedbackFetch(
               `${API_BASE}/api/academics/college-admin/classes/`,
               {
                 headers: {
                   Authorization: `Bearer ${token}`,
                 },
-              }
+              }, feedbackFormRef.current
             ),
           ]);
 
@@ -200,7 +203,7 @@ export default function CreateClassPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/academics/college-admin/classes/`,
         {
           method: "POST",
@@ -216,7 +219,7 @@ export default function CreateClassPage() {
             roll_number_start: Number(rollNumberStart),
             sections: sectionNames,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -267,11 +270,11 @@ export default function CreateClassPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Class</label>
-                        <input
+                        <input name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value)}
@@ -280,7 +283,7 @@ export default function CreateClassPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Academic Session</label>
-                        <select
+                        <select name="academic_session_id"
                           className="form-select"
                           value={academicSessionId}
                           onChange={(event) =>
@@ -301,7 +304,7 @@ export default function CreateClassPage() {
                         <label className="form-label">
                           Roll Number Prefix
                         </label>
-                        <input
+                        <input name="roll_number_prefix"
                           className="form-control"
                           list="roll-prefix-options"
                           value={rollNumberPrefix}
@@ -325,7 +328,7 @@ export default function CreateClassPage() {
                       </div>
                       <div className="col-md-3">
                         <label className="form-label">Number Digits</label>
-                        <input
+                        <input name="roll_number_digits"
                           className="form-control"
                           type="number"
                           min="1"
@@ -339,7 +342,7 @@ export default function CreateClassPage() {
                       </div>
                       <div className="col-md-3">
                         <label className="form-label">Starting Number</label>
-                        <input
+                        <input name="roll_number_start"
                           className="form-control"
                           type="number"
                           min="1"

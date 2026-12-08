@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch, notifySuccess } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -27,6 +29,7 @@ function describeError(value: unknown): string {
 }
 
 export default function ModuleQuizEditor({courseId, modules, finalExam = false}: {courseId: string; modules: CourseModule[]; finalExam?: boolean}) {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [moduleId, setModuleId] = useState("");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -48,7 +51,7 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
     setLoading(true);
     async function load() {
       try {
-        const res = await fetch(url, {headers: {Authorization: `Bearer ${token}`}, cache: "no-store", signal: controller.signal});
+        const res = await feedbackFetch(url, {headers: {Authorization: `Bearer ${token}`}, cache: "no-store", signal: controller.signal}, feedbackFormRef.current);
         if (res.status === 401) {router.replace("/college-admin/login"); return;}
         const data = await res.json();
         if (!res.ok) throw new Error(describeError(data) || "Unable to load quiz.");
@@ -74,13 +77,14 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
     try {
       const token = localStorage.getItem("college_admin_access_token");
       if (!token) {router.replace("/college-admin/login"); return;}
-      const res = await fetch(url, {
+      const res = await feedbackFetch(url, {
         method: "PUT", headers: {"Content-Type": "application/json", Authorization: `Bearer ${token}`},
         body: JSON.stringify(quiz),
-      });
+      }, feedbackFormRef.current);
       if (res.status === 401) {router.replace("/college-admin/login"); return;}
       const data = await res.json();
       if (!res.ok) throw new Error(describeError(data) || "Unable to save quiz.");
+      if (!quiz.id) notifySuccess({title: `${finalExam ? "Final Exam" : "Quiz"} Created Successfully`, name: data.quiz.title});
       setQuiz(data.quiz); setSuccess(data.quiz.is_published ? "Quiz published successfully." : "Quiz draft saved successfully.");
     } catch (err) {setError(err instanceof Error ? err.message : "Unable to save quiz.");}
     finally {setSaving(false);}
@@ -92,7 +96,7 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
     try {
       const token = localStorage.getItem("college_admin_access_token");
       if (!token) {router.replace("/college-admin/login"); return;}
-      const res = await fetch(url, {method: "DELETE", headers: {Authorization: `Bearer ${token}`}});
+      const res = await feedbackFetch(url, {method: "DELETE", headers: {Authorization: `Bearer ${token}`}}, feedbackFormRef.current);
       if (res.status === 401) {router.replace("/college-admin/login"); return;}
       if (!res.ok) throw new Error(describeError(await res.json()) || "Unable to delete quiz.");
       setQuiz(newQuiz(moduleTitle || "Module", finalExam)); setSuccess("Quiz deleted.");
@@ -112,7 +116,7 @@ export default function ModuleQuizEditor({courseId, modules, finalExam = false}:
       {loading && <p>Loading quiz...</p>}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {success && <div className="alert alert-success" role="status">{success}</div>}
-      {quiz && (finalExam || module) && <form onSubmit={save}>
+      {quiz && (finalExam || module) && <form ref={feedbackFormRef} onSubmit={save}>
         <fieldset disabled={saving}>
           <div className="row g-3">
             <div className="col-12"><label htmlFor={`${prefix}-title`} className="form-label">{finalExam ? "Exam Title" : "Quiz Title"}</label><input id={`${prefix}-title`} required maxLength={180} className="form-control" value={quiz.title} onChange={e => setQuiz({...quiz, title:e.target.value})}/></div>

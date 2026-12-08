@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -64,6 +66,7 @@ function getSavedParent() {
 }
 
 export default function ParentProfilePage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
 
   const [parent] = useState<ParentUser>(getSavedParent);
@@ -93,11 +96,11 @@ export default function ParentProfilePage() {
     };
 
     const fetchJson = async (url: string) => {
-      const response = await fetch(url, {
+      const response = await feedbackFetch(url, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      });
+      }, feedbackFormRef.current);
 
       if (response.status === 401) {
         clearParentSession();
@@ -172,11 +175,11 @@ export default function ParentProfilePage() {
     if (!token) { router.replace("/parent/login"); return; }
     setSaving(true); setError(""); setSuccess("");
     try {
-      const response = await fetch(`${API_BASE}/api/accounts/parent/profile/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/accounts/parent/profile/`, {
         method: "PATCH",
         headers: {Authorization: `Bearer ${token}`, ...(data instanceof FormData ? {} : {"Content-Type":"application/json"})},
         body: data instanceof FormData ? data : JSON.stringify(data),
-      });
+      }, feedbackFormRef.current);
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || "Unable to update profile.");
       setProfile(result.profile); cacheParent(result.profile);
@@ -248,7 +251,7 @@ export default function ParentProfilePage() {
                       <div className="flex-grow-1"><h6 className="fw-bold">Profile Picture</h6><input key={profile.profile_picture || "empty"} aria-label="Choose profile picture" type="file" accept="image/jpeg,image/png,image/webp" className="form-control form-control-sm" disabled={saving} onChange={event => {const file=event.target.files?.[0] || null; if(file && file.size>5*1024*1024){setError("Choose a picture up to 5 MB.");setPicture(null);event.target.value="";return;}setPicture(file);}}/><div className="form-text">JPG, PNG or WebP, up to 5 MB.</div><div className="d-flex gap-2 mt-2 flex-wrap"><button type="button" className="btn btn-primary btn-sm" disabled={!picture || saving} onClick={()=>{if(picture){const data=new FormData();data.append("profile_picture",picture);void saveProfile(data);}}}>Upload Picture</button>{profile.profile_picture && <button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>void saveProfile({remove_picture:true})}>Remove Picture</button>}</div></div>
                     </div>}
                     {!!profile?.identity_review_fields?.length && <div className="alert alert-warning">Please review: {profile.identity_review_fields.join(", ")}. Contact your college administrator for email or account identity corrections.</div>}
-                    {editing && profile && <form onSubmit={submitDetails} className="border rounded p-3 mb-4"><div className="row g-3">{([["first_name","First Name",150],["last_name","Last Name",150],["phone","Phone",20],["occupation","Occupation",100]] as const).map(([key,label,max])=><div className="col-md-6" key={key}><label className="form-label" htmlFor={"parent-"+key}>{label}</label><input id={"parent-"+key} className="form-control" type={key==="phone"?"tel":"text"} maxLength={max} required={key==="first_name"} value={draft[key]} disabled={saving} onChange={event=>setDraft(current=>({...current,[key]:event.target.value}))}/></div>)}</div><div className="form-text">Email, login username and linked-child information must be corrected by your college administrator.</div><button type="submit" className="btn btn-primary mt-3" disabled={saving}>{saving?"Saving...":"Save Changes"}</button></form>}
+                    {editing && profile && <form ref={feedbackFormRef} onSubmit={submitDetails} className="border rounded p-3 mb-4"><div className="row g-3">{([["first_name","First Name",150],["last_name","Last Name",150],["phone","Phone",20],["occupation","Occupation",100]] as const).map(([key,label,max])=><div className="col-md-6" key={key}><label className="form-label" htmlFor={"parent-"+key}>{label}</label><input id={"parent-"+key} className="form-control" type={key==="phone"?"tel":"text"} maxLength={max} required={key==="first_name"} value={draft[key]} disabled={saving} onChange={event=>setDraft(current=>({...current,[key]:event.target.value}))}/></div>)}</div><div className="form-text">Email, login username and linked-child information must be corrected by your college administrator.</div><button type="submit" className="btn btn-primary mt-3" disabled={saving}>{saving?"Saving...":"Save Changes"}</button></form>}
 
                     <div className="row g-4">
                       <div className="col-md-6 col-xl-4">

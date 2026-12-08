@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
 import { useCallback, useEffect, useState } from "react";
 import useNow from "@/hooks/useNow";
@@ -7,6 +9,7 @@ import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 type Reopen = { id: number; assignment_title: string; student_name: string; admission_number: string; reason: string; status: string; teacher_note: string; extended_until: string | null };
 
 export default function TeacherReopenRequests() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLElement>(null);
   const now = useNow();
   const [items, setItems] = useState<Reopen[]>([]);
   const [filter, setFilter] = useState("pending");
@@ -19,7 +22,7 @@ export default function TeacherReopenRequests() {
     const token = localStorage.getItem("teacher_access_token");
     if (!token) return;
     try {
-      const response = await fetch(`${getApiBaseUrl()}/api/assignments/teacher/reopen-requests/`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const response = await feedbackFetch(`${getApiBaseUrl()}/api/assignments/teacher/reopen-requests/`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }, feedbackScopeRef.current);
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Unable to load reopen requests.");
       setItems(data.requests || []);
@@ -39,17 +42,17 @@ export default function TeacherReopenRequests() {
     if (action === "approved" && (!date || !Number.isFinite(date.getTime()) || date.getTime() <= now)) { setError("Choose a future deadline before approving."); return; }
     setBusy(id); setError(""); setMessage("");
     try {
-      const response = await fetch(`${getApiBaseUrl()}/api/assignments/teacher/reopen-requests/${id}/`, {
+      const response = await feedbackFetch(`${getApiBaseUrl()}/api/assignments/teacher/reopen-requests/${id}/`, {
         method: "PATCH", headers: { Authorization: `Bearer ${localStorage.getItem("teacher_access_token")}`, "Content-Type": "application/json" },
         body: JSON.stringify({ action, extended_until: date?.toISOString(), teacher_note: notes[id] || "" }),
-      });
+      }, feedbackScopeRef.current);
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || "Unable to review request.");
       setMessage(result.message); await load();
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to review request."); }
     finally { setBusy(null); }
   };
-  return <section id="reopen-requests" className="card border-0 shadow-sm mb-4"><div className="card-body p-4">
+  return <section ref={feedbackScopeRef} id="reopen-requests" className="card border-0 shadow-sm mb-4"><div className="card-body p-4">
     <div className="d-flex justify-content-between flex-wrap gap-2 mb-3"><h5 className="fw-bold mb-0">Assignment Reopen Requests <span className="badge bg-warning text-dark">{items.filter(item => item.status === "pending").length}</span></h5>
       <select className="form-select w-auto" aria-label="Reopen request status" value={filter} onChange={event => setFilter(event.target.value)}><option value="pending">Pending</option><option value="all">All Requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}{message && <div className="alert alert-success" role="status">{message}</div>}

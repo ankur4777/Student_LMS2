@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDateTime } from "@/utils/adminFormat";
@@ -113,6 +115,7 @@ function noticeStatus(notice: Notice) {
 }
 
 export default function CollegeAdminNoticesPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [notices, setNotices] = useState<Notice[]>([]);
@@ -154,8 +157,8 @@ export default function CollegeAdminNoticesPage() {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
       const [noticesResponse, filtersResponse] = await Promise.all([
-        fetch(`${API_BASE}/api/notices/college-admin/`, { headers }),
-        fetch(`${API_BASE}/api/notices/college-admin/filters/`, { headers }),
+        feedbackFetch(`${API_BASE}/api/notices/college-admin/`, { headers }, feedbackFormRef.current),
+        feedbackFetch(`${API_BASE}/api/notices/college-admin/filters/`, { headers }, feedbackFormRef.current),
       ]);
 
       if (noticesResponse.status === 401 || filtersResponse.status === 401) {
@@ -256,11 +259,11 @@ export default function CollegeAdminNoticesPage() {
         ? `${API_BASE}/api/notices/college-admin/${editingId}/`
         : `${API_BASE}/api/notices/college-admin/`;
 
-      const response = await fetch(url, {
+      const response = await feedbackFetch(url, {
         method: editingId ? "PATCH" : "POST",
         headers: { Authorization: `Bearer ${accessToken}` },
         body: payload,
-      });
+      }, feedbackFormRef.current);
 
       if (response.status === 401) {
         handleAuthFailure();
@@ -319,12 +322,12 @@ export default function CollegeAdminNoticesPage() {
     setSuccess("");
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/notices/college-admin/${notice.id}/`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -388,7 +391,7 @@ export default function CollegeAdminNoticesPage() {
                   )}
                 </div>
 
-                <form onSubmit={submit}>
+                <form ref={feedbackFormRef} onSubmit={submit}>
                   <div className="row g-3">
                     <div className="col-12 col-lg-6">
                       <label className="form-label">Title</label>

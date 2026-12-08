@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -81,6 +83,7 @@ function emptyParent(key: number): ParentDraft {
 }
 
 export default function CollegeAdminCreateStudentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
 
   const [admin] = useState<CollegeAdminUser>(getSavedAdmin);
@@ -129,14 +132,14 @@ export default function CollegeAdminCreateStudentPage() {
       if (!token) return;
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/college-admin/parents/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
             cache: "no-store",
-          }
+          }, feedbackFormRef.current
         );
 
         if (response.status === 401) {
@@ -299,7 +302,7 @@ export default function CollegeAdminCreateStudentPage() {
         };
       });
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/students/`,
         {
           method: "POST",
@@ -322,7 +325,7 @@ export default function CollegeAdminCreateStudentPage() {
             password,
             parents: parentPayload,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -387,7 +390,7 @@ export default function CollegeAdminCreateStudentPage() {
 
             {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-            <form
+            <form ref={feedbackFormRef}
               onSubmit={handleSubmit}
               className="student-form-shell"
               autoComplete="off"

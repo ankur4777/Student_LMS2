@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import Link from "next/link";
@@ -106,7 +107,7 @@ export default function StudentNotificationsPage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,

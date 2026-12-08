@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import Link from "next/link";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -43,6 +45,7 @@ interface TeacherUser {
 }
 
 export default function TeacherAttendancePage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
 
   const [teacher, setTeacher] = useState<TeacherUser>({});
@@ -105,13 +108,13 @@ export default function TeacherAttendancePage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/attendance/teacher/setup/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -160,13 +163,13 @@ export default function TeacherAttendancePage() {
       setMessage("");
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/attendance/teacher/session/?assignment_id=${assignmentId}&date=${date}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -381,7 +384,7 @@ export default function TeacherAttendancePage() {
           };
         });
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/attendance/teacher/save/`,
         {
           method: "POST",
@@ -394,7 +397,7 @@ export default function TeacherAttendancePage() {
             date: attendanceDate,
             attendance: attendanceRecords,
           }),
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -448,7 +451,7 @@ export default function TeacherAttendancePage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -499,7 +502,7 @@ export default function TeacherAttendancePage() {
                       Class / Subject
                     </label>
 
-                    <select
+                    <select name="assignment_id"
                       className="form-select"
                       style={{ appearance: "auto" }}
                       aria-label="Class or subject"
@@ -549,7 +552,7 @@ export default function TeacherAttendancePage() {
                       Date
                     </label>
 
-                    <input
+                    <input name="date"
                       type="date"
                       max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}
                       className="form-control"

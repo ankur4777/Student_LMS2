@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { avatarInitials } from "@/utils/avatarInitials";
 
@@ -90,6 +92,7 @@ function formatValue(value?: string | number | null) {
 }
 
 export default function StudentProfilePage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
 
   const [student] = useState<StudentUser>(getSavedStudent);
@@ -131,13 +134,13 @@ export default function StudentProfilePage() {
           return;
         }
 
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/student/profile/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackScopeRef.current
         );
 
         if (response.status === 401) {
@@ -257,7 +260,7 @@ export default function StudentProfilePage() {
       const formData = new FormData();
       formData.append("profile_picture", pictureFile);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/student/profile/`,
         {
           method: "PATCH",
@@ -265,7 +268,7 @@ export default function StudentProfilePage() {
             Authorization: `Bearer ${token}`,
           },
           body: formData,
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -332,7 +335,7 @@ export default function StudentProfilePage() {
   const displayName = displayCase(profile?.name || student.name || student.username || "Student");
 
   return (
-    <div className="student-dashboard">
+    <div ref={feedbackScopeRef} className="student-dashboard">
       <StudentSidebar />
 
       <main className="student-dashboard-main">

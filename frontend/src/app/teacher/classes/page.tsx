@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { classStatus } from "@/utils/portalStatus";
 import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
@@ -78,7 +79,7 @@ export default function TeacherClassesPage() {
 
     const fetchClasses = async () => {
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/live-classes/teacher/classes/`,
           {
             headers: {
@@ -144,7 +145,7 @@ export default function TeacherClassesPage() {
       setError("");
       setMessage("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/live-classes/teacher/classes/${liveClass.id}/status/`,
         {
           method: "PATCH",

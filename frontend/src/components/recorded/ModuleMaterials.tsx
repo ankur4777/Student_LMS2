@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,6 +21,7 @@ function message(value: unknown): string {
 export default function ModuleMaterials({courseId, modules, studentModuleId}: {
   courseId: string; modules?: Module[]; studentModuleId?: number;
 }) {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const admin = studentModuleId === undefined;
   const router = useRouter();
   const [selected, setSelected] = useState("");
@@ -39,7 +42,7 @@ export default function ModuleMaterials({courseId, modules, studentModuleId}: {
     const role = admin ? "college_admin" : "student";
     const token = localStorage.getItem(role + "_access_token");
     if (!token) {router.replace(admin ? "/college-admin/login" : "/student/login"); throw new Error("Session expired.");}
-    const res = await fetch(base + path, {...init, headers:{Authorization:`Bearer ${token}`},cache:"no-store"});
+    const res = await feedbackFetch(base + path, {...init, headers:{Authorization:`Bearer ${token}`},cache:"no-store"}, feedbackFormRef.current);
     if (res.status === 401) router.replace(admin ? "/college-admin/login" : "/student/login");
     if (!res.ok) throw new Error(message(await res.json().catch(() => ({}))) || "Unable to access study materials.");
     return res;
@@ -101,7 +104,7 @@ export default function ModuleMaterials({courseId, modules, studentModuleId}: {
     {error && <div role="alert" className="alert alert-danger">{error}</div>}
     {success && <div role="status" className="alert alert-success">{success}</div>}
     {moduleId && validModule && <>
-      {admin && <form onSubmit={save} className="row g-3 mb-4">
+      {admin && <form ref={feedbackFormRef} onSubmit={save} className="row g-3 mb-4">
         <div className="col-md-6"><label htmlFor="material-title" className="form-label">Title</label><input id="material-title" required maxLength={180} className="form-control" disabled={busy} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></div>
         <div className="col-md-6"><label htmlFor="material-file" className="form-label">{form.id?"Replace File (Optional)":"Document"}</label><input ref={fileInput} id="material-file" type="file" accept=".pdf,.docx,.pptx" required={!form.id} className="form-control" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/><small className="text-muted">PDF, DOCX, PPTX · max 25 MB</small></div>
         <div className="col-12"><label htmlFor="material-description" className="form-label">Description</label><textarea id="material-description" className="form-control" disabled={busy} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></div>

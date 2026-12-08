@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackFormRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminMoney as money, formatAdminDate } from "@/utils/adminFormat";
@@ -14,6 +16,8 @@ const API_BASE = getApiBaseUrl();
 
 
 export default function StudentFeeDetailPage() {
+  const installmentFeedbackForm = useFeedbackFormRef<HTMLFormElement>(null);
+  const paymentFeedbackForm = useFeedbackFormRef<HTMLFormElement>(null);
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [fee, setFee] = useState<any>(null);
@@ -30,7 +34,7 @@ export default function StudentFeeDetailPage() {
     if (!token) { router.replace("/college-admin/login"); return; }
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await feedbackFetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Unable to load fee.");
       setFee(data.student_fee);
@@ -40,18 +44,19 @@ export default function StudentFeeDetailPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  async function submit(path: string, body: object) {
+  async function submit(path: string, body: object, feedbackForm: HTMLFormElement | null) {
     const token = localStorage.getItem("college_admin_access_token");
     if (!token) return;
     setError("");
-    const response = await fetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/${path}/`, {
+    const response = await feedbackFetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/${path}/`, {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body)
-    });
+    }, feedbackForm);
     const type = response.headers.get("content-type") || "";
     if (!type.includes("application/json")) { setError(`Server returned error ${response.status}.`); return; }
     const data = await response.json();
-    if (!response.ok) { setError(data.detail || Object.values(data).join(", ") || "Request failed."); return; }
+    if (!response.ok) { setError(data.detail || Object.values(data).join(", ") || "Request failed."); return false; }
     await load();
+    return true;
   }
 
   const downloadPdf = async (path: string, filename: string) => {
@@ -59,7 +64,7 @@ export default function StudentFeeDetailPage() {
     if (!token) { router.replace("/college-admin/login"); return; }
     setError("");
     try {
-      const response = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await feedbackFetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.detail || "Unable to download document.");
@@ -81,7 +86,7 @@ export default function StudentFeeDetailPage() {
     setReminderMessage("");
     setReminderSending(true);
     try {
-      const response = await fetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/remind/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/fees/college-admin/student-fees/${id}/remind/`, {
         method: "POST", headers: { Authorization: `Bearer ${token}` },
       });
       const result = await response.json().catch(() => ({}));
@@ -96,12 +101,14 @@ export default function StudentFeeDetailPage() {
 
   const addInstallment = async (e: FormEvent) => {
     e.preventDefault();
-    await submit("installments", { ...installment, sequence: Number(installment.sequence) });
+    const saved = await submit("installments", { ...installment, sequence: Number(installment.sequence) }, installmentFeedbackForm.current);
+    if (!saved) return;
     setInstallment({ name: "", amount: "", due_date: "", sequence: String((fee?.installments?.length || 0) + 2) });
   };
   const addPayment = async (e: FormEvent) => {
     e.preventDefault();
-    await submit("payments", { ...payment, installment_id: payment.installment_id ? Number(payment.installment_id) : null });
+    const saved = await submit("payments", { ...payment, installment_id: payment.installment_id ? Number(payment.installment_id) : null }, paymentFeedbackForm.current);
+    if (!saved) return;
     setPayment({ ...payment, amount: "", installment_id: "", reference_number: "", notes: "" });
   };
 
@@ -119,7 +126,7 @@ export default function StudentFeeDetailPage() {
         <div className="card border-0 shadow-sm mb-4"><div className="card-body"><div className="row g-3"><div className="col-md-4"><b>Fee Structure</b><div>{fee.fee_structure?.name}</div></div><div className="col-md-3"><b>Session</b><div>{fee.academic_session?.name}</div></div><div className="col-md-3"><b>Due Date</b><div>{formatAdminDate(fee.due_date)}</div></div><div className="col-md-2"><b>Status</b><div className="text-capitalize">{String(fee.status).replace("_"," ")}</div></div></div></div></div>
 
         <h4 className="fw-bold">Installments</h4>
-        <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form onSubmit={addInstallment} className="row g-2">
+        <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form ref={installmentFeedbackForm} onSubmit={addInstallment} className="row g-2">
           <div className="col-md-3"><input className="form-control" placeholder="Installment name" value={installment.name} onChange={e=>setInstallment({...installment,name:e.target.value})} required/></div>
           <div className="col-md-3"><input type="number" min="0.01" step="0.01" className="form-control" placeholder="Amount" value={installment.amount} onChange={e=>setInstallment({...installment,amount:e.target.value})} required/></div>
           <div className="col-md-3"><input type="date" className="form-control" value={installment.due_date} onChange={e=>setInstallment({...installment,due_date:e.target.value})} required/></div>
@@ -129,7 +136,7 @@ export default function StudentFeeDetailPage() {
         <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Name</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{formatAdminDate(x.due_date)}</td><td className="text-capitalize">{formatUiLabel(x.status)}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
 
         <h4 className="fw-bold">Record Payment</h4>
-        <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form onSubmit={addPayment} className="row g-2">
+        <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form ref={paymentFeedbackForm} onSubmit={addPayment} className="row g-2">
           <div className="col-md-2"><input type="number" min="0.01" step="0.01" max={fee.outstanding_amount} className="form-control" placeholder="Amount" value={payment.amount} onChange={e=>setPayment({...payment,amount:e.target.value})} required/></div>
           <div className="col-md-2"><input type="date" className="form-control" value={payment.payment_date} onChange={e=>setPayment({...payment,payment_date:e.target.value})} required/></div>
           <div className="col-md-2"><select className="form-select" value={formatUiLabel(payment.payment_method)} onChange={e=>setPayment({...payment,payment_method:e.target.value})}><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>

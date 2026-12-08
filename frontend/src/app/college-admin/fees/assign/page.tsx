@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackFormRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
@@ -153,6 +155,8 @@ function dueDateHasPassed(value: string) {
 
 
 export default function AssignFeePage() {
+  const individualFeedbackForm = useFeedbackFormRef<HTMLFormElement>(null);
+  const classFeedbackForm = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<Admin>(savedAdmin);
   const [mode, setMode] = useState<AssignMode>("individual");
@@ -196,7 +200,7 @@ export default function AssignFeePage() {
       }
 
       try {
-        const response = await fetch(`${API_BASE}/api/fees/college-admin/setup/`, {
+        const response = await feedbackFetch(`${API_BASE}/api/fees/college-admin/setup/`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const result = await response.json();
@@ -327,7 +331,7 @@ export default function AssignFeePage() {
           params.set("section_id", sectionId);
         }
 
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/fees/college-admin/class-students/?${params.toString()}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
@@ -376,7 +380,7 @@ export default function AssignFeePage() {
     setError("");
 
     try {
-      const response = await fetch(`${API_BASE}/api/fees/college-admin/student-fees/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/fees/college-admin/student-fees/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -391,7 +395,7 @@ export default function AssignFeePage() {
           fine_amount: Number(fineEnabled ? fine || 0 : 0).toFixed(2),
           due_date: dueDate,
         }),
-      });
+      }, individualFeedbackForm.current);
       const result = await response.json();
 
       if (!response.ok) {
@@ -421,7 +425,7 @@ export default function AssignFeePage() {
     setSuccess("");
 
     try {
-      const response = await fetch(`${API_BASE}/api/fees/college-admin/assign-class/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/fees/college-admin/assign-class/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -436,7 +440,7 @@ export default function AssignFeePage() {
           fine_amount: Number(fineEnabled ? fine || 0 : 0).toFixed(2),
           due_date: dueDate,
         }),
-      });
+      }, classFeedbackForm.current);
       const result = await response.json();
 
       if (!response.ok) {
@@ -468,7 +472,7 @@ export default function AssignFeePage() {
     if (sectionId) {
       params.set("section_id", sectionId);
     }
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/fees/college-admin/class-students/?${params.toString()}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
@@ -510,7 +514,7 @@ export default function AssignFeePage() {
       </div>
       <div className="col-md-4">
         <label className="form-label">Discount</label>
-        <input type="number" min="0" step="0.01" className="form-control" value={discount} onChange={(event) => setDiscount(event.target.value)} />
+        <input name="discount_amount" type="number" min="0" step="0.01" className="form-control" value={discount} onChange={(event) => setDiscount(event.target.value)} />
       </div>
       <div className="col-md-4">
         <label className="form-label">Fine</label>
@@ -531,7 +535,7 @@ export default function AssignFeePage() {
       </div>
       <div className="col-md-4">
         <label className="form-label">Due Date</label>
-        <input type="date" className="form-control" value={dueDate} onChange={(event) => setDueDate(event.target.value)} required />
+        <input name="due_date" type="date" className="form-control" value={dueDate} onChange={(event) => setDueDate(event.target.value)} required />
       </div>
     </>
   );
@@ -573,11 +577,11 @@ export default function AssignFeePage() {
                   </div>
 
                   {mode === "individual" ? (
-                    <form onSubmit={submitIndividual}>
+                    <form ref={individualFeedbackForm} onSubmit={submitIndividual}>
                       <div className="row g-3">
                         <div className="col-md-6">
                           <label className="form-label" htmlFor="individual-fee-class">Class</label>
-                          <SearchableSelect searchLabel="Search classes"
+                          <SearchableSelect name="classroom_id" searchLabel="Search classes"
                             id="individual-fee-class"
                             className="form-select"
                             value={classroomId}
@@ -630,25 +634,25 @@ export default function AssignFeePage() {
                       </div>
                     </form>
                   ) : (
-                    <form onSubmit={(event) => { event.preventDefault(); setConfirming(true); }}>
+                    <form ref={classFeedbackForm} onSubmit={(event) => { event.preventDefault(); setConfirming(true); }}>
                       <div className="row g-3">
                         <div className="col-md-4">
                           <label className="form-label">Academic Session</label>
-                          <SearchableSelect searchLabel="Search academic sessions" className="form-select" value={academicSessionId} onChange={(event) => { setAcademicSessionId(event.target.value); setClassroomId(""); setSectionId(""); resetFeeDetails(); }} required>
+                          <SearchableSelect name="academic_session_id" searchLabel="Search academic sessions" className="form-select" value={academicSessionId} onChange={(event) => { setAcademicSessionId(event.target.value); setClassroomId(""); setSectionId(""); resetFeeDetails(); }} required>
                             <option value="">Select Academic Session</option>
                             {sessions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                           </SearchableSelect>
                         </div>
                         <div className="col-md-4">
                           <label className="form-label">Class</label>
-                          <SearchableSelect searchLabel="Search classes" className="form-select" value={classroomId} onChange={(event) => { setClassroomId(event.target.value); setSectionId(""); resetFeeDetails(); }} disabled={!academicSessionId} required>
+                          <SearchableSelect name="classroom_id" searchLabel="Search classes" className="form-select" value={classroomId} onChange={(event) => { setClassroomId(event.target.value); setSectionId(""); resetFeeDetails(); }} disabled={!academicSessionId} required>
                             <option value="">Select Class</option>
                             {sessionClasses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                           </SearchableSelect>
                         </div>
                         <div className="col-md-4">
                           <label className="form-label">Section</label>
-                          <SearchableSelect searchLabel="Search sections" className="form-select" value={sectionId} onChange={(event) => setSectionId(event.target.value)} disabled={!classroomId}>
+                          <SearchableSelect name="section_id" searchLabel="Search sections" className="form-select" value={sectionId} onChange={(event) => setSectionId(event.target.value)} disabled={!classroomId}>
                             <option value="">All Sections</option>
                             {classSections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                           </SearchableSelect>

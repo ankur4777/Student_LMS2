@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
@@ -17,6 +19,7 @@ export default function ForgotPasswordForm({
   portalName,
   loginPath,
 }: ForgotPasswordFormProps) {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +33,7 @@ export default function ForgotPasswordForm({
     try {
       setSending(true);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/password-reset/request/`,
         {
           method: "POST",
@@ -38,7 +41,7 @@ export default function ForgotPasswordForm({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ email, role }),
-        }
+        }, feedbackFormRef.current
       );
 
       const result = await response.json();
@@ -79,10 +82,10 @@ export default function ForgotPasswordForm({
             <div className="alert alert-danger">{error}</div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form ref={feedbackFormRef} onSubmit={handleSubmit}>
             <div className="mb-4">
               <label className="form-label">Email Address</label>
-              <input
+              <input name="email"
                 className="form-control"
                 type="email"
                 value={email}

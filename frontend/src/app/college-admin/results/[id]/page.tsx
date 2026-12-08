@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminDate } from "@/utils/adminFormat";
@@ -80,6 +82,7 @@ function displayValue(value: number | string | null) {
 }
 
 export default function CollegeAdminResultDetailPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -105,11 +108,11 @@ export default function CollegeAdminResultDetailPage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    });
+    }, feedbackScopeRef.current);
 
     if (response.status === 401) {
       clearSession();
@@ -169,11 +172,11 @@ export default function CollegeAdminResultDetailPage() {
     setSaving(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/api/results/college-admin/${exam.id}/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/results/college-admin/${exam.id}/`, {
         method: isDelete ? "DELETE" : "PATCH",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         ...(!isDelete ? { body: JSON.stringify({ is_published: action === "publish" }) } : {}),
-      });
+      }, feedbackScopeRef.current);
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.detail || "Unable to update the exam.");
       if (isDelete) { router.push("/college-admin/results"); return; }
@@ -193,11 +196,11 @@ export default function CollegeAdminResultDetailPage() {
     setSaving(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/api/results/college-admin/${exam.id}/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/results/college-admin/${exam.id}/`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ teacher_assignment_id: Number(metadataAssignmentId) }),
-      });
+      }, feedbackScopeRef.current);
       if (response.status === 401) { clearSession(); router.replace("/college-admin/login"); return; }
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || "Unable to repair metadata.");
@@ -212,7 +215,7 @@ export default function CollegeAdminResultDetailPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -248,7 +251,7 @@ export default function CollegeAdminResultDetailPage() {
               <h5>Repair Exam Subject and Teacher</h5>
               <p className="text-muted">Choose the responsible teacher assignment for this section. Existing marks and online exam attempts cannot be reassigned here.</p>
               <label htmlFor="exam-metadata-assignment" className="form-label">Subject and Teacher</label>
-              <select id="exam-metadata-assignment" className="form-select mb-3" value={metadataAssignmentId} onChange={e => setMetadataAssignmentId(e.target.value)} disabled={saving}>
+              <select name="teacher_assignment_id" id="exam-metadata-assignment" className="form-select mb-3" value={metadataAssignmentId} onChange={e => setMetadataAssignmentId(e.target.value)} disabled={saving}>
                 <option value="">Select Assignment</option>
                 {metadataAssignments.map(item => <option key={item.id} value={item.id}>{item.subject} — {item.teacher}</option>)}
               </select>

@@ -1,10 +1,13 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useState } from "react";
 
 type Feedback = { kind: "success" | "error"; message: string } | null;
 
 export default function TutorApplicationForm() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
 
@@ -34,11 +37,11 @@ export default function TutorApplicationForm() {
 
     try {
       const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
-      const response = await fetch(`${apiBaseUrl}/api/accounts/tutor-applications/`, {
+      const response = await feedbackFetch(`${apiBaseUrl}/api/accounts/tutor-applications/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(application),
-      });
+      }, feedbackFormRef.current);
 
       const result: unknown = await response.json().catch(() => null);
       let message = response.ok
@@ -66,7 +69,7 @@ export default function TutorApplicationForm() {
   }
 
   return (
-    <form className="lms-landing-tutor-form" onSubmit={handleSubmit}>
+    <form ref={feedbackFormRef} className="lms-landing-tutor-form" onSubmit={handleSubmit}>
       <div className="lms-landing-tutor-form-heading">
         <span className="lms-landing-tutor-form-kicker">TUTOR APPLICATION</span>
         <h3>Tell Us About Yourself</h3>

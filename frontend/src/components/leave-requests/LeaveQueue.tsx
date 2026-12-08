@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
 
 import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
@@ -33,6 +35,7 @@ function classDate(record: LeaveRequestRecord) {
 }
 
 export default function LeaveQueue({ role }: { role: Role }) {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const tokenKey = role === "teacher" ? "teacher_access_token" : role === "student" ? "student_access_token" : "college_admin_access_token";
   const [items, setItems] = useState<LeaveRequestRecord[]>([]);
@@ -55,9 +58,9 @@ export default function LeaveQueue({ role }: { role: Role }) {
 
   const load = useCallback(async () => {
     const version = ++loadVersion.current;
-    const response = await fetch(API_BASE + "/api/leave-requests/" + role + "/", {
+    const response = await feedbackFetch(API_BASE + "/api/leave-requests/" + role + "/", {
       headers: { Authorization: "Bearer " + auth() }, cache: "no-store",
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) {
       router.replace("/" + role + "/login");
       throw new Error("Your session expired. Please sign in again.");
@@ -113,7 +116,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
     if (role !== "college-admin" || record.status !== "pending" || workingId) return;
     setWorkingId(record.id); setError(""); setFeedback("");
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         API_BASE + "/api/leave-requests/college-admin/" + record.id + "/review/",
         {
           method: "PATCH",
@@ -122,7 +125,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ action, admin_note: notes[record.id] || "" }),
-        },
+        }, feedbackScopeRef.current
       );
       if (response.status === 401) {
         router.replace("/college-admin/login");
@@ -140,7 +143,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
   };
 
   return (
-    <div className="container-fluid">
+    <div ref={feedbackScopeRef} className="container-fluid">
       <div className="lms-leave-intro">
         <h2>{role === "student" ? "Leave Status" : role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
         <p>{role === "student" ? "See whether your parent or guardian's leave request is pending, approved or rejected, and read the admin's decision note." : role === "teacher"

@@ -13,3 +13,4 @@ export default function DeadlineCountdown({deadline, now, label = "Time remainin
     {expired ? <strong>{expiredLabel}</strong> : <><span>{label}: </span><strong style={{fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>{countdown(deadline!,now)}</strong></>}
   </div>;
 }
+

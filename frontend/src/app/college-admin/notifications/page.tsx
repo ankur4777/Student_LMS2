@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { formatAdminDateTime as formatDate } from "@/utils/adminFormat";
 
@@ -98,7 +99,7 @@ export default function CollegeAdminNotificationsPage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,

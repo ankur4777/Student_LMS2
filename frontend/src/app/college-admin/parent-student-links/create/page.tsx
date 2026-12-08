@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import Link from "next/link";
@@ -55,6 +57,7 @@ function getSavedAdmin() {
 }
 
 export default function CreateParentStudentLinkPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [parents, setParents] = useState<ParentOption[]>([]);
@@ -91,13 +94,13 @@ export default function CreateParentStudentLinkPage() {
     if (!token) {
       throw new Error("Unauthorized");
     }
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackFormRef.current);
     if (response.status === 401) {
       clearSession();
       router.replace("/college-admin/login");
@@ -219,11 +222,11 @@ export default function CreateParentStudentLinkPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-4">
                       <div className="col-md-6">
                         <label className="form-label">Parent</label>
-                        <SearchableSelect searchLabel="Search parents by name or username" alwaysSearch
+                        <SearchableSelect name="parent_profile_id" searchLabel="Search parents by name or username" alwaysSearch
                           className="form-select"
                           value={parentProfileId}
                           onChange={(event) =>
@@ -245,7 +248,7 @@ export default function CreateParentStudentLinkPage() {
 
                       <div className="col-md-6">
                         <label className="form-label">Student</label>
-                        <SearchableSelect searchLabel="Search students" alwaysSearch
+                        <SearchableSelect name="student_profile_id" searchLabel="Search students" alwaysSearch
                           className="form-select"
                           value={studentProfileId}
                           onChange={(event) =>
@@ -267,7 +270,7 @@ export default function CreateParentStudentLinkPage() {
 
                       <div className="col-md-6">
                         <label className="form-label">Relationship</label>
-                        <select
+                        <select name="relationship"
                           className="form-select"
                           value={relationship}
                           onChange={(event) =>

@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -46,6 +48,7 @@ function getSavedAdmin() {
 }
 
 export default function CreateSubjectPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -94,21 +97,21 @@ export default function CreateSubjectPage() {
 
       try {
         const [sessionsResponse, classesResponse] = await Promise.all([
-          fetch(
+          feedbackFetch(
             `${API_BASE}/api/academics/college-admin/academic-sessions/`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            }, feedbackFormRef.current
           ),
-          fetch(
+          feedbackFetch(
             `${API_BASE}/api/academics/college-admin/classes/`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            }, feedbackFormRef.current
           ),
         ]);
 
@@ -165,7 +168,7 @@ export default function CreateSubjectPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/academics/college-admin/subjects/`,
         {
           method: "POST",
@@ -178,7 +181,7 @@ export default function CreateSubjectPage() {
             code,
             class_id: classId,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -229,7 +232,7 @@ export default function CreateSubjectPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Academic Session</label>
@@ -253,7 +256,7 @@ export default function CreateSubjectPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Class</label>
-                        <SearchableSelect searchLabel="Search classes"
+                        <SearchableSelect name="class_id" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) =>
@@ -271,7 +274,7 @@ export default function CreateSubjectPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Subject Name</label>
-                        <input
+                        <input name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value)}
@@ -280,7 +283,7 @@ export default function CreateSubjectPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Subject Code</label>
-                        <input
+                        <input name="code"
                           className="form-control"
                           value={code}
                           onChange={(event) => setCode(event.target.value)}

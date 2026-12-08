@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -64,7 +65,7 @@ export default function RoleSessionKeeper({
       }
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/auth/token/refresh/`,
           {
             method: "POST",

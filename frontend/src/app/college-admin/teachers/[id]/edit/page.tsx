@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -50,6 +52,7 @@ function initials(name: string, username: string) {
 }
 
 export default function CollegeAdminEditTeacherPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -94,9 +97,9 @@ export default function CollegeAdminEditTeacherPage() {
       if (!token) return;
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/college-admin/teachers/${params.id}/`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } }, feedbackFormRef.current
         );
 
         if (response.status === 401) {
@@ -145,7 +148,7 @@ export default function CollegeAdminEditTeacherPage() {
       const token = getToken();
       if (!token) return;
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/teachers/${params.id}/`,
         {
           method: "PATCH",
@@ -164,7 +167,7 @@ export default function CollegeAdminEditTeacherPage() {
             joining_date: joiningDate || null,
             is_active: isActive,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -237,7 +240,7 @@ export default function CollegeAdminEditTeacherPage() {
                   </div>
                 </section>
 
-                <form onSubmit={handleSubmit} className="teacher-form-shell">
+                <form ref={feedbackFormRef} onSubmit={handleSubmit} className="teacher-form-shell">
                   <div className="teacher-form-card">
                     <section className="teacher-form-section">
                       <div className="teacher-section-heading">
@@ -251,19 +254,19 @@ export default function CollegeAdminEditTeacherPage() {
                       <div className="teacher-form-grid">
                         <div className="teacher-form-group">
                           <label htmlFor="first-name">First Name</label>
-                          <input id="first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+                          <input name="first_name" id="first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
                         </div>
                         <div className="teacher-form-group">
                           <label htmlFor="last-name">Last Name</label>
-                          <input id="last-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
+                          <input name="last_name" id="last-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
                         </div>
                         <div className="teacher-form-group">
                           <label htmlFor="email">Email</label>
-                          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                          <input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
                         </div>
                         <div className="teacher-form-group">
                           <label htmlFor="phone">Phone {isActive && "*"}</label>
-                          <input id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} required={isActive} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
+                          <input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} required={isActive} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
                         </div>
                       </div>
                     </section>
@@ -280,7 +283,7 @@ export default function CollegeAdminEditTeacherPage() {
                       <div className="teacher-form-grid">
                         <div className="teacher-form-group">
                           <label htmlFor="employee-id">Employee ID</label>
-                          <input
+                          <input name="employee_id"
                             id="employee-id"
                             value={employeeId}
                             onChange={(event) =>
@@ -295,11 +298,11 @@ export default function CollegeAdminEditTeacherPage() {
                         </div>
                         <div className="teacher-form-group">
                           <label htmlFor="qualification">Qualification</label>
-                          <input id="qualification" value={qualification} onChange={(event) => setQualification(event.target.value)} />
+                          <input name="qualification" id="qualification" value={qualification} onChange={(event) => setQualification(event.target.value)} />
                         </div>
                         <div className="teacher-form-group">
                           <label htmlFor="joining-date">Joining Date</label>
-                          <input id="joining-date" type="date" value={joiningDate} onChange={(event) => setJoiningDate(event.target.value)} />
+                          <input name="joining_date" id="joining-date" type="date" value={joiningDate} onChange={(event) => setJoiningDate(event.target.value)} />
                         </div>
                       </div>
                     </section>
@@ -316,7 +319,7 @@ export default function CollegeAdminEditTeacherPage() {
                       <div className="teacher-form-grid mb-3">
                         <div className="teacher-form-group">
                           <label htmlFor="username">Username</label>
-                          <input id="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
+                          <input name="username" id="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
                         </div>
                       </div>
 
@@ -326,7 +329,7 @@ export default function CollegeAdminEditTeacherPage() {
                           <small>Inactive teachers cannot use the account until it is reactivated.</small>
                         </div>
                         <div className="form-check form-switch mb-0">
-                          <input
+                          <input name="is_active"
                             className="form-check-input"
                             id="is-active"
                             type="checkbox"

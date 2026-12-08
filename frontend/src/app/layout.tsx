@@ -1,3 +1,4 @@
+import FormFeedback from "@/components/forms/FormFeedback";
 import type { Metadata } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
@@ -42,7 +43,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>{children}<FormFeedback /></body>
     </html>
   );
 }

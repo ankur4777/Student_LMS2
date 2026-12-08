@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import { formatUiLabel } from "@/utils/uiLabel";
 import Link from "next/link";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
@@ -72,6 +74,7 @@ const formatWhen = (item: UpcomingClass) => {
 };
 
 export default function ParentLeaveRequestsPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [parent, setParent] = useState<ParentUser>({});
   const [children, setChildren] = useState<Child[]>([]);
@@ -99,9 +102,9 @@ export default function ParentLeaveRequestsPage() {
     const token = getToken();
     let response: Response;
     try {
-      response = await fetch(API_BASE + "/api/leave-requests/parent/", {
+      response = await feedbackFetch(API_BASE + "/api/leave-requests/parent/", {
         headers: {Authorization: "Bearer " + token}, cache: "no-store",
-      });
+      }, feedbackFormRef.current);
     } catch {
       throw new Error(
         "Cannot connect to the Leave Requests API. Check that Django is running and NEXT_PUBLIC_API_BASE_URL points to its address."
@@ -162,13 +165,13 @@ export default function ParentLeaveRequestsPage() {
     setSaving(true);setError("");setNotice("");
     try {
       const token = getToken();
-      const response = await fetch(API_BASE + "/api/leave-requests/parent/", {
+      const response = await feedbackFetch(API_BASE + "/api/leave-requests/parent/", {
         method:"POST",
         headers:{"Content-Type":"application/json",Authorization:"Bearer " + token},
         body:JSON.stringify({
           student_id:Number(selectedChild), live_class_id:Number(selectedClass),reason:reason.trim(),
         }),
-      });
+      }, feedbackFormRef.current);
       await readLeaveResponse(response);
       setReason("");setSelectedClass("");
       await load();
@@ -206,10 +209,10 @@ export default function ParentLeaveRequestsPage() {
                   <h3>Request Leave</h3>
                   <p>Select a linked student and their upcoming class. Requests must be reviewed by the college admin.</p>
                   {children.length===0 ? <div className="lms-leave-empty">No eligible linked students with active enrollment.</div> : (
-                    <form onSubmit={submit}>
+                    <form ref={feedbackFormRef} onSubmit={submit}>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-child">Student</label>
-                        <select id="leave-child" required value={selectedChild} onChange={event=>{setSelectedChild(event.target.value);setSelectedClass("");}}>
+                        <select name="student_id" id="leave-child" required value={selectedChild} onChange={event=>{setSelectedChild(event.target.value);setSelectedClass("");}}>
                           <option value="">Select Your Child</option>
                           {children.map(child=>(
                             <option key={child.id} value={child.id}>{formatPortalName(child.name)} · {child.classroom} / {child.section}</option>
@@ -218,7 +221,7 @@ export default function ParentLeaveRequestsPage() {
                       </div>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-class">Upcoming Class</label>
-                        <select id="leave-class" required value={selectedClass} disabled={!selectedChild||available.length===0} onChange={event=>setSelectedClass(event.target.value)}>
+                        <select name="live_class_id" id="leave-class" required value={selectedClass} disabled={!selectedChild||available.length===0} onChange={event=>setSelectedClass(event.target.value)}>
                           <option value="">{available.length?"Select a Scheduled Class":"No Classes Available for a New Request"}</option>
                           {available.map(item=>(
                             <option key={item.id} value={item.id}>{item.title} · {formatWhen(item)} · {item.subject}</option>
@@ -228,7 +231,7 @@ export default function ParentLeaveRequestsPage() {
                       </div>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-reason">Reason for Absence</label>
-                        <textarea id="leave-reason" disabled={saving || available.length === 0 || !selectedClass} required minLength={10} maxLength={1000} value={reason}
+                        <textarea name="reason" id="leave-reason" disabled={saving || available.length === 0 || !selectedClass} required minLength={10} maxLength={1000} value={reason}
                           onChange={event=>setReason(event.target.value)}
                           placeholder="Please explain briefly why your child cannot attend this class."
                         />

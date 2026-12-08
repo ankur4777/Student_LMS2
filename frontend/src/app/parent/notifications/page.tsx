@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -101,7 +102,7 @@ export default function ParentNotificationsPage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,

@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 import Link from "next/link";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 
@@ -84,14 +85,14 @@ export default function StudentRecordedCoursesPage() {
       };
 
       const [coursesResponse, purchasesResponse] = await Promise.all([
-        fetch(
+        feedbackFetch(
           `${API_BASE}/api/recorded-courses/student/catalog/`,
           {
             headers,
             cache: "no-store",
           }
         ),
-        fetch(
+        feedbackFetch(
           `${API_BASE}/api/recorded-courses/student/purchases/`,
           {
             headers,
@@ -172,7 +173,7 @@ export default function StudentRecordedCoursesPage() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/recorded-courses/student/purchases/`,
         {
           method: "POST",

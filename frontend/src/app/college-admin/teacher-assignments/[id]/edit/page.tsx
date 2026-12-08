@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -75,6 +77,7 @@ function getSavedAdmin() {
 }
 
 export default function EditTeacherAssignmentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -153,21 +156,21 @@ export default function EditTeacherAssignmentPage() {
 
       try {
         const [assignmentResponse, setupResponse] = await Promise.all([
-          fetch(
+          feedbackFetch(
             `${API_BASE}/api/accounts/college-admin/teacher-assignments/${params.id}/`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            }, feedbackFormRef.current
           ),
-          fetch(
+          feedbackFetch(
             `${API_BASE}/api/accounts/college-admin/teacher-assignments/setup/`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            }, feedbackFormRef.current
           ),
         ]);
 
@@ -257,7 +260,7 @@ export default function EditTeacherAssignmentPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/teacher-assignments/${params.id}/`,
         {
           method: "PATCH",
@@ -271,7 +274,7 @@ export default function EditTeacherAssignmentPage() {
             section_id: sectionId,
             is_active: isActive,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -327,11 +330,11 @@ export default function EditTeacherAssignmentPage() {
             ) : assignment ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Teacher</label>
-                        <SearchableSelect searchLabel="Search teachers" alwaysSearch
+                        <SearchableSelect name="teacher_id" searchLabel="Search teachers" alwaysSearch
                           className="form-select"
                           value={teacherId}
                           onChange={(event) =>
@@ -390,7 +393,7 @@ export default function EditTeacherAssignmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Subject</label>
-                        <SearchableSelect searchLabel="Search subjects"
+                        <SearchableSelect name="subject_id" searchLabel="Search subjects"
                           className="form-select"
                           value={subjectId}
                           onChange={(event) =>
@@ -409,7 +412,7 @@ export default function EditTeacherAssignmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <SearchableSelect searchLabel="Search sections"
+                        <SearchableSelect name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -427,7 +430,7 @@ export default function EditTeacherAssignmentPage() {
                       </div>
                       <div className="col-12">
                         <div className="form-check">
-                          <input
+                          <input name="is_active"
                             id="is-active"
                             className="form-check-input"
                             type="checkbox"

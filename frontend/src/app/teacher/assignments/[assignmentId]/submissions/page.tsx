@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -86,6 +88,7 @@ function getErrorDetail(result: unknown, fallback: string) {
 }
 
 export default function TeacherAssignmentSubmissionsPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
 
@@ -123,13 +126,13 @@ export default function TeacherAssignmentSubmissionsPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/assignments/teacher/${assignmentId}/submissions/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -235,14 +238,14 @@ export default function TeacherAssignmentSubmissionsPage() {
     try {
       setError("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/assignments/teacher/submissions/${submissionId}/attachment/`,
         {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -354,7 +357,7 @@ const saveGrade = async (submissionId: number) => {
     setError("");
     setGradeError("");
 
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/assignments/teacher/submissions/${submissionId}/grade/`,
       {
         method: "PATCH",
@@ -366,7 +369,7 @@ const saveGrade = async (submissionId: number) => {
           marks_obtained: gradeValue,
           feedback: gradeFeedback.trim(),
         }),
-      }
+      }, feedbackScopeRef.current
     );
 
     if (response.status === 401) {
@@ -413,7 +416,7 @@ const saveGrade = async (submissionId: number) => {
 };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -678,7 +681,7 @@ const saveGrade = async (submissionId: number) => {
                                           Feedback
                                         </label>
 
-                                        <textarea
+                                        <textarea name="feedback"
                                           className="form-control form-control-sm"
                                           rows={2}
                                           value={gradeFeedback}

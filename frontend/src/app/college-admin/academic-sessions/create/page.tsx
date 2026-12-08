@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -32,6 +34,7 @@ function getSavedAdmin() {
 }
 
 export default function CreateAcademicSessionPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [name, setName] = useState("");
@@ -68,7 +71,7 @@ export default function CreateAcademicSessionPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/academics/college-admin/academic-sessions/`,
         {
           method: "POST",
@@ -82,7 +85,7 @@ export default function CreateAcademicSessionPage() {
             end_date: endDate,
             is_active: isActive,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -126,11 +129,11 @@ export default function CreateAcademicSessionPage() {
 
             <div className="card border-0 shadow-sm">
               <div className="card-body p-4">
-                <form onSubmit={handleSubmit}>
+                <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                   <div className="row g-3">
                     <div className="col-md-6">
                       <label className="form-label">Academic Session</label>
-                      <input
+                      <input name="name"
                         className="form-control"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
@@ -139,7 +142,7 @@ export default function CreateAcademicSessionPage() {
                     </div>
                     <div className="col-md-6">
                       <label className="form-label">Start Date</label>
-                      <input
+                      <input name="start_date"
                         className="form-control"
                         type="date"
                         value={startDate}
@@ -151,7 +154,7 @@ export default function CreateAcademicSessionPage() {
                     </div>
                     <div className="col-md-6">
                       <label className="form-label">End Date</label>
-                      <input
+                      <input name="end_date"
                         className="form-control"
                         type="date"
                         value={endDate}
@@ -163,7 +166,7 @@ export default function CreateAcademicSessionPage() {
                     </div>
                     <div className="col-12">
                       <div className="form-check">
-                        <input
+                        <input name="is_active"
                           id="is-active"
                           className="form-check-input"
                           type="checkbox"

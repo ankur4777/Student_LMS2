@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { useCallback, useEffect, useState } from "react";
@@ -47,6 +49,7 @@ function getSavedAdmin(): AdminUser {
 }
 
 export default function CollegeAdminClassFeatureAccessPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [classes, setClasses] = useState<ClassRoom[]>([]);
@@ -107,14 +110,14 @@ export default function CollegeAdminClassFeatureAccessPage() {
         throw new Error("Unauthorized");
       }
 
-      const response = await fetch(url, {
+      const response = await feedbackFetch(url, {
         ...options,
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
           ...(options.headers || {}),
         },
-      });
+      }, feedbackScopeRef.current);
 
       if (response.status === 401) {
         clearSession();
@@ -305,7 +308,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-feature-access">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-feature-access">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -350,7 +353,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                   Select Class
                 </label>
 
-                <SearchableSelect searchLabel="Search classes"
+                <SearchableSelect name="class_id" searchLabel="Search classes"
                   className="form-select"
                   value={selectedClassId}
                   onChange={(event) =>

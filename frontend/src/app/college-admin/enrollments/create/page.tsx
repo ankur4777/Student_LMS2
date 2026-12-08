@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -62,6 +64,7 @@ function getSavedAdmin() {
 }
 
 export default function CreateEnrollmentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
 
@@ -128,13 +131,13 @@ export default function CreateEnrollmentPage() {
         const initialStudentId = new URLSearchParams(
           window.location.search
         ).get("student_id");
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/college-admin/enrollments/setup/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          }, feedbackFormRef.current
         );
         if (response.status === 401) {
           clearSession();
@@ -182,7 +185,7 @@ export default function CreateEnrollmentPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/enrollments/`,
         {
           method: "POST",
@@ -196,7 +199,7 @@ export default function CreateEnrollmentPage() {
             roll_number: rollNumber,
             roll_number_auto: !rollNumberManuallyEdited,
           }),
-        }
+        }, feedbackFormRef.current
       );
       if (response.status === 401) {
         clearSession();
@@ -244,11 +247,11 @@ export default function CreateEnrollmentPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label">Student</label>
-                        <SearchableSelect searchLabel="Search students by name, username or admission number" alwaysSearch
+                        <SearchableSelect name="student_id" searchLabel="Search students by name, username or admission number" alwaysSearch
                           className="form-select"
                           value={studentId}
                           onChange={(event) =>
@@ -319,7 +322,7 @@ export default function CreateEnrollmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Section</label>
-                        <SearchableSelect searchLabel="Search sections"
+                        <SearchableSelect name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -337,7 +340,7 @@ export default function CreateEnrollmentPage() {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Roll Number</label>
-                        <input
+                        <input name="roll_number"
                           className="form-control"
                           value={rollNumber}
                           onChange={(event) => {

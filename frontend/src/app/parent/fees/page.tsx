@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -58,6 +60,7 @@ type Fee = {
 };
 
 export default function ParentFeesPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const [parent, setParent] = useState<any>({});
   const [children, setChildren] = useState<Child[]>([]);
@@ -93,9 +96,9 @@ export default function ParentFeesPage() {
     setError("");
 
     try {
-      const response = await fetch(`${API_BASE}${path}`, {
+      const response = await feedbackFetch(`${API_BASE}${path}`, {
         headers: { Authorization: `Bearer ${token}` },
-      });
+      }, feedbackScopeRef.current);
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -123,12 +126,12 @@ export default function ParentFeesPage() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/fees/parent/student/${studentId}/`,
         {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -166,11 +169,11 @@ export default function ParentFeesPage() {
 
     (async () => {
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/parent/children/`,
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          }, feedbackScopeRef.current
         );
 
         if (response.status === 401) {
@@ -261,7 +264,7 @@ export default function ParentFeesPage() {
       formData.append("amount", proofAmount);
       formData.append("proof_document", proofFile);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/fees/parent/student/${selected}/fee/${payFee.id}/payment-proof/`,
         {
           method: "POST",
@@ -269,7 +272,7 @@ export default function ParentFeesPage() {
             Authorization: `Bearer ${token}`,
           },
           body: formData,
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -316,7 +319,7 @@ export default function ParentFeesPage() {
   };
 
   return (
-    <div className="student-dashboard">
+    <div ref={feedbackScopeRef} className="student-dashboard">
       <ParentSidebar />
 
       <main className="student-dashboard-main">

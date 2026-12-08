@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -55,6 +57,7 @@ function initials(name: string, username: string) {
 }
 
 export default function CollegeAdminEditStudentPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
 
@@ -103,9 +106,9 @@ export default function CollegeAdminEditStudentPage() {
       if (!token) return;
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/accounts/college-admin/students/${params.id}/`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } }, feedbackFormRef.current
         );
 
         if (response.status === 401) {
@@ -159,7 +162,7 @@ export default function CollegeAdminEditStudentPage() {
       const token = getToken();
       if (!token) return;
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/college-admin/students/${params.id}/`,
         {
           method: "PATCH",
@@ -180,7 +183,7 @@ export default function CollegeAdminEditStudentPage() {
             admission_date: admissionDate || null,
             is_active: isActive,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -253,7 +256,7 @@ export default function CollegeAdminEditStudentPage() {
                   </div>
                 </section>
 
-                <form onSubmit={handleSubmit} className="student-form-shell">
+                <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
                   <div className="student-form-card">
                     <section className="student-form-section">
                       <div className="student-section-heading">
@@ -267,36 +270,36 @@ export default function CollegeAdminEditStudentPage() {
                       <div className="student-form-grid">
                         <div className="student-form-group">
                           <label htmlFor="first-name">First Name</label>
-                          <input id="first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+                          <input name="first_name" id="first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="last-name">Last Name</label>
-                          <input id="last-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
+                          <input name="last_name" id="last-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="email">Email</label>
-                          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                          <input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="phone">Phone</label>
-                          <input id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
+                          <input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="address">Address</label>
-                          <textarea id="address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} />
+                          <textarea name="address" id="address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} />
                           {address.trim() && !postalCode.trim() && <small className="text-danger">Please review the full address and add its postal/PIN code.</small>}
                         </div>
                         <div className="col-md-6">
                           <label htmlFor="postal-code">Postal / PIN Code</label>
-                          <input id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
+                          <input name="postal_code" id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="dob">Date of Birth</label><small className="text-muted">Must precede admission by the required minimum age.</small>
-                          <input id="dob" type="date" max={admissionDate || undefined} value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
+                          <input name="date_of_birth" id="dob" type="date" max={admissionDate || undefined} value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="admission-date">Admission Date</label>
-                          <input id="admission-date" type="date" min={dateOfBirth || undefined} value={admissionDate} onChange={(event) => setAdmissionDate(event.target.value)} />
+                          <input name="admission_date" id="admission-date" type="date" min={dateOfBirth || undefined} value={admissionDate} onChange={(event) => setAdmissionDate(event.target.value)} />
                         </div>
                       </div>
                     </section>
@@ -313,11 +316,11 @@ export default function CollegeAdminEditStudentPage() {
                       <div className="student-form-grid mb-3">
                         <div className="student-form-group">
                           <label htmlFor="username">Username</label>
-                          <input id="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
+                          <input name="username" id="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="admission-number">Admission Number</label>
-                          <input id="admission-number" value={admissionNumber} onChange={(event) => setAdmissionNumber(event.target.value)} required />
+                          <input name="admission_number" id="admission-number" value={admissionNumber} onChange={(event) => setAdmissionNumber(event.target.value)} required />
                         </div>
                       </div>
 
@@ -327,7 +330,7 @@ export default function CollegeAdminEditStudentPage() {
                           <small>Inactive students cannot use the account until it is reactivated.</small>
                         </div>
                         <div className="form-check form-switch mb-0">
-                          <input
+                          <input name="is_active"
                             className="form-check-input"
                             id="is-active"
                             type="checkbox"

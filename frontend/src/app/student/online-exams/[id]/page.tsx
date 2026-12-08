@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { countdown } from "@/utils/countdown";
 import useNow from "@/hooks/useNow";
@@ -34,6 +36,7 @@ type Attempt = {
 const isObjective = (kind: string) => kind === "mcq" || kind === "true_false";
 
 export default function StudentOnlineExamPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const params = useParams();
   const router = useRouter();
   const id = String(params.id);
@@ -60,14 +63,14 @@ export default function StudentOnlineExamPage() {
   const request = useCallback(async (path: string, init: RequestInit = {}) => {
     const token = localStorage.getItem("student_access_token");
     if (!token) { router.replace("/student/login"); throw new Error("Unauthorized"); }
-    const response = await fetch(`${API_BASE}/api/results/student/online-exams/${id}/${path}`, {
+    const response = await feedbackFetch(`${API_BASE}/api/results/student/online-exams/${id}/${path}`, {
       ...init,
       cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
         ...(init.body ? { "Content-Type": "application/json" } : {}),
       },
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) { router.replace("/student/login"); throw new Error("Unauthorized"); }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Unable to complete this action.");
@@ -178,7 +181,7 @@ export default function StudentOnlineExamPage() {
   const displayRemaining = attempt ? countdown(attempt.deadline, clockNow) : "";
 
   return (
-    <div className="student-dashboard">
+    <div ref={feedbackScopeRef} className="student-dashboard">
       <StudentSidebar />
       <main className="student-dashboard-main">
         <StudentTopbar name={student.name || student.username || "Student"} />

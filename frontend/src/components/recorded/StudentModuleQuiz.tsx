@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -26,6 +28,7 @@ type ModuleState = {module_id: number; locked: boolean; status: "locked" | "avai
 export default function StudentModuleQuiz({courseId, moduleId, completedLessons, onModuleStates, finalExam = false, completionKey = ""}: {
   courseId: string; moduleId?: number; completedLessons: number; onModuleStates: (states: ModuleState[]) => void; finalExam?: boolean; completionKey?: string;
 }) {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLElement>(null);
   const router = useRouter();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,11 +44,11 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
   const request = useCallback(async (body?: object) => {
     const token = localStorage.getItem("student_access_token");
     if (!token) {router.replace("/student/login"); throw new Error("Session expired.");}
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       method: body ? "POST" : "GET",
       headers: {Authorization: `Bearer ${token}`, "Content-Type": "application/json"},
       ...(body ? {body: JSON.stringify(body)} : {}), cache: "no-store",
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) router.replace("/student/login");
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Unable to load quiz.");
@@ -90,7 +93,7 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
   if (loading && !quiz) return <div className="card card-body mt-3">Loading module quiz...</div>;
   if (!quiz && !error) return null;
 
-  return <section className="card border-0 shadow-sm mt-3" aria-label={finalExam ? "Final examination" : "Module quiz"}><div className="card-body">
+  return <section ref={feedbackScopeRef} className="card border-0 shadow-sm mt-3" aria-label={finalExam ? "Final examination" : "Module quiz"}><div className="card-body">
     <h5 className="fw-bold">{quiz?.title || (finalExam ? "Final Examination" : "Module Quiz")}</h5>
     {error && <div className="alert alert-danger" role="alert">{error}<button type="button" className="btn btn-sm btn-outline-danger ms-2" disabled={busy} onClick={() => {setError(""); void request().catch(err => setError(err.message));}}>Retry</button></div>}
     {quiz && <>

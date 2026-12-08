@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,6 +9,7 @@ import PasswordField from "@/components/auth/PasswordField";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 export default function StudentLoginPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
 
   const [username, setUsername] = useState("");
@@ -21,7 +24,7 @@ export default function StudentLoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${getApiBaseUrl()}/api/accounts/student/login/`,
         {
           method: "POST",
@@ -32,7 +35,7 @@ export default function StudentLoginPage() {
             username,
             password,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       const data = await response.json();
@@ -99,7 +102,7 @@ export default function StudentLoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form ref={feedbackFormRef} onSubmit={handleSubmit}>
 
             <div className="mb-3">
               <label
@@ -107,7 +110,7 @@ export default function StudentLoginPage() {
                 className="form-label fw-medium"
               >Username or Email</label>
 
-              <input
+              <input name="username"
                 id="username"
                 type="text"
                 className="form-control"

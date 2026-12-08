@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import Link from "next/link";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -58,6 +60,7 @@ interface ResultStudent {
 }
 
 export default function TeacherResultsPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
 
   const [teacher, setTeacher] = useState<TeacherUser>({});
@@ -115,16 +118,16 @@ export default function TeacherResultsPage() {
       setError("");
 
       const [setupResponse, examsResponse] = await Promise.all([
-        fetch(`${API_BASE}/api/results/teacher/setup/`, {
+        feedbackFetch(`${API_BASE}/api/results/teacher/setup/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }),
-        fetch(`${API_BASE}/api/results/teacher/exams/`, {
+        }, feedbackScopeRef.current),
+        feedbackFetch(`${API_BASE}/api/results/teacher/exams/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }),
+        }, feedbackScopeRef.current),
       ]);
 
       if (
@@ -215,13 +218,13 @@ export default function TeacherResultsPage() {
       setError("");
       setMessage("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/results/teacher/exams/${selectedExamId}/students/?teacher_assignment_id=${selectedAssignmentId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -282,7 +285,7 @@ export default function TeacherResultsPage() {
       setError("");
       setMessage("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         editingExam ? `${API_BASE}/api/results/teacher/exams/${editingExam}/manage/` : `${API_BASE}/api/results/teacher/exams/create/`,
         {
           method: editingExam ? "PATCH" : "POST",
@@ -296,7 +299,7 @@ export default function TeacherResultsPage() {
             exam_date: examDate,
             maximum_marks: examMaximum,
           }),
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -343,9 +346,9 @@ export default function TeacherResultsPage() {
     try {
       setCreatingExam(true);
       setError("");
-      const response = await fetch(`${API_BASE}/api/results/teacher/exams/${exam.id}/manage/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/results/teacher/exams/${exam.id}/manage/`, {
         method: "DELETE", headers: { Authorization: `Bearer ${token}` },
-      });
+      }, feedbackScopeRef.current);
       if (!response.ok) {
         const body = await response.json();
         throw new Error(body.detail || "Unable to delete exam.");
@@ -426,7 +429,7 @@ export default function TeacherResultsPage() {
       setError("");
       setMessage("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/results/teacher/exams/${selectedExamId}/marks/`,
         {
           method: "POST",
@@ -443,7 +446,7 @@ export default function TeacherResultsPage() {
               remarks: student.remarks.trim(),
             })),
           }),
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -492,7 +495,7 @@ export default function TeacherResultsPage() {
       setError("");
       setMessage("");
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/results/teacher/exams/${selectedExamId}/publish/`,
         {
           method: "PATCH",
@@ -503,7 +506,7 @@ export default function TeacherResultsPage() {
           body: JSON.stringify({
             is_published: isPublished,
           }),
-        }
+        }, feedbackScopeRef.current
       );
 
       if (response.status === 401) {
@@ -550,7 +553,7 @@ export default function TeacherResultsPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -606,7 +609,7 @@ export default function TeacherResultsPage() {
                           Class / Subject
                         </label>
 
-                        <select
+                        <select name="teacher_assignment_id"
                           className="form-select"
                           value={selectedAssignmentId}
                           onChange={(e) =>
@@ -735,7 +738,7 @@ export default function TeacherResultsPage() {
                           Exam Name
                         </label>
 
-                        <input
+                        <input name="name"
                           type="text"
                           className="form-control"
                           value={examName}
@@ -751,7 +754,7 @@ export default function TeacherResultsPage() {
                           Exam Date
                         </label>
 
-                        <input
+                        <input name="exam_date"
                           type="date"
                           className="form-control"
                           value={examDate}
@@ -763,7 +766,7 @@ export default function TeacherResultsPage() {
 
                       <div className="col-md-3">
                         <label className="form-label" htmlFor="exam-max">Maximum Marks</label>
-                        <input id="exam-max" type="number" min="0.01" max="9999.99" step="0.01" className="form-control" value={examMaximum} aria-describedby="exam-max-help" onChange={(e) => setExamMaximum(e.target.value)} />
+                        <input name="maximum_marks" id="exam-max" type="number" min="0.01" max="9999.99" step="0.01" className="form-control" value={examMaximum} aria-describedby="exam-max-help" onChange={(e) => setExamMaximum(e.target.value)} />
                       </div>
                       <p id="exam-max-help" className="form-text">Maximum marks must be positive; fractional marks are supported.</p>
                       <div className="col-12 d-flex gap-2">

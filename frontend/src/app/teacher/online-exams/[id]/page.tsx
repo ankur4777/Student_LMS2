@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
 
 import Link from "next/link";
@@ -49,6 +51,7 @@ const fresh = (kind: Kind = "mcq"): DraftQuestion => ({
 });
 
 export default function TeacherOnlineExamManagePage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
   const id = String(params.id);
@@ -71,14 +74,14 @@ export default function TeacherOnlineExamManagePage() {
       router.replace("/teacher/login");
       throw new Error("Unauthorized");
     }
-    const response = await fetch(`${API_BASE}/api/results/teacher/online-exams/${id}/${path}`, {
+    const response = await feedbackFetch(`${API_BASE}/api/results/teacher/online-exams/${id}/${path}`, {
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(init.body ? { "Content-Type": "application/json" } : {}),
       },
       cache: "no-store",
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) {
       router.replace("/teacher/login");
       throw new Error("Unauthorized");
@@ -145,12 +148,12 @@ export default function TeacherOnlineExamManagePage() {
   );
   const publishResult = (value: boolean) => runAction(async () => {
     const token = localStorage.getItem("teacher_access_token");
-    const res = await fetch(
+    const res = await feedbackFetch(
       `${API_BASE}/api/results/teacher/exams/${id}/publish/`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ is_published: value }),
-      }
+      }, feedbackScopeRef.current
     );
     const body = await res.json();
     if (!res.ok) throw new Error(body.detail || "Publication failed.");
@@ -176,7 +179,7 @@ export default function TeacherOnlineExamManagePage() {
   const canEdit = !!exam && !exam.available_to_students && students.length === 0;
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <TeacherSidebar />
       <main className="teacher-dashboard-main">
         <TeacherTopbar name={teacher.name || teacher.username || "Teacher"} organization={teacher.organization || ""} />

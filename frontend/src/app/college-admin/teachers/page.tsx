@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -50,6 +52,7 @@ function initials(name: string, username: string) {
 }
 
 export default function CollegeAdminTeachersPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -78,13 +81,13 @@ export default function CollegeAdminTeachersPage() {
     const token = getToken();
     if (!token) throw new Error("Unauthorized");
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackFormRef.current);
 
     if (response.status === 401) {
       clearSession();
@@ -218,7 +221,7 @@ export default function CollegeAdminTeachersPage() {
             </div>
 
             <section className="teacher-toolbar-card">
-              <form className="teacher-search-form" onSubmit={handleSearch}>
+              <form ref={feedbackFormRef} className="teacher-search-form" onSubmit={handleSearch}>
                 <div className="teacher-search-field">
                   <AdminIcon name="search" size={18} />
                   <input

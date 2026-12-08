@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { formatAdminMoney as money } from "@/utils/adminFormat";
 
@@ -20,24 +22,25 @@ function CourseThumbnail({url}:{url?:string}) {
 }
 
 export default function RecordedCoursesPage(){
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
  const router=useRouter(); const [courses,setCourses]=useState<Course[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState("");
  const [showCreate,setShowCreate]=useState(false);
  const [form,setForm]=useState({title:"",description:"",instructor_name:"",thumbnail_url:"",price:"",access_duration_days:"180",is_active:false});
  const [admin]=useState<any>(()=>{try{return JSON.parse(localStorage.getItem("college_admin_user")||"{}")}catch{return {}}});
  const load=useCallback(async()=>{const token=localStorage.getItem("college_admin_access_token");if(!token){router.replace("/college-admin/login");return}
-  setLoading(true);try{const r=await fetch(`${API_BASE}/api/recorded-courses/college-admin/courses/`,{headers:{Authorization:`Bearer ${token}`}});const j=await r.json();if(!r.ok)throw new Error(j.detail||"Unable to load recorded courses.");setCourses(j.courses||[])}catch(e){setError(e instanceof Error?e.message:"Unable to load recorded courses.")}finally{setLoading(false)}},[router]);
+  setLoading(true);try{const r=await feedbackFetch(`${API_BASE}/api/recorded-courses/college-admin/courses/`,{headers:{Authorization:`Bearer ${token}`}}, feedbackFormRef.current);const j=await r.json();if(!r.ok)throw new Error(j.detail||"Unable to load recorded courses.");setCourses(j.courses||[])}catch(e){setError(e instanceof Error?e.message:"Unable to load recorded courses.")}finally{setLoading(false)}},[router]);
  useEffect(()=>{void load()},[load]);
  async function create(e:FormEvent){e.preventDefault();const token=localStorage.getItem("college_admin_access_token");if(!token)return;setError("");
-  const r=await fetch(`${API_BASE}/api/recorded-courses/college-admin/courses/`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({...form,access_duration_days:Number(form.access_duration_days)})});
+  const r=await feedbackFetch(`${API_BASE}/api/recorded-courses/college-admin/courses/`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({...form,access_duration_days:Number(form.access_duration_days)})}, feedbackFormRef.current);
   const j=await r.json();if(!r.ok){setError(j.detail||Object.values(j).join(", "));return}setForm({title:"",description:"",instructor_name:"",thumbnail_url:"",price:"",access_duration_days:"180",is_active:false});setShowCreate(false);await load();}
 
  return <div className="teacher-dashboard"><CollegeAdminSidebar/><main className="teacher-dashboard-main"><CollegeAdminTopbar name={admin.name||admin.username||"College Admin"} organization={admin.organization||""}/>
  <div className="teacher-dashboard-content"><div className="container-fluid"><div className="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4"><div><h2 className="fw-bold mb-1">Recorded Courses</h2><p className="text-muted mb-0">Create paid recorded courses and manage their lessons.</p></div><button type="button" className="btn btn-primary" aria-expanded={showCreate} onClick={()=>setShowCreate(v=>!v)}>{showCreate?"Close Form":"Create Course"}</button></div>
  {error&&<div className="alert alert-danger">{error}</div>}
- {showCreate && <div className="card border-0 shadow-sm mb-4"><div className="card-body"><h5 className="fw-bold mb-3">Create Recorded Course</h5><form onSubmit={create}><div className="row g-3">
+ {showCreate && <div className="card border-0 shadow-sm mb-4"><div className="card-body"><h5 className="fw-bold mb-3">Create Recorded Course</h5><form ref={feedbackFormRef} onSubmit={create}><div className="row g-3">
  <div className="col-md-6"><label className="form-label">Course Title</label><input required className="form-control" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></div>
  <div className="col-md-3"><label className="form-label">Price (₹)</label><input required min="0" step="0.01" type="number" className="form-control" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></div>
- <div className="col-md-3"><label className="form-label">Access Duration (Days)</label><input required min="1" type="number" className="form-control" value={form.access_duration_days} onChange={e=>setForm({...form,access_duration_days:e.target.value})}/></div>
+ <div className="col-md-3"><label className="form-label">Access Duration (Days)</label><input name="access_duration_days" required min="1" type="number" className="form-control" value={form.access_duration_days} onChange={e=>setForm({...form,access_duration_days:e.target.value})}/></div>
  <div className="col-12"><label className="form-label">Description</label><textarea className="form-control" rows={3} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></div>
  <div className="col-md-6"><label className="form-label">Instructor Name</label><input className="form-control" maxLength={160} value={form.instructor_name} onChange={e=>setForm({...form,instructor_name:e.target.value})}/></div>
  <div className="col-md-6"><label className="form-label">Thumbnail Image URL (HTTPS)</label><input className="form-control" type="url" placeholder="https://..." value={form.thumbnail_url} onChange={e=>setForm({...form,thumbnail_url:e.target.value})}/></div>

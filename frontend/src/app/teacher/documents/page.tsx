@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import Link from "next/link";
 
@@ -115,6 +117,7 @@ function formatType(type: string) {
 }
 
 export default function TeacherDocumentsPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
 
   const [teacher] = useState<TeacherUser>(getSavedTeacher);
@@ -164,13 +167,13 @@ export default function TeacherDocumentsPage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackFormRef.current);
 
     if (response.status === 401) {
       clearTeacherSession();
@@ -372,13 +375,13 @@ export default function TeacherDocumentsPage() {
         return;
       }
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/documents/teacher/${document.id}/download/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        }, feedbackFormRef.current
       );
 
       if (response.status === 401) {
@@ -457,7 +460,7 @@ export default function TeacherDocumentsPage() {
                         No active teaching assignments found. <Link href="/teacher/classes">My Classes</Link>
                       </p>
                     ) : (
-                      <form onSubmit={handleUpload}>
+                      <form ref={feedbackFormRef} onSubmit={handleUpload}>
                         <div className="row g-3">
                           <div className="col-md-6">
                             <label className="form-label">
@@ -624,7 +627,7 @@ export default function TeacherDocumentsPage() {
                                     Title
                                   </label>
 
-                                  <input
+                                  <input name="title"
                                     className="form-control"
                                     value={editTitle}
                                     onChange={(event) =>
@@ -638,7 +641,7 @@ export default function TeacherDocumentsPage() {
                                     Type
                                   </label>
 
-                                  <select
+                                  <select name="document_type"
                                     className="form-select"
                                     value={editType}
                                     onChange={(event) =>
@@ -661,7 +664,7 @@ export default function TeacherDocumentsPage() {
                                     Description
                                   </label>
 
-                                  <textarea
+                                  <textarea name="description"
                                     className="form-control"
                                     rows={3}
                                     value={editDescription}

@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 import useNow from "@/hooks/useNow";
 
@@ -34,6 +36,7 @@ type OnlineExam = {
 };
 
 export default function TeacherOnlineExamsPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [serverOffset, setServerOffset] = useState(0);
   const now = useNow() + serverOffset;
@@ -67,8 +70,8 @@ export default function TeacherOnlineExamsPage() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
         const [a, b] = await Promise.all([
-          fetch(`${API_BASE}/api/results/teacher/setup/`, { headers, cache: "no-store" }),
-          fetch(`${API_BASE}/api/results/teacher/online-exams/`, { headers, cache: "no-store" }),
+          feedbackFetch(`${API_BASE}/api/results/teacher/setup/`, { headers, cache: "no-store" }, feedbackFormRef.current),
+          feedbackFetch(`${API_BASE}/api/results/teacher/online-exams/`, { headers, cache: "no-store" }, feedbackFormRef.current),
         ]);
         if (a.status === 401 || b.status === 401) {
           router.replace("/teacher/login");
@@ -100,7 +103,7 @@ export default function TeacherOnlineExamsPage() {
     setError("");
     try {
       const token = localStorage.getItem("teacher_access_token");
-      const response = await fetch(`${API_BASE}/api/results/teacher/online-exams/`, {
+      const response = await feedbackFetch(`${API_BASE}/api/results/teacher/online-exams/`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -110,7 +113,7 @@ export default function TeacherOnlineExamsPage() {
           ends_at: new Date(end).toISOString(),
           duration_minutes: minutes,
         }),
-      });
+      }, feedbackFormRef.current);
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Unable to create exam.");
       router.push(`/teacher/online-exams/${data.exam.id}`);
@@ -137,19 +140,19 @@ export default function TeacherOnlineExamsPage() {
               <div className="card-body p-4">
                 <h5 className="fw-bold mb-3">Create Online Exam</h5>
                 {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator. <Link href="/teacher/classes">My Classes</Link></div>}
-                <form onSubmit={createExam}>
+                <form ref={feedbackFormRef} onSubmit={createExam}>
                   <fieldset disabled={loading || saving || assignments.length === 0}>
                   <div className="row g-3">
                     <div className="col-md-6">
                       <label className="form-label">Class / Section / Subject <span aria-hidden="true">*</span></label>
-                      <select className="form-select" value={assignmentId} onChange={e => setAssignmentId(e.target.value)} required>
+                      <select name="teacher_assignment_id" className="form-select" value={assignmentId} onChange={e => setAssignmentId(e.target.value)} required>
                         <option value="">Select Your Assigned Class and Subject</option>
                         {assignments.map(a => <option key={a.teacher_assignment_id} value={a.teacher_assignment_id}>{a.classroom_name} / {a.section_name} — {a.subject_name}</option>)}
                       </select>
                     </div>
                     <div className="col-md-6">
                       <label className="form-label">Exam Title <span aria-hidden="true">*</span></label>
-                      <input className="form-control" maxLength={150} value={title} onChange={e => setTitle(e.target.value)} placeholder="Science Unit Test" required />
+                      <input name="title" className="form-control" maxLength={150} value={title} onChange={e => setTitle(e.target.value)} placeholder="Science Unit Test" required />
                     </div>
                     <div className="col-md-4">
                       <label className="form-label">Start Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
@@ -161,7 +164,7 @@ export default function TeacherOnlineExamsPage() {
                     </div>
                     <div className="col-md-4">
                       <label className="form-label">Time Limit (minutes) <span aria-hidden="true">*</span></label>
-                      <input type="number" min={1} max={360} className="form-control" value={minutes} onChange={e => setMinutes(Number(e.target.value))} required />
+                      <input name="duration_minutes" type="number" min={1} max={360} className="form-control" value={minutes} onChange={e => setMinutes(Number(e.target.value))} required />
                     </div>
                   </div>
                   <p className="form-text mt-3">Start and end define the availability window in your local timezone. Each student gets the time limit from their start, capped at the exam end. Choose question types on the next page. Exams remain drafts until released.</p>

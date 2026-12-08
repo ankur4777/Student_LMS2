@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { formatAdminDate } from "@/utils/adminFormat";
 
@@ -91,6 +93,7 @@ function formatStatus(status: string) {
 }
 
 export default function CollegeAdminLiveClassDetailPage() {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -126,13 +129,13 @@ export default function CollegeAdminLiveClassDetailPage() {
     if (!token) {
       throw new Error("Unauthorized");
     }
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackScopeRef.current);
     if (response.status === 401) {
       clearSession();
       router.replace("/college-admin/login");
@@ -247,7 +250,7 @@ export default function CollegeAdminLiveClassDetailPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -467,7 +470,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                             <label className="form-label fw-semibold">
                               Student Purchase Price
                             </label>
-                            <input
+                            <input name="price"
                               type="number"
                               className="form-control"
                               min="0"
@@ -489,7 +492,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                               Access Duration
                             </label>
                             <div className="input-group">
-                              <input
+                              <input name="access_duration_days"
                                 type="number"
                                 className="form-control"
                                 min="1"

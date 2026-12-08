@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackScopeRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useEffect, useRef, useState } from "react";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
@@ -12,6 +14,7 @@ type Props = {
 };
 
 export default function RecordedPurchaseProof({ type, purchaseId, hasProof, role, onUploaded }: Props) {
+  const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -43,7 +46,7 @@ export default function RecordedPurchaseProof({ type, purchaseId, hasProof, role
     try {
       const form = new FormData();
       form.append("proof_document", file);
-      const response = await fetch(endpoint, { method: "POST", headers: { Authorization: "Bearer " + token }, body: form, signal: controller.signal });
+      const response = await feedbackFetch(endpoint, { method: "POST", headers: { Authorization: "Bearer " + token }, body: form, signal: controller.signal }, feedbackScopeRef.current);
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.detail || "Unable to upload proof.");
       setUploaded(true); setFile(null);
@@ -62,7 +65,7 @@ export default function RecordedPurchaseProof({ type, purchaseId, hasProof, role
     const controller = new AbortController();
     requestRef.current = controller;
     try {
-      const response = await fetch(endpoint, { headers: { Authorization: "Bearer " + token }, cache: "no-store", signal: controller.signal });
+      const response = await feedbackFetch(endpoint, { headers: { Authorization: "Bearer " + token }, cache: "no-store", signal: controller.signal }, feedbackScopeRef.current);
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.detail || "Unable to open proof.");
@@ -75,7 +78,7 @@ export default function RecordedPurchaseProof({ type, purchaseId, hasProof, role
     } finally { if (!controller.signal.aborted) setBusy(false); }
   }
 
-  return <div className="mt-2">
+  return <div ref={feedbackScopeRef} className="mt-2">
     {role === "college-admin" ? <>
       {hasProof ? <button type="button" className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={() => void openProof()}>{busy ? "Loading..." : "View Proof"}</button> : <small className="text-muted">No proof uploaded</small>}
       {preview && <div role="dialog" aria-label="Payment proof preview" className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style={{zIndex: 2000, background: "rgba(0,0,0,.6)"}}>

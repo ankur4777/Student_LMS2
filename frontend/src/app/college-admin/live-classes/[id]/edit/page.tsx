@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -58,6 +60,7 @@ function formatTimeInput(value: string) {
 }
 
 export default function CollegeAdminEditLiveClassPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const [admin] = useState<AdminUser>(getSavedAdmin);
@@ -99,13 +102,13 @@ export default function CollegeAdminEditLiveClassPage() {
     if (!token) {
       throw new Error("Unauthorized");
     }
-    const response = await fetch(url, {
+    const response = await feedbackFetch(url, {
       ...options,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(options.headers || {}),
       },
-    });
+    }, feedbackFormRef.current);
     if (response.status === 401) {
       clearSession();
       router.replace("/college-admin/login");
@@ -235,7 +238,7 @@ export default function CollegeAdminEditLiveClassPage() {
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body p-4">
-                  <form onSubmit={handleSubmit}>
+                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
                     <div className="row g-3">
                       <div className="col-12">
                         <label className="form-label">

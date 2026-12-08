@@ -1,4 +1,6 @@
 "use client";
+import { useRef as useFeedbackFormRef } from "react";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -97,6 +99,8 @@ function formatRole(value: string) {
 }
 
 export default function CollegeAdminProfilePage() {
+  const profileFeedbackForm = useFeedbackFormRef<HTMLFormElement>(null);
+  const institutionFeedbackForm = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin, setAdmin] = useState<AdminUser>(getSavedAdmin);
   const [account, setAccount] = useState<AccountInfo | null>(null);
@@ -188,7 +192,7 @@ export default function CollegeAdminProfilePage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/accounts/college-admin/profile/`,
       {
         ...options,
@@ -196,7 +200,7 @@ export default function CollegeAdminProfilePage() {
           Authorization: `Bearer ${token}`,
           ...(options.headers || {}),
         },
-      }
+      }, profileFeedbackForm.current
     );
 
     if (response.status === 401) {
@@ -222,7 +226,7 @@ export default function CollegeAdminProfilePage() {
       throw new Error("Unauthorized");
     }
 
-    const response = await fetch(
+    const response = await feedbackFetch(
       `${API_BASE}/api/accounts/college-admin/institution-settings/`,
       {
         ...options,
@@ -230,7 +234,7 @@ export default function CollegeAdminProfilePage() {
           Authorization: `Bearer ${token}`,
           ...(options.headers || {}),
         },
-      }
+      }, institutionFeedbackForm.current
     );
 
     if (response.status === 401) {
@@ -444,11 +448,11 @@ export default function CollegeAdminProfilePage() {
                       }}>{editingProfile ? "Cancel" : "Edit Profile"}</button>
                     </div>
                     {editingProfile ? (
-                      <form onSubmit={handleSubmit}>
+                      <form ref={profileFeedbackForm} onSubmit={handleSubmit}>
                         <div className="row g-3">
-                          <div className="col-md-4"><label htmlFor="profile-first" className="form-label">First Name</label><input id="profile-first" className="form-control" value={firstName} onChange={e => setFirstName(e.target.value)} /></div>
-                          <div className="col-md-4"><label htmlFor="profile-last" className="form-label">Last Name</label><input id="profile-last" className="form-control" value={lastName} onChange={e => setLastName(e.target.value)} /></div>
-                          <div className="col-md-4"><label htmlFor="profile-email" className="form-label">Email</label><input id="profile-email" required type="email" className="form-control" value={email} onChange={e => setEmail(e.target.value)} /></div>
+                          <div className="col-md-4"><label htmlFor="profile-first" className="form-label">First Name</label><input name="first_name" id="profile-first" className="form-control" value={firstName} onChange={e => setFirstName(e.target.value)} /></div>
+                          <div className="col-md-4"><label htmlFor="profile-last" className="form-label">Last Name</label><input name="last_name" id="profile-last" className="form-control" value={lastName} onChange={e => setLastName(e.target.value)} /></div>
+                          <div className="col-md-4"><label htmlFor="profile-email" className="form-label">Email</label><input name="email" id="profile-email" required type="email" className="form-control" value={email} onChange={e => setEmail(e.target.value)} /></div>
                           <div className="col-12"><button className="btn btn-primary" disabled={saving}>{saving ? "Saving..." : "Save Profile"}</button></div>
                         </div>
                       </form>
@@ -469,7 +473,7 @@ export default function CollegeAdminProfilePage() {
                       <div className="cad-profile-tabs mb-4" aria-label="Institution settings sections">
                         {([["details", "Institution Details"], ["branding", "Branding"], ["roll", "Roll Number Settings"], ["region", "Regional Settings"]] as const).map(([key, label]) => <button type="button" key={key} disabled={savingInstitution} aria-pressed={settingsSection === key} className={settingsSection === key ? "active" : ""} onClick={() => selectSection(key)}>{label}</button>)}
                       </div>
-                      <form onSubmit={handleInstitutionSubmit}>
+                      <form ref={institutionFeedbackForm} onSubmit={handleInstitutionSubmit}>
                         {!!organization.contact_review_fields?.length && <div className="alert alert-warning mt-3">Institution contact details need review: {organization.contact_review_fields.join(", ")}. Enter the correct details in Edit Settings.</div>}
                         {settingsSection === "details" && (
                           <div className="row g-3">

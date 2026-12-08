@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,6 +22,7 @@ export default function ChangePasswordCard({
   userStorageKey,
   loginPath,
 }: ChangePasswordCardProps) {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -53,7 +56,7 @@ export default function ChangePasswordCard({
     try {
       setSaving(true);
 
-      const response = await fetch(
+      const response = await feedbackFetch(
         `${API_BASE}/api/accounts/change-password/`,
         {
           method: "POST",
@@ -66,7 +69,7 @@ export default function ChangePasswordCard({
             new_password: newPassword,
             confirm_password: confirmPassword,
           }),
-        }
+        }, feedbackFormRef.current
       );
 
       const result = await response.json();
@@ -116,7 +119,7 @@ export default function ChangePasswordCard({
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form ref={feedbackFormRef} onSubmit={handleSubmit}>
           <div className="row g-3">
             <PasswordField
               label="Current Password"

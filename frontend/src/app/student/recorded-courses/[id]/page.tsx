@@ -1,4 +1,5 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -142,7 +143,7 @@ export default function PurchasedCoursePage() {
     });
     const send = async () => {
       try {
-        const response = await fetch(`${API_BASE}/api/recorded-courses/student/lessons/${lessonId}/progress/`, {
+        const response = await feedbackFetch(`${API_BASE}/api/recorded-courses/student/lessons/${lessonId}/progress/`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body, keepalive: true,
@@ -200,7 +201,7 @@ export default function PurchasedCoursePage() {
       setError("");
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/recorded-courses/student/my-courses/${courseId}/`,
           {
             headers: {
@@ -288,7 +289,7 @@ export default function PurchasedCoursePage() {
       setError("");
 
       try {
-        const response = await fetch(
+        const response = await feedbackFetch(
           `${API_BASE}/api/recorded-courses/student/lessons/${selected}/play/`,
           {
             headers: {

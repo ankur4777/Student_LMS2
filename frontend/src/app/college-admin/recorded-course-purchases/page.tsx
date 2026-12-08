@@ -1,4 +1,6 @@
 "use client";
+import { feedbackFetch } from "@/utils/formFeedback";
+import { useRef as useFeedbackFormRef } from "react";
 import { formatUiLabel } from "@/utils/uiLabel";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
@@ -99,6 +101,7 @@ function purchaseBadge(status: string) {
 }
 
 export default function RecordedContentPurchasesPage() {
+  const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
   const router = useRouter();
   const [admin] = useState<any>(getSavedAdmin);
 
@@ -132,13 +135,13 @@ export default function RecordedContentPurchasesPage() {
       };
 
       const [courseResponse, classResponse] = await Promise.all([
-        fetch(
+        feedbackFetch(
           `${API_BASE}/api/recorded-courses/college-admin/purchases/`,
-          { headers, cache: "no-store" }
+          { headers, cache: "no-store" }, feedbackFormRef.current
         ),
-        fetch(
+        feedbackFetch(
           `${API_BASE}/api/recorded-courses/college-admin/recorded-class-purchases/`,
-          { headers, cache: "no-store" }
+          { headers, cache: "no-store" }, feedbackFormRef.current
         ),
       ]);
 
@@ -205,7 +208,7 @@ export default function RecordedContentPurchasesPage() {
           ? `${API_BASE}/api/recorded-courses/college-admin/purchases/${verifyTarget.id}/verify/`
           : `${API_BASE}/api/recorded-courses/college-admin/recorded-class-purchases/${verifyTarget.id}/verify/`;
 
-      const response = await fetch(endpoint, {
+      const response = await feedbackFetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -215,7 +218,7 @@ export default function RecordedContentPurchasesPage() {
           payment_method: method,
           payment_reference: reference,
         }),
-      });
+      }, feedbackFormRef.current);
 
       const result = await response.json().catch(() => ({}));
 
@@ -250,9 +253,9 @@ export default function RecordedContentPurchasesPage() {
       const endpoint = type === "course"
         ? `${API_BASE}/api/recorded-courses/college-admin/purchases/${id}/reject/`
         : `${API_BASE}/api/recorded-courses/college-admin/recorded-class-purchases/${id}/reject/`;
-      const response = await fetch(endpoint, {
+      const response = await feedbackFetch(endpoint, {
         method: "POST", headers: { Authorization: `Bearer ${token}` },
-      });
+      }, feedbackFormRef.current);
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || "Unable to reject purchase.");
       await load();
@@ -500,11 +503,11 @@ export default function RecordedContentPurchasesPage() {
                     access.
                   </div>
 
-                  <form onSubmit={verify}>
+                  <form ref={feedbackFormRef} onSubmit={verify}>
                     <div className="row g-3">
                       <div className="col-md-4">
                         <label className="form-label">Payment Method</label>
-                        <select
+                        <select name="payment_method"
                           className="form-select"
                           value={method}
                           onChange={(event) =>
@@ -526,7 +529,7 @@ export default function RecordedContentPurchasesPage() {
                         <label className="form-label">
                           Payment Reference
                         </label>
-                        <input
+                        <input name="payment_reference"
                           className="form-control"
                           value={reference}
                           onChange={(event) =>
