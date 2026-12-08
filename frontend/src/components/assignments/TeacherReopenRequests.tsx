@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import useNow from "@/hooks/useNow";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
-type Reopen = { id: number; assignment_title: string; student_name: string; admission_number: string; reason: string; status: string; teacher_note: string; extended_until: string | null };
+type Reopen = { id: number; assignment_title: string; student_name: string; admission_number: string; reason: string; status: string; teacher_note: string; extended_until: string | null; reopen_enabled?: boolean };
 
 export default function TeacherReopenRequests() {
   const feedbackScopeRef = useFeedbackScopeRef<HTMLElement>(null);
@@ -60,9 +60,10 @@ export default function TeacherReopenRequests() {
     {items.filter(item => filter === "all" || item.status === filter).map(item => <article className="border rounded p-3 mb-3" key={item.id}>
       <strong>{item.assignment_title}</strong><div>{item.student_name} · {item.admission_number} · <span className={`badge ${item.status === "approved" ? "bg-success" : item.status === "rejected" ? "bg-danger" : "bg-warning text-dark"}`}>{formatUiLabel(item.status)}</span></div>
       <p className="my-2" style={{ whiteSpace: "pre-wrap" }}>{item.reason}</p>
-      {item.status === "pending" ? <div className="row g-2"><div className="col-md-6"><label className="form-label" htmlFor={`reopen-deadline-${item.id}`}>New Deadline (Your Local Time)</label><input id={`reopen-deadline-${item.id}`} type="datetime-local" className="form-control" value={deadlines[item.id] || ""} onChange={event => setDeadlines(old => ({ ...old, [item.id]: event.target.value }))} /></div>
+      {item.status === "pending" && item.reopen_enabled === false && <div className="alert alert-warning py-2 small">Assignment reopening is disabled for this class. Approval is unavailable until College Admin enables it.</div>}
+      {item.status === "pending" ? <div className="row g-2"><div className="col-md-6"><label className="form-label" htmlFor={`reopen-deadline-${item.id}`}>New Deadline (Your Local Time)</label><input id={`reopen-deadline-${item.id}`} type="datetime-local" className="form-control" disabled={item.reopen_enabled === false} value={deadlines[item.id] || ""} onChange={event => setDeadlines(old => ({ ...old, [item.id]: event.target.value }))} /></div>
         <div className="col-md-6"><label className="form-label" htmlFor={`reopen-note-${item.id}`}>Teacher Note (Optional)</label><input id={`reopen-note-${item.id}`} className="form-control" maxLength={500} value={notes[item.id] || ""} onChange={event => setNotes(old => ({ ...old, [item.id]: event.target.value }))} /></div>
-        <div className="col-12 d-flex gap-2"><button type="button" className="btn btn-success btn-sm" disabled={busy !== null} onClick={() => void review(item.id, "approved")}>Approve & Reopen</button><button type="button" className="btn btn-outline-danger btn-sm" disabled={busy !== null} onClick={() => void review(item.id, "rejected")}>Reject</button></div></div> : <div className="small text-muted">{item.extended_until && <>New deadline: {new Date(item.extended_until).toLocaleString()} · </>}{item.teacher_note}</div>}
+        <div className="col-12 d-flex gap-2"><button type="button" className="btn btn-success btn-sm" disabled={busy !== null || item.reopen_enabled !== true} onClick={() => void review(item.id, "approved")}>Approve & Reopen</button><button type="button" className="btn btn-outline-danger btn-sm" disabled={busy !== null} onClick={() => void review(item.id, "rejected")}>Reject</button></div></div> : <div className="small text-muted">{item.extended_until && <>New deadline: {new Date(item.extended_until).toLocaleString()} · </>}{item.teacher_note}</div>}
     </article>)}
   </div></section>;
 }

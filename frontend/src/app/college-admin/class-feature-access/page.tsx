@@ -439,6 +439,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                         <div className="border rounded-3 p-3 h-100">
                           <div className="fw-semibold mb-3">
                             {feature.label}
+                            {feature.key === "assignment_reopen" && <p className="small text-muted fw-normal mt-1 mb-0">Allow students to request a new deadline for expired assignments and teachers to approve those requests. Existing approved extensions remain valid.</p>}
                           </div>
 
                           <div className="d-flex flex-column gap-3">

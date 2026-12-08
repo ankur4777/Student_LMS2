@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
-from academics.models import AcademicSession, ClassRoom, Section, Subject, TeacherAssignment, StudentEnrollment, SubjectStudentAccess
+from academics.models import AcademicSession, ClassRoom, Section, Subject, TeacherAssignment, StudentEnrollment, SubjectStudentAccess, ClassFeatureAccess
 from accounts.models import User, StudentProfile, TeacherProfile
 from institutions.models import Organization
 from notifications.models import Notification
@@ -150,3 +150,49 @@ class AssignmentDeadlineReopenTests(TestCase):
     def test_expired_extension_locks_upload_again(self):
         AssignmentReopenRequest.objects.create(assignment=self.assignment, student=self.student, reason='Earlier approved request', status='approved', extended_until=timezone.now()-timedelta(minutes=1))
         self.assertEqual(self.submit().status_code, 409)
+
+
+    def set_reopen_access(self, enabled):
+        admin, _ = User.objects.get_or_create(username="deadline-admin", defaults={"role": "college_admin", "organization": self.org})
+        self.client.force_authenticate(admin)
+        response = self.client.patch("/api/academics/college-admin/class-feature-access/",
+            {"class_id": self.classroom.pk, "features": {"assignment_reopen": {"student_enabled": enabled}}}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        feature = next(item for item in response.data["features"] if item["key"] == "assignment_reopen")
+        self.assertEqual(feature["student_enabled"], enabled)
+        self.assertFalse(feature["parent_supported"])
+
+    def test_admin_toggle_blocks_requests_and_can_reenable(self):
+        self.set_reopen_access(False)
+        self.assertEqual(self.request_reopen().status_code, 403)
+        self.assertFalse(AssignmentReopenRequest.objects.exists())
+        self.assertFalse(Notification.objects.filter(user=self.teacher, title="Assignment Reopen Request").exists())
+        row = self.client.get("/api/assignments/student/").data["assignments"][0]
+        self.assertFalse(row["reopen_enabled"])
+        self.assertFalse(row["can_request_reopen"])
+        self.set_reopen_access(True)
+        self.assertEqual(self.request_reopen().status_code, 201)
+        self.assertTrue(self.client.get("/api/assignments/student/").data["assignments"][0]["reopen_enabled"])
+
+    def test_disabled_class_preserves_pending_requests_but_blocks_approval(self):
+        self.assertEqual(self.request_reopen().status_code, 201)
+        item = AssignmentReopenRequest.objects.get()
+        self.set_reopen_access(False)
+        self.assertEqual(self.approve(item).status_code, 403)
+        item.refresh_from_db()
+        self.assertEqual(item.status, "pending")
+        row = self.client.get("/api/assignments/teacher/reopen-requests/").data["requests"][0]
+        self.assertFalse(row["reopen_enabled"])
+        self.set_reopen_access(True)
+        self.assertEqual(self.approve(item).status_code, 200)
+        self.set_reopen_access(False)
+        self.assertEqual(self.submit().status_code, 201)
+
+    def test_disabled_class_still_allows_normal_submissions_and_other_classes(self):
+        from academics.feature_access import class_assignment_reopen_enabled
+        self.set_reopen_access(False)
+        other_class = ClassRoom.objects.create(organization=self.org, academic_session=self.session, name="Class 11")
+        self.assertTrue(class_assignment_reopen_enabled(other_class))
+        self.assignment.due_date = timezone.localdate() + timedelta(days=1)
+        self.assignment.save()
+        self.assertEqual(self.submit().status_code, 201)

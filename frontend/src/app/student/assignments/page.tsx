@@ -54,6 +54,7 @@ interface Assignment {
 
   submitted: boolean;
   can_submit?: boolean;
+  reopen_enabled?: boolean;
   deadline_at: string;
   reopen_request?: { status: string; teacher_note: string; extended_until: string | null } | null;
   status?: string;
@@ -326,7 +327,7 @@ export default function StudentAssignmentsPage() {
     }
 
     if (getAssignmentStatus(selectedAssignment) === "expired") {
-      setSubmissionError("This assignment has expired. Request reopening from your teacher.");
+      setSubmissionError(selectedAssignment.reopen_enabled === false ? "This assignment has expired and reopening is disabled for your class." : "This assignment has expired. Request reopening from your teacher.");
       return;
     }
     if (!submissionText.trim() && !submissionFile) {
@@ -699,7 +700,8 @@ export default function StudentAssignmentsPage() {
                           </div>
                         )}
 
-                        {!assignment.submitted && getAssignmentStatus(assignment) === "expired" && assignment.status !== "closed" && assignment.reopen_request?.status !== "pending" && (
+                        {!assignment.submitted && getAssignmentStatus(assignment) === "expired" && assignment.status !== "closed" && assignment.reopen_enabled === false && <div className="small text-muted mt-2">Assignment reopening is disabled for your class.</div>}
+                        {!assignment.submitted && getAssignmentStatus(assignment) === "expired" && assignment.status !== "closed" && assignment.reopen_enabled === true && assignment.reopen_request?.status !== "pending" && (
                           <StudentReopenRequest assignmentId={assignment.id} onSent={() => {
                             setMessage("Reopen request sent. Your teacher must approve a new deadline before you can upload.");
                             const token = localStorage.getItem("student_access_token");
@@ -797,7 +799,7 @@ export default function StudentAssignmentsPage() {
                       </div>
                     )}
 
-                    {!selectedAssignment.submitted && selectedAssignment.status !== "closed" && <DeadlineCountdown deadline={selectedAssignment.deadline_at} now={now} prominent expiredLabel="Expired — upload blocked until reopening is approved"/>}
+                    {!selectedAssignment.submitted && selectedAssignment.status !== "closed" && <DeadlineCountdown deadline={selectedAssignment.deadline_at} now={now} prominent expiredLabel={selectedAssignment.reopen_enabled === false ? "Expired — reopening disabled" : "Expired — upload blocked until reopening is approved"}/>}
                     {selectedAssignment.status === "closed" && <div className="alert alert-danger">Academic session closed. Upload is blocked.</div>}
                     {selectedAssignment.submitted && <div className="alert alert-success">Assignment already submitted.</div>}
                     <form ref={feedbackFormRef} onSubmit={handleSubmitAssignment}>

@@ -188,6 +188,16 @@ def parent_feature_is_enabled_for_any_child(user, feature_key):
     return False
 
 
+def class_assignment_reopen_enabled(classroom):
+    """Use the assignment class itself, including for teacher approval."""
+    override = ClassFeatureAccess.objects.filter(
+        organization_id=classroom.organization_id,
+        classroom=classroom,
+        feature_key=ClassFeatureAccess.Feature.ASSIGNMENT_REOPEN,
+    ).values_list("is_enabled", flat=True).first()
+    return True if override is None else override
+
+
 def student_feature_is_enabled(user, feature_key):
     valid_keys = {
         definition["key"]

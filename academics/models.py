@@ -331,6 +331,7 @@ class ClassFeatureAccess(models.Model):
         RECORDED_COURSES = "recorded_courses", "Recorded Courses"
         ATTENDANCE = "attendance", "Attendance"
         ASSIGNMENTS = "assignments", "Assignments"
+        ASSIGNMENT_REOPEN = "assignment_reopen", "Assignment Reopen"
         RESULTS = "results", "Results"
         DOCUMENTS = "documents", "Documents"
         FEES = "fees", "Fees"

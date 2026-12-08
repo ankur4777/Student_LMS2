@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from academics.feature_access import StudentClassFeaturePermission
+from academics.feature_access import StudentClassFeaturePermission, class_assignment_reopen_enabled
 from academics.models import StudentEnrollment
 from academics.subject_access import student_studies_subject
 from accounts.models import StudentProfile
@@ -40,6 +40,8 @@ class StudentAssignmentReopenAPIView(APIView):
         assignment = Assignment.objects.select_for_update().filter(id=assignment_id, organization=request.user.organization).select_related("teacher_assignment__teacher__user", "teacher_assignment__section__classroom__academic_session", "teacher_assignment__subject").first()
         if not assignment or not student or not eligible(assignment, student):
             return Response({"detail": "Assignment not found."}, status=404)
+        if not class_assignment_reopen_enabled(assignment.teacher_assignment.section.classroom):
+            return Response({"detail": "Assignment reopening is disabled for this class."}, status=403)
         if assignment.submissions.filter(student=student).exists():
             return Response({"detail": "This assignment has already been submitted."}, status=409)
         if timezone.now() >= session_deadline(assignment):
@@ -71,9 +73,13 @@ class TeacherAssignmentReopenAPIView(APIView):
     def get(self, request):
         if request.user.role != "teacher":
             return Response({"detail": "Only teachers can review reopening requests."}, status=403)
+        items = list(self.queryset(request.user))
+        classrooms = {item.assignment.teacher_assignment.section.classroom_id: item.assignment.teacher_assignment.section.classroom for item in items}
+        enabled = {pk: class_assignment_reopen_enabled(classroom) for pk, classroom in classrooms.items()}
         return Response({"requests": [{**serialize_reopen_request(item), "assignment_id": item.assignment_id,
             "assignment_title": item.assignment.title, "student_name": item.student.user.get_full_name() or item.student.user.username,
-            "admission_number": item.student.admission_number} for item in self.queryset(request.user)]})
+            "admission_number": item.student.admission_number,
+            "reopen_enabled": enabled[item.assignment.teacher_assignment.section.classroom_id]} for item in items]})
 
     @transaction.atomic
     def patch(self, request, request_id):
@@ -94,6 +100,8 @@ class TeacherAssignmentReopenAPIView(APIView):
         if action not in ("approved", "rejected") or len(note) > 500:
             return Response({"detail": "Choose approve/reject and keep the note within 500 characters."}, status=400)
         if action == "approved":
+            if not class_assignment_reopen_enabled(assignment.teacher_assignment.section.classroom):
+                return Response({"detail": "Assignment reopening is disabled for this class. Ask College Admin to enable it."}, status=403)
             try:
                 until = parse_datetime(str(request.data.get("extended_until") or ""))
             except ValueError:

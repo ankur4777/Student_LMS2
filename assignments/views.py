@@ -1,4 +1,4 @@
-from academics.feature_access import ParentChildFeaturePermission, StudentClassFeaturePermission
+from academics.feature_access import ParentChildFeaturePermission, StudentClassFeaturePermission, class_assignment_reopen_enabled
 from academics.expiry import assignment_effective_status, session_has_expired
 
 from rest_framework.views import APIView
@@ -907,6 +907,7 @@ class StudentAssignmentsAPIView(APIView):
             deadline, expired = submission_window(assignment, student_profile)
             session_closed = assignment_effective_status(assignment) == "closed"
             reopen = assignment.reopen_requests.filter(student=student_profile).first()
+            reopen_enabled = class_assignment_reopen_enabled(teacher_assignment.section.classroom)
             data.append({
                 "id": assignment.id,
                 "title": assignment.title,
@@ -941,7 +942,8 @@ class StudentAssignmentsAPIView(APIView):
                 "status": "closed" if session_closed else "expired" if expired else "published",
                 "deadline_at": deadline,
                 "reopen_request": serialize_reopen_request(reopen),
-                "can_request_reopen": submission is None and expired and not session_closed and (not reopen or reopen.status != "pending"),
+                "reopen_enabled": reopen_enabled,
+                "can_request_reopen": reopen_enabled and submission is None and expired and not session_closed and (not reopen or reopen.status != "pending"),
                 "can_submit": submission is None and not expired and not session_closed,
                 "submitted":
                     submission is not None,
