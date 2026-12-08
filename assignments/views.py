@@ -14,7 +14,7 @@ from accounts.models import (
 )
 from .models import Assignment
 from .pdf import assignment_pdf
-from .deadlines import assignment_deadline, serialize_reopen_request, submission_window
+from .deadlines import assignment_deadline, session_deadline, serialize_reopen_request, submission_window
 from django.db import transaction
 from academics.models import (
     TeacherAssignment,
@@ -128,6 +128,7 @@ def _assignment_summary(assignment):
         "academic_session_name": academic_session.name,
         "due_date": assignment.due_date,
         "due_time": assignment.due_time,
+        "deadline_at": min(assignment_deadline(assignment), session_deadline(assignment)),
         "is_published": assignment.is_published,
         "status": effective_status,
         "is_overdue": effective_status == "overdue",
@@ -202,6 +203,7 @@ class CollegeAdminAssignmentsAPIView(APIView):
         if status_filter in ("published", "overdue", "closed"):
             data = [item for item in data if item["status"] == status_filter]
         return Response({
+            "server_now": timezone.now(),
             "count": len(data),
             "assignments": data,
         })
@@ -431,7 +433,7 @@ class TeacherAssignmentsAPIView(APIView):
                 "instructions": assignment.instructions,
                 "due_date": assignment.due_date,
                 "due_time": assignment.due_time,
-                "deadline_at": assignment_deadline(assignment),
+                "deadline_at": min(assignment_deadline(assignment), session_deadline(assignment)),
                 "is_published": assignment.is_published,
                 "status": assignment_effective_status(assignment),
                 "created_at": assignment.created_at,
@@ -1672,12 +1674,15 @@ class ParentStudentAssignmentsAPIView(APIView):
                     "graded_at": submission.graded_at,
                 }
 
+            deadline, expired = submission_window(assignment, student_profile)
+            session_closed = session_has_expired(assignment.teacher_assignment.section.classroom.academic_session)
             assignment_data.append({
                 "id": assignment.id,
                 "title": assignment.title,
                 "instructions": assignment.instructions,
                 "due_date": assignment.due_date,
                 "due_time": assignment.due_time,
+                "deadline_at": deadline,
                 "subject_name": (
                     assignment
                     .teacher_assignment
@@ -1698,7 +1703,7 @@ class ParentStudentAssignmentsAPIView(APIView):
                 "status": (
                     submission.status
                     if submission
-                    else "pending"
+                    else "closed" if session_closed else "expired" if expired else "pending"
                 ),
                 "marks_obtained": (
                     str(submission.marks_obtained)
@@ -1738,5 +1743,6 @@ class ParentStudentAssignmentsAPIView(APIView):
                 ),
             },
 
+            "server_now": timezone.now(),
             "assignments": assignment_data,
         })

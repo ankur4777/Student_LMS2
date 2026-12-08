@@ -1,4 +1,6 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
+import useNow from "@/hooks/useNow";
 import Link from "next/link";
 
 import { FormEvent, useEffect, useState } from "react";
@@ -33,6 +35,7 @@ interface Assignment {
   instructions: string;
   due_date: string;
   due_time: string | null;
+  deadline_at?: string;
   is_published: boolean;
   status?: string;
   created_at: string;
@@ -62,6 +65,8 @@ function formatAssignmentDate(value: string) {
 
 export default function TeacherAssignmentsPage() {
   const router = useRouter();
+  const [serverOffset, setServerOffset] = useState(0);
+  const now = useNow() + serverOffset;
 
   const [teacher, setTeacher] = useState<TeacherUser>({});
   const [teachingAssignments, setTeachingAssignments] = useState<
@@ -166,6 +171,7 @@ const [deletingId, setDeletingId] = useState<number | null>(null);
 
       setTeachingAssignments(setupResult.assignments || []);
       setAssignments(assignmentsResult.assignments || []);
+      if (assignmentsResult.server_now) setServerOffset(Date.parse(assignmentsResult.server_now) - Date.now());
     } catch (err) {
       setError(
         err instanceof Error
@@ -849,8 +855,9 @@ const handleDeleteAssignment = async (
                               <strong>
                                 {assignment.due_time
                                   ? assignment.due_time.slice(0, 5)
-                                  : "No time set"}
+                                  : "End of day"}
                               </strong>
+                              {assignment.is_published && assignment.status !== "closed" && <DeadlineCountdown deadline={assignment.deadline_at} now={now} label="Original deadline in"/>}
                             </div>
                           </div>
 

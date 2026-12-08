@@ -1,4 +1,5 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,6 +51,7 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
     if (!response.ok) throw new Error(data.detail || "Unable to load quiz.");
     if (mounted.current) {
       clockOffset.current = Date.parse(data.server_now) - Date.now();
+      if (data.quiz?.active_attempt) setRemaining(Math.max(0, Math.ceil((Date.parse(data.quiz.active_attempt.deadline) - Date.now() - clockOffset.current) / 1000)));
       setQuiz(data.quiz);
       if (Array.isArray(data.module_states)) onModuleStates(data.module_states);
     }
@@ -97,7 +99,7 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
       {finalExam && quiz.certificate && <CertificateCard certificate={quiz.certificate}/>}
       {finalExam && quiz.certificate_name_required && <div className="alert alert-warning">You have qualified for a certificate. Ask your college to complete your profile name, then reopen this course to issue it.</div>}
       {attempt ? <>
-        <div className="d-flex justify-content-between mb-3"><strong>Attempt {attempt.number}</strong><strong className={remaining <= 60 ? "text-danger" : ""}>Time left: {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,"0")}</strong></div>
+        <div style={{position:"sticky",top:12,zIndex:1020,background:"var(--bs-body-bg, white)",paddingTop:4}}><div className="small fw-semibold mb-1">{finalExam ? "Final examination" : "Module quiz"} · Attempt {attempt.number}</div><DeadlineCountdown deadline={attempt.deadline} now={Date.parse(attempt.deadline)-remaining*1000} prominent warningSeconds={120} expiredLabel="Time expired — submitting saved answers"/></div>
         <p className="small text-muted">Answers are saved automatically. The timer continues if you leave this page.</p>
         <fieldset disabled={busy || remaining === 0}>
           {attempt.questions?.map((question, index) => <div key={index} className="border rounded p-3 mb-3">

@@ -1,4 +1,6 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
+import useNow from "@/hooks/useNow";
 import { formatUiLabel } from "@/utils/uiLabel";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
@@ -47,6 +49,7 @@ interface Assignment {
   section_name: string;
   due_date: string;
   due_time: string | null;
+  deadline_at?: string;
   status: string;
   total_eligible_students: number;
   submission_count: number;
@@ -77,6 +80,8 @@ function statusClass(statusValue: string) {
 
 export default function CollegeAdminAssignmentsPage() {
   const router = useRouter();
+  const [serverOffset, setServerOffset] = useState(0);
+  const now = useNow() + serverOffset;
   const [admin] = useState<AdminUser>(getSavedAdmin);
   const [setup, setSetup] = useState<SetupData>({
     teachers: [],
@@ -152,6 +157,7 @@ export default function CollegeAdminAssignmentsPage() {
   const loadAssignments = useCallback(async () => {
     const result = await fetchJson(buildUrl());
     setAssignments(result.assignments || []);
+    if (result.server_now) setServerOffset(Date.parse(result.server_now) - Date.now());
   }, [buildUrl, fetchJson]);
 
   useEffect(() => {
@@ -419,6 +425,7 @@ export default function CollegeAdminAssignmentsPage() {
                             <div className="small text-muted">
                               {formatTime(assignment.due_time)}
                             </div>
+                            {assignment.status !== "draft" && assignment.status !== "closed" && <DeadlineCountdown deadline={assignment.deadline_at} now={now} label="Original deadline in"/>}
                           </td>
                           <td>
                             <span className={statusClass(assignment.status)}>

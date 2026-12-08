@@ -1,4 +1,6 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
+import useNow from "@/hooks/useNow";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
@@ -33,6 +35,8 @@ type OnlineExam = {
 
 export default function TeacherOnlineExamsPage() {
   const router = useRouter();
+  const [serverOffset, setServerOffset] = useState(0);
+  const now = useNow() + serverOffset;
   const [teacher, setTeacher] = useState<Record<string, string>>({});
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [exams, setExams] = useState<OnlineExam[]>([]);
@@ -74,6 +78,7 @@ export default function TeacherOnlineExamsPage() {
         if (!a.ok || !b.ok) throw new Error(setup.detail || list.detail || "Unable to load exams.");
         setAssignments(setup.assignments || []);
         setExams(list.exams || []);
+        if (list.server_now) setServerOffset(Date.parse(list.server_now) - Date.now());
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unable to load exams.");
       } finally {
@@ -180,7 +185,7 @@ export default function TeacherOnlineExamsPage() {
                             <td className="fw-semibold">{exam.title}</td>
                             <td>{exam.classroom} / {exam.section}<div className="text-muted small">{exam.subject}</div></td>
                             <td>{exam.question_count} · {exam.total_marks} marks</td>
-                            <td>{new Date(exam.starts_at).toLocaleString()}<div className="text-muted small">Ends {new Date(exam.ends_at).toLocaleString()}</div></td>
+                            <td>{new Date(exam.starts_at).toLocaleString()}<div className="text-muted small">Ends {new Date(exam.ends_at).toLocaleString()}</div>{exam.available_to_students && !exam.result_published && <DeadlineCountdown deadline={now < Date.parse(exam.starts_at) ? exam.starts_at : exam.ends_at} now={now} label={now < Date.parse(exam.starts_at) ? "Starts in" : "Window closes in"} expiredLabel="Exam window closed"/>}</td>
                             <td><span className={`badge ${exam.result_published ? "bg-success" : exam.available_to_students ? "bg-primary" : "bg-secondary"}`}>{exam.result_published ? "Results Published" : exam.available_to_students ? "Exam Released" : "Draft"}</span></td>
                             <td><Link href={`/teacher/online-exams/${exam.id}`} className="btn btn-outline-primary btn-sm">Manage Exam</Link></td>
                           </tr>

@@ -1,4 +1,6 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
+import useNow from "@/hooks/useNow";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -43,6 +45,7 @@ interface Assignment {
   instructions: string;
   due_date: string;
   due_time: string | null;
+  deadline_at?: string;
   subject_name: string;
   teacher_name: string;
   classroom_name: string;
@@ -63,12 +66,16 @@ interface StudentInfo {
 type FilterType =
   | "all"
   | "pending"
+  | "expired"
+  | "closed"
   | "submitted"
   | "late"
   | "graded";
 
 export default function ParentAssignmentsPage() {
   const router = useRouter();
+  const [serverOffset, setServerOffset] = useState(0);
+  const now = useNow() + serverOffset;
 
   const [parent, setParent] = useState<ParentUser>({});
   const [children, setChildren] = useState<Child[]>([]);
@@ -199,6 +206,7 @@ export default function ParentAssignmentsPage() {
 
       setStudent(result.student || null);
       setAssignments(result.assignments || []);
+      if (result.server_now) setServerOffset(Date.parse(result.server_now) - Date.now());
     } catch (err) {
       setStudent(null);
       setAssignments([]);
@@ -241,6 +249,7 @@ export default function ParentAssignmentsPage() {
     );
   };
 
+  const effectiveStatus = (assignment: Assignment) => !assignment.submission && assignment.status === "pending" && assignment.deadline_at && now >= Date.parse(assignment.deadline_at) ? "expired" : assignment.status;
   const filteredAssignments = useMemo(() => {
     if (filter === "all") {
       return assignments;
@@ -248,9 +257,9 @@ export default function ParentAssignmentsPage() {
 
     return assignments.filter(
       (assignment) =>
-        assignment.status.toLowerCase() === filter
+        effectiveStatus(assignment).toLowerCase() === filter
     );
-  }, [assignments, filter]);
+  }, [assignments, filter, now]);
 
   const countStatus = (status: FilterType) => {
     if (status === "all") {
@@ -259,7 +268,7 @@ export default function ParentAssignmentsPage() {
 
     return assignments.filter(
       (assignment) =>
-        assignment.status.toLowerCase() === status
+        effectiveStatus(assignment).toLowerCase() === status
     ).length;
   };
 
@@ -278,6 +287,7 @@ export default function ParentAssignmentsPage() {
       return "bg-warning text-dark";
     }
 
+    if (status === "expired" || status === "closed") return "bg-danger";
     if (status === "pending") {
       return "bg-secondary";
     }
@@ -438,6 +448,8 @@ export default function ParentAssignmentsPage() {
                         [
                           "all",
                           "pending",
+                          "expired",
+                          "closed",
                           "submitted",
                           "late",
                           "graded",
@@ -506,13 +518,10 @@ export default function ParentAssignmentsPage() {
 
                                 <span
                                   className={`badge ${getStatusClass(
-                                    assignment.status
+                                    effectiveStatus(assignment)
                                   )}`}
                                 >
-                                  {assignment.status
-                                    .charAt(0)
-                                    .toUpperCase() +
-                                    assignment.status.slice(1)}
+                                  {effectiveStatus(assignment).charAt(0).toUpperCase() + effectiveStatus(assignment).slice(1)}
                                 </span>
 
                               </div>
@@ -542,6 +551,7 @@ export default function ParentAssignmentsPage() {
 
                               </div>
 
+                              {!assignment.submission && assignment.status !== "closed" && <div className="mb-3"><DeadlineCountdown deadline={assignment.deadline_at} now={now}/></div>}
                               {assignment.instructions && (
                                 <div className="bg-light rounded p-3 mb-3">
 

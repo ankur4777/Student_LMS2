@@ -1,10 +1,10 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { FormEvent, useEffect, useState } from "react";
 import useNow from "@/hooks/useNow";
-import { countdown } from "@/utils/countdown";
 import StudentReopenRequest from "@/components/assignments/StudentReopenRequest";
 
 import { useRouter } from "next/navigation";
@@ -167,7 +167,9 @@ export default function StudentAssignmentsPage() {
         );
       }
 
-      setAssignments(result.assignments || []);
+      const latest: Assignment[] = result.assignments || [];
+      setAssignments(latest);
+      setSelectedAssignment(old => old ? latest.find(item => item.id === old.id) || old : null);
       if (result.server_now) setServerOffset(Date.parse(result.server_now) - Date.now());
     } catch (err) {
       setError(
@@ -595,9 +597,7 @@ export default function StudentAssignmentsPage() {
                         </div>
 
                         {!assignment.submitted && assignment.deadline_at && (
-                          <div className={`fw-bold mb-3 ${getAssignmentStatus(assignment) === "expired" ? "text-danger" : "text-primary"}`}>
-                            {getAssignmentStatus(assignment) === "expired" ? "Expired — submissions are closed" : `Time remaining: ${countdown(assignment.deadline_at, now)}`}
-                          </div>
+                          <div className="mb-3">{assignment.status === "closed" ? <span className="text-danger fw-semibold">Session closed</span> : <DeadlineCountdown deadline={assignment.deadline_at} now={now} expiredLabel="Expired — submissions are closed"/>}</div>
                         )}
                         {assignment.reopen_request && <div className="small mb-3">
                           Reopen request: <strong>{formatUiLabel(assignment.reopen_request.status)}</strong>
@@ -767,7 +767,9 @@ export default function StudentAssignmentsPage() {
                       </div>
                     )}
 
-                    {getAssignmentStatus(selectedAssignment) === "expired" && <div className="alert alert-danger">Expired. Upload is blocked until your teacher approves reopening.</div>}
+                    {!selectedAssignment.submitted && selectedAssignment.status !== "closed" && <DeadlineCountdown deadline={selectedAssignment.deadline_at} now={now} prominent expiredLabel="Expired — upload blocked until reopening is approved"/>}
+                    {selectedAssignment.status === "closed" && <div className="alert alert-danger">Academic session closed. Upload is blocked.</div>}
+                    {selectedAssignment.submitted && <div className="alert alert-success">Assignment already submitted.</div>}
                     <form onSubmit={handleSubmitAssignment}>
                       <div className="row g-3">
                         <div className="col-12">
@@ -778,7 +780,7 @@ export default function StudentAssignmentsPage() {
                           <textarea
                             className="form-control"
                             rows={6}
-                            readOnly={getAssignmentStatus(selectedAssignment) === "expired"}
+                            readOnly={selectedAssignment.submitted || selectedAssignment.can_submit === false || getAssignmentStatus(selectedAssignment) === "expired"}
                             value={submissionText}
                             onChange={(event) =>
                               setSubmissionText(event.target.value)
@@ -800,7 +802,7 @@ export default function StudentAssignmentsPage() {
 
                           <input
                             id="student-assignment-file"
-                            disabled={getAssignmentStatus(selectedAssignment) === "expired"}
+                            disabled={selectedAssignment.submitted || selectedAssignment.can_submit === false || getAssignmentStatus(selectedAssignment) === "expired"}
                             type="file"
                             className="form-control"
                             onChange={(event) =>
@@ -818,7 +820,7 @@ export default function StudentAssignmentsPage() {
                               className="btn btn-primary"
                               disabled={
                                 submittingId ===
-                                selectedAssignment.id || getAssignmentStatus(selectedAssignment) === "expired"
+                                selectedAssignment.id || selectedAssignment.submitted || selectedAssignment.can_submit === false || getAssignmentStatus(selectedAssignment) === "expired"
                               }
                             >
                               {submittingId === selectedAssignment.id

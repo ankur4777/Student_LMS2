@@ -332,7 +332,7 @@ class TeacherOnlineExamListCreateAPIView(APIView):
             "online_teacher_assignment__subject",
             "online_teacher_assignment__section__classroom",
         ).prefetch_related("questions").order_by("-created_at")
-        return Response({"exams": [_exam_data(exam) for exam in exams]})
+        return Response({"server_now": timezone.now(), "exams": [_exam_data(exam) for exam in exams]})
 
     def post(self, request):
         assignment = _teacher_assignment(

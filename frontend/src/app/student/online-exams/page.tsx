@@ -1,8 +1,8 @@
 "use client";
+import DeadlineCountdown from "@/components/common/DeadlineCountdown";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import useNow from "@/hooks/useNow";
-import { countdown } from "@/utils/countdown";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -87,6 +87,7 @@ export default function StudentOnlineExamsPage() {
                       const inWindow = now >= start && now < end;
                       const state = exam.attempt?.state;
                       const submitted = state === "submitted" || state === "graded";
+                      const attemptExpired = state === "in_progress" && now >= Date.parse(exam.attempt!.deadline);
                       return (
                         <div className="col-lg-6" key={exam.id}>
                           <article className="card border-0 shadow-sm h-100">
@@ -97,7 +98,7 @@ export default function StudentOnlineExamsPage() {
                                   <div className="text-muted">{exam.subject} · {exam.classroom} / {exam.section}</div>
                                 </div>
                                 <span className={`badge ${submitted ? "bg-success" : inWindow ? "bg-primary" : "bg-secondary"}`}>
-                                  {submitted ? "Submitted" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
+                                  {submitted ? "Submitted" : attemptExpired ? "Attempt expired" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
                                 </span>
                               </div>
                               <div className="row g-2 small text-muted mb-3">
@@ -106,9 +107,7 @@ export default function StudentOnlineExamsPage() {
                                 <div className="col-sm-6">Questions: {exam.question_count}</div>
                                 <div className="col-sm-6">Duration: {exam.duration_minutes} min</div>
                               </div>
-                              {!submitted && <div className={`fw-bold mb-3 ${now >= end ? "text-danger" : "text-primary"}`}>
-                                {now < start ? `Starts in: ${countdown(exam.starts_at, now)}` : now >= end ? "Expired" : `Time remaining: ${countdown(exam.attempt?.state === "in_progress" ? exam.attempt.deadline : exam.ends_at, now)}`}
-                              </div>}
+                              {!submitted && <div className="mb-3"><DeadlineCountdown deadline={state === "in_progress" ? exam.attempt!.deadline : now < start ? exam.starts_at : exam.ends_at} now={now} label={state === "in_progress" ? "Attempt time remaining" : now < start ? "Starts in" : "Exam window closes in"} expiredLabel={state === "in_progress" ? "Attempt expired — open to view result" : "Exam window closed"}/></div>}
                               {submitted && exam.attempt && (
                                 <div className="border rounded-3 bg-light p-3 mb-3">
                                   <div className="fw-semibold">Objective score: {exam.attempt.objective_marks} / {exam.attempt.objective_maximum}</div>
@@ -121,7 +120,7 @@ export default function StudentOnlineExamsPage() {
                                 </div>
                               )}
                               <Link href={`/student/online-exams/${exam.id}`} className={`btn ${inWindow || submitted ? "btn-primary" : "btn-outline-secondary"}`}>
-                                {submitted ? "View Results" : state === "in_progress" ? "Continue Exam" : inWindow ? "Start Exam" : "View Exam"}
+                                {submitted || attemptExpired ? "View Results" : state === "in_progress" ? "Continue Exam" : inWindow ? "Start Exam" : "View Exam"}
                               </Link>
                             </div>
                           </article>
