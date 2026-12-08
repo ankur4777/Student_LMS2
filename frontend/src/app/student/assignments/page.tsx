@@ -18,6 +18,7 @@ import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components
 import StudentIcon from "@/components/student/StudentIcon";
 import "../dashboard/dashboard.css";
 import "../../teacher/assignments/assignments.css";
+import "./assignments.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -84,22 +85,12 @@ function AssignmentExpiry({ assignment, now }: { assignment: Assignment; now: nu
   ];
   return (
     <div className="text-center" role="timer" aria-live="off" aria-label={seconds === 0 ? "Assignment expired" : parts.map(part => part.value + " " + part.label).join(", ") + " remaining"}>
-      <div className="fw-bold small mb-1">Assignment Expiry:</div>
-      <div className="d-flex flex-wrap gap-2 align-items-end justify-content-center" aria-hidden="true">
+      <div className="student-assignment-expiry-title">Assignment Expiry:</div>
+      <div className="student-assignment-clock" aria-hidden="true">
         {parts.map(part => (
-          <div key={part.label} className="text-center">
-            <div style={{ fontSize: 10, fontWeight: 600, color: "#475467" }}>{part.label}</div>
-            <div className="d-flex justify-content-center" style={{ gap: 2 }}>
-              {String(part.value).padStart(2, "0").split("").map((digit, index) => (
-                <span key={index} style={{
-                  display: "inline-block", minWidth: 17, padding: "3px 3px",
-                  borderRadius: 4, color: "#fff", fontSize: 14, lineHeight: 1.25,
-                  fontWeight: 700, fontVariantNumeric: "tabular-nums",
-                  background: "linear-gradient(#484848 0%, #353535 48%, #222 50%, #292929 100%)",
-                  boxShadow: "0 2px 3px rgba(0,0,0,.18)",
-                }}>{digit}</span>
-              ))}
-            </div>
+          <div key={part.label} className="student-assignment-clock-part">
+            <div className="student-assignment-clock-label">{part.label}</div>
+            <div className="student-assignment-clock-digits">{String(part.value).padStart(2, "0")}</div>
           </div>
         ))}
       </div>
@@ -611,7 +602,7 @@ export default function StudentAssignmentsPage() {
               <div className="d-grid gap-3">
                 {filteredAssignments.map((assignment) => (
                   <article className="teacher-assignment-card student-assignment-compact" key={assignment.id}>
-                    <div className="teacher-assignment-card-main p-3">
+                    <div className="teacher-assignment-card-main student-assignment-body">
                       <div className="teacher-assignment-title-wrap">
                         <span className="teacher-assignment-icon">
                           <StudentIcon name="assignments" size={20} />
@@ -631,28 +622,28 @@ export default function StudentAssignmentsPage() {
                       </div>
 
                       {assignment.instructions && (
-                        <p className="teacher-assignment-instructions text-break mt-2">
+                        <p className="teacher-assignment-instructions text-break student-assignment-instructions">
                           {assignment.instructions}
                         </p>
                       )}
 
-                      <div className="d-flex flex-wrap align-items-center gap-3 border-top pt-3 mt-3">
-                        <div className="d-flex flex-wrap align-items-start gap-3 flex-grow-1" style={{ minWidth: 0, flexBasis: 380 }}>
-                          <div className="d-flex align-items-center gap-2">
+                      <div className="student-assignment-details">
+                        <div className="student-assignment-facts">
+                          <div className="student-assignment-fact">
                             <span className="teacher-assignment-meta-icon"><StudentIcon name="calendar" size={18} /></span>
                             <div>
                               <div className="small text-muted">Due Date</div>
                               <div className="fw-semibold small">{assignment.due_date}</div>
                             </div>
                           </div>
-                          <div className="d-flex align-items-center gap-2">
+                          <div className="student-assignment-fact">
                             <span className="teacher-assignment-meta-icon"><StudentIcon name="clock" size={18} /></span>
                             <div>
                               <div className="small text-muted">Due Time</div>
                               <div className="fw-semibold small">{formatAssignmentDueTime(assignment.due_time)}</div>
                             </div>
                           </div>
-                          <div className="d-flex align-items-start gap-2 flex-grow-1" style={{ minWidth: 0, flexBasis: 180 }}>
+                          <div className="student-assignment-fact student-assignment-attachment">
                             <span className="teacher-assignment-meta-icon"><StudentIcon name="documents" size={18} /></span>
                             <div style={{ minWidth: 0 }}>
                               <div className="small text-muted">Attachment</div>
@@ -661,13 +652,14 @@ export default function StudentAssignmentsPage() {
                                 <button type="button" className="btn assignment-download-action btn-sm mt-1"
                                   onClick={() => void handleDownloadAttachment(assignment)}
                                   disabled={downloadingAttachmentId === assignment.id}>
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>{" "}
                                   {downloadingAttachmentId === assignment.id ? "Downloading..." : "Download"}
                                 </button>
                               )}
                             </div>
                           </div>
                         </div>
-                        <div className="ms-auto d-flex align-items-center justify-content-center py-1" style={{ minWidth: 0, maxWidth: "100%" }}>
+                        <div className="student-assignment-expiry-panel">
                           <AssignmentExpiry assignment={assignment} now={now} />
                         </div>
                       </div>
@@ -715,7 +707,7 @@ export default function StudentAssignmentsPage() {
                           }} />
                         )}
                     </div>
-                    <div className="teacher-assignment-card-actions py-2 px-3">
+                    <div className="teacher-assignment-card-actions student-assignment-actions">
                         {!assignment.submitted ? (
                           <button
                             type="button"
@@ -725,6 +717,7 @@ export default function StudentAssignmentsPage() {
                               openSubmitForm(assignment)
                             }
                           >
+                            {assignment.status !== "closed" && getAssignmentStatus(assignment) !== "expired" && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>}{" "}
                             {assignment.status === "closed" ? "Session Closed" : getAssignmentStatus(assignment) === "expired" ? "Expired" : "Submit Assignment"}
                           </button>
                         ) : (
