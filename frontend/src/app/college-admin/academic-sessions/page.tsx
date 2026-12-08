@@ -199,7 +199,7 @@ export default function CollegeAdminAcademicSessionsPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="card border-0 shadow-sm mb-3"><div className="card-body d-flex flex-wrap gap-2"><input className="form-control flex-grow-1 w-auto" aria-label="Search academic sessions" placeholder="Search sessions" value={query} onChange={e=>setQuery(e.target.value)}/><select className="form-select w-auto" aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select><button type="button" className="btn btn-outline-secondary" onClick={()=>{setQuery("");setFilter("");}}>Reset Filters</button></div></div>
+            <div className="card border-0 shadow-sm mb-3"><div className="card-body d-flex flex-wrap gap-2"><input className="form-control flex-grow-1 w-auto" aria-label="Search academic sessions" placeholder="Search sessions" value={query} onChange={e=>setQuery(e.target.value)}/><select className="form-select w-auto" aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All Statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="expired">Expired</option></select><button type="button" className="btn btn-outline-secondary" onClick={()=>{setQuery("");setFilter("");}}>Reset Filters</button></div></div>
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">

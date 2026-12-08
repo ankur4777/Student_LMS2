@@ -338,7 +338,7 @@ export default function CollegeAdminResultsPage() {
                       value={statusFilter}
                       onChange={(event) => setStatusFilter(event.target.value)}
                     >
-                      <option value="">All statuses</option>
+                      <option value="">All Statuses</option>
                       <option value="published">Published</option>
                       <option value="unpublished">Unpublished</option>
                       <option value="review_required">Needs metadata review</option>

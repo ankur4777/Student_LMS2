@@ -213,7 +213,7 @@ export default function CollegeAdminParentsPage() {
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="col-md-2"><select className="form-select" aria-label="Parent status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+                  <div className="col-md-2"><select className="form-select" aria-label="Parent status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All Statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
                   <div className="col-md-2 d-grid">
                     <button type="button" className="btn btn-outline-primary" onClick={handleSearch}>Search</button>
                   </div>

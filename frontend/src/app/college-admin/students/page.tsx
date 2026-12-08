@@ -276,7 +276,7 @@ export default function CollegeAdminStudentsPage() {
                   onChange={(event) => setStatusFilter(event.target.value)}
                   aria-label="Filter by account status"
                 >
-                  <option value="all">All statuses</option>
+                  <option value="all">All Statuses</option>
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>

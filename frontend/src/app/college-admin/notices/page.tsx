@@ -656,7 +656,7 @@ export default function CollegeAdminNoticesPage() {
                   </div>
                   <div className="col-12 col-md-2">
                     <select className="form-select" aria-label="Filter notice status" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                      <option value="">All statuses</option>
+                      <option value="">All Statuses</option>
                       <option value="active">Active</option>
                       <option value="scheduled">Scheduled</option>
                       <option value="expired">Expired</option>

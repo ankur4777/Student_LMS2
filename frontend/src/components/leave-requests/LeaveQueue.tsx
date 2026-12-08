@@ -165,7 +165,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
             value={filter}
             onChange={event => setFilter(event.target.value)}
           >
-            <option value="all">All statuses</option>
+            <option value="all">All Statuses</option>
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
