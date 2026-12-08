@@ -15,7 +15,9 @@ import StudentSidebar from "@/components/student/studentsidebar";
 import StudentTopbar from "@/components/student/studentTopbar";
 import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components/student/StudentFeatureRestricted";
 
+import StudentIcon from "@/components/student/StudentIcon";
 import "../dashboard/dashboard.css";
+import "../../teacher/assignments/assignments.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -64,6 +66,58 @@ type FilterType =
   | "submitted"
   | "late"
   | "graded";
+
+function AssignmentExpiry({ assignment, now }: { assignment: Assignment; now: number }) {
+  if (assignment.submitted) return <span className="small text-success fw-semibold">Submission Received</span>;
+  if (assignment.status === "closed") return <span className="small text-danger fw-semibold">Session Closed</span>;
+
+  const deadline = Date.parse(assignment.deadline_at);
+  if (!Number.isFinite(deadline) || !Number.isFinite(now)) {
+    return <span className="small text-muted">Deadline Unavailable</span>;
+  }
+  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+  const parts = [
+    { label: "Days", value: Math.floor(seconds / 86400) },
+    { label: "Hours", value: Math.floor(seconds % 86400 / 3600) },
+    { label: "Minutes", value: Math.floor(seconds % 3600 / 60) },
+    { label: "Seconds", value: seconds % 60 },
+  ];
+  return (
+    <div className="mt-2" role="timer" aria-live="off" aria-label={seconds === 0 ? "Assignment expired" : parts.map(part => part.value + " " + part.label).join(", ") + " remaining"}>
+      <div className="fw-bold small mb-1">Assignment Expiry:</div>
+      <div className="d-flex flex-wrap gap-1 align-items-end" aria-hidden="true">
+        {parts.map(part => (
+          <div key={part.label} className="text-center">
+            <div style={{ fontSize: 10, fontWeight: 600, color: "#475467" }}>{part.label}</div>
+            <div className="d-flex justify-content-center" style={{ gap: 2 }}>
+              {String(part.value).padStart(2, "0").split("").map((digit, index) => (
+                <span key={index} style={{
+                  display: "inline-block", minWidth: 17, padding: "3px 3px",
+                  borderRadius: 4, color: "#fff", fontSize: 14, lineHeight: 1.25,
+                  fontWeight: 700, fontVariantNumeric: "tabular-nums",
+                  background: "linear-gradient(#484848 0%, #353535 48%, #222 50%, #292929 100%)",
+                  boxShadow: "0 2px 3px rgba(0,0,0,.18)",
+                }}>{digit}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {seconds === 0 ? <div className="small text-danger fw-semibold mt-1">Expired — Submissions Closed</div> :
+        seconds <= 300 ? <div className="small text-danger fw-semibold mt-1">Deadline Approaching</div> : null}
+      <div className="small text-muted mt-1 text-break">
+        Your expiry (local time): {new Date(deadline).toLocaleString()}
+      </div>
+    </div>
+  );
+}
+
+function formatAssignmentDueTime(value: string | null) {
+  if (!value) return "End of Day";
+  const [hour, minute] = value.split(":").map(Number);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return value;
+  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
 
 export default function StudentAssignmentsPage() {
   const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
@@ -564,91 +618,91 @@ export default function StudentAssignmentsPage() {
                 </div>
               </div>
             ) : (
-              <div className="row g-4">
+              <div className="d-grid gap-3">
                 {filteredAssignments.map((assignment) => (
-                  <div
-                    className="col-xl-6"
-                    key={assignment.id}
-                  >
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
+                  <article className="teacher-assignment-card" key={assignment.id}>
+                    <div className="teacher-assignment-card-main">
+                      <div className="teacher-assignment-title-wrap">
+                        <span className="teacher-assignment-icon">
+                          <StudentIcon name="assignments" size={20} />
+                        </span>
+                        <div className="teacher-assignment-title-content">
+                          <div className="teacher-assignment-title-row">
+                            <h6>{assignment.title}</h6>
+                            {statusBadge(assignment)}
+                          </div>
+                          <div className="teacher-assignment-context">
+                            <span>{assignment.classroom_name}</span>
+                            <span>{assignment.section_name}</span>
+                            <span>{assignment.subject_name}</span>
+                          </div>
+                          <div className="small text-muted mt-2 text-break">Teacher: {assignment.teacher_name}</div>
+                        </div>
+                      </div>
 
-                        <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-                          <div>
-                            <h5 className="fw-bold mb-1">
-                              {assignment.title}
-                            </h5>
+                      {assignment.instructions && (
+                        <p className="teacher-assignment-instructions text-break">
+                          {assignment.instructions}
+                        </p>
+                      )}
 
-                            <div className="small text-muted">
-                              {assignment.classroom_name} -{" "}
-                              {assignment.section_name} •{" "}
-                              {assignment.subject_name}
+                      <div className="row g-2 mt-3 mb-3 align-items-stretch">
+                        <div className="col-12 col-md-6 col-xxl-2">
+                          <div className="teacher-assignment-meta h-100 align-items-start">
+                            <span className="teacher-assignment-meta-icon"><StudentIcon name="calendar" size={17} /></span>
+                            <div>
+                              <small>Due Date</small>
+                              <strong>{assignment.due_date}</strong>
                             </div>
                           </div>
-
-                          {statusBadge(assignment)}
                         </div>
-
-                        <div className="small mb-2">
-                          <strong>Teacher:</strong>{" "}
-                          {assignment.teacher_name}
-                        </div>
-
-                        <div className="small mb-3">
-                          <strong>Due:</strong>{" "}
-                          {formatDue(assignment)}
-                        </div>
-
-                        {!assignment.submitted && assignment.deadline_at && (
-                          <div className="mb-3">{assignment.status === "closed" ? <span className="text-danger fw-semibold">Session closed</span> : <DeadlineCountdown deadline={assignment.deadline_at} now={now} expiredLabel="Expired — submissions are closed"/>}</div>
-                        )}
-                        {assignment.reopen_request && <div className="small mb-3">
-                          Reopen request: <strong>{formatUiLabel(assignment.reopen_request.status)}</strong>
-                          {assignment.reopen_request.status === "pending" && " — awaiting your teacher's decision"}
-                          {assignment.reopen_request.teacher_note && <div>Teacher note: {assignment.reopen_request.teacher_note}</div>}
-                        </div>}
-                        {assignment.instructions && (
-                          <div className="bg-light rounded-3 p-3 mb-3">
-                            <div className="small fw-semibold mb-1">
-                              Instructions
-                            </div>
-
-                            <div className="small text-muted">
-                              {assignment.instructions}
+                        <div className="col-12 col-md-6 col-xxl-4">
+                          <div className="teacher-assignment-meta h-100 align-items-start flex-wrap">
+                            <span className="teacher-assignment-meta-icon"><StudentIcon name="clock" size={17} /></span>
+                            <div className="flex-grow-1">
+                              <small>Due Time &amp; Timer</small>
+                              <strong>{formatAssignmentDueTime(assignment.due_time)}</strong>
+                              <AssignmentExpiry assignment={assignment} now={now} />
                             </div>
                           </div>
-                        )}
-
-                        <div className="d-flex flex-wrap gap-2 mb-3">
-                          {assignment.has_attachment && (
-                            <button
-                              type="button"
-                              className="btn btn-outline-secondary btn-sm"
-                              onClick={() =>
-                                void handleDownloadAttachment(assignment)
-                              }
-                              disabled={
-                                downloadingAttachmentId === assignment.id
-                              }
-                            >
-                              {downloadingAttachmentId === assignment.id
-                                ? "Downloading..."
-                                : assignment.attachment_filename
-                                  ? `Download ${assignment.attachment_filename}`
-                                  : "Download Teacher Attachment"}
-                            </button>
-                          )}
-
-                          {assignment.submission && (
-                            <span className="badge text-bg-light">
-                              Submitted{" "}
-                              {new Date(
-                                assignment.submission.submitted_at
-                              ).toLocaleString()}
-                            </span>
-                          )}
                         </div>
+                        <div className="col-12 col-md-6 col-xxl-3">
+                          <div className="teacher-assignment-meta h-100 align-items-start">
+                            <span className="teacher-assignment-meta-icon"><StudentIcon name="results" size={17} /></span>
+                            <div>
+                              <small>Submission Status</small>
+                              {statusBadge(assignment)}
+                              {assignment.submission && (
+                                <div className="small text-muted mt-2 text-break">
+                                  Submitted {new Date(assignment.submission.submitted_at).toLocaleString()}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-md-6 col-xxl-3">
+                          <div className="teacher-assignment-meta h-100 align-items-start">
+                            <span className="teacher-assignment-meta-icon"><StudentIcon name="documents" size={17} /></span>
+                            <div className="flex-grow-1">
+                              <small>Attachment</small>
+                              <strong>{assignment.has_attachment ? assignment.attachment_filename || "File Attached" : "No Attachment"}</strong>
+                              {assignment.has_attachment && (
+                                <button type="button" className="btn btn-outline-secondary btn-sm mt-2"
+                                  onClick={() => void handleDownloadAttachment(assignment)}
+                                  disabled={downloadingAttachmentId === assignment.id}>
+                                  {downloadingAttachmentId === assignment.id ? "Downloading..." : "Download"}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 
+                      {assignment.reopen_request && <div className="small mb-3 text-break">
+                        Reopen request: <strong>{formatUiLabel(assignment.reopen_request.status)}</strong>
+                        {assignment.reopen_request.status === "pending" && " — awaiting your teacher's decision"}
+                        {assignment.reopen_request.teacher_note && <div>Teacher note: {assignment.reopen_request.teacher_note}</div>}
+                      </div>}
                         {assignment.submission?.status ===
                           "graded" && (
                           <div className="border rounded-3 p-3 mb-3">
@@ -681,6 +735,8 @@ export default function StudentAssignmentsPage() {
                             if (token) void loadAssignments(token, true);
                           }} />
                         )}
+                    </div>
+                    <div className="teacher-assignment-card-actions">
                         {!assignment.submitted ? (
                           <button
                             type="button"
@@ -702,9 +758,8 @@ export default function StudentAssignmentsPage() {
                           </button>
                         )}
 
-                      </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
