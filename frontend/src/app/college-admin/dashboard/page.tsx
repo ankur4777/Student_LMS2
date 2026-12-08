@@ -749,29 +749,49 @@ export default function CollegeAdminDashboardPage() {
                   </div>
 
                   <div className="cad-analytics-grid">
-                    <div className="cad-mini-chart portal-metric portal-tone-info">
-                      <span>Students</span>
-                      <strong>{data.summary.total_students}</strong>
-                      <div className="cad-bar-track"><i style={{ width: "72%" }} /></div>
+                    <div className="cad-mini-chart cad-analytics-card analytics-students">
+                      <div className="cad-analytics-card-top">
+                        <span className="cad-analytics-icon"><AdminIcon name="students" size={23} /></span>
+                        <div className="cad-analytics-card-text">
+                          <span>Students</span>
+                          <strong>{data.summary.total_students}</strong>
+                        </div>
+                      </div>
+                      <div className="cad-bar-track" aria-hidden="true"><i style={{ width: data.summary.total_students ? "72%" : "0%" }} /></div>
                       <small>Registered students</small>
                     </div>
-                    <div className={`cad-mini-chart portal-metric portal-tone-${attendanceColor}`}>
-                      <span>Attendance</span>
-                      <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
-                      <div className="cad-bar-track"><i style={{ width: `${attendance}%` }} /></div>
+                    <div className={`cad-mini-chart cad-analytics-card analytics-${attendanceColor}`}>
+                      <div className="cad-analytics-card-top">
+                        <span className="cad-analytics-icon"><AdminIcon name="attendance" size={23} /></span>
+                        <div className="cad-analytics-card-text">
+                          <span>Attendance</span>
+                          <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
+                        </div>
+                      </div>
+                      <div className="cad-bar-track" aria-hidden="true"><i style={{ width: `${attendance}%` }} /></div>
                       <small>Overall attendance</small>
                     </div>
-                    <div className={`cad-mini-chart portal-metric portal-tone-${reports?.fees ? collectedTone(collectedFees) : "neutral"}`}>
-                      <span>Fee Collection</span>
-                      <strong>{formatAdminPercent(feeCollectionPercent)}</strong>
-                      <div className="cad-bar-track"><i style={{ width: `${feeCollectionPercent ?? 0}%` }} /></div>
+                    <div className={`cad-mini-chart cad-analytics-card analytics-${reports?.fees ? "fees" : "neutral"}`}>
+                      <div className="cad-analytics-card-top">
+                        <span className="cad-analytics-icon"><AdminIcon name="fees" size={23} /></span>
+                        <div className="cad-analytics-card-text">
+                          <span>Fee Collection</span>
+                          <strong>{formatAdminPercent(feeCollectionPercent)}</strong>
+                        </div>
+                      </div>
+                      <div className="cad-bar-track" aria-hidden="true"><i style={{ width: `${feeCollectionPercent ?? 0}%` }} /></div>
                       <small>{reports?.fees ? `${money(collectedFees)} collected` : "Fee report unavailable"}</small>
                     </div>
-                    <div className="cad-mini-chart portal-metric portal-tone-info">
-                      <span>Classes</span>
-                      <strong>{data.summary.total_classes}</strong>
-                      <div className="cad-bar-track"><i style={{ width: data.summary.total_classes ? "68%" : "0%" }} /></div>
-                      <small>{data.summary.total_sections} sections</small>
+                    <div className="cad-mini-chart cad-analytics-card analytics-classes">
+                      <div className="cad-analytics-card-top">
+                        <span className="cad-analytics-icon"><AdminIcon name="classes" size={23} /></span>
+                        <div className="cad-analytics-card-text">
+                          <span>Classes</span>
+                          <strong>{data.summary.total_classes}</strong>
+                        </div>
+                      </div>
+                      <div className="cad-bar-track" aria-hidden="true"><i style={{ width: data.summary.total_classes ? "68%" : "0%" }} /></div>
+                      <small>{data.summary.total_sections} {data.summary.total_sections === 1 ? "section" : "sections"}</small>
                     </div>
                   </div>
                 </section>
