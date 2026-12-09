@@ -115,12 +115,12 @@ export default function CollegeAdminStudentsPage() {
     return result;
   }, [clearSession, getToken, router]);
 
-  const loadStudents = useCallback(async (query = search) => {
+  const loadStudents = useCallback(async (query = "") => {
     const url = new URL(`${API_BASE}/api/accounts/college-admin/students/`, window.location.origin);
     if (query.trim()) url.searchParams.set("search", query.trim());
     const result = await fetchJson(url.toString());
     setStudents(result.students || []);
-  }, [fetchJson, search]);
+  }, [fetchJson]);
 
   useEffect(() => {
     const createdMessage = sessionStorage.getItem("college_admin_student_created");
@@ -220,7 +220,7 @@ export default function CollegeAdminStudentsPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-students-ui">
+    <div className="teacher-dashboard college-admin-students-ui student-directory-redesign">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -299,9 +299,10 @@ export default function CollegeAdminStudentsPage() {
 
             <section className="student-list-card">
               <div className="student-list-card-header">
-                <div>
+                <div className="student-directory-title">
+                  <AdminIcon name="students" size={22}/>
                   <h2>Student Directory</h2>
-                  <p>{visibleStudents.length} {visibleStudents.length === 1 ? "student" : "students"} in the current view</p>
+                  <span className="student-directory-count" role="status">{visibleStudents.length} {visibleStudents.length === 1 ? "Student" : "Students"}</span>
                 </div>
               </div>
 
@@ -315,21 +316,21 @@ export default function CollegeAdminStudentsPage() {
                   <Link href="/college-admin/students/create">Add Student</Link>
                 </div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table student-directory-table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Student</th>
-                        <th>Username</th>
-                        <th>Contact</th>
-                        <th>Status</th>
-                        <th className="text-end">Actions</th>
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table align-middle mb-0" role="table" aria-label="Student directory">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">Student</th>
+                        <th scope="col" role="columnheader">Username</th>
+                        <th scope="col" role="columnheader">Contact &amp; Address</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {visibleStudents.map((student) => (
-                        <tr key={student.id}>
-                          <td>
+                        <tr key={student.id} role="row">
+                          <td role="cell" className="student-directory-person">
                             <div className="student-person-cell">
                               <span className="student-avatar">{initials(student.name, student.username)}</span>
                               <div>
@@ -356,7 +357,8 @@ export default function CollegeAdminStudentsPage() {
                               </div>
                             </div>
                           </td>
-                          <td>
+                          <td role="cell" className="student-directory-username">
+                            <span className="student-directory-mobile-label" aria-hidden="true">Username</span>
                             <Link
                               className="student-username lms-entity-link"
                               href={`/college-admin/students/${student.id}`}
@@ -365,19 +367,19 @@ export default function CollegeAdminStudentsPage() {
                               @{student.username}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell" className="student-directory-contact">
                             <div className="student-contact-cell">
-                              <span><AdminIcon name="mail" size={14} />{student.email || "-"}</span>
-                              <span><AdminIcon name="phone" size={14} />{student.profile?.phone || "-"}</span>
-                              <span>Address: {student.profile?.address || "-"}</span>
+                              <span className="student-contact-line"><AdminIcon name="mail" size={14}/><span aria-label="Email">{student.email || "—"}</span></span>
+                              <span className="student-contact-line"><AdminIcon name="phone" size={14}/><span aria-label="Phone">{student.profile?.phone || "—"}</span></span>
+                              <span className="student-contact-line"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Address: {student.profile?.address || "—"}</span></span>
                             </div>
                           </td>
-                          <td>
+                          <td role="cell" className="student-directory-status">
                             <span className={`student-status-pill ${student.is_active ? "active" : "inactive"}`}>
                               <i />{student.is_active ? "Active" : "Inactive"}
                             </span>
                           </td>
-                          <td>
+                          <td role="cell" className="student-directory-actions">
                             <div className="student-row-actions">
                               <Link
                                 className="student-icon-action"
@@ -404,6 +406,7 @@ export default function CollegeAdminStudentsPage() {
                                 {student.is_active ? "Deactivate" : "Activate"}
                               </button>
                               <button type="button" className="student-status-action student-delete-action" disabled={saving || deletingId !== null} onClick={() => void deleteStudent(student)} aria-label={`Delete ${student.name || student.username}`}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>
                                 {deletingId === student.id ? "Deleting..." : "Delete"}
                               </button>
                             </div>
