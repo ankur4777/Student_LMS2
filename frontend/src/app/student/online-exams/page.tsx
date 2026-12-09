@@ -13,6 +13,7 @@ import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components
 import "../dashboard/dashboard.css";
 import "../../teacher/assignments/assignments.css";
 import "./online-exams.css";
+import { ExamDateTile, ExamExpiry } from "./ExamTiming";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Attempt = {
@@ -33,49 +34,6 @@ type Exam = {
   total_marks: string; question_count: number;
   result_published: boolean; attempt: Attempt | null;
 };
-
-function ExamDateTile({ value, label }: { value: string; label: string }) {
-  const date = new Date(value);
-  const valid = Number.isFinite(date.getTime());
-  return (
-    <div className="student-exam-date">
-      <span className="student-exam-date-label">{label}</span>
-      <div className="student-exam-calendar">
-        <span>{valid ? date.toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "Unavailable"}</span>
-        <strong>{valid ? date.getDate() : "—"}</strong>
-      </div>
-      <span className="student-exam-date-time">{valid ? date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: true }) : "—"}</span>
-    </div>
-  );
-}
-
-function ExamExpiry({ deadline, now, label, expiredLabel }: { deadline: string; now: number; label: string; expiredLabel: string }) {
-  const end = Date.parse(deadline);
-  if (!Number.isFinite(end) || !Number.isFinite(now)) return <span className="small text-muted">Deadline Unavailable</span>;
-  const seconds = Math.max(0, Math.ceil((end - now) / 1000));
-  const parts = [
-    ["Days", Math.floor(seconds / 86400)],
-    ["Hours", Math.floor(seconds % 86400 / 3600)],
-    ["Minutes", Math.floor(seconds % 3600 / 60)],
-    ["Seconds", seconds % 60],
-  ] as const;
-  return (
-    <div className="student-exam-expiry" role="timer" aria-live="off" aria-label={seconds === 0 ? expiredLabel : label + ": " + parts.map(([name, amount]) => amount + " " + name).join(", ")}>
-      <div className="student-exam-expiry-title">{label}</div>
-      <div className="student-exam-clock" aria-hidden="true">
-        {parts.map(([name, amount]) => (
-          <div key={name} className="student-exam-clock-part">
-            <span>{name}</span>
-            <div className="student-exam-clock-digits">
-              {String(amount).padStart(2, "0").split("").map((digit, index) => <b key={index}>{digit}</b>)}
-            </div>
-          </div>
-        ))}
-      </div>
-      {seconds === 0 ? <div className="small text-danger fw-semibold mt-1">{expiredLabel}</div> : seconds <= 300 ? <div className="small text-danger fw-semibold mt-1">Deadline Approaching</div> : null}
-    </div>
-  );
-}
 
 export default function StudentOnlineExamsPage() {
   const router = useRouter();
@@ -142,7 +100,7 @@ export default function StudentOnlineExamsPage() {
                                 <div className="teacher-assignment-title-row">
                                   <h6>{exam.title}</h6>
                                   <span className={`badge ${submitted ? "bg-success portal-submitted" : attemptExpired || now >= end ? "bg-danger" : inWindow ? "bg-success" : "bg-secondary"}`}>
-                                    {submitted ? "Submitted" : attemptExpired ? "Attempt Expired" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
+                                    {submitted ? "Attempted" : attemptExpired ? "Attempt Expired" : inWindow ? "Active" : now < start ? "Scheduled" : "Closed"}
                                   </span>
                                 </div>
                                 <div className="teacher-assignment-context">
