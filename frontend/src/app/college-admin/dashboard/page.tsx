@@ -357,7 +357,7 @@ export default function CollegeAdminDashboardPage() {
             new Date(b.publish_at).getTime() -
             new Date(a.publish_at).getTime()
         )
-        .slice(0, 3),
+        .slice(0, 4),
     [notices]
   );
 
@@ -687,81 +687,57 @@ export default function CollegeAdminDashboardPage() {
                     </div>
                   </article>
 
-                  <article className="cad-panel cad-recent-payments">
+                  <article className="cad-panel cad-recent-payments cad-recent-card">
                     <div className="cad-panel-heading compact">
                       <div>
-                        <span className="cad-panel-icon">▰</span>
-                        <div>
-                          <h2>Recent Payments</h2>
-                          <p>Latest fee payment activity.</p>
-                        </div>
+                        <span className="cad-panel-icon"><AdminIcon name="fees" size={18}/></span>
+                        <div><h2>Recent Payments</h2><p>Latest fee payment activity.</p></div>
                       </div>
                       <Link href="/college-admin/fees">View All →</Link>
                     </div>
-
                     {data.recent_payments?.length ? (
-                      <div className="table-responsive">
-                        <table className="table table-sm align-middle mb-0">
-                          <thead><tr><th>Student</th><th>Date</th><th>Method</th><th className="text-end">Amount</th></tr></thead>
-                          <tbody>
-                            {data.recent_payments.map(payment => (
-                              <tr key={payment.id}>
-                                <td>{formatAdminName(payment.student_name)}</td>
-                                <td>{formatDate(payment.payment_date)}</td>
-                                <td>{formatUiLabel(payment.payment_method)}</td>
-                                <td className="text-end fw-semibold">{money(payment.amount)}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                      <div className="cad-payment-list" role="table" aria-label="Recent fee payments">
+                        <div className="cad-payment-header" role="row">
+                          <span role="columnheader">Student</span><span role="columnheader">Date</span><span role="columnheader">Method</span><span role="columnheader">Amount</span>
+                        </div>
+                        {data.recent_payments.slice(0,4).map(payment=>(
+                          <div className="cad-payment-row" role="row" key={payment.id}>
+                            <div role="cell" className="cad-payment-student"><span className="cad-payment-mobile-label" aria-hidden="true">Student</span><strong>{formatAdminName(payment.student_name)}</strong></div>
+                            <div role="cell" className="cad-payment-date"><span className="cad-payment-mobile-label" aria-hidden="true">Date</span>{formatDate(payment.payment_date)}</div>
+                            <div role="cell" className="cad-payment-method"><span className="cad-payment-mobile-label" aria-hidden="true">Method</span>{formatUiLabel(payment.payment_method)}</div>
+                            <div role="cell" className="cad-payment-amount"><span className="cad-payment-mobile-label" aria-hidden="true">Amount</span><strong>{money(payment.amount)}</strong></div>
+                          </div>
+                        ))}
                       </div>
                     ) : (
-                      <div className="cad-empty-state">
-                        <div className="cad-empty-icon"><AdminIcon name="fees" size={20} /></div>
-                        <strong>No recorded payments yet</strong>
-                        <span>Payments will appear here after they are recorded in Fees.</span>
-                        <Link href="/college-admin/fees">Open Fees</Link>
+                      <div className="cad-empty-state compact cad-recent-empty">
+                        <strong>No recorded payments yet</strong><Link href="/college-admin/fees">Open Fees</Link>
                       </div>
                     )}
                   </article>
 
-                  <article className="cad-panel cad-notices">
+                  <article className="cad-panel cad-notices cad-recent-card">
                     <div className="cad-panel-heading compact">
                       <div>
-                        <span className="cad-panel-icon"><AdminIcon name="notices" size={18} /></span>
-                        <div>
-                          <h2>Recent Notices</h2>
-                          <p>Latest announcements for students and staff.</p>
-                        </div>
+                        <span className="cad-panel-icon"><AdminIcon name="notices" size={18}/></span>
+                        <div><h2>Recent Notices</h2><p>Latest announcements for students and staff.</p></div>
                       </div>
                       <Link href="/college-admin/notices">View All →</Link>
                     </div>
-
-                    <div className="cad-notice-list">
-                      {recentNotices.length ? (
-                        recentNotices.map((notice) => {
-                          const status = noticeStatus(notice);
-                          return (
-                            <Link
-                              href="/college-admin/notices"
-                              className="cad-notice-item"
-                              key={notice.id}
-                            >
-                              <span className={`cad-notice-dot ${status.className}`} />
-                              <div>
-                                <strong>{notice.title}</strong>
-                                <small>{formatDate(notice.publish_at)}</small>
-                              </div>
-                              <span>›</span>
-                            </Link>
-                          );
-                        })
-                      ) : (
-                        <div className="cad-empty-state compact">
-                          <strong>No notices available</strong>
-                          <Link href="/college-admin/notices">Create Notice</Link>
-                        </div>
-                      )}
+                    <div className="cad-notice-list cad-recent-notice-list">
+                      {recentNotices.length ? recentNotices.map(notice=>{
+                        const status=noticeStatus(notice);
+                        const preview=notice.message?.replace(/\s+/g," ").trim() || "";
+                        return <Link href="/college-admin/notices" className="cad-recent-notice" key={notice.id}>
+                          <span className={`cad-recent-notice-dot ${status.className}`} title={status.label} aria-label={status.label} role="img"/>
+                          <div className="cad-recent-notice-copy">
+                            <strong>{notice.title}</strong>
+                            <small>{[formatUiLabel(notice.audience),preview].filter(Boolean).join(" — ") || status.label}</small>
+                          </div>
+                          <span className="cad-recent-notice-date">{formatDate(notice.publish_at)}</span>
+                          <span className="cad-recent-notice-arrow" aria-hidden="true">›</span>
+                        </Link>;
+                      }) : <div className="cad-empty-state compact cad-recent-empty"><strong>No notices available</strong><Link href="/college-admin/notices">Create Notice</Link></div>}
                     </div>
                   </article>
                 </section>

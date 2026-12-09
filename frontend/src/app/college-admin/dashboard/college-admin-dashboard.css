@@ -1757,3 +1757,81 @@
   .cad-class-filters select {flex:1 1 120px;max-width:100%;}
   .cad-class-performance .cad-class-heading {flex-direction:row;align-items:flex-start;}
 }
+
+/* Recent activity: use a fluid grid instead of the portal-wide minimum-width
+   table. All four payment fields stay visible; no scroll container is needed. */
+.college-admin-dashboard-redesign .cad-secondary-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.college-admin-dashboard-redesign .cad-secondary-grid > .cad-recent-card {
+  align-self:start;
+  container-type:inline-size;
+}
+.college-admin-dashboard-redesign .cad-recent-card .cad-panel-heading {
+  padding:12px 14px 10px;
+  flex-direction:row;
+  align-items:flex-start;
+}
+.cad-recent-card .cad-panel-heading > div { flex:1; min-width:0; }
+.cad-recent-card .cad-panel-heading a { align-self:center; }
+.cad-payment-list { padding:0 12px 8px; min-width:0; }
+.cad-payment-header,.cad-payment-row {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.75fr) minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+  padding:8px 9px;
+  font-size:.78rem;
+  line-height:1.35;
+}
+.cad-payment-header { background:#f4f6f8; color:#586579; font-size:.69rem; text-transform:uppercase; font-weight:650; border-radius:7px; }
+.cad-payment-row { min-height:42px; border-bottom:1px solid #edf0f3; color:#243145; font-variant-numeric:tabular-nums; }
+.cad-payment-row:last-child { border-bottom:0; }
+.cad-payment-row > div,.cad-payment-header > span { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+.cad-payment-student strong { font-weight:550; }
+.cad-payment-date { color:#5a687b; }
+.cad-payment-amount,.cad-payment-header > span:last-child { text-align:right; }
+.cad-payment-amount strong { color:#172033; font-weight:700; }
+.cad-payment-mobile-label { display:none; }
+.cad-recent-notice-list { padding:0 12px 8px; }
+.cad-recent-notice {
+  display:grid;
+  grid-template-columns:8px minmax(0,1fr) minmax(0,auto) 12px;
+  align-items:center;
+  gap:9px;
+  min-height:42px;
+  padding:8px 3px;
+  border-bottom:1px solid #edf0f3;
+  text-decoration:none;
+  color:#253247;
+}
+.cad-recent-notice:last-child { border-bottom:0; }
+.cad-recent-notice:hover { background:#fafbfc; color:#172033; }
+.cad-recent-notice-dot { width:8px;height:8px;border-radius:50%;background:#9aa3b1; }
+.cad-recent-notice-dot.success { background:#15803d; }
+.cad-recent-notice-dot.info { background:#2563eb; }
+.cad-recent-notice-dot.dark { background:#9aa3b1; }
+.cad-recent-notice-copy { min-width:0; }
+.cad-recent-notice-copy strong,.cad-recent-notice-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cad-recent-notice-copy strong { font-size:.78rem; font-weight:650; line-height:1.3; }
+.cad-recent-notice-copy small { font-size:.69rem; line-height:1.35; color:#667085; margin-top:2px; }
+.cad-recent-notice-date { color:#667085; font-size:.69rem; text-align:right; overflow-wrap:anywhere; }
+.cad-recent-notice-arrow { font-size:1.05rem; text-align:center; color:#667085; }
+.cad-recent-card .cad-recent-empty { min-height:0; padding:12px; gap:6px; }
+.cad-recent-card a:focus-visible { outline:2px solid #c83137; outline-offset:2px; border-radius:5px; }
+@container cad-content (max-width:820px) {
+  .college-admin-dashboard-redesign .cad-secondary-grid { grid-template-columns:minmax(0,1fr); }
+  .college-admin-dashboard-redesign .cad-secondary-grid > .cad-recent-card { grid-column:1 / -1; }
+}
+/* On narrow cards, use two labelled columns rather than squeezing or hiding fields. */
+@container (max-width:420px) {
+  .cad-payment-header { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; padding:0; }
+  .cad-payment-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 12px; padding:9px 5px; }
+  .cad-payment-mobile-label { display:block; color:#667085; font-size:.65rem; font-weight:500; margin-bottom:2px; }
+  .cad-payment-amount { text-align:left; }
+  .cad-recent-notice { grid-template-columns:8px minmax(0,1fr) 12px; gap:3px 8px; }
+  .cad-recent-notice-dot { grid-column:1;grid-row:1; }
+  .cad-recent-notice-copy { grid-column:2;grid-row:1; }
+  .cad-recent-notice-date { grid-column:2;grid-row:2;text-align:left; }
+  .cad-recent-notice-arrow { grid-column:3;grid-row:1 / 3; }
+}
