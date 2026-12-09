@@ -1194,3 +1194,7 @@
  .student-create-redesign .student-parent-add { width:100%; }
  .student-create-redesign .student-form-actions { flex-direction:column-reverse;padding:12px; }
 }
+
+/* Account creation forms reuse the Add Student design without changing other pages. */
+.student-create-redesign .student-account-create-footer { border:1px solid #dfe4eb;border-radius:12px; }
+.student-create-redesign .student-account-create-footer .student-form-actions { border-top:0; }

@@ -12,9 +12,11 @@ import {
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
+import PasswordField from "@/components/auth/PasswordField";
+import { AccountSection, AccountField, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../teacher/dashboard/dashboard.css";
-import "../teachers.css";
+import "../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -136,162 +138,45 @@ export default function CollegeAdminCreateTeacherPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-teachers-ui">
-      <CollegeAdminSidebar />
-
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign">
+      <CollegeAdminSidebar/>
       <main className="teacher-dashboard-main">
-        <CollegeAdminTopbar
-          name={admin.name || admin.username || "College Admin"}
-          organization={admin.organization || ""}
-        />
-
-        <div className="teacher-dashboard-content teacher-management-page">
+        <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""}/>
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="teacher-page-header">
-              <div>
-                <button
-                  type="button"
-                  className="teacher-back-link mb-3"
-                  onClick={() => router.push("/college-admin/teachers")}
-                >
-                  <AdminIcon name="back" size={17} />
-                  Back to Teachers
-                </button>
-                <div className="teacher-page-kicker">FACULTY MANAGEMENT</div>
-                <h1>Add Teacher</h1>
-                <p>Create a faculty account and professional profile for your institution.</p>
-              </div>
-            </div>
-
-            {error && <div className="alert alert-danger">{error}</div>}
-
-            <form ref={feedbackFormRef} onSubmit={handleSubmit} className="teacher-form-shell" autoComplete="off">
-              <div className="teacher-form-card">
-                <section className="teacher-form-section">
-                  <div className="teacher-section-heading">
-                    <span><AdminIcon name="teachers" size={18} /></span>
-                    <div>
-                      <h2>Personal Information</h2>
-                      <p>Basic identity and contact details for the teacher.</p>
-                    </div>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/teachers")}><AdminIcon name="back" size={17}/> Back to Teachers</button>
+              <div className="student-page-kicker">FACULTY MANAGEMENT</div>
+              <h1>Add Teacher</h1><p>Create a faculty account and professional profile for your institution.</p>
+            </div></div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell" autoComplete="off">
+              <div className="student-create-main">
+                <AccountSection title="Personal Information" description="Basic identity and contact details for the teacher." icon="teachers">
+                  <AccountField id="first-name" label="First Name"><input id="first-name" name="first_name" placeholder="Enter first name" value={firstName} onChange={event=>setFirstName(event.target.value)}/></AccountField>
+<AccountField id="last-name" label="Last Name"><input id="last-name" name="last_name" placeholder="Enter last name" value={lastName} onChange={event=>setLastName(event.target.value)}/></AccountField>
+                  <AccountField id="email" label="Email" icon="mail" required><input id="email" name="email" type="email" placeholder="Enter email address" value={email} onChange={event=>setEmail(event.target.value)} required/></AccountField>
+<AccountField id="phone" label="Phone" icon="phone" required><input id="phone" name="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." placeholder="Enter phone number" value={phone} onChange={event=>setPhone(event.target.value.replace(/[^0-9]/g, ""))} required/></AccountField>
+                  
+                </AccountSection>
+                <AccountSection title="Professional Information" description="Employee identity, qualification and joining details." icon="documents">
+ <AccountField id="employee-id" label="Employee ID" icon="documents" required help="Auto generated from the teacher's name. You can edit it before creating the account."><input id="employee-id" name="employee_id" placeholder="Enter employee ID" value={displayedEmployeeId} onChange={event=>{setEmployeeId(event.target.value);setEmployeeIdManuallyEdited(true);}} required aria-describedby="employee-id-help"/></AccountField>
+ <AccountField id="qualification" label="Qualification" icon="documents"><input id="qualification" name="qualification" placeholder="Enter qualification" value={qualification} onChange={event=>setQualification(event.target.value)}/></AccountField>
+ <AccountField id="joining-date" label="Joining Date"><input id="joining-date" name="joining_date" type="date" value={joiningDate} onChange={event=>setJoiningDate(event.target.value)}/></AccountField>
+ </AccountSection>
+                <AccountSection title="Login Account" description="Credentials for accessing the Teacher Portal." icon="enrollments">
+                  <AccountField id="username" label="Username" icon="teachers" required help="Auto generated from the teacher's name. You can edit it before creating the account."><input id="username" name="generated-username" placeholder="Enter username" value={displayedUsername} autoComplete="off" data-lpignore="true" data-1p-ignore="true" onChange={event=>{setUsername(event.target.value);setUsernameManuallyEdited(true);}} required aria-describedby="username-help"/></AccountField>
+                  <PasswordField id="password" name="new-password" label="Password" placeholder="Enter password" value={password} onChange={setPassword} autoComplete="new-password" className="student-form-group" iconToggle/>
+<PasswordField id="confirm-password" name="confirm-new-password" label="Confirm Password" placeholder="Confirm password" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" className="student-form-group" iconToggle/>
+                </AccountSection>
+                <div className="student-form-card student-account-create-footer">
+                  <div className="student-form-actions">
+                    <button type="button" className="student-form-cancel" onClick={()=>router.push("/college-admin/teachers")}>Cancel</button>
+                    <button type="submit" className="student-form-submit" disabled={loading}>{loading?"Creating...":"Create Teacher"}</button>
                   </div>
-
-                  <div className="teacher-form-grid">
-                    <div className="teacher-form-group">
-                      <label htmlFor="first-name">First Name</label>
-                      <input name="first_name" id="first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="last-name">Last Name</label>
-                      <input name="last_name" id="last-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="email">Email</label>
-                      <input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="phone">Phone *</label>
-                      <input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} required onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
-                    </div>
-                  </div>
-                </section>
-
-                <section className="teacher-form-section">
-                  <div className="teacher-section-heading">
-                    <span><AdminIcon name="documents" size={18} /></span>
-                    <div>
-                      <h2>Professional Information</h2>
-                      <p>Employee identity, qualification and joining details.</p>
-                    </div>
-                  </div>
-
-                  <div className="teacher-form-grid">
-                    <div className="teacher-form-group">
-                      <label htmlFor="employee-id">Employee ID</label>
-                      <input name="employee_id"
-                        id="employee-id"
-                        value={displayedEmployeeId}
-                        onChange={(event) => {
-                          setEmployeeId(event.target.value);
-                          setEmployeeIdManuallyEdited(true);
-                        }}
-                        required
-                      />
-                      <small>
-                        Auto generated from the teacher&apos;s name. You can
-                        edit it before creating the account.
-                      </small>
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="qualification">Qualification</label>
-                      <input name="qualification" id="qualification" value={qualification} onChange={(event) => setQualification(event.target.value)} />
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="joining-date">Joining Date</label>
-                      <input name="joining_date" id="joining-date" type="date" value={joiningDate} onChange={(event) => setJoiningDate(event.target.value)} />
-                    </div>
-                  </div>
-                </section>
-
-                <section className="teacher-form-section">
-                  <div className="teacher-section-heading">
-                    <span><AdminIcon name="enrollments" size={18} /></span>
-                    <div>
-                      <h2>Login Account</h2>
-                      <p>Credentials the teacher will use to access the Teacher Portal.</p>
-                    </div>
-                  </div>
-
-                  <div className="teacher-form-grid">
-                    <div className="teacher-form-group">
-                      <label htmlFor="username">Username</label>
-                      <input
-                        id="username"
-                        value={displayedUsername}
-                        name="generated-username"
-                        autoComplete="off"
-                        data-lpignore="true"
-                        data-1p-ignore="true"
-                        onChange={(event) => {
-                          setUsername(event.target.value);
-                          setUsernameManuallyEdited(true);
-                        }}
-                        required
-                      />
-                      <small>
-                        Auto generated from the teacher's name. You can edit it before creating the account.
-                      </small>
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="password">Password</label>
-                      <input id="password" name="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-                    </div>
-                    <div className="teacher-form-group">
-                      <label htmlFor="confirm-password">Confirm Password</label>
-                      <input id="confirm-password" name="confirm-new-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
-                    </div>
-                  </div>
-                </section>
-
-                <div className="teacher-form-actions">
-                  <button type="button" className="teacher-form-cancel" onClick={() => router.push("/college-admin/teachers")}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="teacher-form-submit" disabled={loading}>
-                    {loading ? "Creating..." : "Create Teacher"}
-                  </button>
                 </div>
               </div>
-
-              <aside className="teacher-side-card">
-                <h3>Before You Create the Account</h3>
-                <ul>
-                  <li>Use a unique username and employee ID.</li>
-                  <li>Qualification and joining date can be updated later.</li>
-                  <li>Subject and section assignments are managed separately.</li>
-                  <li>The teacher will sign in with the username and password.</li>
-                </ul>
-              </aside>
+              <AccountSetupGuide title="Teacher Account Setup" items={["Use a unique username and employee ID.","Qualification and joining date can be updated later.","Subject and section assignments are managed separately.","The teacher will sign in with the username and password."]}/>
             </form>
           </div>
         </div>

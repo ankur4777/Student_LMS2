@@ -8,8 +8,12 @@ import { buildUsernameSuggestion } from "@/lib/username";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import PasswordField from "@/components/auth/PasswordField";
+import { AccountSection, AccountField, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -121,137 +125,42 @@ export default function CollegeAdminCreateParentPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
-      <CollegeAdminSidebar />
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign">
+      <CollegeAdminSidebar/>
       <main className="teacher-dashboard-main">
-        <CollegeAdminTopbar
-          name={admin.name || admin.username || "College Admin"}
-          organization={admin.organization || ""}
-        />
-        <div className="teacher-dashboard-content">
+        <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""}/>
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Add Parent</h2>
-              <p className="text-muted mb-0">
-                Create a parent account for your institution.
-              </p>
-            </div>
-
-            {error && <div className="alert alert-danger">{error}</div>}
-
-            <div className="card border-0 shadow-sm">
-              <div className="card-body p-4">
-                <form ref={feedbackFormRef} onSubmit={handleSubmit} autoComplete="off">
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label className="form-label">First Name</label>
-                      <input name="first_name"
-                        className="form-control"
-                        value={firstName}
-                        onChange={(event) => setFirstName(event.target.value)}
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Last Name</label>
-                      <input name="last_name"
-                        className="form-control"
-                        value={lastName}
-                        onChange={(event) => setLastName(event.target.value)}
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Username</label>
-                      <input
-                        className="form-control"
-                        value={displayedUsername}
-                        name="generated-username"
-                        autoComplete="off"
-                        data-lpignore="true"
-                        data-1p-ignore="true"
-                        onChange={(event) => {
-                          setUsername(event.target.value);
-                          setUsernameManuallyEdited(true);
-                        }}
-                        required
-                      />
-                      <div className="form-text">
-                        Auto generated from the parent's name. You can edit it before creating the account.
-                      </div>
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Email</label>
-                      <input name="email"
-                        className="form-control"
-                        type="email"
-                        value={email}
-                        required
-                        onChange={(event) => setEmail(event.target.value)}
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Phone</label>
-                      <input name="phone"
-                        className="form-control"
-                        type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone}
-                        onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))}
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Occupation</label>
-                      <input name="occupation"
-                        className="form-control"
-                        value={occupation}
-                        onChange={(event) =>
-                          setOccupation(event.target.value)
-                        }
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Password</label>
-                      <input
-                        className="form-control"
-                        name="new-password"
-                        type="password"
-                        autoComplete="new-password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Confirm Password</label>
-                      <input
-                        className="form-control"
-                        name="confirm-new-password"
-                        type="password"
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(event) =>
-                          setConfirmPassword(event.target.value)
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="col-12 d-flex gap-2">
-                      <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={loading}
-                      >
-                        {loading ? "Creating..." : "Create Parent"}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary"
-                        onClick={() => router.push("/college-admin/parents")}
-                      >
-                        Cancel
-                      </button>
-                    </div>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/parents")}><AdminIcon name="back" size={17}/> Back to Parents</button>
+              <div className="student-page-kicker">PARENT MANAGEMENT</div>
+              <h1>Add Parent</h1><p>Create a parent account for your institution.</p>
+            </div></div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell" autoComplete="off">
+              <div className="student-create-main">
+                <AccountSection title="Personal Information" description="Basic identity and contact details for the parent." icon="parents">
+                  <AccountField id="first-name" label="First Name"><input id="first-name" name="first_name" placeholder="Enter first name" value={firstName} onChange={event=>setFirstName(event.target.value)}/></AccountField>
+<AccountField id="last-name" label="Last Name"><input id="last-name" name="last_name" placeholder="Enter last name" value={lastName} onChange={event=>setLastName(event.target.value)}/></AccountField>
+                  <AccountField id="email" label="Email" icon="mail" required><input id="email" name="email" type="email" placeholder="Enter email address" value={email} onChange={event=>setEmail(event.target.value)} required/></AccountField>
+<AccountField id="phone" label="Phone" icon="phone"><input id="phone" name="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." placeholder="Enter phone number" value={phone} onChange={event=>setPhone(event.target.value.replace(/[^0-9]/g, ""))}/></AccountField>
+                  <AccountField id="occupation" label="Occupation" icon="documents"><input id="occupation" name="occupation" placeholder="Enter occupation" value={occupation} onChange={event=>setOccupation(event.target.value)}/></AccountField>
+                </AccountSection>
+                
+                <AccountSection title="Login Account" description="Credentials for accessing the Parent Portal." icon="enrollments">
+                  <AccountField id="username" label="Username" icon="teachers" required help="Auto generated from the parent's name. You can edit it before creating the account."><input id="username" name="generated-username" placeholder="Enter username" value={displayedUsername} autoComplete="off" data-lpignore="true" data-1p-ignore="true" onChange={event=>{setUsername(event.target.value);setUsernameManuallyEdited(true);}} required aria-describedby="username-help"/></AccountField>
+                  <PasswordField id="password" name="new-password" label="Password" placeholder="Enter password" value={password} onChange={setPassword} autoComplete="new-password" className="student-form-group" iconToggle/>
+<PasswordField id="confirm-password" name="confirm-new-password" label="Confirm Password" placeholder="Confirm password" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" className="student-form-group" iconToggle/>
+                </AccountSection>
+                <div className="student-form-card student-account-create-footer">
+                  <div className="student-form-actions">
+                    <button type="button" className="student-form-cancel" onClick={()=>router.push("/college-admin/parents")}>Cancel</button>
+                    <button type="submit" className="student-form-submit" disabled={loading}>{loading?"Creating...":"Create Parent"}</button>
                   </div>
-                </form>
+                </div>
               </div>
-            </div>
+              <AccountSetupGuide title="Parent Account Setup" items={["The username is suggested automatically from the parent's name and can be edited before saving.","Use a unique username and email address.","Create the parent account first, then link it to the appropriate student using the existing parent-student linking feature.","The parent will sign in with the username and password."]}/>
+            </form>
           </div>
         </div>
       </main>
