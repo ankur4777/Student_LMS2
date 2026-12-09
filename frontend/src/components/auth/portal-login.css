@@ -22,7 +22,7 @@
 }
 .mysls-login-brand { display:flex; align-items:center; gap:16px; width:fit-content; max-width:100%; text-decoration:none; color:#fff; }
 .mysls-login-brand:hover { color:#fff; }
-.mysls-login-logo { width:142px; height:64px; flex-shrink:0; padding:7px 10px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; }
+.mysls-login-logo { width:208px; height:66px; flex-shrink:0; padding:7px 10px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; }
 .mysls-login-brand-text { border-left:1px solid rgba(255,255,255,.23); padding-left:16px; color:#e1e6ef; font-size:.76rem; line-height:1.5; font-weight:600; }
 .mysls-login-story { position:relative; max-width:570px; }
 .mysls-login-eyebrow { display:inline-flex; align-items:center; gap:9px; color:#ffb4b0; font-weight:700; font-size:.75rem; text-transform:uppercase; letter-spacing:.13em; margin-bottom:18px; }
@@ -70,7 +70,7 @@
   .mysls-login-shell .mysls-login-intro { padding:34px 26px; }
   .mysls-login-main { padding:28px; }
   .mysls-login-brand { gap:10px; }
-  .mysls-login-logo { width:116px;height:54px; }
+  .mysls-login-logo { width:166px;height:54px; }
   .mysls-login-brand-text { padding-left:10px;font-size:.7rem; }
   .mysls-login-workspace-arrow { display:none; }
 }
@@ -78,7 +78,7 @@
   .mysls-login-shell { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
   .mysls-login-shell .mysls-login-intro { padding:25px 24px 29px; gap:22px; }
   .mysls-login-brand { gap:12px; }
-  .mysls-login-logo { width:112px;height:50px; }
+  .mysls-login-logo { width:166px;height:54px; }
   .mysls-login-eyebrow { margin-bottom:8px;font-size:.68rem; }
   .mysls-login-shell .mysls-login-story h1 { font-size:clamp(1.8rem,6.3vw,2.5rem);white-space:normal;margin-bottom:10px; }
   .mysls-login-description { font-size:.87rem;line-height:1.55;margin:0; }

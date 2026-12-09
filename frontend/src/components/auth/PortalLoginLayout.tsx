@@ -59,7 +59,7 @@ export default function PortalLoginLayout({ role, children }: { role: LoginRole;
     <aside className="mysls-login-intro" aria-label={data.portal}>
       <div className="mysls-login-orbit" aria-hidden="true"/>
       <Link className="mysls-login-brand" href="/" aria-label="MySLS home">
-        <span className="mysls-login-logo"><Image src="/mysls-logo.webp" alt="MySLS" width={148} height={64} priority style={{objectFit:"contain",width:"100%",height:"100%"}}/></span>
+        <span className="mysls-login-logo"><Image src="/mysls-logo.webp" alt="MySLS" width={376} height={104} priority style={{objectFit:"contain",width:"100%",height:"100%"}}/></span>
         <span className="mysls-login-brand-text">Shabdd<br/>Learning Solution</span>
       </Link>
       <div className="mysls-login-story">
