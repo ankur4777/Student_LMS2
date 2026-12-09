@@ -12,6 +12,8 @@ import StudentSidebar from "@/components/student/studentsidebar";
 import StudentTopbar from "@/components/student/studentTopbar";
 import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components/student/StudentFeatureRestricted";
 import "../../dashboard/dashboard.css";
+import "../online-exams.css";
+import { ExamDateTile, ExamExpiry } from "../ExamTiming";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Question = {
@@ -178,7 +180,7 @@ export default function StudentOnlineExamPage() {
   }, [attempt?.deadline, attempt?.state, serverOffset, submit]);
 
   const submitted = attempt?.state === "submitted" || attempt?.state === "graded";
-  const displayRemaining = attempt ? countdown(attempt.deadline, clockNow) : "";
+
 
   return (
     <div ref={feedbackScopeRef} className="student-dashboard">
@@ -199,18 +201,28 @@ export default function StudentOnlineExamPage() {
                     {attempt?.state === "in_progress" && <div className={`alert ${remaining !== null && remaining < 120 ? "alert-danger" : "alert-primary"} d-flex justify-content-between align-items-center`} style={{ position: "sticky", top: 12, zIndex: 1020 }} role="timer" aria-label="Exam time remaining">
                       <strong>Exam time remaining</strong><strong className="fs-4">{countdown(attempt.deadline, clockNow)}</strong>
                     </div>}
-                    {!attempt && <div className="fw-semibold text-primary mb-3">{clockNow < Date.parse(exam.starts_at) ? `Starts in: ${countdown(exam.starts_at, clockNow)}` : clockNow < Date.parse(exam.ends_at) ? `Exam window closes in: ${countdown(exam.ends_at, clockNow)}` : "Exam expired"}</div>}
-                    <div className="card border-0 shadow-sm mb-4">
-                      <div className="card-body p-4">
-                        <div className="d-flex justify-content-between flex-wrap gap-3 align-items-center">
-                          <div>
-                            <div className="fw-bold">Exam window</div>
-                            <div className="text-muted small">{new Date(exam.starts_at).toLocaleString()} – {new Date(exam.ends_at).toLocaleString()}</div>
-                            <div className="text-muted small">Time limit: {exam.duration_minutes} minutes · One attempt per student</div>
-                          </div>
+                    <div className="card shadow-sm mb-4 student-exam-card student-exam-window">
+                      <div className="student-exam-window-grid">
+                        <div className="student-exam-window-info">
+                          <div className="student-exam-window-title">Exam window</div>
+                          <div className="small">Time limit: {exam.duration_minutes} minutes · One attempt per student</div>
+                        </div>
+                        <div className="student-exam-dates">
+                          <ExamDateTile value={exam.starts_at} label="Starts" />
+                          <ExamDateTile value={exam.ends_at} label="Ends" />
+                        </div>
+                        <ExamExpiry
+                          deadline={attempt?.state === "in_progress" ? attempt.deadline : !submitted && clockNow < Date.parse(exam.starts_at) ? exam.starts_at : exam.ends_at}
+                          now={clockNow}
+                          label={attempt?.state === "in_progress" ? "Attempt Time Remaining" : !submitted && clockNow < Date.parse(exam.starts_at) ? "Exam Starts In" : "Exam Window Expiry"}
+                          expiredLabel={attempt?.state === "in_progress" ? "Attempt expired" : "Exam window closed"}
+                        />
+                        <div className="student-exam-window-status">
                           {attempt?.state === "in_progress" ? (
-                            <div className="text-end"><div className="text-muted small">Time remaining</div><strong className={remaining !== null && remaining < 120 ? "text-danger fs-4" : "fs-4"}>{displayRemaining}</strong></div>
-                          ) : submitted ? <span className="badge bg-success">Submitted</span> : (
+                            <span className="badge bg-primary">In Progress</span>
+                          ) : submitted ? (
+                            <span className="badge bg-success">Attempted</span>
+                          ) : (
                             <button className="btn btn-primary" disabled={busy || clockNow < new Date(exam.starts_at).getTime() || clockNow >= new Date(exam.ends_at).getTime()} onClick={() => void start()}>
                               {busy ? "Starting..." : "Start Exam"}
                             </button>
