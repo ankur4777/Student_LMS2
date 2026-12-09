@@ -105,10 +105,21 @@ export default function CollegeAdminReportsPage() {
   const [options, setOptions] = useState<any>({ academic_sessions: [], classes: [], sections: [], subjects: [] });
   const [filters, setFilters] = useState({ academic_session: "", classroom: "", section: "", subject: "", date_from: "", date_to: "" });
   const [appliedFilters, setAppliedFilters] = useState(filters);
+  const [initialFiltersReady, setInitialFiltersReady] = useState(false);
   const [details, setDetails] = useState<any>(null);
   const [exportingCsv, setExportingCsv] = useState(false);
   const [exportingExcel, setExportingExcel] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+
+  useEffect(() => {
+    const classroom = new URLSearchParams(window.location.search).get("classroom");
+    if (classroom && /^\\d+$/.test(classroom)) {
+      const selected = {academic_session:"", classroom, section:"", subject:"", date_from:"", date_to:""};
+      setFilters(selected);
+      setAppliedFilters(selected);
+    }
+    setInitialFiltersReady(true);
+  }, []);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -125,6 +136,7 @@ export default function CollegeAdminReportsPage() {
   }, []);
 
   useEffect(() => {
+    if (!initialFiltersReady) return;
     let isMounted = true;
     const token = localStorage.getItem("college_admin_access_token");
 
@@ -181,7 +193,7 @@ export default function CollegeAdminReportsPage() {
     return () => {
       isMounted = false;
     };
-  }, [clearSession, router, appliedFilters]);
+  }, [clearSession, router, appliedFilters, initialFiltersReady]);
 
   const cards = [
     ["Registered Students (Institution)", data?.academic.registered_students ?? "N/A"],

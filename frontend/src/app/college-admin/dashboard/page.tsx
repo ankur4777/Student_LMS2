@@ -196,6 +196,10 @@ export default function CollegeAdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [warning, setWarning] = useState("");
+  const [classSearch, setClassSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("");
+  const [classDescending, setClassDescending] = useState(false);
+  const [classPage, setClassPage] = useState(1);
 
   useEffect(() => {
     const token = localStorage.getItem("college_admin_access_token");
@@ -324,6 +328,27 @@ export default function CollegeAdminDashboardPage() {
   const pendingFeePercent = adminFeePercent(reports?.fees?.total_pending_amount, reports?.fees?.total_expected_amount);
 
   const classRows = Array.isArray(details?.classes) ? details.classes : [];
+  const classPageSize = 5;
+  const classQuery = classSearch.trim().toLowerCase();
+  const filteredClassRows = classRows.filter(row =>
+    (!classFilter || String(row.id) === classFilter) &&
+    (!classQuery || `${row.name} ${row.academic_session}`.toLowerCase().includes(classQuery))
+  ).sort((a,b) => {
+    const order = a.name.localeCompare(b.name, undefined, {numeric:true,sensitivity:"base"}) || a.academic_session.localeCompare(b.academic_session, undefined, {numeric:true}) || a.id-b.id;
+    return classDescending ? -order : order;
+  });
+  const classPageCount = Math.max(1, Math.ceil(filteredClassRows.length/classPageSize));
+  const currentClassPage = Math.min(classPage,classPageCount);
+  const visibleClassRows = filteredClassRows.slice((currentClassPage-1)*classPageSize,currentClassPage*classPageSize);
+  const overallClassAttendance = reports?.attendance?.overall_percentage ?? data?.summary.attendance_percentage;
+  const classStats: {label:string;value:string|number;icon:IconName;tone:string}[] = [
+    {label:"Total classes",value:data?.summary.total_classes ?? "N/A",icon:"classes",tone:"red"},
+    {label:"Registered students",value:data?.summary.total_students ?? "N/A",icon:"students",tone:"blue"},
+    {label:"Active enrollments",value:data?.summary.active_enrollments ?? "N/A",icon:"enrollments",tone:"green"},
+    {label:"Overall attendance",value:overallClassAttendance == null ? "N/A" : `${Math.round(overallClassAttendance)}%`,icon:"attendance",tone:attendanceTone(overallClassAttendance)},
+    {label:"Assignments",value:details?.classes ? classRows.reduce((sum,row)=>sum+row.assignments,0) : "N/A",icon:"assignments",tone:"purple"},
+    {label:"Published results",value:details?.classes ? classRows.reduce((sum,row)=>sum+row.published_results,0) : "N/A",icon:"results",tone:"blue"},
+  ];
   const recentNotices = useMemo(
     () =>
       [...notices]
@@ -606,54 +631,59 @@ export default function CollegeAdminDashboardPage() {
                 </section>
 
                 <section className="cad-secondary-grid">
-                  <article className="cad-panel cad-table-panel">
-                    <div className="cad-panel-heading compact">
+                  <article className="cad-panel cad-table-panel cad-class-performance">
+                    <div className="cad-panel-heading compact cad-class-heading">
                       <div>
                         <span className="cad-panel-icon"><AdminIcon name="classes" size={18} /></span>
-                        <div>
-                          <h2>Class-Wise Performance</h2>
-                          <p>Students are unique within each class. Enrollment rows include all active class/section registrations; registered accounts include students without enrollment.</p>
-                        </div>
+                        <div><h2>Class-Wise Performance</h2><p>Track class enrollment, attendance and academic activity.</p></div>
                       </div>
                       <Link href="/college-admin/reports">View All →</Link>
                     </div>
-
-                    <div className="table-responsive">
-                      <table className="table cad-table align-middle mb-0">
-                        <thead>
-                          <tr>
-                            <th>Class</th>
-                            <th>Students</th>
-                            <th>Enrollments</th>
-                            <th>Attendance</th>
-                            <th>Assignments</th>
-                            <th>Results</th>
-                          </tr>
-                        </thead>
+                    <div className="cad-class-stats" aria-label="Institution and class summary">
+                      {classStats.map(stat=><div className={`cad-class-stat tone-${stat.tone}`} key={stat.label}>
+                        <span className="cad-class-stat-icon"><AdminIcon name={stat.icon} size={18}/></span>
+                        <div><strong>{stat.value}</strong><small>{stat.label}</small></div>
+                      </div>)}
+                    </div>
+                    <div className="cad-class-toolbar">
+                      <span className="cad-class-count" role="status">{filteredClassRows.length} of {classRows.length} classes</span>
+                      <div className="cad-class-filters">
+                        <div className="cad-class-search"><AdminIcon name="search" size={16}/><input type="search" aria-label="Search classes or sessions" placeholder="Search class or session..." value={classSearch} onChange={e=>{setClassSearch(e.target.value);setClassPage(1);}}/></div>
+                        <select aria-label="Filter by class" value={classFilter} onChange={e=>{setClassFilter(e.target.value);setClassPage(1);}}>
+                          <option value="">All Classes</option>
+                          {classRows.map(row=><option key={row.id} value={row.id}>{row.name} · {row.academic_session}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="table-responsive cad-class-table-wrap">
+                      <table className="table cad-table cad-class-table align-middle mb-0">
+                        <thead><tr>
+                          <th scope="col" aria-sort={classDescending?"descending":"ascending"}><button type="button" className="cad-class-sort" onClick={()=>{setClassDescending(v=>!v);setClassPage(1);}}><AdminIcon name="subjects" size={15}/> Class <span aria-hidden="true">{classDescending?"↓":"↑"}</span></button></th>
+                          {([{label:"Students",icon:"students"},{label:"Enrollments",icon:"enrollments"},{label:"Attendance",icon:"attendance"},{label:"Assignments",icon:"assignments"},{label:"Results",icon:"results"}] as {label:string;icon:IconName}[]).map(col=><th scope="col" key={col.label}><span className="cad-class-column"><AdminIcon name={col.icon} size={15}/>{col.label}</span></th>)}
+                          <th scope="col">Actions</th>
+                        </tr></thead>
                         <tbody>
-                          {classRows.length ? (
-                            classRows.map((row) => (
-                              <tr key={row.id}>
-                                <td>
-                                  <strong>{row.name}</strong>
-                                  <small>{row.academic_session}</small>
-                                </td>
-                                <td>{row.students}</td>
-                                <td>{row.active_enrollments ?? "N/A"}</td>
-                                <td>{row.attendance_percentage == null || row.students === 0 ? "N/A" : `${Math.round(row.attendance_percentage)}%`}</td>
-                                <td>{row.assignments}</td>
-                                <td>{row.published_results}</td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan={6} className="cad-empty-cell">
-                                No class analytics available yet.
-                              </td>
-                            </tr>
-                          )}
+                          {visibleClassRows.length?visibleClassRows.map(row=>{
+                            const value=row.students===0?null:row.attendance_percentage;
+                            const tone=attendanceTone(value);
+                            return <tr key={row.id}>
+                              <td><div className="cad-class-identity"><span className={`cad-class-row-icon tone-${["blue","purple","green","red"][Math.abs(row.id)%4]}`}><AdminIcon name="subjects" size={17}/></span><div><strong>{row.name}</strong><small>{row.academic_session}</small></div></div></td>
+                              <td>{row.students}</td><td>{row.active_enrollments??"N/A"}</td>
+                              <td><span className={`cad-class-attendance tone-${tone}`}>{tone==="neutral"?"N/A":`${Math.round(value!)}%`}</span></td>
+                              <td>{row.assignments}</td><td>{row.published_results}</td>
+                              <td><Link className="cad-class-view" href={`/college-admin/reports?classroom=${row.id}`} aria-label={`View report for ${row.name}, ${row.academic_session}`} title="View class report"><AdminIcon name="view" size={16}/></Link></td>
+                            </tr>;
+                          }):<tr><td colSpan={7} className="cad-empty-cell">{classRows.length?"No matching classes.":"No class analytics available yet."}</td></tr>}
                         </tbody>
                       </table>
+                    </div>
+                    <div className="cad-class-footer">
+                      <small>Students are unique within each class; enrollment counts include all active registrations.</small>
+                      <div className="cad-class-pagination">
+                        <span>{filteredClassRows.length?(currentClassPage-1)*classPageSize+1:0}–{Math.min(currentClassPage*classPageSize,filteredClassRows.length)} of {filteredClassRows.length}</span>
+                        <button type="button" disabled={currentClassPage<=1} onClick={()=>setClassPage(currentClassPage-1)} aria-label="Previous classes">‹</button>
+                        <button type="button" disabled={currentClassPage>=classPageCount} onClick={()=>setClassPage(currentClassPage+1)} aria-label="Next classes">›</button>
+                      </div>
                     </div>
                   </article>
 

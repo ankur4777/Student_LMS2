@@ -1696,3 +1696,64 @@
 .cad-fee-legend .collected ~ strong { color: #15803d; }
 .cad-fee-legend .pending ~ strong { color: #a16207; }
 .cad-stat-tile.success strong { color: #15803d; }
+
+/* Compact class performance card; styles isolated from the other dashboard tables. */
+.cad-class-performance { --class-red:#b91c28; }
+.cad-class-performance .cad-class-heading { padding:14px 16px 10px; }
+.cad-class-performance .cad-class-heading .cad-panel-icon { background:#dc2638; color:#fff; border-color:#dc2638; }
+.cad-class-stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:0 14px 10px; }
+.cad-class-stat { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:9px; min-width:0; min-height:54px; background:var(--class-bg,#f4f6f8); color:var(--class-fg,#536273); }
+.cad-class-performance .tone-red,.cad-class-performance .tone-danger { --class-bg:#fef0f1; --class-fg:#b91c28; }
+.cad-class-performance .tone-blue { --class-bg:#edf4ff; --class-fg:#245bb6; }
+.cad-class-performance .tone-green,.cad-class-performance .tone-success { --class-bg:#eaf8ee; --class-fg:#16703b; }
+.cad-class-performance .tone-warning { --class-bg:#fff5df; --class-fg:#925508; }
+.cad-class-performance .tone-purple { --class-bg:#f3efff; --class-fg:#7043bd; }
+.cad-class-performance .tone-neutral { --class-bg:#eef1f4; --class-fg:#667085; }
+.cad-class-stat-icon { display:grid; place-items:center; width:30px; height:30px; flex:0 0 30px; border-radius:7px; background:#ffffffb0; color:var(--class-fg); }
+.cad-class-stat > div { min-width:0; }
+.cad-class-stat strong { display:block; color:#1b2738; font-size:1rem; line-height:1.15; font-variant-numeric:tabular-nums; font-weight:720; }
+.cad-class-stat small { display:block; font-size:.67rem; color:#536273; line-height:1.2; margin-top:3px; overflow-wrap:anywhere; }
+.cad-class-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:0 14px 9px; }
+.cad-class-count { color:#667085; font-size:.75rem; font-weight:550; }
+.cad-class-filters { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+.cad-class-search { display:flex; align-items:center; gap:7px; border:1px solid #dfe4eb; border-radius:7px; padding:0 9px; color:#667085; min-width:0; }
+.cad-class-search input,.cad-class-filters select { min-height:34px; font-size:.76rem; color:#344054; background:#fff; }
+.cad-class-search input { width:180px; max-width:100%; min-width:0; outline:0; border:0; padding:5px 0; }
+.cad-class-search:focus-within { outline:2px solid #c83137; outline-offset:1px; }
+.cad-class-filters select { max-width:220px; border:1px solid #dfe4eb; border-radius:7px; padding:5px 9px; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table-wrap { padding:0 14px; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table { min-width:700px; table-layout:fixed; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:8px; border:1px solid #e5e7eb; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table th,.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table td { padding:6px 9px !important; font-size:.76rem; line-height:1.25; text-align:center; vertical-align:middle; font-variant-numeric:tabular-nums; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table thead th { background:var(--class-red); color:#fff; font-weight:650; border:0; box-shadow:none; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table th:first-child { width:27%; text-align:left; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table th:last-child { width:9%; }
+.cad-class-column,.cad-class-sort { display:inline-flex; justify-content:center; align-items:center; gap:5px; }
+.cad-class-sort { background:none; padding:0; border:0; color:#fff; font:inherit; cursor:pointer; }
+.cad-class-column svg,.cad-class-sort svg { flex-shrink:0; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table tbody td { background:#fff; border-bottom:1px solid #edf0f4; box-shadow:none; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table tbody tr:nth-child(even) td { background:#f6f7f9; }
+.college-admin-dashboard-redesign .cad-secondary-grid .cad-class-table tbody tr:last-child td { border-bottom:0; }
+.cad-class-identity { display:flex; align-items:center; gap:8px; text-align:left; }
+.cad-class-identity > div { min-width:0; }
+.cad-class-row-icon { display:grid; place-items:center; width:29px; height:29px; flex:0 0 29px; border-radius:7px; background:var(--class-bg); color:var(--class-fg); }
+.cad-class-identity strong { color:#1b2738; font-size:.78rem; line-height:1.2; }
+.cad-class-identity small { margin-top:1px; color:#667085; font-size:.67rem; }
+.cad-class-attendance { display:inline-block; border-radius:6px; background:var(--class-bg); color:var(--class-fg); font-weight:650; min-width:42px; padding:4px 6px; }
+.cad-class-view { display:inline-grid; place-items:center; width:31px; height:28px; color:#b91c28; border:1px solid #efc5c8; border-radius:6px; background:#fff; text-decoration:none; }
+.cad-class-view:hover { background:#fff0f1; color:#9f1823; }
+.cad-class-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:9px 14px 12px; gap:8px; color:#667085; }
+.cad-class-footer small { font-size:.67rem; }
+.cad-class-pagination { display:flex; align-items:center; gap:7px; font-size:.71rem; }
+.cad-class-pagination button { width:29px; height:29px; padding:0; font-size:1.1rem; line-height:1; background:#fff; color:#344054; border:1px solid #dce1e8; border-radius:6px; }
+.cad-class-pagination button:disabled { color:#a0a9b7; opacity:.65; cursor:not-allowed; }
+.cad-class-performance :is(button,a,select):focus-visible { outline:2px solid #c83137; outline-offset:2px; }
+.cad-class-performance .cad-class-sort:focus-visible { outline-color:#fff; }
+@container cad-content (max-width:900px) { .cad-class-stats {grid-template-columns:repeat(3,minmax(0,1fr));} }
+@container cad-content (max-width:520px) {
+  .cad-class-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .cad-class-filters {width:100%;}
+  .cad-class-search {flex:1 1 160px;}
+  .cad-class-search input {width:100%;}
+  .cad-class-filters select {flex:1 1 120px;max-width:100%;}
+  .cad-class-performance .cad-class-heading {flex-direction:row;align-items:flex-start;}
+}
