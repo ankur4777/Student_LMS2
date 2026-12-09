@@ -2,7 +2,7 @@
 import { feedbackFetch } from "@/utils/formFeedback";
 import { useRef as useFeedbackFormRef } from "react";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { buildUsernameSuggestion } from "@/lib/username";
 
@@ -61,6 +61,14 @@ function getSavedAdmin() {
   } catch {
     return {};
   }
+}
+
+function FieldIcon({kind,children}: {kind:"user"|"mail"|"phone"|"pin"|"occupation";children:ReactNode}) {
+  return <div className="student-create-input-icon">
+    {kind==="pin"?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>:
+    <AdminIcon name={kind==="user"?"teachers":kind==="occupation"?"documents":kind} size={16}/>}
+    {children}
+  </div>;
 }
 
 function emptyParent(key: number): ParentDraft {
@@ -357,7 +365,7 @@ export default function CollegeAdminCreateStudentPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-students-ui">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -407,8 +415,8 @@ export default function CollegeAdminCreateStudentPage() {
                 }
               }}
             >
-              <div className="student-form-card">
-                <section className="student-form-section">
+              <div className="student-create-main">
+                <section className="student-form-section student-form-card">
                   <div className="student-section-heading">
                     <span>
                       <AdminIcon name="students" size={18} />
@@ -421,8 +429,8 @@ export default function CollegeAdminCreateStudentPage() {
 
                   <div className="student-form-grid">
                     <div className="student-form-group">
-                      <label htmlFor="first-name">First Name</label>
-                      <input name="first_name" aria-invalid={Boolean(fieldErrors.first_name)} aria-describedby="error-first_name"
+                      <label htmlFor="first-name">First Name <span className="student-required">*</span></label>
+                      <input placeholder="Enter first name" name="first_name" aria-invalid={Boolean(fieldErrors.first_name)} aria-describedby="error-first_name"
                         id="first-name"
                         value={firstName}
                         onChange={(event) => setFirstName(event.target.value)}
@@ -432,7 +440,7 @@ export default function CollegeAdminCreateStudentPage() {
 
                     <div className="student-form-group">
                       <label htmlFor="last-name">Last Name</label>
-                      <input name="last_name" aria-invalid={Boolean(fieldErrors.last_name)} aria-describedby="error-last_name"
+                      <input placeholder="Enter last name" name="last_name" aria-invalid={Boolean(fieldErrors.last_name)} aria-describedby="error-last_name"
                         id="last-name"
                         value={lastName}
                         onChange={(event) => setLastName(event.target.value)}
@@ -441,39 +449,39 @@ export default function CollegeAdminCreateStudentPage() {
                     </div>
 
                     <div className="student-form-group">
-                      <label htmlFor="email">Email</label>
-                      <input name="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby="error-email"
+                      <label htmlFor="email">Email <span className="student-required">*</span></label>
+                      <FieldIcon kind="mail"><input placeholder="Enter email address" name="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby="error-email"
                         id="email"
                         type="email"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
                         required
-                      />
+                      /></FieldIcon>
                       {fieldError("email")}
                     </div>
 
                     <div className="student-form-group">
                       <label htmlFor="phone">Phone</label>
-                      <input name="phone" aria-invalid={Boolean(fieldErrors.phone)} aria-describedby="error-phone"
+                      <FieldIcon kind="phone"><input placeholder="Enter phone number" name="phone" aria-invalid={Boolean(fieldErrors.phone)} aria-describedby="error-phone"
                         id="phone"
                         type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone}
                         onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))}
-                      />
+                      /></FieldIcon>
                       {fieldError("phone")}
                     </div>
 
                     <div className="student-form-group">
                       <label htmlFor="address">Address</label>
-                      <textarea id="address" name="address" aria-invalid={Boolean(fieldErrors.address)} aria-describedby="error-address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} />
+                      <FieldIcon kind="pin"><textarea id="address" name="address" aria-invalid={Boolean(fieldErrors.address)} aria-describedby="error-address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} /></FieldIcon>
                       {fieldError("address")}
                     </div>
-                    <div className="col-md-6">
-                      <label htmlFor="postal-code">Postal / PIN Code</label>
-                      <input name="postal_code" aria-invalid={Boolean(fieldErrors.postal_code)} aria-describedby="error-postal_code" id="postal-code" maxLength={12} value={postalCode} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
+                    <div className="student-form-group">
+                      <label htmlFor="postal-code">Postal / PIN Code {address.trim() && <span className="student-required">*</span>}</label>
+                      <FieldIcon kind="pin"><input placeholder="Enter postal or PIN code" name="postal_code" aria-invalid={Boolean(fieldErrors.postal_code)} aria-describedby="error-postal_code" id="postal-code" maxLength={12} value={postalCode} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." /></FieldIcon>
                       {fieldError("postal_code")}
                     </div>
                     <div className="student-form-group">
-                      <label htmlFor="dob">Date of Birth</label><small className="text-muted">Must precede admission by the required minimum age.</small>
+                      <label htmlFor="dob">Date of Birth</label>
                       <input name="date_of_birth" aria-invalid={Boolean(fieldErrors.date_of_birth)} aria-describedby="error-date_of_birth"
                         id="dob"
                         type="date"
@@ -482,6 +490,7 @@ export default function CollegeAdminCreateStudentPage() {
                         onChange={(event) => setDateOfBirth(event.target.value)}
                       />
                       {fieldError("date_of_birth")}
+                      <small>Must precede admission by the required minimum age.</small>
                     </div>
 
                     <div className="student-form-group">
@@ -498,7 +507,7 @@ export default function CollegeAdminCreateStudentPage() {
                   </div>
                 </section>
 
-                <section className="student-form-section">
+                <section className="student-form-section student-form-card">
                   <div className="student-section-heading">
                     <span>
                       <AdminIcon name="enrollments" size={18} />
@@ -511,8 +520,8 @@ export default function CollegeAdminCreateStudentPage() {
 
                   <div className="student-form-grid">
                     <div className="student-form-group">
-                      <label htmlFor="username">Username</label>
-                      <input name="username" aria-invalid={Boolean(fieldErrors.username)} aria-describedby="error-username"
+                      <label htmlFor="username">Username <span className="student-required">*</span></label>
+                      <FieldIcon kind="user"><input placeholder="Enter username" name="username" aria-invalid={Boolean(fieldErrors.username)} aria-describedby="error-username"
                         id="username"
                         value={displayedUsername}
                         autoComplete="off"
@@ -523,7 +532,7 @@ export default function CollegeAdminCreateStudentPage() {
                           setUsernameManuallyEdited(true);
                         }}
                         required
-                      />
+                      /></FieldIcon>
                       {fieldError("username")}
                       <small>
                         Auto generated from the student&apos;s name. You can
@@ -538,10 +547,12 @@ export default function CollegeAdminCreateStudentPage() {
                     </div>
 
                     <PasswordField
+                      iconToggle
                       id="password"
                       name="password"
                       error={fieldErrors.password}
                       label="Password"
+                      placeholder="Enter password"
                       value={password}
                       onChange={setPassword}
                       autoComplete="new-password"
@@ -549,10 +560,12 @@ export default function CollegeAdminCreateStudentPage() {
                     />
 
                     <PasswordField
+                      iconToggle
                       id="confirm-password"
                       name="confirm_password"
                       error={fieldErrors.confirm_password}
                       label="Confirm Password"
+                      placeholder="Confirm password"
                       value={confirmPassword}
                       onChange={setConfirmPassword}
                       autoComplete="new-password"
@@ -561,6 +574,32 @@ export default function CollegeAdminCreateStudentPage() {
                   </div>
                 </section>
 
+              </div>
+              <aside className="student-side-card">
+                <h3><span className="student-create-info-icon" aria-hidden="true">i</span>Student &amp; Parent Setup</h3>
+                <ul>
+                  <li>
+                    The student username is generated automatically from the
+                    student&apos;s name.
+                  </li>
+                  <li>
+                    For a new parent, the parent username is also generated
+                    automatically and remains editable.
+                  </li>
+                  <li>
+                    If the parent already has an LMS account, choose Select
+                    Existing Parent instead of creating a duplicate account.
+                  </li>
+                  <li>
+                    Parent-student linking is completed automatically when the
+                    student is created.
+                  </li>
+                  <li>
+                    You can add more than one parent or guardian before saving.
+                  </li>
+                </ul>
+              </aside>
+              <div className="student-form-card student-create-parent-section">
                 <section className="student-form-section">
                   <div className="student-section-heading student-parent-heading">
                     <span>
@@ -619,6 +658,7 @@ export default function CollegeAdminCreateStudentPage() {
                             <button
                               type="button"
                               className={parent.mode === "new" ? "active" : ""}
+                              aria-pressed={parent.mode === "new"}
                               onClick={() =>
                                 updateParent(parent.key, {
                                   mode: "new",
@@ -634,6 +674,7 @@ export default function CollegeAdminCreateStudentPage() {
                               className={
                                 parent.mode === "existing" ? "active" : ""
                               }
+                              aria-pressed={parent.mode === "existing"}
                               onClick={() =>
                                 updateParent(parent.key, {
                                   mode: "existing",
@@ -646,8 +687,8 @@ export default function CollegeAdminCreateStudentPage() {
 
                           <div className="student-form-grid student-parent-top-grid">
                             <div className="student-form-group">
-                              <label>Relationship</label>
-                              <select name={`parents.${index}.relationship`} aria-invalid={Boolean(fieldErrors[`parents.${index}.relationship`])} aria-describedby={`error-${`parents.${index}.relationship`}`}
+                              <label htmlFor={`parent-${parent.key}-relationship`}>Relationship</label>
+                              <select id={`parent-${parent.key}-relationship`} name={`parents.${index}.relationship`} aria-invalid={Boolean(fieldErrors[`parents.${index}.relationship`])} aria-describedby={`error-${`parents.${index}.relationship`}`}
                                 value={parent.relationship}
                                 onChange={(event) =>
                                   updateParent(parent.key, {
@@ -682,8 +723,8 @@ export default function CollegeAdminCreateStudentPage() {
                               </div>
 
                               <div className="student-form-group">
-                                <label>Select Parent</label>
-                                <select name={`parents.${index}.parent_profile_id`} aria-invalid={Boolean(fieldErrors[`parents.${index}.parent_profile_id`])} aria-describedby={`error-${`parents.${index}.parent_profile_id`}`}
+                                <label htmlFor={`parent-${parent.key}-parent_profile_id`}>Select Parent <span className="student-required">*</span></label>
+                                <select id={`parent-${parent.key}-parent_profile_id`} name={`parents.${index}.parent_profile_id`} aria-invalid={Boolean(fieldErrors[`parents.${index}.parent_profile_id`])} aria-describedby={`error-${`parents.${index}.parent_profile_id`}`}
                                   value={parent.existingParentProfileId}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
@@ -727,8 +768,8 @@ export default function CollegeAdminCreateStudentPage() {
                           ) : (
                             <div className="student-form-grid">
                               <div className="student-form-group">
-                                <label>First Name</label>
-                                <input name={`parents.${index}.first_name`} aria-invalid={Boolean(fieldErrors[`parents.${index}.first_name`])} aria-describedby={`error-${`parents.${index}.first_name`}`}
+                                <label htmlFor={`parent-${parent.key}-first_name`}>First Name <span className="student-required">*</span></label>
+                                <FieldIcon kind="user"><input placeholder="Enter first name" id={`parent-${parent.key}-first_name`} name={`parents.${index}.first_name`} aria-invalid={Boolean(fieldErrors[`parents.${index}.first_name`])} aria-describedby={`error-${`parents.${index}.first_name`}`}
                                   value={parent.firstName}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
@@ -736,26 +777,26 @@ export default function CollegeAdminCreateStudentPage() {
                                     })
                                   }
                                   required
-                                />
+                                /></FieldIcon>
                                 {fieldError(`parents.${index}.first_name`)}
                               </div>
 
                               <div className="student-form-group">
-                                <label>Last Name</label>
-                                <input name={`parents.${index}.last_name`} aria-invalid={Boolean(fieldErrors[`parents.${index}.last_name`])} aria-describedby={`error-${`parents.${index}.last_name`}`}
+                                <label htmlFor={`parent-${parent.key}-last_name`}>Last Name</label>
+                                <FieldIcon kind="user"><input placeholder="Enter last name" id={`parent-${parent.key}-last_name`} name={`parents.${index}.last_name`} aria-invalid={Boolean(fieldErrors[`parents.${index}.last_name`])} aria-describedby={`error-${`parents.${index}.last_name`}`}
                                   value={parent.lastName}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
                                       lastName: event.target.value,
                                     })
                                   }
-                                />
+                                /></FieldIcon>
                                 {fieldError(`parents.${index}.last_name`)}
                               </div>
 
                               <div className="student-form-group">
-                                <label>Username</label>
-                                <input name={`parents.${index}.username`} aria-invalid={Boolean(fieldErrors[`parents.${index}.username`])} aria-describedby={`error-${`parents.${index}.username`}`}
+                                <label htmlFor={`parent-${parent.key}-username`}>Username <span className="student-required">*</span></label>
+                                <FieldIcon kind="user"><input placeholder="Enter username" id={`parent-${parent.key}-username`} name={`parents.${index}.username`} aria-invalid={Boolean(fieldErrors[`parents.${index}.username`])} aria-describedby={`error-${`parents.${index}.username`}`}
 
                                   value={parentUsername}
                                   autoComplete="off"
@@ -768,7 +809,7 @@ export default function CollegeAdminCreateStudentPage() {
                                     })
                                   }
                                   required
-                                />
+                                /></FieldIcon>
                                 {fieldError(`parents.${index}.username`)}
                                 <small>
                                   Auto generated from the parent&apos;s name and
@@ -777,8 +818,8 @@ export default function CollegeAdminCreateStudentPage() {
                               </div>
 
                               <div className="student-form-group">
-                                <label>Email</label>
-                                <input name={`parents.${index}.email`} aria-invalid={Boolean(fieldErrors[`parents.${index}.email`])} aria-describedby={`error-${`parents.${index}.email`}`}
+                                <label htmlFor={`parent-${parent.key}-email`}>Email <span className="student-required">*</span></label>
+                                <FieldIcon kind="mail"><input placeholder="Enter email address" id={`parent-${parent.key}-email`} name={`parents.${index}.email`} aria-invalid={Boolean(fieldErrors[`parents.${index}.email`])} aria-describedby={`error-${`parents.${index}.email`}`}
                                   type="email"
                                   value={parent.email}
                                   onChange={(event) =>
@@ -787,41 +828,43 @@ export default function CollegeAdminCreateStudentPage() {
                                     })
                                   }
                                   required
-                                />
+                                /></FieldIcon>
                                 {fieldError(`parents.${index}.email`)}
                               </div>
 
                               <div className="student-form-group">
-                                <label>Phone</label>
-                                <input name={`parents.${index}.phone`} aria-invalid={Boolean(fieldErrors[`parents.${index}.phone`])} aria-describedby={`error-${`parents.${index}.phone`}`}
+                                <label htmlFor={`parent-${parent.key}-phone`}>Phone</label>
+                                <FieldIcon kind="phone"><input placeholder="Enter phone number" id={`parent-${parent.key}-phone`} name={`parents.${index}.phone`} aria-invalid={Boolean(fieldErrors[`parents.${index}.phone`])} aria-describedby={`error-${`parents.${index}.phone`}`}
                                   type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={parent.phone}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
                                       phone: event.target.value.replace(/[^0-9]/g, ""),
                                     })
                                   }
-                                />
+                                /></FieldIcon>
                                 {fieldError(`parents.${index}.phone`)}
                               </div>
 
                               <div className="student-form-group">
-                                <label>Occupation</label>
-                                <input name={`parents.${index}.occupation`} aria-invalid={Boolean(fieldErrors[`parents.${index}.occupation`])} aria-describedby={`error-${`parents.${index}.occupation`}`}
+                                <label htmlFor={`parent-${parent.key}-occupation`}>Occupation</label>
+                                <FieldIcon kind="occupation"><input placeholder="Enter occupation" id={`parent-${parent.key}-occupation`} name={`parents.${index}.occupation`} aria-invalid={Boolean(fieldErrors[`parents.${index}.occupation`])} aria-describedby={`error-${`parents.${index}.occupation`}`}
                                   value={parent.occupation}
                                   onChange={(event) =>
                                     updateParent(parent.key, {
                                       occupation: event.target.value,
                                     })
                                   }
-                                />
+                                /></FieldIcon>
                                 {fieldError(`parents.${index}.occupation`)}
                               </div>
 
                               <PasswordField
+                      iconToggle
                                 id={`parent-password-${parent.key}`}
                                 name={`parents.${index}.password`}
                                 error={fieldErrors[`parents.${index}.password`]}
                                 label="Password"
+                      placeholder="Enter password"
                                 value={parent.password}
                                 onChange={(value) =>
                                   updateParent(parent.key, {
@@ -833,10 +876,12 @@ export default function CollegeAdminCreateStudentPage() {
                               />
 
                               <PasswordField
+                      iconToggle
                                 id={`parent-confirm-password-${parent.key}`}
                                 name={`parents.${index}.confirm_password`}
                                 error={fieldErrors[`parents.${index}.confirm_password`]}
                                 label="Confirm Password"
+                      placeholder="Confirm password"
                                 value={parent.confirmPassword}
                                 onChange={(value) =>
                                   updateParent(parent.key, {
@@ -875,30 +920,7 @@ export default function CollegeAdminCreateStudentPage() {
                 </div>
               </div>
 
-              <aside className="student-side-card">
-                <h3>Student & Parent Setup</h3>
-                <ul>
-                  <li>
-                    The student username is generated automatically from the
-                    student&apos;s name.
-                  </li>
-                  <li>
-                    For a new parent, the parent username is also generated
-                    automatically and remains editable.
-                  </li>
-                  <li>
-                    If the parent already has an LMS account, choose Select
-                    Existing Parent instead of creating a duplicate account.
-                  </li>
-                  <li>
-                    Parent-student linking is completed automatically when the
-                    student is created.
-                  </li>
-                  <li>
-                    You can add more than one parent or guardian before saving.
-                  </li>
-                </ul>
-              </aside>
+
             </form>
           </div>
         </div>

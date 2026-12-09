@@ -1125,3 +1125,72 @@
   .student-directory-redesign .student-summary-grid { grid-template-columns:1fr; }
   .student-directory-redesign .student-summary-card { flex-direction:row;align-items:center; }
 }
+
+/* Add Student — scoped to the creation form only. */
+.student-create-redesign .teacher-dashboard-main,
+.student-create-redesign .student-management-page,
+.student-create-redesign .container-fluid { min-width:0; }
+.student-create-redesign .student-management-page > .container-fluid { container-name:student-create;container-type:inline-size; }
+.student-create-redesign .student-form-shell { display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,27%);gap:14px;align-items:start; }
+.student-create-redesign .student-create-main { display:grid;gap:14px;min-width:0; }
+.student-create-redesign .student-create-main > .student-form-card,
+.student-create-redesign .student-create-parent-section { min-width:0;border:1px solid #dfe4eb;border-radius:12px;background:white; }
+.student-create-redesign .student-create-main > .student-form-section { padding:16px 18px; }
+.student-create-redesign .student-create-parent-section { grid-column:1 / -1; }
+.student-create-redesign .student-create-parent-section > .student-form-section { padding:16px 18px; }
+.student-create-redesign .student-page-header { margin-bottom:14px; }
+.student-create-redesign .student-back-link { min-height:32px;padding:6px 10px; }
+.student-create-redesign .student-section-heading { align-items:center;gap:11px;margin-bottom:15px; }
+.student-create-redesign .student-section-heading > span { width:36px;height:36px;background:#ffedef;color:#c91729;border-radius:9px; }
+.student-create-redesign .student-section-heading h2 { color:#172033;font-size:1rem;font-weight:720;line-height:1.25; }
+.student-create-redesign .student-section-heading p { color:#657287;font-size:.75rem;line-height:1.45; }
+.student-create-redesign .student-form-grid { gap:13px 17px;align-items:start; }
+.student-create-redesign .student-form-group { min-width:0; }
+.student-create-redesign .student-form-group label { color:#263348;font-size:.78rem;font-weight:650;margin-bottom:6px;line-height:1.35; }
+.student-create-redesign .student-required { color:#c91729;font-weight:700; }
+.student-create-redesign .student-form-group :is(input,textarea,select) { min-height:40px;border:1px solid #cfd7e3;border-radius:8px;font-size:.82rem;padding:9px 11px;background:#fff;color:#172033; }
+.student-create-redesign .student-form-group textarea { min-height:76px;resize:vertical; }
+.student-create-redesign .student-form-group input[readonly] { background:#f1f3f6;color:#536174; }
+.student-create-redesign .student-form-group :is(input,textarea)::placeholder { color:#6b7789;opacity:1; }
+.student-create-redesign .student-form-group :is(input,textarea,select):focus { outline:none;border-color:#c91729;box-shadow:0 0 0 3px #c9172915; }
+.student-create-redesign .student-form-group [aria-invalid="true"] { border-color:#c91729; }
+.student-create-redesign .student-form-group small { color:#64748b;font-size:.72rem;line-height:1.45;margin-top:5px; }
+.student-create-redesign .student-form-group small.invalid-feedback { color:#b91c28; }
+.student-create-redesign .student-create-input-icon { position:relative;min-width:0; }
+.student-create-redesign .student-create-input-icon > svg { position:absolute;left:11px;top:12px;color:#64748b;pointer-events:none; }
+.student-create-redesign .student-create-input-icon > :is(input,textarea) { padding-left:36px; }
+.student-create-redesign .student-create-password { position:relative;flex-wrap:nowrap; }
+.student-create-redesign .student-create-lock { position:absolute;left:11px;top:12px;color:#64748b;z-index:5;pointer-events:none; }
+.student-create-redesign .student-create-password > input { padding-left:36px;min-width:0;width:1%;border-radius:8px 0 0 8px!important; }
+.student-create-redesign .student-create-password > button { display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:7px;background:#f7f8fa;color:#475569;border:1px solid #cfd7e3;border-radius:0 8px 8px 0; }
+.student-create-redesign .student-create-password > button:hover { background:#edf0f4;color:#172033; }
+.student-create-redesign .student-side-card { padding:16px;min-width:0; }
+.student-create-redesign .student-side-card h3 { display:flex;align-items:center;gap:8px;color:#172033;font-size:.92rem;font-weight:700; }
+.student-create-info-icon { display:inline-grid;place-items:center;width:19px;height:19px;border:1.5px solid #c91729;border-radius:50%;color:#c91729;font-size:.75rem;font-weight:700;flex-shrink:0; }
+.student-create-redesign .student-side-card ul { display:grid;gap:7px; }
+.student-create-redesign .student-side-card li { color:#475569;font-size:.76rem;line-height:1.5; }
+.student-create-redesign .student-side-card li::marker { color:#c91729; }
+.student-create-redesign .student-parent-card { background:linear-gradient(180deg,#fff5f6 0%,#fafbfc 120px);border-color:#e2e6ed;padding:16px; }
+.student-create-redesign .student-parent-card-head strong { color:#172033;font-size:.91rem; }
+.student-create-redesign .student-parent-card-head small { color:#657287;font-size:.73rem; }
+.student-create-redesign .student-parent-mode button { font-size:.77rem;color:#344054; }
+.student-create-redesign .student-parent-mode button.active { background:#ffe9ec;color:#b91727; }
+.student-create-redesign .student-parent-add { background:#fff;border-color:#d33c49;color:#bd1728;font-size:.76rem; }
+.student-create-redesign .student-form-actions { padding:12px 18px 15px; }
+.student-create-redesign .student-form-submit { background:#c91729;border-color:#c91729; }
+.student-create-redesign .student-form-submit:hover:not(:disabled) { background:#a91323;border-color:#a91323; }
+.student-create-redesign :is(button,a,select):focus-visible { outline:2px solid #c91729;outline-offset:2px; }
+@container student-create (max-width:790px) {
+ .student-create-redesign .student-form-shell { grid-template-columns:minmax(0,1fr); }
+ .student-create-redesign .student-side-card { grid-row:1; }
+}
+@container student-create (max-width:520px) {
+ .student-create-redesign .student-form-grid,.student-create-redesign .student-existing-parent-area { grid-template-columns:minmax(0,1fr); }
+ .student-create-redesign .student-create-main > .student-form-section,
+ .student-create-redesign .student-create-parent-section > .student-form-section { padding:13px; }
+ .student-create-redesign .student-parent-card { padding:12px; }
+ .student-create-redesign .student-parent-heading { flex-wrap:wrap; }
+ .student-create-redesign .student-parent-heading > div { flex:1 1 70%; }
+ .student-create-redesign .student-parent-add { width:100%; }
+ .student-create-redesign .student-form-actions { flex-direction:column-reverse;padding:12px; }
+}
