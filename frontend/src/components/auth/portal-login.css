@@ -1,0 +1,92 @@
+/* Shared, login-only styling. Existing dashboard classes remain untouched. */
+.mysls-login-shell {
+  --login-accent: #c83137;
+  --login-navy: #142037;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  background: #f5f7fb;
+  color: #202a3b;
+}
+.mysls-login-shell .mysls-login-intro {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: clamp(28px,5vh,64px); padding: clamp(32px,4.6vw,78px);
+  color: #fff; background: linear-gradient(155deg,#111c31 0%,#202e46 76%,#392d3e 100%);
+}
+.mysls-login-orbit {
+  position: absolute; z-index: -1; pointer-events: none; width: 480px; height: 480px;
+  border: 1px solid rgba(255,255,255,.10); border-radius: 50%; right: -275px; top: 22%;
+  box-shadow: 0 0 0 48px rgba(255,255,255,.035),0 0 0 96px rgba(255,255,255,.025);
+}
+.mysls-login-brand { display:flex; align-items:center; gap:16px; width:fit-content; max-width:100%; text-decoration:none; color:#fff; }
+.mysls-login-brand:hover { color:#fff; }
+.mysls-login-logo { width:142px; height:64px; flex-shrink:0; padding:7px 10px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; }
+.mysls-login-brand-text { border-left:1px solid rgba(255,255,255,.23); padding-left:16px; color:#e1e6ef; font-size:.76rem; line-height:1.5; font-weight:600; }
+.mysls-login-story { position:relative; max-width:570px; }
+.mysls-login-eyebrow { display:inline-flex; align-items:center; gap:9px; color:#ffb4b0; font-weight:700; font-size:.75rem; text-transform:uppercase; letter-spacing:.13em; margin-bottom:18px; }
+.mysls-login-eyebrow > span,.mysls-login-credit > span { width:7px;height:7px;border-radius:50%;background:#f87778; flex-shrink:0; }
+.mysls-login-shell .mysls-login-story h1 { color:#fff; font-size:clamp(2.15rem,3.55vw,4rem); line-height:1.10; letter-spacing:-.045em; margin:0 0 20px; font-weight:750; white-space:pre-line; overflow-wrap:break-word; }
+.mysls-login-description { max-width:440px; color:#d2dae7; font-size:clamp(.94rem,1.1vw,1.06rem); line-height:1.75; margin:0 0 30px; }
+.mysls-login-features { list-style:none; padding:0; margin:0; display:grid; gap:14px; }
+.mysls-login-features li { display:flex; align-items:center; gap:12px; color:#edf0f5; font-size:.91rem; line-height:1.45; }
+.mysls-login-check { display:grid; place-items:center; width:23px;height:23px; flex:0 0 23px; border-radius:8px; background:rgba(255,105,111,.15); color:#ffb5b4; font-size:13px; font-weight:800; }
+.mysls-login-workspace { margin-top:34px; max-width:380px; display:flex; align-items:center; gap:17px; padding:17px; border:1px solid rgba(255,255,255,.14); border-radius:16px; background:rgba(255,255,255,.065); }
+.mysls-login-workspace-icon { width:60px;height:60px; flex:0 0 60px; display:grid; place-items:center; color:#ffd1ce; background:rgba(255,120,120,.13); border-radius:12px; }
+.mysls-login-workspace > div { flex:1; min-width:0; display:grid; gap:5px; }
+.mysls-login-workspace-kicker { color:#b9c4d6; font-size:.68rem; font-weight:600; letter-spacing:.08em; }
+.mysls-login-workspace strong { font-size:.92rem; color:#fff; font-weight:650; }
+.mysls-login-workspace-line { width:76%; max-width:140px; height:3px; background:linear-gradient(90deg,#f68483 35%,rgba(255,255,255,.16) 35%); border-radius:3px; }
+.mysls-login-workspace-arrow { color:#bfc9d8; flex-shrink:0; }
+.mysls-login-credit { display:flex; align-items:center; gap:8px; color:#c1cad9; font-size:.76rem; }
+.mysls-login-main { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; min-width:0; padding:32px clamp(22px,5vw,84px); }
+.mysls-login-home { align-self:flex-end; display:inline-flex; align-items:center; gap:8px; color:#536276; font-size:.86rem; font-weight:600; padding:6px 0; margin-bottom:auto; }
+.mysls-login-home:hover,.mysls-login-home:focus-visible { color:var(--login-accent); }
+.mysls-login-card { width:100%; max-width:450px; padding:clamp(25px,3.2vw,46px); background:#fff; border:1px solid #e0e5ee; border-radius:22px; box-shadow:0 20px 56px rgba(29,43,65,.075); }
+.mysls-login-card-header { margin-bottom:29px; }
+.mysls-login-role { display:inline-block; color:#a72b31; background:#fff1f0; border-radius:6px; font-size:.72rem; font-weight:750; padding:6px 10px; margin-bottom:15px; letter-spacing:.02em; }
+.mysls-login-shell .mysls-login-card h2 { font-size:clamp(1.8rem,2.4vw,2.3rem); font-weight:750; letter-spacing:-.035em; margin:0 0 9px; color:#162237; line-height:1.15; }
+.mysls-login-card-header p { font-size:.94rem; line-height:1.55; color:#637184; margin:0; }
+.mysls-login-shell .mysls-login-card .form-label { display:block; font-weight:650!important; font-size:.86rem; color:#283449; margin-bottom:8px; }
+.mysls-login-shell .mysls-login-card .form-control { min-height:49px; padding:12px 14px; font-size:.94rem; color:#202a3b; border-color:#d8dfe9; border-radius:10px; background:#fbfcfe; }
+.mysls-login-shell .mysls-login-card .form-control::placeholder { color:#778498; opacity:1; }
+.mysls-login-shell .mysls-login-card .form-control:focus { background:#fff; border-color:var(--login-accent); box-shadow:0 0 0 3px rgba(200,49,55,.11); }
+.mysls-login-shell .mysls-login-card .input-group .form-control { border-top-right-radius:0; border-bottom-right-radius:0; min-width:0; }
+.mysls-login-shell .mysls-login-card .input-group .btn { color:#4b596f; background:#f4f6f9; border:1px solid #d8dfe9; border-top-right-radius:10px; border-bottom-right-radius:10px; font-size:.8rem; min-width:62px; }
+.mysls-login-shell .mysls-login-card .input-group .btn:hover { background:#e9edf3; }
+.mysls-login-recovery { text-align:right; margin:0 0 22px; }
+.mysls-login-link { color:#b32d35; font-size:.86rem; font-weight:650; }
+.mysls-login-link:hover { color:#862329; text-decoration:underline; }
+.mysls-login-shell .mysls-login-submit { min-height:49px; border-radius:10px; background:var(--login-accent); border-color:var(--login-accent); font-size:.95rem; font-weight:700; color:#fff; }
+.mysls-login-shell .mysls-login-submit:hover,.mysls-login-shell .mysls-login-submit:focus-visible { background:#a9272d; border-color:#a9272d; }
+.mysls-login-shell .mysls-login-submit:disabled { background:#a9272d; border-color:#a9272d; opacity:.68; }
+.mysls-login-shell a:focus-visible,.mysls-login-shell button:focus-visible { outline:2px solid #a9272d; outline-offset:3px; }
+.mysls-login-brand:focus-visible { outline-color:#fff!important; }
+.mysls-login-security { display:flex; align-items:center; justify-content:center; gap:7px; border-top:1px solid #e9edf3; margin-top:25px; padding-top:19px; color:#64748b; font-size:.75rem; }
+.mysls-login-main-footer { color:#637184; font-size:.76rem; margin-top:auto; text-align:center; }
+@media(max-width:900px) {
+  .mysls-login-shell { grid-template-columns:minmax(0,42fr) minmax(0,58fr); }
+  .mysls-login-shell .mysls-login-intro { padding:34px 26px; }
+  .mysls-login-main { padding:28px; }
+  .mysls-login-brand { gap:10px; }
+  .mysls-login-logo { width:116px;height:54px; }
+  .mysls-login-brand-text { padding-left:10px;font-size:.7rem; }
+  .mysls-login-workspace-arrow { display:none; }
+}
+@media(max-width:700px) {
+  .mysls-login-shell { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  .mysls-login-shell .mysls-login-intro { padding:25px 24px 29px; gap:22px; }
+  .mysls-login-brand { gap:12px; }
+  .mysls-login-logo { width:112px;height:50px; }
+  .mysls-login-eyebrow { margin-bottom:8px;font-size:.68rem; }
+  .mysls-login-shell .mysls-login-story h1 { font-size:clamp(1.8rem,6.3vw,2.5rem);white-space:normal;margin-bottom:10px; }
+  .mysls-login-description { font-size:.87rem;line-height:1.55;margin:0; }
+  .mysls-login-features,.mysls-login-workspace,.mysls-login-credit { display:none; }
+  .mysls-login-main { gap:17px; padding:18px 18px 26px; justify-content:flex-start; }
+  .mysls-login-home { margin-bottom:0; }
+  .mysls-login-card { padding:25px 22px;border-radius:16px; }
+  .mysls-login-main-footer { margin-top:10px; }
+  .mysls-login-card-header { margin-bottom:22px; }
+}
+@media(max-width:360px) { .mysls-login-shell .mysls-login-intro {padding:20px 16px;} .mysls-login-main {padding:14px 12px 22px;} .mysls-login-card {padding:22px 16px;} }

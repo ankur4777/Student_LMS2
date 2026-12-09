@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PasswordField from "@/components/auth/PasswordField";
+import PortalLoginLayout from "@/components/auth/PortalLoginLayout";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 export default function ParentLoginPage() {
@@ -71,44 +72,8 @@ export default function ParentLoginPage() {
   }
 
   return (
-    <main className="min-vh-100 d-flex align-items-center justify-content-center bg-light">
-      <div
-        className="card border-0 shadow-sm"
-        style={{
-          width: "100%",
-          maxWidth: "430px",
-          borderRadius: "16px",
-        }}
-      >
-        <div className="card-body p-4 p-md-5">
-
-          <div className="text-center mb-4">
-            <div
-              className="bg-primary text-white fw-bold mx-auto mb-3 d-flex align-items-center justify-content-center"
-              style={{
-                width: "55px",
-                height: "55px",
-                borderRadius: "14px",
-              }}
-            >
-              LMS
-            </div>
-
-            <h2 className="fw-bold mb-1">
-              Parent Login
-            </h2>
-
-            <p className="text-muted mb-0">
-              Sign in to monitor your child's academic progress
-            </p>
-          </div>
-
-          {error && (
-            <div className="alert alert-danger">
-              {error}
-            </div>
-          )}
-
+    <PortalLoginLayout role="parent">
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <form ref={feedbackFormRef} onSubmit={handleSubmit}>
 
             <div className="mb-3">
@@ -120,6 +85,7 @@ export default function ParentLoginPage() {
               <input name="username"
                 id="username"
                 type="text"
+                autoComplete="username"
                 className="form-control"
                 value={username}
                 onChange={(event) =>
@@ -132,32 +98,30 @@ export default function ParentLoginPage() {
 
             <PasswordField
               id="password"
+              name="password"
               label="Password"
               value={password}
               onChange={setPassword}
               placeholder="Enter your password"
               autoComplete="current-password"
-              className="mb-4"
+              className="mb-3"
             />
 
-            <div className="text-end mb-3">
-              <Link href="/parent/forgot-password" className="text-decoration-none">
+            <div className="mysls-login-recovery">
+              <Link href="/parent/forgot-password" className="mysls-login-link">
                 Forgot password?
               </Link>
             </div>
 
             <button
               type="submit"
-              className="btn btn-primary w-100 py-2"
+              className="btn btn-primary mysls-login-submit w-100"
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Log In"}
+              {loading ? "Signing in..." : "Sign in"}
             </button>
 
           </form>
-
-        </div>
-      </div>
-    </main>
+    </PortalLoginLayout>
   );
 }

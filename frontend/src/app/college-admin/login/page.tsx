@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PasswordField from "@/components/auth/PasswordField";
+import PortalLoginLayout from "@/components/auth/PortalLoginLayout";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 export default function CollegeAdminLoginPage() {
@@ -69,35 +70,16 @@ export default function CollegeAdminLoginPage() {
   };
 
   return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light">
-      <div
-        className="card shadow-sm border-0"
-        style={{
-          width: "100%",
-          maxWidth: "420px",
-        }}
-      >
-        <div className="card-body p-4 p-md-5">
-          <h2 className="fw-bold mb-2">
-            College Admin Login
-          </h2>
-
-          <p className="text-muted mb-4">
-            Sign in to manage your institution.
-          </p>
-
-          {error && (
-            <div className="alert alert-danger">
-              {error}
-            </div>
-          )}
-
+    <PortalLoginLayout role="college-admin">
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
           <form ref={feedbackFormRef} onSubmit={handleSubmit}>
             <div className="mb-3">
-              <label className="form-label">Username or Email</label>
+              <label htmlFor="username" className="form-label">Username or Email</label>
 
               <input name="username"
+                id="username"
                 type="text"
+                autoComplete="username"
                 className="form-control"
                 placeholder="Enter your username or email"
                 value={username}
@@ -109,29 +91,29 @@ export default function CollegeAdminLoginPage() {
             </div>
 
             <PasswordField
+              id="password"
+              name="password"
               label="Password"
               value={password}
               onChange={setPassword}
               autoComplete="current-password"
-              className="mb-4"
+              className="mb-3"
             />
 
-            <div className="text-end mb-3">
-              <Link href="/college-admin/forgot-password" className="text-decoration-none">
+            <div className="mysls-login-recovery">
+              <Link href="/college-admin/forgot-password" className="mysls-login-link">
                 Forgot password?
               </Link>
             </div>
 
             <button
               type="submit"
-              className="btn btn-primary w-100"
+              className="btn btn-primary mysls-login-submit w-100"
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Log In"}
+              {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
-        </div>
-      </div>
-    </div>
+    </PortalLoginLayout>
   );
 }

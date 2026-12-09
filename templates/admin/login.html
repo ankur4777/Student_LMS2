@@ -1,0 +1,77 @@
+{% extends "admin/login.html" %}
+{% load i18n %}
+{% block title %}Platform Admin Login | MySLS{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+/* Login template only: retain Django's native staff authentication, CSRF and next redirect. */
+html body.login { margin:0; background:#f5f7fb; color:#202a3b; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+body.login #container { width:100%; min-width:0; min-height:100vh; margin:0; border:0; border-radius:0; background:#f5f7fb; }
+body.login #header, body.login #footer, body.login .breadcrumbs { display:none; }
+body.login #main, body.login #content-start, body.login #content { width:100%; max-width:none; min-width:0; margin:0; padding:0; box-sizing:border-box; }
+body.login #content > h1,body.login #content > h2 { display:none; }
+body.login .mysls-admin-shell { display:grid; grid-template-columns:minmax(0,46fr) minmax(0,54fr); min-height:100vh; min-height:100dvh; }
+body.login .mysls-admin-intro { display:flex; flex-direction:column; justify-content:space-between; gap:44px; position:relative; overflow:hidden; isolation:isolate; padding:clamp(32px,4.6vw,78px); background:linear-gradient(155deg,#111c31,#202e46 76%,#392d3e); color:white; }
+body.login .mysls-admin-intro::before { content:"";position:absolute;z-index:-1;width:480px;height:480px;border-radius:50%;right:-275px;top:22%;border:1px solid #ffffff19;box-shadow:0 0 0 48px #ffffff09,0 0 0 96px #ffffff06; }
+body.login .mysls-admin-brand { font-size:29px;font-weight:800;letter-spacing:-.04em;color:#fff; }
+body.login .mysls-admin-brand span { color:#ff9d99; }
+body.login .mysls-admin-brand small { display:block;font-size:12px;color:#d5deed;font-weight:500;letter-spacing:0;margin-top:3px; }
+body.login .mysls-admin-eyebrow { color:#ffb4b0;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:18px; }
+body.login .mysls-admin-intro h1 { color:#fff;font-size:clamp(2.1rem,3.55vw,4rem);line-height:1.1;letter-spacing:-.045em;font-weight:750;margin:0 0 20px; }
+body.login .mysls-admin-intro p { color:#d2dae7;font-size:16px;line-height:1.7;max-width:440px; }
+body.login .mysls-admin-intro ul { padding:0;list-style:none;margin:30px 0;display:grid;gap:16px; }
+body.login .mysls-admin-intro li { color:#edf0f5;font-size:14px;list-style:none;display:flex;align-items:center;gap:12px; }
+body.login .mysls-admin-intro li span { display:grid;place-items:center;background:#ff697426;color:#ffb4b0;border-radius:8px;width:23px;height:23px;font-weight:700; }
+body.login .mysls-admin-credit { font-size:12px;color:#c1cad9; }
+body.login .mysls-admin-main { min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px clamp(22px,5vw,84px); }
+body.login .mysls-admin-card { width:100%;max-width:450px;box-sizing:border-box;border:1px solid #e0e5ee;border-radius:22px;background:#fff;box-shadow:0 20px 56px #1d2b4113;padding:clamp(25px,3.2vw,46px); }
+body.login .mysls-admin-role { display:inline-block;padding:6px 10px;background:#fff1f0;border-radius:6px;color:#a72b31;font-size:12px;font-weight:700; }
+body.login .mysls-admin-card h2 { font-size:32px;color:#162237;letter-spacing:-.035em;line-height:1.15;margin:15px 0 9px;font-weight:750; }
+body.login .mysls-admin-card .mysls-admin-caption { color:#637184;font-size:14px;line-height:1.55;margin:0 0 28px; }
+body.login .mysls-admin-card #content-main { width:100%;float:none; }
+body.login .mysls-admin-card #login-form { margin:0; }
+body.login .mysls-admin-card .form-row { padding:0;margin:0 0 17px;display:block;border:0;width:100%; }
+body.login .mysls-admin-card .form-row label { display:block;width:auto;float:none;color:#283449;font-size:13px;font-weight:650;margin:0 0 8px;line-height:1.4; }
+body.login .mysls-admin-card .form-row input { box-sizing:border-box;width:100%;min-height:49px;border:1px solid #d8dfe9;border-radius:10px;background:#fbfcfe;color:#202a3b;padding:12px 14px;font-size:15px; }
+body.login .mysls-admin-card .form-row input:focus { outline:2px solid #c83137;outline-offset:1px; }
+body.login .mysls-admin-card .submit-row { padding:0;margin:22px 0 0;background:none;border:0;text-align:center;display:block; }
+body.login .mysls-admin-card .submit-row input { box-sizing:border-box;width:100%;min-height:49px;border-radius:10px;background:#c83137;color:white;font-size:15px;font-weight:700;margin:0;border:0;cursor:pointer; }
+body.login .mysls-admin-card .submit-row input:hover { background:#a9272d; }
+body.login .mysls-admin-card .errornote,body.login .mysls-admin-card .errorlist { color:#a51524;background:#fff5f5;border-color:#a51524;overflow-wrap:anywhere; }
+body.login .mysls-admin-card .password-reset-link { margin:12px 0;color:#b32d35; }
+body.login .mysls-admin-card .password-reset-link a { color:#b32d35; }
+body.login .mysls-admin-security { clear:both;border-top:1px solid #e9edf3;margin-top:25px;padding-top:19px;color:#64748b;font-size:12px;text-align:center; }
+@media(max-width:700px) {
+ body.login .mysls-admin-shell {grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+ body.login .mysls-admin-intro {padding:25px 24px 29px;gap:22px;}
+ body.login .mysls-admin-intro h1 {font-size:clamp(1.8rem,6.3vw,2.5rem);margin-bottom:10px;}
+ body.login .mysls-admin-intro p {font-size:14px;margin:0;}
+ body.login .mysls-admin-intro ul,body.login .mysls-admin-credit {display:none;}
+ body.login .mysls-admin-eyebrow {margin-bottom:8px;}
+ body.login .mysls-admin-main {justify-content:flex-start;padding:22px 18px;}
+ body.login .mysls-admin-card {padding:25px 22px;border-radius:16px;}
+}
+</style>
+{% endblock %}
+{% block content %}
+<main class="mysls-admin-shell">
+  <aside class="mysls-admin-intro" aria-label="Platform administration">
+    <div class="mysls-admin-brand">My<span>SLS</span><small>Shabdd Learning Solution</small></div>
+    <div>
+      <div class="mysls-admin-eyebrow">Platform Admin Portal</div>
+      <h1>Oversee the platform.<br>Keep learning moving.</h1>
+      <p>Manage institutions, accounts and platform operations from your administration workspace.</p>
+      <ul><li><span aria-hidden="true">✓</span> Manage institutions and platform accounts</li><li><span aria-hidden="true">✓</span> Review platform data and settings</li><li><span aria-hidden="true">✓</span> Authorized administration access</li></ul>
+    </div>
+    <div class="mysls-admin-credit">Powered by Shabdd Innovations</div>
+  </aside>
+  <section class="mysls-admin-main" aria-labelledby="mysls-admin-title">
+    <div class="mysls-admin-card">
+      <span class="mysls-admin-role">Platform Admin Portal</span>
+      <h2 id="mysls-admin-title">Welcome back</h2>
+      <p class="mysls-admin-caption">Sign in to your authorized administration account.</p>
+      {{ block.super }}
+      <div class="mysls-admin-security">Restricted staff access</div>
+    </div>
+  </section>
+</main>
+{% endblock %}
