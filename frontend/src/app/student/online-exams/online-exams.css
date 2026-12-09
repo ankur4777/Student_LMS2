@@ -104,3 +104,63 @@
   .student-exam-card .student-exam-action .btn { width: 100%; }
   .student-exam-card .teacher-assignment-title-row { flex-direction: row; flex-wrap: wrap; }
 }
+
+/* Exam detail window: same compact horizontal arrangement as the approved design. */
+.student-exam-window {
+  container-type: inline-size;
+  border: 1px solid #e3e6ec !important;
+  border-radius: 12px;
+}
+.student-exam-window .student-exam-window-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(160px, .8fr) minmax(218px, 1fr) max-content;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.student-exam-window .student-exam-window-info { min-width: 0; }
+.student-exam-window .student-exam-window-title {
+  color: #172033; font-size: 17px; line-height: 1.3; font-weight: 750; margin-bottom: 5px;
+}
+.student-exam-window .student-exam-window-info .small {
+  color: #667085; font-size: 12px; line-height: 1.5;
+}
+.student-exam-window .student-exam-dates {
+  padding: 0 10px; gap: 8px;
+}
+.student-exam-window .student-exam-date {
+  background: #f1f2f4; border-radius: 7px; padding: 6px 4px; max-width: 96px;
+}
+.student-exam-window .student-exam-calendar { background: transparent; padding: 0; }
+.student-exam-window .student-exam-date-label { font-size: 10px; margin-bottom: 2px; }
+.student-exam-window .student-exam-expiry { padding: 4px 10px; }
+.student-exam-window .student-exam-window-status {
+  display: flex; justify-content: center; align-items: center;
+  border-left: 1px solid #dce1e7; padding-left: 12px;
+}
+.student-ui-scope .student-dashboard-content .student-exam-window .student-exam-window-status .badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; line-height: 1.35;
+  border-radius: 999px; padding: 8px 14px; white-space: nowrap;
+}
+.student-ui-scope .student-dashboard-content .student-exam-window .student-exam-window-status .badge.bg-success {
+  background: #eaf8f0 !important; color: #166534 !important; border: 1px solid #b8d9c0;
+}
+.student-exam-window .student-exam-window-status .btn { white-space: nowrap; }
+@container (max-width: 780px) {
+  .student-exam-window .student-exam-window-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-exam-window .student-exam-expiry { border-left: 0; }
+}
+@container (max-width: 480px) {
+  .student-exam-window .student-exam-window-grid {
+    grid-template-columns: minmax(0, 1fr); padding: 12px;
+  }
+  .student-exam-window .student-exam-window-info { text-align: center; }
+  .student-exam-window .student-exam-dates,
+  .student-exam-window .student-exam-expiry,
+  .student-exam-window .student-exam-window-status {
+    border-left: 0; padding: 4px 0;
+  }
+}
