@@ -367,6 +367,7 @@ export default function CollegeAdminDashboardPage() {
     ? [
         {
           label: "Registered Students",
+          tone: "blue",
           value: data.summary.total_students,
           hint: "Registered students",
           href: "/college-admin/students",
@@ -374,6 +375,7 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Total Teachers",
+          tone: "purple",
           value: data.summary.total_teachers,
           hint: "Faculty members",
           href: "/college-admin/teachers",
@@ -381,6 +383,7 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Total Classes",
+          tone: "orange",
           value: data.summary.total_classes,
           hint: "Classes in the institution",
           href: "/college-admin/classes",
@@ -396,16 +399,16 @@ export default function CollegeAdminDashboardPage() {
         },
         {
           label: "Fees Collected",
-          tone: reports?.fees ? collectedTone(collectedFees) : "neutral",
-          value: reports?.fees ? money(collectedFees) : "Unavailable",
+          tone: reports?.fees && collectedTone(collectedFees) === "success" ? "teal" : "neutral",
+          value: reports?.fees ? money(reports.fees.total_collected_amount).replace(/\.00$/, "") : "Unavailable",
           hint: "Current academic year",
           href: "/college-admin/fees",
           icon: "fees" as IconName,
         },
         {
           label: "Pending Fees",
-          tone: reports?.fees ? pendingFees > 0 ? "warning" : "success" : "neutral",
-          value: reports?.fees ? money(pendingFees) : "Unavailable",
+          tone: reports?.fees?.total_pending_amount == null || String(reports.fees.total_pending_amount).trim() === "" || !Number.isFinite(Number(reports.fees.total_pending_amount)) ? "neutral" : pendingFees > 0 ? "danger" : "success",
+          value: reports?.fees ? money(reports.fees.total_pending_amount).replace(/\.00$/, "") : "Unavailable",
           hint: "Outstanding amount",
           href: "/college-admin/fees",
           icon: "pending" as IconName,
@@ -496,13 +499,13 @@ export default function CollegeAdminDashboardPage() {
 
                 <section className="cad-kpi-grid">
                   {primaryCards.map((card) => (
-                    <Link key={card.label} href={card.href} className={`cad-kpi-card portal-metric portal-tone-${card.tone || "info"}`}>
+                    <Link key={card.label} href={card.href} className={`cad-kpi-card cad-kpi-refined cad-kpi-tone-${card.tone || "neutral"}`}>
                       <div className="cad-icon-box">
                         <AdminIcon name={card.icon} size={20} />
                       </div>
                       <div className="cad-kpi-copy">
                         <span>{card.label}</span>
-                        <strong>{card.value}</strong>
+                        <strong title={String(card.value)} className={String(card.value).length > 10 ? "cad-kpi-long-value" : undefined}>{card.value}</strong>
                         <small>{card.hint}</small>
                       </div>
                     </Link>
