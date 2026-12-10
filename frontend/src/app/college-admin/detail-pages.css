@@ -89,3 +89,41 @@
  .college-detail-redesign :is(.student-detail-grid,.teacher-detail-grid) {grid-template-columns:minmax(0,1fr);}
  .college-detail-redesign .college-detail-fields>.col-md-4,.college-detail-redesign .live-detail-card-1 .college-detail-fields>.col-md-4,.college-detail-redesign .live-detail-card-2 .college-detail-fields>.col-md-4 {width:100%;}
 }
+
+/* Attendance session detail: shared metrics, compact metadata and mobile-safe records. */
+.detail-attendance-sessions .attendance-session-info {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 18px;}
+.detail-attendance-sessions .attendance-session-field {min-width:0;overflow-wrap:anywhere;}
+.detail-attendance-sessions .attendance-session-field strong {font-size:.84rem;font-weight:650;line-height:1.45;}
+.detail-attendance-sessions .attendance-session-topic {grid-column:span 2;}
+.detail-attendance-sessions .attendance-session-records {overflow:hidden;}
+.college-admin-ui-scope .teacher-dashboard.detail-attendance-sessions .table-responsive>.attendance-session-table {width:100%;min-width:0!important;table-layout:fixed;}
+.detail-attendance-sessions .attendance-session-table th:first-child {width:25%;}
+.detail-attendance-sessions .attendance-session-table th:nth-child(2) {width:20%;}
+.detail-attendance-sessions .attendance-session-table th:nth-child(3) {width:17%;}
+.detail-attendance-sessions .attendance-session-table th:nth-child(4) {width:16%;}
+.detail-attendance-sessions .attendance-session-table th:nth-child(5) {width:22%;}
+.detail-attendance-sessions .attendance-session-person {display:flex;align-items:center;gap:8px;min-width:0;font-weight:650;}
+.detail-attendance-sessions .attendance-session-avatar {display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:#fff0f2;color:#b91c28;font-size:.69rem;font-weight:700;}
+.detail-attendance-sessions .attendance-session-person>a {min-width:0;overflow-wrap:anywhere;}
+.detail-attendance-sessions .attendance-session-status {display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#eef1f5;color:#526174;font-size:.71rem;font-weight:650;line-height:1.2;}
+.detail-attendance-sessions .attendance-session-status i {width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;}
+.detail-attendance-sessions .attendance-session-status.tone-present {background:#e3f6e8;color:#08752f;}
+.detail-attendance-sessions .attendance-session-status.tone-absent {background:#fce6e9;color:#bc1630;}
+.detail-attendance-sessions .attendance-session-status.tone-late {background:#fff1da;color:#925508;}
+.detail-attendance-sessions .attendance-session-status.tone-excused {background:#e7efff;color:#1759cf;}
+@container college-detail (max-width:850px) {
+ .detail-attendance-sessions .attendance-session-info {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@container college-detail (max-width:620px) {
+ .detail-attendance-sessions .attendance-session-table,.detail-attendance-sessions .attendance-session-table tbody {display:block;}
+ .detail-attendance-sessions .attendance-session-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+ .detail-attendance-sessions .attendance-session-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;padding:12px 14px;border-bottom:1px solid #e9edf2;}
+ .detail-attendance-sessions .attendance-session-table tbody tr:nth-child(even) {background:#f5f7fa;}
+ .college-admin-ui-scope .teacher-dashboard.detail-attendance-sessions .attendance-session-table tbody td {display:block;min-width:0;padding:0;border:0;background:transparent!important;}
+ .detail-attendance-sessions .attendance-session-table td[data-label="Student"],.detail-attendance-sessions .attendance-session-table td[data-label="Remarks"],.detail-attendance-sessions .attendance-session-table td[colspan] {grid-column:1/-1;}
+ .detail-attendance-sessions .attendance-session-table td[data-label]:not([data-label="Student"])::before {content:attr(data-label);display:block;margin-bottom:4px;font-size:.68rem;font-weight:600;color:#64748b;}
+}
+@container college-detail (max-width:330px) {
+ .detail-attendance-sessions .attendance-session-info {grid-template-columns:minmax(0,1fr);}
+ .detail-attendance-sessions .attendance-session-topic {grid-column:auto;}
+}

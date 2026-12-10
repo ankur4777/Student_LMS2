@@ -1,5 +1,7 @@
 "use client";
 import { formatUiLabel } from "@/utils/uiLabel";
+import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -11,6 +13,7 @@ import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../../teacher/dashboard/dashboard.css";
 import "../../../detail-pages.css";
+import "../../../manage-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -73,8 +76,14 @@ function getSavedAdmin() {
   }
 }
 
-function formatTime(value: string | null) {
-  return value ? value.slice(0, 5) : "-";
+function attendanceTone(status: string) {
+  switch (status.toLowerCase()) {
+    case "present": return "present";
+    case "absent": return "absent";
+    case "late": return "late";
+    case "excused": return "excused";
+    default: return "neutral";
+  }
 }
 
 export default function CollegeAdminAttendanceSessionPage() {
@@ -154,7 +163,7 @@ export default function CollegeAdminAttendanceSessionPage() {
   }, [clearSession, params.id, router]);
 
   return (
-    <div className="teacher-dashboard college-detail-redesign detail-attendance-sessions">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign detail-attendance-sessions">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -177,9 +186,9 @@ export default function CollegeAdminAttendanceSessionPage() {
 
               <Link
                 href="/college-admin/attendance"
-                className="btn btn-outline-secondary"
+                className="btn btn-outline-secondary manage-back-button"
               >
-                Back
+                <AdminIcon name="back" size={16}/> Back to Attendance
               </Link>
             </div>
 
@@ -193,42 +202,31 @@ export default function CollegeAdminAttendanceSessionPage() {
 
             {!loading && session && (
               <>
-                <div className="row g-3 mb-4">
-                  {[
-                    ["Total", session.total_students],
-                    ["Present (incl. late)", session.present + session.late],
-                    ["Absent", session.absent],
-                    ["Late (subset)", session.late],
-                    ["Excused", session.excused],
-                    ["Attendance %", session.attendance_percentage == null ? "N/A" : `${session.attendance_percentage}%`],
-                  ].map(([label, value]) => (
-                    <div key={label} className="col-xl-2 col-md-4 col-6">
-                      <div className="card border-0 shadow-sm h-100">
-                        <div className="card-body">
-                          <div className="text-muted small">{label}</div>
-                          <div className="fs-4 fw-bold">{value}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ManagementSummary items={[
+                  {label:"Total Students",value:session.total_students,icon:"students",tone:"blue"},
+                  {label:"Present (incl. late)",value:session.present+session.late,icon:"status",tone:"green"},
+                  {label:"Absent",value:session.absent,icon:"students",tone:"red"},
+                  {label:"Late (subset)",value:session.late,icon:"pending",tone:"amber"},
+                  {label:"Excused",value:session.excused,icon:"documents",tone:"purple"},
+                  {label:"Attendance %",value:session.attendance_percentage == null ? "N/A" : `${session.attendance_percentage}%`,icon:"attendance",tone:session.attendance_percentage == null ? "slate" : session.attendance_percentage >= 80 ? "green" : session.attendance_percentage >= 60 ? "amber" : "red"}
+                ]}/>
 
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body">
-                    <div className="row g-3">
-                      <div className="col-md-3">
-                        <div className="text-muted small">Date</div>
-                        <strong>{session.date}</strong>
+                    <h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="calendar" size={17}/></span><span>Session Information</span></h5>
+                    <div className="attendance-session-info">
+                      <div className="attendance-session-field">
+                        <div className="college-detail-field-label"><AdminIcon name="calendar" size={15}/><span>Date</span></div>
+                        <strong>{formatAdminDate(session.date)}</strong>
                       </div>
-                      <div className="col-md-3">
-                        <div className="text-muted small">Time</div>
+                      <div className="attendance-session-field">
+                        <div className="college-detail-field-label"><AdminIcon name="pending" size={15}/><span>Time</span></div>
                         <strong>
-                          {formatTime(session.start_time)} -{" "}
-                          {formatTime(session.end_time)}
+                          {session.start_time || session.end_time ? `${formatAdminTime(session.start_time)} – ${formatAdminTime(session.end_time)}` : "—"}
                         </strong>
                       </div>
-                      <div className="col-md-3">
-                        <div className="text-muted small">Teacher</div>
+                      <div className="attendance-session-field">
+                        <div className="college-detail-field-label"><AdminIcon name="teachers" size={15}/><span>Teacher</span></div>
                         <strong>
                           <Link
                             className="lms-entity-link"
@@ -238,8 +236,8 @@ export default function CollegeAdminAttendanceSessionPage() {
                           </Link>
                         </strong>
                       </div>
-                      <div className="col-md-3">
-                        <div className="text-muted small">Subject</div>
+                      <div className="attendance-session-field">
+                        <div className="college-detail-field-label"><AdminIcon name="subjects" size={15}/><span>Subject</span></div>
                         <strong>
                           <Link
                             className="lms-entity-link"
@@ -249,8 +247,8 @@ export default function CollegeAdminAttendanceSessionPage() {
                           </Link>
                         </strong>
                       </div>
-                      <div className="col-md-3">
-                        <div className="text-muted small">Class / Section</div>
+                      <div className="attendance-session-field">
+                        <div className="college-detail-field-label"><AdminIcon name="classes" size={15}/><span>Class / Section</span></div>
                         <strong>
                           <Link
                             className="lms-entity-link"
@@ -267,8 +265,8 @@ export default function CollegeAdminAttendanceSessionPage() {
                           </Link>
                         </strong>
                       </div>
-                      <div className="col-md-3">
-                        <div className="text-muted small">Academic Session</div>
+                      <div className="attendance-session-field">
+                        <div className="college-detail-field-label"><AdminIcon name="calendar" size={15}/><span>Academic Session</span></div>
                         <strong>
                           <Link
                             className="lms-entity-link"
@@ -278,18 +276,18 @@ export default function CollegeAdminAttendanceSessionPage() {
                           </Link>
                         </strong>
                       </div>
-                      <div className="col-md-6">
-                        <div className="text-muted small">Topic</div>
+                      <div className="attendance-session-field attendance-session-topic">
+                        <div className="college-detail-field-label"><AdminIcon name="documents" size={15}/><span>Topic</span></div>
                         <strong>{session.topic || "-"}</strong>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="card border-0 shadow-sm">
-                  <div className="card-body">
+                <div className="card border-0 shadow-sm attendance-session-records">
+                  <div className="manage-directory-heading"><h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="attendance" size={17}/></span><span>Student Attendance Records</span></h5><span className="manage-directory-count">{students.length} {students.length===1?"Record":"Records"}</span></div>
                     <div className="table-responsive">
-                      <table className="table align-middle college-detail-table">
+                      <table className="table align-middle college-detail-table attendance-session-table" aria-label="Student attendance records">
                         <thead>
                           <tr>
                             <th scope="col">Student</th>
@@ -300,17 +298,18 @@ export default function CollegeAdminAttendanceSessionPage() {
                           </tr>
                         </thead>
                         <tbody>
+                          {students.length===0 && <tr><td colSpan={5} className="text-center text-muted py-4">No attendance records found for this session.</td></tr>}
                           {students.map((record) => (
                             <tr key={record.attendance_id}>
-                              <td>
+                              <td data-label="Student"><div className="attendance-session-person"><span className="attendance-session-avatar" aria-hidden="true">{(record.student_name || record.username || "S").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()}</span>
                                 <Link
                                   className="lms-entity-link"
                                   href={`/college-admin/students/${record.student_id}`}
                                 >
                                   {record.student_name}
-                                </Link>
+                                </Link></div>
                               </td>
-                              <td>
+                              <td data-label="Username">
                                 <Link
                                   className="lms-entity-link lms-entity-link-muted"
                                   href={`/college-admin/students/${record.student_id}`}
@@ -318,7 +317,7 @@ export default function CollegeAdminAttendanceSessionPage() {
                                   {record.username}
                                 </Link>
                               </td>
-                              <td>
+                              <td data-label="Roll Number">
                                 {record.roll_number && record.enrollment_id ? (
                                   <Link
                                     className="lms-entity-link"
@@ -328,18 +327,17 @@ export default function CollegeAdminAttendanceSessionPage() {
                                   </Link>
                                 ) : (record.roll_number || "-")}
                               </td>
-                              <td>
-                                <span className="badge bg-light text-dark border">
+                              <td data-label="Status">
+                                <span className={`attendance-session-status tone-${attendanceTone(record.status)}`}><i aria-hidden="true"/>
                                   {formatUiLabel(record.status)}
                                 </span>
                               </td>
-                              <td>{record.remarks || "-"}</td>
+                              <td data-label="Remarks">{record.remarks || "—"}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
-                  </div>
                 </div>
               </>
             )}
