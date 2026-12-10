@@ -14,6 +14,8 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import "../../teacher/dashboard/dashboard.css";
 import "../detail-pages.css";
 import "../manage-pages.css";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -272,33 +274,15 @@ export default function CollegeAdminDocumentsPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="row g-3 mb-4">
-              {[
-                ["Documents", documents.length],
-                [
-                  "Published",
-                  documents.filter((item) => item.status === "published")
-                    .length,
-                ],
-                [
-                  "Draft",
-                  documents.filter((item) => item.status === "draft").length,
-                ],
-              ].map(([label, value]) => (
-                <div key={label} className="col-12 col-md-4">
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body">
-                      <div className="text-muted small">{label}</div>
-                      <div className="fs-4 fw-bold">{value}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ManagementSummary items={[
+ {label:"Documents",value:documents.length,icon:"documents",tone:"blue"},
+ {label:"Published",value:documents.filter(item=>item.status==="published").length,icon:"status",tone:"green"},
+ {label:"Draft",value:documents.filter(item=>item.status==="draft").length,icon:"edit",tone:"slate"}
+]}/>
 
-            <div className="card border-0 shadow-sm mb-4">
+            <div className="card border-0 shadow-sm mb-4 management-filter-card">
               <div className="card-body p-4">
-                <div className="row g-2">
+                <h5 className="management-filter-heading"><AdminIcon name="search" size={17}/> Filters</h5><div className="management-filter-grid">
                   {[
                     ["All teachers", teacher, setTeacher, teachers],
                     ["All subjects", subject, setSubject, subjects],
@@ -311,8 +295,8 @@ export default function CollegeAdminDocumentsPage() {
                       sessions,
                     ],
                   ].map(([label, value, setter, options]) => (
-                    <div key={label as string} className="col-lg-2 col-md-4">
-                      <SearchableSelect searchLabel={`Search ${String(label).toLowerCase()}`}
+                    <div key={label as string} className="management-filter-field">
+                      <SearchableSelect compactSearch searchLabel={`Search ${String(label).toLowerCase()}`}
                         className="form-select"
                         value={value as string}
                         onChange={(event) =>
@@ -332,10 +316,8 @@ export default function CollegeAdminDocumentsPage() {
                       </SearchableSelect>
                     </div>
                   ))}
-                  <div className="col-lg-2 col-md-4">
-                    <select
-                      className="form-select"
-                      value={statusFilter}
+                  <div className="management-filter-field">
+                    <select aria-label="Filter by status" className="form-select" value={statusFilter}
                       onChange={(event) => setStatusFilter(event.target.value)}
                     >
                       <option value="">All Status</option>
@@ -343,29 +325,29 @@ export default function CollegeAdminDocumentsPage() {
                       <option value="draft">Draft</option>
                     </select>
                   </div>
-                  <div className="col-lg-8 col-md-6">
+                  <div className="management-filter-field management-filter-wide">
                     <input
                       className="form-control"
-                      placeholder="Search title"
+                      aria-label="Search title" placeholder="Search title"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="col-lg-2 col-md-4 d-grid">
+                  <div className="management-filter-button">
                     <button
                       type="button"
-                      className="btn btn-outline-primary"
+                      className="btn btn-primary"
                       onClick={applyFilters}
                     >
                       Filter
                     </button>
                   </div>
-                  <div className="col-lg-2 col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setAcademicSession("");setStatusFilter("");setSearch("");}}>Reset Filters</button></div>
+                  <div className="management-filter-button"><button type="button" className="btn btn-outline-secondary" onClick={()=>{setTeacher("");setSubject("");setClassroom("");setSection("");setAcademicSession("");setStatusFilter("");setSearch("");}}>Reset Filters</button></div>
                 </div>
               </div>
             </div>
 
-            <div className="card border-0 shadow-sm">
+            <div className="card border-0 shadow-sm management-list-card"><div className="manage-directory-heading"><h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="documents" size={17}/></span><span>Document Directory</span></h5></div>
               {loading ? (
                 <div className="card-body py-5 text-center text-muted">
                   Loading documents...

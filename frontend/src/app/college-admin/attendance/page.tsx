@@ -14,6 +14,8 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import "../../teacher/dashboard/dashboard.css";
 import "../detail-pages.css";
 import "../manage-pages.css";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 const API_BASE = getApiBaseUrl();
 
@@ -249,31 +251,20 @@ export default function CollegeAdminAttendancePage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="row g-3 mb-4">
-              {[
-                ["Total Sessions", summary?.total_sessions ?? 0],
-                ["Attendance Records", summary?.total_records ?? 0],
-                ["Present (incl. late)", (summary?.present ?? 0) + (summary?.late ?? 0)],
-                ["Absent", summary?.absent ?? 0],
-                ["Late (subset)", summary?.late ?? 0],
-                ["Overall Attendance", summary?.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`],
-              ].map(([label, value]) => (
-                <div key={label} className="col-xl-2 col-md-4 col-6">
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body">
-                      <div className="text-muted small">{label}</div>
-                      <div className="fs-4 fw-bold">{value}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ManagementSummary items={[
+ {label:"Total Sessions",value:summary?.total_sessions ?? 0,icon:"calendar",tone:"blue"},
+ {label:"Attendance Records",value:summary?.total_records ?? 0,icon:"documents",tone:"purple"},
+ {label:"Present (incl. late)",value:(summary?.present ?? 0)+(summary?.late ?? 0),icon:"status",tone:"green"},
+ {label:"Absent",value:summary?.absent ?? 0,icon:"students",tone:"red"},
+ {label:"Late (subset)",value:summary?.late ?? 0,icon:"pending",tone:"amber"},
+ {label:"Overall Attendance",value:summary?.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`,icon:"attendance",tone:summary?.attendance_percentage == null ? "slate" : summary.attendance_percentage >= 80 ? "green" : summary.attendance_percentage >= 60 ? "amber" : "red"}
+]}/>
 
-            <div className="card border-0 shadow-sm mb-4">
+            <div className="card border-0 shadow-sm mb-4 management-filter-card">
               <div className="card-body">
-                <div className="row g-3">
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search academic sessions"
+                <h5 className="management-filter-heading"><AdminIcon name="search" size={17}/> Filters</h5><div className="management-filter-grid">
+                  <div className="management-filter-field">
+                    <label className="form-label" htmlFor="attendance-filter-academic-sessions">Academic Session</label><SearchableSelect id="attendance-filter-academic-sessions" compactSearch searchLabel="Search academic sessions"
                       className="form-select"
                       value={academicSession}
                       onChange={(event) => {
@@ -292,8 +283,8 @@ export default function CollegeAdminAttendancePage() {
                     </SearchableSelect>
                   </div>
 
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search classes"
+                  <div className="management-filter-field">
+                    <label className="form-label" htmlFor="attendance-filter-classes">Class</label><SearchableSelect id="attendance-filter-classes" compactSearch searchLabel="Search classes"
                       className="form-select"
                       value={classroom}
                       onChange={(event) => {
@@ -311,8 +302,8 @@ export default function CollegeAdminAttendancePage() {
                     </SearchableSelect>
                   </div>
 
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search sections"
+                  <div className="management-filter-field">
+                    <label className="form-label" htmlFor="attendance-filter-sections">Section</label><SearchableSelect id="attendance-filter-sections" compactSearch searchLabel="Search sections"
                       className="form-select"
                       value={section}
                       onChange={(event) => setSection(event.target.value)}
@@ -326,8 +317,8 @@ export default function CollegeAdminAttendancePage() {
                     </SearchableSelect>
                   </div>
 
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search subjects"
+                  <div className="management-filter-field">
+                    <label className="form-label" htmlFor="attendance-filter-subjects">Subject</label><SearchableSelect id="attendance-filter-subjects" compactSearch searchLabel="Search subjects"
                       className="form-select"
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
@@ -341,8 +332,8 @@ export default function CollegeAdminAttendancePage() {
                     </SearchableSelect>
                   </div>
 
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search teachers"
+                  <div className="management-filter-field">
+                    <label className="form-label" htmlFor="attendance-filter-teachers">Teacher</label><SearchableSelect id="attendance-filter-teachers" compactSearch searchLabel="Search teachers"
                       className="form-select"
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
@@ -356,8 +347,8 @@ export default function CollegeAdminAttendancePage() {
                     </SearchableSelect>
                   </div>
 
-                  <div className="col-lg-2 col-md-4">
-                    <input
+                  <div className="management-filter-field">
+                    <label className="form-label" htmlFor="attendance-single-date">Exact Date</label><input id="attendance-single-date"
                       className="form-control"
                       type="date"
                       value={date}
@@ -365,17 +356,17 @@ export default function CollegeAdminAttendancePage() {
                     />
                   </div>
 
-                  <div className="col-lg-2 col-md-4">
+                  <div className="management-filter-field">
                     <label className="form-label" htmlFor="attendance-date-from">From</label>
                     <input id="attendance-date-from" className="form-control" type="date" value={dateFrom}
                       max={dateTo || undefined} onChange={event => {setDateFrom(event.target.value); setDate("");}} />
                   </div>
-                  <div className="col-lg-2 col-md-4">
+                  <div className="management-filter-field">
                     <label className="form-label" htmlFor="attendance-date-to">To</label>
                     <input id="attendance-date-to" className="form-control" type="date" value={dateTo}
                       min={dateFrom || undefined} onChange={event => {setDateTo(event.target.value); setDate("");}} />
                   </div>
-                  <div className="col-12 d-flex gap-2">
+                  <div className="management-filter-actions">
                     <button type="button" className="btn btn-primary" onClick={applyFilters}>
                       Apply Filters
                     </button>
@@ -387,7 +378,7 @@ export default function CollegeAdminAttendancePage() {
               </div>
             </div>
 
-            <div className="card border-0 shadow-sm">
+            <div className="card border-0 shadow-sm management-list-card"><div className="manage-directory-heading"><h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="attendance" size={17}/></span><span>Attendance Sessions</span></h5></div>
               <div className="card-body">
                 {loading ? (
                   <div className="p-4">Loading attendance...</div>

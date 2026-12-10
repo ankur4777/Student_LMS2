@@ -16,6 +16,8 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import "../../teacher/dashboard/dashboard.css";
 import "../detail-pages.css";
 import "../manage-pages.css";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -236,32 +238,18 @@ export default function CollegeAdminAssignmentsPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="row g-3 mb-4">
-              {[
-                ["Assignments", assignments.length],
-                ["Expected Submissions", eligible],
-                ["Submissions", submitted],
-                [
-                  "Submission Progress",
-                  eligible ? `${Math.round((submitted / eligible) * 100)}%` : "0%",
-                ],
-              ].map(([label, value]) => (
-                <div key={label} className="col-xl-3 col-md-6">
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body">
-                      <div className="text-muted small">{label}</div>
-                      <div className="fs-4 fw-bold">{value}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ManagementSummary items={[
+ {label:"Assignments",value:assignments.length,icon:"assignments",tone:"blue"},
+ {label:"Expected Submissions",value:eligible,icon:"students",tone:"purple"},
+ {label:"Submissions",value:submitted,icon:"status",tone:"green"},
+ {label:"Submission Progress",value:eligible ? `${Math.round((submitted/eligible)*100)}%` : "0%",icon:"results",tone:eligible && submitted>=eligible?"green":"blue"}
+]}/>
 
-            <div className="card border-0 shadow-sm mb-4">
+            <div className="card border-0 shadow-sm mb-4 management-filter-card">
               <div className="card-body p-4">
-                <div className="row g-2">
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search teachers"
+                <h5 className="management-filter-heading"><AdminIcon name="search" size={17}/> Filters</h5><div className="management-filter-grid">
+                  <div className="management-filter-field">
+                    <SearchableSelect compactSearch searchLabel="Search teachers"
                       className="form-select"
                       value={teacher}
                       onChange={(event) => setTeacher(event.target.value)}
@@ -274,8 +262,8 @@ export default function CollegeAdminAssignmentsPage() {
                       ))}
                     </SearchableSelect>
                   </div>
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search subjects"
+                  <div className="management-filter-field">
+                    <SearchableSelect compactSearch searchLabel="Search subjects"
                       className="form-select"
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
@@ -288,8 +276,8 @@ export default function CollegeAdminAssignmentsPage() {
                       ))}
                     </SearchableSelect>
                   </div>
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search classes"
+                  <div className="management-filter-field">
+                    <SearchableSelect compactSearch searchLabel="Search classes"
                       className="form-select"
                       value={classroom}
                       onChange={(event) => setClassroom(event.target.value)}
@@ -302,8 +290,8 @@ export default function CollegeAdminAssignmentsPage() {
                       ))}
                     </SearchableSelect>
                   </div>
-                  <div className="col-lg-2 col-md-4">
-                    <SearchableSelect searchLabel="Search sections"
+                  <div className="management-filter-field">
+                    <SearchableSelect compactSearch searchLabel="Search sections"
                       className="form-select"
                       value={section}
                       onChange={(event) => setSection(event.target.value)}
@@ -316,10 +304,8 @@ export default function CollegeAdminAssignmentsPage() {
                       ))}
                     </SearchableSelect>
                   </div>
-                  <div className="col-lg-2 col-md-4">
-                    <select
-                      className="form-select"
-                      value={statusFilter}
+                  <div className="management-filter-field">
+                    <select aria-label="Filter by status" className="form-select" value={statusFilter}
                       onChange={(event) => setStatusFilter(event.target.value)}
                     >
                       <option value="">All Status</option>
@@ -329,18 +315,18 @@ export default function CollegeAdminAssignmentsPage() {
                       <option value="closed">Closed</option>
                     </select>
                   </div>
-                  <div className="col-lg-2 col-md-4">
+                  <div className="management-filter-field">
                     <input
                       className="form-control"
-                      placeholder="Search title"
+                      aria-label="Search title" placeholder="Search title"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="col-12 d-flex gap-2 flex-wrap">
+                  <div className="management-filter-actions">
                     <button
                       type="button"
-                      className="btn btn-outline-primary"
+                      className="btn btn-primary"
                       onClick={applyFilters}
                     >
                       Apply Filters
@@ -351,7 +337,7 @@ export default function CollegeAdminAssignmentsPage() {
               </div>
             </div>
 
-            <div className="card border-0 shadow-sm">
+            <div className="card border-0 shadow-sm management-list-card"><div className="manage-directory-heading"><h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="assignments" size={17}/></span><span>Assignment Directory</span></h5></div>
               {loading ? (
                 <div className="card-body py-5 text-center text-muted">
                   Loading assignments...

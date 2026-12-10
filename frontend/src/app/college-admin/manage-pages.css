@@ -77,3 +77,58 @@
  .manage-subjects-id-students .manage-subject-filters {grid-template-columns:minmax(0,1fr);}
  .manage-subjects-id-students .manage-subject-save button {width:100%;}
 }
+
+/* Compact monitoring pages. No decorative left-side colour bars. */
+.college-manage-redesign .management-summary-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin:0 0 12px;min-width:0;}
+.college-manage-redesign .management-summary-card {--metric:#1759cf;--metric-bg:#e7efff;display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:12px;background:#fff;border:1px solid #dfe4eb;border-radius:12px;box-shadow:0 2px 7px #0f172a0b;}
+.college-manage-redesign .management-summary-card.tone-green {--metric:#08752f;--metric-bg:#e3f6e8;}
+.college-manage-redesign .management-summary-card.tone-red {--metric:#bc1630;--metric-bg:#fce6e9;}
+.college-manage-redesign .management-summary-card.tone-amber {--metric:#925508;--metric-bg:#fff1da;}
+.college-manage-redesign .management-summary-card.tone-purple {--metric:#7123a9;--metric-bg:#f1e7fc;}
+.college-manage-redesign .management-summary-card.tone-slate {--metric:#526174;--metric-bg:#eef1f5;}
+.college-manage-redesign .management-summary-icon {display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:var(--metric-bg);color:var(--metric);}
+.college-manage-redesign .management-summary-copy {min-width:0;overflow-wrap:anywhere;}
+.college-manage-redesign .management-summary-copy>span {display:block;font-size:.75rem;color:#526174;line-height:1.35;font-weight:550;}
+.college-manage-redesign .management-summary-copy>strong {display:block;margin-top:3px;color:var(--metric);font-size:1.35rem;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums;}
+.college-manage-redesign .management-filter-heading {display:flex;align-items:center;gap:7px;font-size:.86rem;color:#243145;font-weight:700;margin:0 0 10px;}
+.college-manage-redesign .management-filter-heading svg {color:#c91729;}
+.college-manage-redesign .management-filter-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:10px;}
+.college-manage-redesign .management-filter-field {min-width:0;}
+.college-manage-redesign .management-filter-wide {grid-column:span 4;}
+.college-manage-redesign .management-filter-button {display:grid;min-width:0;}
+.college-manage-redesign .management-filter-actions {grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .management-filter-card :is(.form-control,.form-select) {height:auto;min-height:38px;width:100%;min-width:0;font-size:.78rem;padding:8px 10px;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .management-filter-card .form-select {padding-inline-end:30px;background-position:right 9px center;}
+.college-manage-redesign .management-filter-card .form-label {margin-bottom:4px;display:block;}
+.college-manage-redesign .management-filter-card .btn {min-height:38px;padding:7px 10px;}
+.college-manage-redesign .compact-search-select {min-width:0;}
+.college-manage-redesign .compact-search-select-row {display:flex;gap:4px;align-items:stretch;min-width:0;}
+.college-manage-redesign .compact-search-select-row select {flex:1 1 0;width:0!important;min-width:0;}
+.college-manage-redesign .compact-search-toggle {display:grid;place-items:center;flex:0 0 30px;width:30px;min-height:38px;border:1px solid #cfd7e3;border-radius:8px;background:#fff;color:#64748b;padding:0;}
+.college-manage-redesign .compact-search-toggle:hover,.college-manage-redesign .compact-search-toggle[aria-expanded="true"] {background:#fff0f2;color:#b91c28;border-color:#e9b4ba;}
+.college-manage-redesign .compact-search-select>.input-group {margin-top:6px;margin-bottom:0!important;flex-wrap:nowrap;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .management-filter-card .compact-search-select>.input-group>input {flex:1 1 auto;width:1%;min-width:0;}
+.college-manage-redesign .compact-search-select small {font-size:.69rem;line-height:1.4;}
+.college-manage-redesign .management-list-card .table-responsive {max-width:100%;min-width:0;}
+.college-manage-redesign .management-course-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;}
+.college-manage-redesign .management-course-grid>div {min-width:0;}
+.college-manage-redesign :is(.management-course-title,.management-course-half) {grid-column:span 2;}
+.college-manage-redesign :is(.management-course-full,.management-course-actions) {grid-column:1/-1;}
+.college-manage-redesign .management-course-actions {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #e9edf2;}
+.college-manage-redesign .management-course-actions p {flex:1 1 240px;}
+.college-admin-ui-scope .teacher-dashboard.manage-recorded-courses .management-course-form :is(input.form-control,textarea.form-control) {min-height:38px;padding:8px 10px;font-size:.8rem;}
+.college-admin-ui-scope .teacher-dashboard.manage-recorded-courses .management-course-form textarea.form-control {min-height:76px;}
+.manage-leave-requests .lms-leave-intro {margin-bottom:14px;}
+.manage-leave-requests .lms-leave-page .lms-leave-card {padding:14px 16px;border-radius:12px;}
+.manage-leave-requests .lms-leave-page .lms-leave-card-head {margin-bottom:12px;flex-wrap:wrap;}
+.manage-leave-requests .lms-leave-page .lms-leave-card-head h3 {display:flex;align-items:center;gap:9px;font-size:1rem;}
+.manage-leave-requests .management-leave-heading-icon {display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#fff0f2;color:#c91729;}
+.manage-leave-requests .lms-leave-page .lms-leave-empty {padding:24px 12px;font-size:.8rem;}
+.manage-leave-requests .lms-leave-page .lms-leave-item {padding:12px 14px;}
+.manage-leave-requests .lms-leave-page .lms-leave-filter {min-height:38px;font-size:.78rem;}
+.manage-leave-requests .lms-leave-page .lms-leave-review textarea {min-height:64px;}
+.manage-leave-requests .lms-leave-page .lms-leave-button {min-height:36px;padding:7px 12px;font-size:.77rem;}
+.manage-leave-requests .lms-leave-page .alert.mt-4 {margin-top:12px!important;}
+@container college-detail (max-width:1100px) {.college-manage-redesign .management-filter-grid {grid-template-columns:repeat(3,minmax(0,1fr));}.college-manage-redesign .management-filter-wide {grid-column:1/-1;}}
+@container college-detail (max-width:580px) {.college-manage-redesign .management-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.college-manage-redesign .management-course-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.college-manage-redesign .management-summary-card {padding:10px;gap:8px;}.college-manage-redesign .management-summary-icon {width:30px;height:30px;flex-basis:30px;}.college-manage-redesign .management-summary-copy>strong {font-size:1.15rem;}}
+@container college-detail (max-width:340px) {.college-manage-redesign .management-filter-grid,.college-manage-redesign .management-course-grid {grid-template-columns:minmax(0,1fr);}.college-manage-redesign :is(.management-course-title,.management-course-half) {grid-column:1/-1;}}

@@ -7,6 +7,8 @@ import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
@@ -153,16 +155,16 @@ export default function LeaveQueue({ role }: { role: Role }) {
       </div>
       {error && <div className="lms-leave-alert lms-leave-error" role="alert">{error}</div>}
       {feedback && <div className="lms-leave-alert lms-leave-success" role="status">{feedback}</div>}
-      <div className="lms-leave-stat-row" aria-label="Leave request totals">
+      {role === "college-admin" ? <ManagementSummary items={[{label:"Total Requests",value:counts.all,icon:"documents",tone:"blue"},{label:"Pending",value:counts.pending,icon:"pending",tone:"amber"},{label:"Approved",value:counts.approved,icon:"status",tone:"green"},{label:"Rejected",value:counts.rejected,icon:"notices",tone:"red"}]}/> : <div className="lms-leave-stat-row" aria-label="Leave request totals">
         {(["all","pending","approved","rejected"] as const).map(key=>(
           <div className="lms-leave-stat" key={key}>
             <strong>{counts[key]}</strong> {key === "all" ? "Total Requests" : key.charAt(0).toUpperCase() + key.slice(1)}
           </div>
         ))}
-      </div>
+      </div>}
       <section className="lms-leave-card">
         <div className="lms-leave-card-head">
-          <h3>{role === "student" ? "My Leave Requests and Decisions" : role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
+          <h3>{role === "college-admin" && <span className="management-leave-heading-icon"><AdminIcon name="documents" size={17}/></span>}{role === "student" ? "My Leave Requests and Decisions" : role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
           <select
             aria-label="Filter by request status"
             className="lms-leave-filter"
