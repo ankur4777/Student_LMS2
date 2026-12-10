@@ -199,8 +199,8 @@ export default function CollegeAdminSubjectsPage() {
 
             <div className="student-summary-grid">
               <div className="student-summary-card"><span className="student-summary-icon"><AdminIcon name="subjects" size={20}/></span><div><small>Subjects shown</small><strong>{loading?"—":subjects.length}</strong></div></div>
-              <div className="student-summary-card"><span className="student-summary-icon active"><AdminIcon name="teachers" size={20}/></span><div><small>Unassigned teachers</small><strong>{loading?"—":subjects.filter(item=>item.has_active_teacher===false).length}</strong></div></div>
-              <div className="student-summary-card"><span className="student-summary-icon muted"><AdminIcon name="documents" size={20}/></span><div><small>Duplicate codes</small><strong>{loading?"—":subjects.filter(item=>item.duplicate_code).length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon academic-summary-warning"><AdminIcon name="teachers" size={20}/></span><div><small>Unassigned teachers</small><strong>{loading?"—":subjects.filter(item=>item.has_active_teacher===false).length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon academic-summary-danger"><AdminIcon name="documents" size={20}/></span><div><small>Duplicate codes</small><strong>{loading?"—":subjects.filter(item=>item.duplicate_code).length}</strong></div></div>
             </div>
             <section className="student-toolbar-card"><form className="student-search-form academic-directory-search" onSubmit={event=>{event.preventDefault();void handleSearch();}}>
               <div className="student-search-field"><AdminIcon name="search" size={18}/><input aria-label="Search subject, code, class or session" placeholder="Search subject, code, class or session" value={search} onChange={event=>setSearch(event.target.value)}/></div>

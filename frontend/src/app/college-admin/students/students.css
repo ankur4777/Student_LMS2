@@ -1306,3 +1306,6 @@
  .academic-directory-redesign .academic-directory-live-filters {grid-template-columns:repeat(2,minmax(0,1fr));}
  .academic-directory-redesign .academic-directory-filter-actions {grid-column:1/-1;}
 }
+
+.academic-directory-redesign .academic-summary-warning {background:#fff4df;border-color:#f5dfaf;color:#925508;}
+.academic-directory-redesign .academic-summary-danger {background:#fce6e9;border-color:#efc5c8;color:#bc1630;}
