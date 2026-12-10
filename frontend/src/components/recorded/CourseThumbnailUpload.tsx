@@ -35,3 +35,10 @@ export default function CourseThumbnailUpload({file, onChange, currentUrl, disab
     </div>
   </div>;
 }
+
+export function CatalogThumbnail({url, overlay=false}:{url?:string;overlay?:boolean}) {
+  const src=courseThumbnailSrc(url);
+  const [failed,setFailed]=useState("");
+  if(!src||failed===src)return null;
+  return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(src)} style={overlay?{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}:{display:"block",width:"100%",aspectRatio:"16 / 9",objectFit:"cover",borderRadius:"12px 12px 0 0"}}/>;
+}

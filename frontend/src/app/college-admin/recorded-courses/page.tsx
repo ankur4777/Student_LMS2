@@ -23,7 +23,7 @@ function CourseThumbnail({url}:{url?:string}) {
  const [failedUrl,setFailedUrl]=useState<string|null>(null);
  return <div className="flex-shrink-0 rounded border bg-light overflow-hidden position-relative d-flex align-items-center justify-content-center" style={{width:84,height:56}}>
   <span className="small text-muted" aria-label="Default course thumbnail">Course</span>
-  {courseThumbnailSrc(url) && failedUrl!==url && <img src={courseThumbnailSrc(url)} alt="" referrerPolicy="no-referrer" loading="lazy" className="position-absolute w-100 h-100" style={{objectFit:"cover"}} onError={()=>setFailedUrl(url)}/>}
+  {courseThumbnailSrc(url) && failedUrl!==url && <img src={courseThumbnailSrc(url)} alt="" referrerPolicy="no-referrer" loading="lazy" className="position-absolute w-100 h-100" style={{objectFit:"cover"}} onError={()=>setFailedUrl(url??null)}/>}
  </div>;
 }
 

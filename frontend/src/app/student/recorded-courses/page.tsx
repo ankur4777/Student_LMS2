@@ -2,6 +2,7 @@
 import { feedbackFetch } from "@/utils/formFeedback";
 import Link from "next/link";
 import RecordedPurchaseProof from "@/components/recorded/RecordedPurchaseProof";
+import {CatalogThumbnail} from "@/components/recorded/CourseThumbnailUpload";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -22,6 +23,7 @@ type Course = {
   id: number;
   title: string;
   description: string;
+  thumbnail_url?: string;
   price: string;
   access_duration_days: number;
   lesson_count: number;
@@ -271,6 +273,7 @@ export default function StudentRecordedCoursesPage() {
                           key={course.id}
                         >
                           <div className="recorded-catalog-cover">
+                            <CatalogThumbnail url={course.thumbnail_url} overlay/>
                             <span className="recorded-catalog-label">
                               Recorded Course
                             </span>

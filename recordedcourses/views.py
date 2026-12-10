@@ -596,6 +596,7 @@ def serialize_catalog_course(course, student=None):
         "id": course.id,
         "title": course.title,
         "description": course.description,
+        "thumbnail_url": course.thumbnail_image.url if course.thumbnail_image else course.thumbnail_url,
         "price": course.price,
         "access_duration_days": course.access_duration_days,
         "lesson_count": course.lessons.filter(is_active=True).count(),
