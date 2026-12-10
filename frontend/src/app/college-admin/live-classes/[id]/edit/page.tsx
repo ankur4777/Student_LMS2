@@ -8,8 +8,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../students/students.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -211,23 +214,25 @@ export default function CollegeAdminEditLiveClassPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Edit Live Class</h2>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push(`/college-admin/live-classes/${params.id}`)}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">TEACHING &amp; LEARNING</div>
+              <h1>Edit Live Class</h1>
               <p className="text-muted mb-0">
                 Update safe scheduling fields for this live class.
               </p>
-            </div>
+            </div></div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -236,15 +241,13 @@ export default function CollegeAdminEditLiveClassPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-12">
-                        <label className="form-label">
-                          Teacher Assignment
-                        </label>
-                        <SearchableSelect searchLabel="Search teacher, subject or class"
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main"><section className="student-form-card student-form-section">
+                  <div className="student-section-heading"><span><AdminIcon name="live" size={18}/></span><div><h2>Live Class Information</h2><p>Review scheduling and meeting details.</p></div></div>
+                    <div className="student-form-grid college-edit-grid">
+                      <div className="college-edit-full student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-1">Teacher Assignment <span className="student-required">*</span></label>
+                        <SearchableSelect id="edit-live-classes-1" searchLabel="Search teacher, subject or class"
                           className="form-select"
                           value={teacherAssignmentId}
                           onChange={(event) =>
@@ -270,18 +273,18 @@ export default function CollegeAdminEditLiveClassPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Title</label>
-                        <input
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-2">Title <span className="student-required">*</span></label>
+                        <input id="edit-live-classes-2"
                           className="form-control"
                           value={title}
                           onChange={(event) => setTitle(event.target.value)}
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Date</label>
-                        <input
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-3">Date <span className="student-required">*</span></label>
+                        <input id="edit-live-classes-3"
                           className="form-control"
                           type="date"
                           value={classDate}
@@ -292,9 +295,9 @@ export default function CollegeAdminEditLiveClassPage() {
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Start Time</label>
-                        <input
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-4">Start Time <span className="student-required">*</span></label>
+                        <input id="edit-live-classes-4"
                           className="form-control"
                           type="time"
                           value={startTime}
@@ -305,9 +308,9 @@ export default function CollegeAdminEditLiveClassPage() {
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">End Time</label>
-                        <input
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-5">End Time <span className="student-required">*</span></label>
+                        <input id="edit-live-classes-5"
                           className="form-control"
                           type="time"
                           value={endTime}
@@ -318,9 +321,9 @@ export default function CollegeAdminEditLiveClassPage() {
                           required
                         />
                       </div>
-                      <div className="col-12">
-                        <label className="form-label">Meeting Link</label>
-                        <input
+                      <div className="college-edit-full student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-6">Meeting Link</label>
+                        <input id="edit-live-classes-6"
                           className="form-control"
                           type="url"
                           value={meetingLink}
@@ -329,9 +332,9 @@ export default function CollegeAdminEditLiveClassPage() {
                           }
                         />
                       </div>
-                      <div className="col-12">
-                        <label className="form-label">Description</label>
-                        <textarea
+                      <div className="college-edit-full student-form-group">
+                        <label className="form-label" htmlFor="edit-live-classes-7">Description</label>
+                        <textarea id="edit-live-classes-7"
                           className="form-control"
                           rows={4}
                           value={description}
@@ -340,16 +343,16 @@ export default function CollegeAdminEditLiveClassPage() {
                           }
                         />
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></section><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-edit-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push(
@@ -359,11 +362,10 @@ export default function CollegeAdminEditLiveClassPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
+                      </div></div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Editing Guidance" items={["Completed classes retain their existing scheduling restrictions.","Review the information before saving your changes."]}/>
+              </form>
             )}
           </div>
         </div>

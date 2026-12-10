@@ -7,8 +7,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -178,23 +181,25 @@ export default function CollegeAdminEditParentPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Edit Parent</h2>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push(`/college-admin/parents/${params.id}`)}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">PARENT MANAGEMENT</div>
+              <h1>Edit Parent</h1>
               <p className="text-muted mb-0">
                 Update safe parent account and profile fields.
               </p>
-            </div>
+            </div></div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -203,13 +208,13 @@ export default function CollegeAdminEditParentPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="form-label">First Name</label>
-                        <input name="first_name"
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main"><section className="student-form-card student-form-section">
+                  <div className="student-section-heading"><span><AdminIcon name="parents" size={18}/></span><div><h2>Parent Information</h2><p>Review contact details and login identity.</p></div></div>
+                    <div className="student-form-grid college-edit-grid">
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-parents-1">First Name</label>
+                        <input id="edit-parents-1" name="first_name"
                           className="form-control"
                           value={firstName}
                           onChange={(event) =>
@@ -217,9 +222,9 @@ export default function CollegeAdminEditParentPage() {
                           }
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Last Name</label>
-                        <input name="last_name"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-parents-2">Last Name</label>
+                        <input id="edit-parents-2" name="last_name"
                           className="form-control"
                           value={lastName}
                           onChange={(event) =>
@@ -227,9 +232,9 @@ export default function CollegeAdminEditParentPage() {
                           }
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Username</label>
-                        <input name="username"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-parents-3">Username <span className="student-required">*</span></label>
+                        <input id="edit-parents-3" name="username"
                           className="form-control"
                           value={username}
                           onChange={(event) =>
@@ -238,26 +243,26 @@ export default function CollegeAdminEditParentPage() {
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Email</label>
-                        <input name="email"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-parents-4">Email</label>
+                        <input id="edit-parents-4" name="email"
                           className="form-control"
                           type="email"
                           value={email}
                           onChange={(event) => setEmail(event.target.value)}
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Phone</label>
-                        <input name="phone"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-parents-5">Phone</label>
+                        <input id="edit-parents-5" name="phone"
                           className="form-control"
                           type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone}
                           onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))}
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Occupation</label>
-                        <input name="occupation"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-parents-6">Occupation</label>
+                        <input id="edit-parents-6" name="occupation"
                           className="form-control"
                           value={occupation}
                           onChange={(event) =>
@@ -265,10 +270,10 @@ export default function CollegeAdminEditParentPage() {
                           }
                         />
                       </div>
-                      <div className="col-12">
-                        <div className="form-check">
+                      <div className="college-edit-full student-form-group">
+                        <div className="college-edit-active college-edit-active-simple">
                           <input name="is_active"
-                            className="form-check-input"
+                            className="form-check-input college-edit-switch"
                             id="is-active"
                             type="checkbox"
                             checked={isActive}
@@ -281,31 +286,29 @@ export default function CollegeAdminEditParentPage() {
                             htmlFor="is-active"
                           >
                             Active Parent Account
-                          </label>
-                        </div>
+                          </label></div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></section><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-edit-save-first">
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
                         <button
                           type="button"
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           onClick={() =>
                             router.push(`/college-admin/parents/${params.id}`)
                           }
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
+                      </div></div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Editing Guidance" items={["Changing the username affects the parent's login name.","Review the information before saving your changes."]}/>
+              </form>
             )}
           </div>
         </div>

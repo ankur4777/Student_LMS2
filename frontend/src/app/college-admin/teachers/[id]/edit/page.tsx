@@ -10,7 +10,7 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../../teacher/dashboard/dashboard.css";
-import "../../teachers.css";
+import "../../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -192,7 +192,7 @@ export default function CollegeAdminEditTeacherPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-teachers-ui">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -201,38 +201,38 @@ export default function CollegeAdminEditTeacherPage() {
           organization={admin.organization || ""}
         />
 
-        <div className="teacher-dashboard-content teacher-management-page">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="teacher-page-header">
+            <div className="student-page-header">
               <div>
                 <button
                   type="button"
-                  className="teacher-back-link mb-3"
+                  className="student-back-link mb-3"
                   onClick={() => router.push(`/college-admin/teachers/${params.id}`)}
                 >
                   <AdminIcon name="back" size={17} />
                   Back to Teacher
                 </button>
-                <div className="teacher-page-kicker">FACULTY MANAGEMENT</div>
+                <div className="student-page-kicker">FACULTY MANAGEMENT</div>
                 <h1>Edit Teacher</h1>
                 <p>Update faculty account and professional profile information.</p>
               </div>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
-              <div className="teacher-state-panel teacher-list-card">Loading teacher...</div>
+              <div className="student-state-panel student-list-card">Loading teacher...</div>
             ) : (
               <>
-                <section className="teacher-profile-hero">
-                  <div className="teacher-profile-identity">
-                    <span className="teacher-profile-avatar">{initials(displayName, username)}</span>
+                <section className="student-profile-hero">
+                  <div className="student-profile-identity">
+                    <span className="student-profile-avatar">{initials(displayName, username)}</span>
                     <div>
                       <h1>{displayName}</h1>
                       <p>@{username || "teacher"} · Employee ID {employeeId || "-"}</p>
-                      <div className="teacher-profile-meta">
-                        <span className={`teacher-status-pill ${isActive ? "active" : "inactive"}`}>
+                      <div className="student-profile-meta">
+                        <span className={`student-status-pill ${isActive ? "active" : "inactive"}`}>
                           <i />{isActive ? "Active account" : "Inactive account"}
                         </span>
                       </div>
@@ -240,10 +240,10 @@ export default function CollegeAdminEditTeacherPage() {
                   </div>
                 </section>
 
-                <form ref={feedbackFormRef} onSubmit={handleSubmit} className="teacher-form-shell">
-                  <div className="teacher-form-card">
-                    <section className="teacher-form-section">
-                      <div className="teacher-section-heading">
+                <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                  <div className="student-create-main">
+                    <section className="student-form-section student-form-card">
+                      <div className="student-section-heading">
                         <span><AdminIcon name="teachers" size={18} /></span>
                         <div>
                           <h2>Personal Information</h2>
@@ -251,28 +251,28 @@ export default function CollegeAdminEditTeacherPage() {
                         </div>
                       </div>
 
-                      <div className="teacher-form-grid">
-                        <div className="teacher-form-group">
+                      <div className="student-form-grid">
+                        <div className="student-form-group">
                           <label htmlFor="first-name">First Name</label>
                           <input name="first_name" id="first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
                         </div>
-                        <div className="teacher-form-group">
+                        <div className="student-form-group">
                           <label htmlFor="last-name">Last Name</label>
                           <input name="last_name" id="last-name" value={lastName} onChange={(event) => setLastName(event.target.value)} />
                         </div>
-                        <div className="teacher-form-group">
+                        <div className="student-form-group">
                           <label htmlFor="email">Email</label>
-                          <input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                          <div className="student-create-input-icon"><AdminIcon name="mail" size={16}/><input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></div>
                         </div>
-                        <div className="teacher-form-group">
-                          <label htmlFor="phone">Phone {isActive && "*"}</label>
-                          <input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} required={isActive} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
+                        <div className="student-form-group">
+                          <label htmlFor="phone">Phone {isActive && <span className="student-required">*</span>}</label>
+                          <div className="student-create-input-icon"><AdminIcon name="phone" size={16}/><input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} required={isActive} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} /></div>
                         </div>
                       </div>
                     </section>
 
-                    <section className="teacher-form-section">
-                      <div className="teacher-section-heading">
+                    <section className="student-form-section student-form-card">
+                      <div className="student-section-heading">
                         <span><AdminIcon name="documents" size={18} /></span>
                         <div>
                           <h2>Professional Information</h2>
@@ -280,35 +280,35 @@ export default function CollegeAdminEditTeacherPage() {
                         </div>
                       </div>
 
-                      <div className="teacher-form-grid">
-                        <div className="teacher-form-group">
-                          <label htmlFor="employee-id">Employee ID</label>
-                          <input name="employee_id"
+                      <div className="student-form-grid">
+                        <div className="student-form-group">
+                          <label htmlFor="employee-id">Employee ID <span className="student-required">*</span></label>
+                          <div className="student-create-input-icon"><AdminIcon name="documents" size={16}/><input name="employee_id"
                             id="employee-id"
                             value={employeeId}
                             onChange={(event) =>
                               setEmployeeId(event.target.value)
                             }
                             required
-                          />
+                          /></div>
                           <small>
                             Employee ID is editable. Keep it unique for this
                             teacher.
                           </small>
                         </div>
-                        <div className="teacher-form-group">
+                        <div className="student-form-group">
                           <label htmlFor="qualification">Qualification</label>
-                          <input name="qualification" id="qualification" value={qualification} onChange={(event) => setQualification(event.target.value)} />
+                          <div className="student-create-input-icon"><AdminIcon name="documents" size={16}/><input name="qualification" id="qualification" value={qualification} onChange={(event) => setQualification(event.target.value)} /></div>
                         </div>
-                        <div className="teacher-form-group">
+                        <div className="student-form-group">
                           <label htmlFor="joining-date">Joining Date</label>
                           <input name="joining_date" id="joining-date" type="date" value={joiningDate} onChange={(event) => setJoiningDate(event.target.value)} />
                         </div>
                       </div>
                     </section>
 
-                    <section className="teacher-form-section">
-                      <div className="teacher-section-heading">
+                    <section className="student-form-section student-form-card">
+                      <div className="student-section-heading">
                         <span><AdminIcon name="enrollments" size={18} /></span>
                         <div>
                           <h2>Account Access</h2>
@@ -316,21 +316,21 @@ export default function CollegeAdminEditTeacherPage() {
                         </div>
                       </div>
 
-                      <div className="teacher-form-grid mb-3">
-                        <div className="teacher-form-group">
-                          <label htmlFor="username">Username</label>
-                          <input name="username" id="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
+                      <div className="student-form-grid mb-3">
+                        <div className="student-form-group">
+                          <label htmlFor="username">Username <span className="student-required">*</span></label>
+                          <div className="student-create-input-icon"><AdminIcon name="teachers" size={16}/><input name="username" id="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></div>
                         </div>
                       </div>
 
-                      <div className="teacher-active-switch">
+                      <div className="student-active-switch college-edit-active">
                         <div>
-                          <strong>Active teacher account</strong>
+                          <strong><label htmlFor="is-active">Active teacher account</label></strong>
                           <small>Inactive teachers cannot use the account until it is reactivated.</small>
                         </div>
                         <div className="form-check form-switch mb-0">
                           <input name="is_active"
-                            className="form-check-input"
+                            className="form-check-input college-edit-switch"
                             id="is-active"
                             type="checkbox"
                             checked={isActive}
@@ -340,22 +340,22 @@ export default function CollegeAdminEditTeacherPage() {
                       </div>
                     </section>
 
-                    <div className="teacher-form-actions">
+                    <div className="student-form-card student-account-create-footer"><div className="student-form-actions">
                       <button
                         type="button"
-                        className="teacher-form-cancel"
+                        className="student-form-cancel"
                         onClick={() => router.push(`/college-admin/teachers/${params.id}`)}
                       >
                         Cancel
                       </button>
-                      <button type="submit" className="teacher-form-submit" disabled={saving}>
+                      <button type="submit" className="student-form-submit" disabled={saving}>
                         {saving ? "Saving..." : "Save Changes"}
                       </button>
-                    </div>
+                    </div></div>
                   </div>
 
-                  <aside className="teacher-side-card">
-                    <h3>Editing Guidance</h3>
+                  <aside className="student-side-card">
+                    <h3><span className="student-create-info-icon" aria-hidden="true">i</span>Editing Guidance</h3>
                     <ul>
                       <li>Changing username affects the teacher&apos;s login name.</li>
                       <li>Employee ID should remain unique to this teacher.</li>
@@ -365,7 +365,7 @@ export default function CollegeAdminEditTeacherPage() {
 
                     <button
                       type="button"
-                      className="teacher-secondary-action w-100 mt-3"
+                      className="student-secondary-action w-100 mt-3"
                       onClick={() => router.push(`/college-admin/teachers/${params.id}`)}
                     >
                       <AdminIcon name="view" size={16} />

@@ -208,7 +208,7 @@ export default function CollegeAdminEditStudentPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-students-ui">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -235,7 +235,7 @@ export default function CollegeAdminEditStudentPage() {
               </div>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="student-state-panel student-list-card">Loading student...</div>
@@ -257,8 +257,8 @@ export default function CollegeAdminEditStudentPage() {
                 </section>
 
                 <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
-                  <div className="student-form-card">
-                    <section className="student-form-section">
+                  <div className="student-create-main">
+                    <section className="student-form-section student-form-card">
                       <div className="student-section-heading">
                         <span><AdminIcon name="students" size={18} /></span>
                         <div>
@@ -278,24 +278,25 @@ export default function CollegeAdminEditStudentPage() {
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="email">Email</label>
-                          <input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                          <div className="student-create-input-icon"><AdminIcon name="mail" size={16}/><input name="email" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></div>
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="phone">Phone</label>
-                          <input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} />
+                          <div className="student-create-input-icon"><AdminIcon name="phone" size={16}/><input name="phone" id="phone" type="tel" inputMode="numeric" pattern="(?:[0-9]{10}|1[2-9][0-9]{2}[2-9][0-9]{6}|61[23478][0-9]{8}|91[1-9][0-9]{9})" maxLength={15} title="Enter 10 local digits, or include country code 91 (India), 1 (Canada/US), or 61 (Australia), without +." value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^0-9]/g, ""))} /></div>
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="address">Address</label>
                           <textarea name="address" id="address" rows={3} maxLength={1000} placeholder="House/street, locality, city, state/province" value={address} onChange={(event) => setAddress(event.target.value)} />
                           {address.trim() && !postalCode.trim() && <small className="text-danger">Please review the full address and add its postal/PIN code.</small>}
                         </div>
-                        <div className="col-md-6">
-                          <label htmlFor="postal-code">Postal / PIN Code</label>
-                          <input name="postal_code" id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." />
+                        <div className="student-form-group">
+                          <label htmlFor="postal-code">Postal / PIN Code {address.trim() && <span className="student-required">*</span>}</label>
+                          <div className="student-create-input-icon"><AdminIcon name="documents" size={16}/><input name="postal_code" id="postal-code" value={postalCode} maxLength={12} onChange={event => setPostalCode(event.target.value)} required={Boolean(address.trim())} title="Enter a valid postal or PIN code containing digits." /></div>
                         </div>
                         <div className="student-form-group">
-                          <label htmlFor="dob">Date of Birth</label><small className="text-muted">Must precede admission by the required minimum age.</small>
+                          <label htmlFor="dob">Date of Birth</label>
                           <input name="date_of_birth" id="dob" type="date" max={admissionDate || undefined} value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
+                          <small>Must precede admission by the required minimum age.</small>
                         </div>
                         <div className="student-form-group">
                           <label htmlFor="admission-date">Admission Date</label>
@@ -304,7 +305,7 @@ export default function CollegeAdminEditStudentPage() {
                       </div>
                     </section>
 
-                    <section className="student-form-section">
+                    <section className="student-form-section student-form-card">
                       <div className="student-section-heading">
                         <span><AdminIcon name="enrollments" size={18} /></span>
                         <div>
@@ -315,23 +316,23 @@ export default function CollegeAdminEditStudentPage() {
 
                       <div className="student-form-grid mb-3">
                         <div className="student-form-group">
-                          <label htmlFor="username">Username</label>
-                          <input name="username" id="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
+                          <label htmlFor="username">Username <span className="student-required">*</span></label>
+                          <div className="student-create-input-icon"><AdminIcon name="teachers" size={16}/><input name="username" id="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></div>
                         </div>
                         <div className="student-form-group">
-                          <label htmlFor="admission-number">Admission Number</label>
-                          <input name="admission_number" id="admission-number" value={admissionNumber} onChange={(event) => setAdmissionNumber(event.target.value)} required />
+                          <label htmlFor="admission-number">Admission Number <span className="student-required">*</span></label>
+                          <div className="student-create-input-icon"><AdminIcon name="enrollments" size={16}/><input name="admission_number" id="admission-number" value={admissionNumber} onChange={(event) => setAdmissionNumber(event.target.value)} required /></div>
                         </div>
                       </div>
 
-                      <div className="student-active-switch">
+                      <div className="student-active-switch college-edit-active">
                         <div>
-                          <strong>Active student account</strong>
+                          <strong><label htmlFor="is-active">Active student account</label></strong>
                           <small>Inactive students cannot use the account until it is reactivated.</small>
                         </div>
                         <div className="form-check form-switch mb-0">
                           <input name="is_active"
-                            className="form-check-input"
+                            className="form-check-input college-edit-switch"
                             id="is-active"
                             type="checkbox"
                             checked={isActive}
@@ -341,7 +342,7 @@ export default function CollegeAdminEditStudentPage() {
                       </div>
                     </section>
 
-                    <div className="student-form-actions">
+                    <div className="student-form-card student-account-create-footer"><div className="student-form-actions">
                       <button
                         type="button"
                         className="student-form-cancel"
@@ -352,11 +353,11 @@ export default function CollegeAdminEditStudentPage() {
                       <button type="submit" className="student-form-submit" disabled={saving}>
                         {saving ? "Saving..." : "Save Changes"}
                       </button>
-                    </div>
+                    </div></div>
                   </div>
 
                   <aside className="student-side-card">
-                    <h3>Editing Guidance</h3>
+                    <h3><span className="student-create-info-icon" aria-hidden="true">i</span>Editing Guidance</h3>
                     <ul>
                       <li>Changing username affects the student&apos;s login name.</li>
                       <li>Admission number should remain unique to the student.</li>

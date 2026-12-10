@@ -8,8 +8,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -254,24 +257,24 @@ export default function EditEnrollmentPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Edit Enrollment
-              </h2>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/enrollments")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div>
+              <h1>Edit Enrollment</h1>
               <p className="text-muted mb-0">
                 Update class, section, roll number, and status.
               </p>
-            </div>
-            {error && <div className="alert alert-danger">{error}</div>}
+            </div></div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
             {loading ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">
@@ -279,19 +282,19 @@ export default function EditEnrollmentPage() {
                 </div>
               </div>
             ) : enrollment ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-6">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main"><section className="student-form-card student-form-section">
+                  <div className="student-section-heading"><span><AdminIcon name="enrollments" size={18}/></span><div><h2>Enrollment Information</h2><p>Review academic placement and roll number.</p></div></div>
+                    <div className="student-form-grid college-edit-grid">
+                      <div className="student-form-group">
                         <div className="text-muted small">Student</div>
                         <div className="fw-semibold">
                           {enrollment.student_name} ({enrollment.username})
                         </div>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <SearchableSelect searchLabel="Search academic sessions"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-enrollments-1">Academic Session <span className="student-required">*</span></label>
+                        <SearchableSelect id="edit-enrollments-1" searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -310,9 +313,9 @@ export default function EditEnrollmentPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect searchLabel="Search classes"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-enrollments-2">Class <span className="student-required">*</span></label>
+                        <SearchableSelect id="edit-enrollments-2" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) => {
@@ -338,9 +341,9 @@ export default function EditEnrollmentPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Section</label>
-                        <SearchableSelect name="section_id" searchLabel="Search sections"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-enrollments-3">Section <span className="student-required">*</span></label>
+                        <SearchableSelect id="edit-enrollments-3" name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -356,9 +359,9 @@ export default function EditEnrollmentPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Roll Number</label>
-                        <input name="roll_number"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-enrollments-4">Roll Number</label>
+                        <input id="edit-enrollments-4" name="roll_number"
                           className="form-control"
                           value={rollNumber}
                           onChange={(event) =>
@@ -369,11 +372,11 @@ export default function EditEnrollmentPage() {
                           The class-based roll number is suggested automatically and remains editable.
                         </div>
                       </div>
-                      <div className="col-12">
-                        <div className="form-check">
+                      <div className="college-edit-full student-form-group">
+                        <div className="college-edit-active college-edit-active-simple">
                           <input name="is_active"
                             id="is-active"
-                            className="form-check-input"
+                            className="form-check-input college-edit-switch"
                             type="checkbox"
                             checked={isActive}
                             onChange={(event) =>
@@ -385,31 +388,29 @@ export default function EditEnrollmentPage() {
                             htmlFor="is-active"
                           >
                             Active Enrollment
-                          </label>
-                        </div>
+                          </label></div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></section><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-edit-save-first">
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
                         <button
                           type="button"
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           onClick={() =>
                             router.push("/college-admin/enrollments")
                           }
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
+                      </div></div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Editing Guidance" items={["Select the session, class and section in order.","Review the information before saving your changes."]}/>
+              </form>
             ) : null}
           </div>
         </div>

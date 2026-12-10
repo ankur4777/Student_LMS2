@@ -8,8 +8,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -238,23 +241,25 @@ export default function EditSectionPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Edit Section</h2>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/sections")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div>
+              <h1>Edit Section</h1>
               <p className="text-muted mb-0">
                 Update section name and class.
               </p>
-            </div>
+            </div></div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -263,13 +268,13 @@ export default function EditSectionPage() {
                 </div>
               </div>
             ) : section ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <SearchableSelect searchLabel="Search academic sessions"
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main"><section className="student-form-card student-form-section">
+                  <div className="student-section-heading"><span><AdminIcon name="sections" size={18}/></span><div><h2>Section Information</h2><p>Review the class and section details.</p></div></div>
+                    <div className="student-form-grid college-edit-grid">
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-sections-1">Academic Session <span className="student-required">*</span></label>
+                        <SearchableSelect id="edit-sections-1" searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -287,9 +292,9 @@ export default function EditSectionPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect name="class_id" searchLabel="Search classes"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-sections-2">Class <span className="student-required">*</span></label>
+                        <SearchableSelect id="edit-sections-2" name="class_id" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) =>
@@ -305,26 +310,26 @@ export default function EditSectionPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Section Name</label>
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-section-name">Section Name <span className="student-required">*</span></label>
                         <label className="form-check mb-2"><input type="checkbox" className="form-check-input" checked={["DEFAULT", "NA", "N/A"].includes(name.toUpperCase())} onChange={event => setName(event.target.checked ? "DEFAULT" : "")} /> <span className="form-check-label">No Section / Default</span></label>
-                        <input name="name"
+                        <input id="edit-section-name" name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value.toUpperCase())}
                           required
                         />
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></section><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-edit-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push("/college-admin/sections")
@@ -332,11 +337,10 @@ export default function EditSectionPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
+                      </div></div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Editing Guidance" items={["Use No Section / Default when a separate section is not needed.","Review the information before saving your changes."]}/>
+              </form>
             ) : null}
           </div>
         </div>

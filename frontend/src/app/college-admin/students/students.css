@@ -1309,3 +1309,41 @@
 
 .academic-directory-redesign .academic-summary-warning {background:#fff4df;border-color:#f5dfaf;color:#925508;}
 .academic-directory-redesign .academic-summary-danger {background:#fce6e9;border-color:#efc5c8;color:#bc1630;}
+
+/* Shared College Admin edit form styling, scoped to edit routes. */
+.college-edit-redesign .student-profile-hero {padding:12px 16px;margin-bottom:12px;min-width:0;}
+.college-edit-redesign .student-profile-identity {min-width:0;gap:11px;}
+.college-edit-redesign .student-profile-identity > div {min-width:0;overflow-wrap:anywhere;}
+.college-edit-redesign .student-profile-avatar {width:44px;height:44px;flex:0 0 44px;font-size:.85rem;}
+.college-edit-redesign .student-profile-identity h1 {font-size:1.05rem;}
+.college-edit-redesign .student-profile-meta {margin-top:5px;}
+.college-edit-redesign .student-create-main > .student-form-section + .student-form-section {border-top:1px solid #dfe4eb;}
+.college-edit-redesign .student-form-card {overflow:visible;}
+.college-edit-redesign .college-edit-grid {align-items:start;}
+.college-edit-redesign .college-edit-full {grid-column:1/-1;min-width:0;}
+.college-edit-redesign .student-form-group .form-check-input {width:1em;min-height:1em;padding:0;border-radius:4px;}
+.college-edit-redesign .student-form-group .form-check {font-size:.77rem;}
+.college-edit-redesign .student-form-group :is(input,textarea,select):disabled {background:#f1f3f6;color:#64748b;opacity:1;}
+.college-edit-redesign .student-form-group .form-text {font-size:.73rem;color:#64748b;line-height:1.45;}
+.college-edit-redesign .college-edit-active {display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f8fafb;border:1px solid #dfe4eb;border-radius:9px;padding:12px 14px;min-width:0;}
+.college-edit-redesign .college-edit-active-simple {flex-direction:row-reverse;}
+.college-edit-redesign .college-edit-active label {margin:0;color:#263348;font-size:.82rem;font-weight:650;cursor:pointer;}
+.college-edit-redesign .college-edit-switch {appearance:none;-webkit-appearance:none;position:relative;flex:0 0 40px;width:40px!important;height:23px!important;min-height:23px!important;margin:0!important;border:1px solid #9aa6b5!important;border-radius:999px!important;background:#a6b1bf!important;background-image:none!important;cursor:pointer;}
+.college-edit-redesign .college-edit-switch::before {content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .15s ease;}
+.college-edit-redesign .college-edit-switch:checked {background:#168348!important;border-color:#168348!important;}
+.college-edit-redesign .college-edit-switch:checked::before {transform:translateX(17px);}
+.college-edit-redesign .college-edit-switch:focus-visible {outline:2px solid #c91729;outline-offset:3px;}
+.college-edit-redesign .college-edit-save-first {flex-direction:row-reverse;justify-content:flex-start;}
+.college-edit-redesign .student-form-group [aria-invalid="true"],.college-edit-redesign .student-form-group .is-invalid {border-color:#c91729;}
+.college-edit-redesign .student-form-group .invalid-feedback {color:#b91c28;}
+.fee-edit-redesign .fee-edit-card .form-label {color:#263348;font-size:.78rem;font-weight:650;}
+.fee-edit-redesign .fee-edit-card :is(.form-control,.form-select) {min-height:40px;border:1px solid #cfd7e3;border-radius:8px;font-size:.82rem;}
+.fee-edit-redesign .fee-edit-card .form-check-input:checked {background-color:#168348;border-color:#168348;}
+.fee-edit-redesign .fee-edit-card .col-12.d-flex {justify-content:flex-start;flex-direction:row-reverse;}
+.fee-edit-redesign .fee-edit-card .btn-primary {background:#c91729;border-color:#c91729;}
+.fee-edit-redesign .fee-edit-card h5 {font-size:.95rem;font-weight:680;}
+@container student-create (max-width:520px) {
+ .college-edit-redesign .college-edit-save-first {flex-direction:column-reverse;}
+ .fee-edit-redesign .fee-edit-card .col-12.d-flex {flex-wrap:wrap;}
+}
+@media(prefers-reduced-motion:reduce) {.college-edit-redesign .college-edit-switch::before {transition:none;}}

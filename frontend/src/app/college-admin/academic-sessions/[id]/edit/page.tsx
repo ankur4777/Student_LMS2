@@ -7,8 +7,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -179,23 +182,25 @@ export default function EditAcademicSessionPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Edit Academic Session</h2>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/academic-sessions")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div>
+              <h1>Edit Academic Session</h1>
               <p className="text-muted mb-0">
                 Update academic session details and status.
               </p>
-            </div>
+            </div></div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -204,22 +209,22 @@ export default function EditAcademicSessionPage() {
                 </div>
               </div>
             ) : session ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <input name="name"
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main"><section className="student-form-card student-form-section">
+                  <div className="student-section-heading"><span><AdminIcon name="calendar" size={18}/></span><div><h2>Session Information</h2><p>Review the academic date range and activation status.</p></div></div>
+                    <div className="student-form-grid college-edit-grid">
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-academic-sessions-1">Academic Session <span className="student-required">*</span></label>
+                        <input id="edit-academic-sessions-1" name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value)}
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Start Date</label>
-                        <input name="start_date"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-academic-sessions-2">Start Date <span className="student-required">*</span></label>
+                        <input id="edit-academic-sessions-2" name="start_date"
                           className="form-control"
                           type="date"
                           value={startDate}
@@ -229,9 +234,9 @@ export default function EditAcademicSessionPage() {
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">End Date</label>
-                        <input name="end_date"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-academic-sessions-3">End Date <span className="student-required">*</span></label>
+                        <input id="edit-academic-sessions-3" name="end_date"
                           className="form-control"
                           type="date"
                           value={endDate}
@@ -241,11 +246,11 @@ export default function EditAcademicSessionPage() {
                           required
                         />
                       </div>
-                      <div className="col-12">
-                        <div className="form-check">
+                      <div className="college-edit-full student-form-group">
+                        <div className="college-edit-active college-edit-active-simple">
                           <input name="is_active"
                             id="is-active"
-                            className="form-check-input"
+                            className="form-check-input college-edit-switch"
                             type="checkbox"
                             checked={isActive}
                             onChange={(event) =>
@@ -257,19 +262,18 @@ export default function EditAcademicSessionPage() {
                             htmlFor="is-active"
                           >
                             Active Session
-                          </label>
-                        </div>
+                          </label></div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></section><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-edit-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push("/college-admin/academic-sessions")
@@ -277,11 +281,10 @@ export default function EditAcademicSessionPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
+                      </div></div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Editing Guidance" items={["Existing activation and expiry rules still apply.","Review the information before saving your changes."]}/>
+              </form>
             ) : null}
           </div>
         </div>

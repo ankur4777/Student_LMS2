@@ -7,8 +7,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -230,23 +233,25 @@ export default function EditClassPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-edit-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Edit Class</h2>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/classes")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div>
+              <h1>Edit Class</h1>
               <p className="text-muted mb-0">
                 Update class, academic session, and roll number settings.
               </p>
-            </div>
+            </div></div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -255,22 +260,22 @@ export default function EditClassPage() {
                 </div>
               </div>
             ) : classroom ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <input name="name"
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main"><section className="student-form-card student-form-section">
+                  <div className="student-section-heading"><span><AdminIcon name="classes" size={18}/></span><div><h2>Class Information</h2><p>Review the class and roll number configuration.</p></div></div>
+                    <div className="student-form-grid college-edit-grid">
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-classes-1">Class <span className="student-required">*</span></label>
+                        <input id="edit-classes-1" name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value)}
                           required
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <select name="academic_session_id"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-classes-2">Academic Session <span className="student-required">*</span></label>
+                        <select id="edit-classes-2" name="academic_session_id"
                           className="form-select"
                           value={academicSessionId}
                           onChange={(event) =>
@@ -287,11 +292,9 @@ export default function EditClassPage() {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">
-                          Roll Number Prefix
-                        </label>
-                        <input name="roll_number_prefix"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-classes-3">Roll Number Prefix <span className="student-required">*</span></label>
+                        <input id="edit-classes-3" name="roll_number_prefix"
                           className="form-control"
                           list="roll-prefix-options"
                           value={rollNumberPrefix}
@@ -312,9 +315,9 @@ export default function EditClassPage() {
                           Select an existing prefix or type a new one for this class.
                         </div>
                       </div>
-                      <div className="col-md-3">
-                        <label className="form-label">Number Digits</label>
-                        <input name="roll_number_digits"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-classes-4">Number Digits <span className="student-required">*</span></label>
+                        <input id="edit-classes-4" name="roll_number_digits"
                           className="form-control"
                           type="number"
                           min="1"
@@ -326,9 +329,9 @@ export default function EditClassPage() {
                           required
                         />
                       </div>
-                      <div className="col-md-3">
-                        <label className="form-label">Starting Number</label>
-                        <input name="roll_number_start"
+                      <div className="student-form-group">
+                        <label className="form-label" htmlFor="edit-classes-5">Starting Number <span className="student-required">*</span></label>
+                        <input id="edit-classes-5" name="roll_number_start"
                           className="form-control"
                           type="number"
                           min="1"
@@ -339,7 +342,7 @@ export default function EditClassPage() {
                           required
                         />
                       </div>
-                      <div className="col-12">
+                      <div className="college-edit-full student-form-group">
                         <div className="alert alert-light border mb-0">
                           Roll number preview:{" "}
                           <strong>
@@ -359,26 +362,25 @@ export default function EditClassPage() {
                           </strong>
                         </div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></section><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-edit-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() => router.push("/college-admin/classes")}
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
+                      </div></div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Editing Guidance" items={["Check the academic session and roll number settings.","Review the information before saving your changes."]}/>
+              </form>
             ) : null}
           </div>
         </div>
