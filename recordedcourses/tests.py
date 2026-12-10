@@ -96,6 +96,43 @@ class CollegeAdminRecordedCourseAPITests(APITestCase):
         created = RecordedCourse.objects.get(id=response.data["course"]["id"])
         self.assertEqual(created.organization, self.org_a)
 
+    def test_course_thumbnail_upload_and_replacement(self):
+        from io import BytesIO
+        from PIL import Image
+
+        def image():
+            data = BytesIO()
+            Image.new("RGB", (32, 24), "blue").save(data, format="PNG")
+            return SimpleUploadedFile("cover.png", data.getvalue(), content_type="image/png")
+
+        self.authenticate(self.admin_a)
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            response = self.client.post(self.list_url, {
+                "title": "Course With Cover", "price": "100.00",
+                "access_duration_days": "90", "thumbnail_image": image(),
+            }, format="multipart")
+            self.assertEqual(response.status_code, 201)
+            course = RecordedCourse.objects.get(pk=response.data["course"]["id"])
+            self.assertFalse(course.is_active)
+            self.assertTrue(course.thumbnail_image.name.endswith(".jpg"))
+            self.assertEqual(response.data["course"]["thumbnail_url"], course.thumbnail_image.url)
+            self.assertTrue(course.thumbnail_image.storage.exists(course.thumbnail_image.name))
+            old = course.thumbnail_image.name
+            url = f"{self.list_url}{course.pk}/"
+            self.authenticate(self.admin_b)
+            self.assertEqual(self.client.patch(url, {"thumbnail_image": image()}, format="multipart").status_code, 404)
+            self.authenticate(self.admin_a)
+            self.assertEqual(self.client.patch(url, {"thumbnail_image": image()}, format="multipart").status_code, 200)
+            course.refresh_from_db()
+            self.assertNotEqual(course.thumbnail_image.name, old)
+            self.assertEqual(self.client.get(url).data["course"]["thumbnail_url"], course.thumbnail_image.url)
+            invalid = self.client.post(self.list_url, {
+                "title": "Invalid Cover", "price": "100", "thumbnail_image": SimpleUploadedFile("fake.png", b"not an image", content_type="image/png"),
+            }, format="multipart")
+            self.assertEqual(invalid.status_code, 400)
+            self.assertIn("thumbnail_image", invalid.data)
+            self.assertFalse(RecordedCourse.objects.filter(title="Invalid Cover").exists())
+
     def test_new_course_defaults_to_inactive_and_cannot_activate_without_lessons(self):
         self.authenticate(self.admin_a)
         create = self.client.post(

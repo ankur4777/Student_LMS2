@@ -31,12 +31,17 @@ def recorded_purchase_proof_path(instance, filename):
     return f"recorded_purchase_proofs/{instance.organization_id}/{instance._meta.model_name}/{uuid.uuid4().hex}{suffix}"
 
 
+def recorded_course_thumbnail_path(instance, filename):
+    return f"recorded_course_thumbnails/{instance.organization_id}/{uuid.uuid4().hex}.jpg"
+
+
 class RecordedCourse(models.Model):
     organization = models.ForeignKey("institutions.Organization", on_delete=models.CASCADE, related_name="recorded_courses")
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     instructor_name = models.CharField(max_length=160, blank=True)
     thumbnail_url = models.URLField(max_length=500, blank=True)
+    thumbnail_image = models.ImageField(upload_to=recorded_course_thumbnail_path, max_length=500, blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     access_duration_days = models.PositiveIntegerField(default=180)
     is_active = models.BooleanField(default=True)

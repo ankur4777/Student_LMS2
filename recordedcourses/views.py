@@ -22,6 +22,7 @@ from accounts.models import ParentProfile, StudentProfile
 from academics.models import ParentStudent
 from liveclasses.models import LiveClass, LiveClassRecording
 from .progress import progress_payload, video_revision
+from .thumbnails import prepare_course_thumbnail
 from .progression import module_is_unlocked, module_states
 from .models import (
     RecordedClassAccess,
@@ -72,7 +73,7 @@ def serialize_course(course, include_lessons=False):
         "title": course.title,
         "description": course.description,
         "instructor_name": course.instructor_name,
-        "thumbnail_url": course.thumbnail_url,
+        "thumbnail_url": course.thumbnail_image.url if course.thumbnail_image else course.thumbnail_url,
         "price": course.price,
         "access_duration_days": course.access_duration_days,
         "is_active": course.is_active,
@@ -243,6 +244,7 @@ class CollegeAdminRejectRecordedPurchaseAPIView(APIView):
 
 class CollegeAdminRecordedCoursesAPIView(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
         organization = college_admin_organization(request.user)
@@ -277,13 +279,21 @@ class CollegeAdminRecordedCoursesAPIView(APIView):
         if errors:
             return Response(errors, status=400)
 
+        thumbnail = None
+        if "thumbnail_image" in request.data:
+            try:
+                thumbnail = prepare_course_thumbnail(request.FILES.get("thumbnail_image"))
+            except ValidationError as exc:
+                return Response({"thumbnail_image": exc.messages[0]}, status=400)
+
         try:
             course = RecordedCourse(
                 organization=organization,
                 title=title,
                 description=str(request.data.get("description", "")).strip(),
                 instructor_name=str(request.data.get("instructor_name", "")).strip(),
-                thumbnail_url=str(request.data.get("thumbnail_url", "")).strip(),
+                thumbnail_url="" if thumbnail else str(request.data.get("thumbnail_url", "")).strip(),
+                thumbnail_image=thumbnail or "",
                 price=price,
                 access_duration_days=duration,
                 is_active=False,
@@ -298,6 +308,7 @@ class CollegeAdminRecordedCoursesAPIView(APIView):
 
 class CollegeAdminRecordedCourseDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get_course(self, user, course_id):
         organization = college_admin_organization(user)
@@ -329,8 +340,16 @@ class CollegeAdminRecordedCourseDetailAPIView(APIView):
             course.description = str(request.data.get("description", "")).strip()
         if "instructor_name" in request.data:
             course.instructor_name = str(request.data.get("instructor_name", "")).strip()
-        if "thumbnail_url" in request.data:
+        if "thumbnail_image" in request.data:
+            try:
+                course.thumbnail_image = prepare_course_thumbnail(request.FILES.get("thumbnail_image"))
+            except ValidationError as exc:
+                return Response({"thumbnail_image": exc.messages[0]}, status=400)
+            course.thumbnail_url = ""
+        elif "thumbnail_url" in request.data:
+            # Preserve compatibility with legacy URL-based API clients.
             course.thumbnail_url = str(request.data.get("thumbnail_url", "")).strip()
+            course.thumbnail_image = ""
         if "price" in request.data:
             price = parse_price(request.data.get("price"))
             if price is None:
