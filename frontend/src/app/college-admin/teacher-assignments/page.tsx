@@ -8,8 +8,10 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -115,7 +117,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
     return result;
   }, [clearSession, getToken, router]);
 
-  const loadAssignments = useCallback(async (query = search) => {
+  const loadAssignments = useCallback(async (query = "") => {
     const url = new URL(
       `${API_BASE}/api/accounts/college-admin/teacher-assignments/`
     );
@@ -126,7 +128,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
 
     const result = await fetchJson(url.toString());
     setAssignments(result.assignments || []);
-  }, [fetchJson, search]);
+  }, [fetchJson]);
 
   useEffect(() => {
     let isMounted = true;
@@ -199,67 +201,53 @@ export default function CollegeAdminTeacherAssignmentsPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-students-ui student-directory-redesign academic-directory-redesign academic-directory-teacher-assignments">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="student-page-header">
               <div>
-                <h2 className="fw-bold mb-1">Teacher Assignments</h2>
-                <p className="text-muted mb-0">
+                <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Teacher Assignments</h1>
+                <p className="academic-directory-description">
                   Assign teachers to subjects, classes and sections.
                 </p>
               </div>
               <Link
-                className="btn btn-primary"
+                className="student-primary-action"
                 href="/college-admin/teacher-assignments/create"
               >
-                Add Assignment
+                <AdminIcon name="add" size={18}/> Add Assignment
               </Link>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-                <div className="row g-2">
-                  <div className="col-md-10">
-                    <input
-                      className="form-control"
-                      placeholder="Search teacher, subject, class or section"
-                      value={search}
-                      onChange={(event) =>
-                        setSearch(event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-md-2 d-grid">
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      onClick={handleSearch}
-                    >
-                      Search
-                    </button>
-                  </div>
-                </div>
-              </div>
+            <div className="student-summary-grid">
+              <div className="student-summary-card"><span className="student-summary-icon"><AdminIcon name="assignments" size={20}/></span><div><small>Assignments shown</small><strong>{loading?"—":assignments.length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon active"><AdminIcon name="status" size={20}/></span><div><small>Active assignments</small><strong>{loading?"—":assignments.filter(item=>item.is_active).length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon muted"><AdminIcon name="pending" size={20}/></span><div><small>Inactive assignments</small><strong>{loading?"—":assignments.filter(item=>!item.is_active).length}</strong></div></div>
             </div>
-
+            <section className="student-toolbar-card"><form className="student-search-form academic-directory-search" onSubmit={event=>{event.preventDefault();void handleSearch();}}>
+              <div className="student-search-field"><AdminIcon name="search" size={18}/><input aria-label="Search teacher, subject, class or section" placeholder="Search teacher, subject, class or section" value={search} onChange={event=>setSearch(event.target.value)}/></div>
+              <button type="submit" className="student-search-button"><AdminIcon name="search" size={17}/> Search</button>
+              
+            </form></section>
+            <section className="student-list-card">
+              <div className="student-list-card-header"><div className="student-directory-title"><AdminIcon name="assignments" size={22}/><h2>Teacher Assignment Directory</h2><span className="student-directory-count" role="status">{loading?"Loading…":`${assignments.length} records`}</span></div></div>
             {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
+              <div className="academic-directory-state">
+                <div className="student-state-panel">
                   Loading teacher assignments...
                 </div>
               </div>
             ) : assignments.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+              <div className="academic-directory-state">
+                <div className="student-state-panel text-center">
                   <h5 className="fw-bold">No Teacher Assignments</h5>
                   <p className="text-muted mb-0">
                     Teacher assignments will appear here.
@@ -267,24 +255,24 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="table-responsive">
-                  <table className="table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Teacher</th>
-                        <th>Subject</th>
-                        <th>Class</th>
-                        <th>Section</th>
-                        <th>Academic Session</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+              <div className="academic-directory-table-region">
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table academic-directory-table align-middle mb-0" role="table" aria-label="Teacher Assignment Directory">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">Teacher</th>
+                        <th scope="col" role="columnheader">Subject</th>
+                        <th scope="col" role="columnheader">Class</th>
+                        <th scope="col" role="columnheader">Section</th>
+                        <th scope="col" role="columnheader">Academic Session</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {assignments.map((assignment) => (
-                        <tr key={assignment.assignment_id}>
-                          <td>
+                        <tr key={assignment.assignment_id} role="row">
+                          <td role="cell" className="academic-directory-first"><div className="academic-directory-identity"><span className="student-avatar academic-directory-avatar"><AdminIcon name="assignments" size={17}/></span><div className="academic-directory-identity-copy">
                             <Link
                               className="lms-entity-link"
                               href={`/college-admin/teachers/${assignment.teacher_id}`}
@@ -292,8 +280,8 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                             >
                               {assignment.teacher_name}
                             </Link>
-                          </td>
-                          <td>
+                          </div></div></td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Subject</span>
                             <div className="fw-semibold">
                               <Link
                                 className="lms-entity-link"
@@ -314,7 +302,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                               </div>
                             )}
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Class</span>
                             <Link
                               className="lms-entity-link"
                               href={`/college-admin/classes/${assignment.class_id}/edit`}
@@ -323,7 +311,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                               {assignment.class_name}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Section</span>
                             <Link
                               className="lms-entity-link lms-entity-link-muted"
                               href={`/college-admin/classes/${assignment.class_id}/edit`}
@@ -332,7 +320,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                               {assignment.section_name}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Academic Session</span>
                             <Link
                               className="lms-entity-link"
                               href={`/college-admin/academic-sessions/${assignment.academic_session_id}/edit`}
@@ -341,30 +329,24 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                               {assignment.academic_session}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell" className="academic-directory-status">
                             <span
-                              className={
-                                assignment.is_active
-                                  ? "badge bg-success"
-                                  : "badge bg-secondary"
-                              }
+                              className={`student-status-pill ${assignment.is_active?"active":"inactive"}`}
                             >
                               {assignment.is_active
                                 ? "Active"
                                 : "Inactive"}
                             </span>
                           </td>
-                          <td>
-                            <div className="d-flex flex-wrap gap-2">
+                          <td role="cell" className="academic-directory-actions"><div className="academic-directory-action-row">
+                            <div className="academic-directory-action-inner">
                               <Link
-                                className="btn btn-outline-primary btn-sm"
+                                className="student-icon-action"
                                 href={`/college-admin/teacher-assignments/${assignment.assignment_id}/edit`}
-                              >
-                                Edit
-                              </Link>
+                              ><AdminIcon name="edit" size={15}/><span>Edit</span></Link>
                               <button
                                 type="button"
-                                className="btn btn-outline-secondary btn-sm"
+                                className="student-icon-action"
                                 disabled={saving}
                                 onClick={() => toggleStatus(assignment)}
                               >
@@ -373,7 +355,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                                   : "Activate"}
                               </button>
                             </div>
-                          </td>
+                          </div></td>
                         </tr>
                       ))}
                     </tbody>
@@ -381,6 +363,7 @@ export default function CollegeAdminTeacherAssignmentsPage() {
                 </div>
               </div>
             )}
+            </section>
           </div>
         </div>
       </main>

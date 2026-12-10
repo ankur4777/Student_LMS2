@@ -8,8 +8,10 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -115,7 +117,7 @@ export default function CollegeAdminSectionsPage() {
     return result;
   }, [clearSession, getToken, router]);
 
-  const loadSections = useCallback(async (query = search) => {
+  const loadSections = useCallback(async (query = "") => {
     const url = new URL(
       `${API_BASE}/api/academics/college-admin/sections/`
     );
@@ -126,7 +128,7 @@ export default function CollegeAdminSectionsPage() {
 
     const result = await fetchJson(url.toString());
     setSections(result.sections || []);
-  }, [fetchJson, search]);
+  }, [fetchJson]);
 
   useEffect(() => {
     let isMounted = true;
@@ -204,67 +206,53 @@ export default function CollegeAdminSectionsPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-students-ui student-directory-redesign academic-directory-redesign academic-directory-sections">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="student-page-header">
               <div>
-                <h2 className="fw-bold mb-1">Sections</h2>
-                <p className="text-muted mb-0">
+                <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Sections</h1>
+                <p className="academic-directory-description">
                   Manage class sections for your institution.
                 </p>
               </div>
               <Link
-                className="btn btn-primary"
+                className="student-primary-action"
                 href="/college-admin/sections/create"
               >
-                Add Section
+                <AdminIcon name="add" size={18}/> Add Section
               </Link>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-                <div className="row g-2">
-                  <div className="col-md-10">
-                    <input
-                      className="form-control"
-                      placeholder="Search section, class or session"
-                      value={search}
-                      onChange={(event) =>
-                        setSearch(event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-md-2 d-grid">
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      onClick={handleSearch}
-                    >
-                      Search
-                    </button>
-                  </div>
-                </div>
-              </div>
+            <div className="student-summary-grid">
+              <div className="student-summary-card"><span className="student-summary-icon"><AdminIcon name="sections" size={20}/></span><div><small>Sections shown</small><strong>{loading?"—":sections.length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon active"><AdminIcon name="classes" size={20}/></span><div><small>Classes represented</small><strong>{loading?"—":new Set(sections.map(item=>item.class_id)).size}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon muted"><AdminIcon name="calendar" size={20}/></span><div><small>Academic sessions</small><strong>{loading?"—":new Set(sections.map(item=>item.academic_session_id)).size}</strong></div></div>
             </div>
-
+            <section className="student-toolbar-card"><form className="student-search-form academic-directory-search" onSubmit={event=>{event.preventDefault();void handleSearch();}}>
+              <div className="student-search-field"><AdminIcon name="search" size={18}/><input aria-label="Search section, class or session" placeholder="Search section, class or session" value={search} onChange={event=>setSearch(event.target.value)}/></div>
+              <button type="submit" className="student-search-button"><AdminIcon name="search" size={17}/> Search</button>
+              
+            </form></section>
+            <section className="student-list-card">
+              <div className="student-list-card-header"><div className="student-directory-title"><AdminIcon name="sections" size={22}/><h2>Section Directory</h2><span className="student-directory-count" role="status">{loading?"Loading…":`${sections.length} records`}</span></div></div>
             {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
+              <div className="academic-directory-state">
+                <div className="student-state-panel">
                   Loading sections...
                 </div>
               </div>
             ) : error ? null : sections.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+              <div className="academic-directory-state">
+                <div className="student-state-panel text-center">
                   <h5 className="fw-bold">No Sections</h5>
                   <p className="text-muted mb-0">
                     Sections will appear here.
@@ -272,34 +260,32 @@ export default function CollegeAdminSectionsPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="table-responsive">
-                  <table className="table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Section</th>
-                        <th>Class</th>
-                        <th>Academic Session</th>
-                        <th>Actions</th>
+              <div className="academic-directory-table-region">
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table academic-directory-table align-middle mb-0" role="table" aria-label="Section Directory">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">Section</th>
+                        <th scope="col" role="columnheader">Class</th>
+                        <th scope="col" role="columnheader">Academic Session</th>
+                        <th scope="col" role="columnheader">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {sections.map((section) => (
-                        <tr key={section.id}>
-                          <td className="fw-semibold">{section.is_default ? "Default (no section)" : section.name}</td>
-                          <td>{section.class_name}</td>
-                          <td>{section.academic_session}</td>
-                          <td>
-                            <div className="d-flex gap-2 flex-wrap">
+                        <tr key={section.id} role="row">
+                          <td role="cell" className="fw-semibold academic-directory-first"><div className="academic-directory-identity"><span className="student-avatar academic-directory-avatar"><AdminIcon name="sections" size={17}/></span><div className="academic-directory-identity-copy">{section.is_default ? "Default (no section)" : section.name}</div></div></td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Class</span>{section.class_name}</td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Academic Session</span>{section.academic_session}</td>
+                          <td role="cell" className="academic-directory-actions"><div className="academic-directory-action-row">
+                            <div className="academic-directory-action-inner">
                               <Link
-                                className="btn btn-outline-primary btn-sm"
+                                className="student-icon-action"
                                 href={`/college-admin/sections/${section.id}/edit`}
-                              >
-                                Edit
-                              </Link>
+                              ><AdminIcon name="edit" size={15}/><span>Edit</span></Link>
                               <button
                                 type="button"
-                                className="btn btn-outline-danger btn-sm"
+                                className="student-icon-action academic-directory-danger"
                                 disabled={deletingId === section.id}
                                 onClick={() => handleRemove(section)}
                               >
@@ -308,7 +294,7 @@ export default function CollegeAdminSectionsPage() {
                                   : "Remove"}
                               </button>
                             </div>
-                          </td>
+                          </div></td>
                         </tr>
                       ))}
                     </tbody>
@@ -316,6 +302,7 @@ export default function CollegeAdminSectionsPage() {
                 </div>
               </div>
             )}
+            </section>
           </div>
         </div>
       </main>

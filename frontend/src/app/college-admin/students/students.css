@@ -1260,3 +1260,49 @@
 .academic-session-create .academic-session-switch:checked::before {transform:translateX(17px);}
 .academic-session-create .academic-session-switch:focus-visible {outline:2px solid #c91729;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce) {.academic-session-create .academic-session-switch,.academic-session-create .academic-session-switch::before {transition:none;}}
+
+/* Academic setup and live class directories: reuse the compact student UI. */
+.student-directory-redesign.academic-directory-redesign .student-page-header {flex-wrap:wrap;}
+.student-directory-redesign.academic-directory-redesign .academic-directory-search {grid-template-columns:minmax(0,1fr) auto auto;}
+.academic-directory-redesign .academic-directory-description {margin:5px 0 0;}
+.academic-directory-redesign .academic-directory-table-region {min-width:0;}
+.academic-directory-redesign .academic-directory-identity {display:flex;align-items:center;gap:8px;min-width:0;}
+.academic-directory-redesign .academic-directory-avatar {border-radius:8px;flex-shrink:0;}
+.academic-directory-redesign .academic-directory-identity-copy {min-width:0;overflow-wrap:anywhere;}
+.academic-directory-redesign .academic-directory-identity-copy .fw-semibold {font-weight:650;}
+.academic-directory-redesign .academic-directory-action-row,.academic-directory-redesign .academic-directory-action-inner {display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;}
+.academic-directory-redesign .academic-directory-danger {color:#b91c28;border-color:#efc5c8;}
+.academic-directory-redesign .academic-directory-danger:hover {background:#fff0f2;color:#9f1823;}
+.academic-directory-redesign .academic-directory-mobile-label {display:none;}
+.academic-directory-redesign .academic-directory-live-filters {display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:center;}
+.academic-directory-redesign .academic-directory-filter-field {min-width:0;}
+.academic-directory-redesign .academic-directory-filter-field :is(input,select,button) {min-width:0;max-width:100%;font-size:.77rem;}
+.academic-directory-redesign .academic-directory-filter-field :is(input.form-control,select.form-select) {min-height:38px;}
+.academic-directory-redesign .academic-directory-filter-actions {display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.academic-directory-redesign .student-status-pill.scheduled {background:#e7efff;color:#1759cf;}
+.academic-directory-redesign .student-status-pill.danger {background:#fce6e9;color:#bc1630;}
+.academic-directory-redesign .student-status-pill.live-status-completed {background:#e3f6e8;color:#08752f;}
+.academic-directory-redesign .student-status-pill.live-status-live {background:#dff6f7;color:#087480;}
+.academic-directory-redesign .student-status-pill.live-status-cancelled {background:#fce6e9;color:#bc1630;}
+/* Avoid inheriting student-only column proportions. */
+.student-directory-redesign.academic-directory-redesign .academic-directory-table thead th {width:auto;}
+.student-directory-redesign.academic-directory-redesign .academic-directory-table th:first-child {width:22%;}
+.student-directory-redesign.academic-directory-redesign .academic-directory-table th:last-child {width:22%;}
+.student-directory-redesign.academic-directory-live-classes .academic-directory-table th:first-child {width:17%;}
+.student-directory-redesign.academic-directory-live-classes .academic-directory-table th:last-child {width:15%;}
+.student-directory-redesign.academic-directory-live-classes .academic-directory-table th:nth-child(6) {width:13%;}
+@container student-directory (max-width:1200px) {
+ .academic-directory-redesign .academic-directory-live-filters {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@container student-directory (max-width:1050px) {
+ .student-directory-redesign.academic-directory-redesign .academic-directory-table tbody tr {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .student-directory-redesign.academic-directory-redesign .academic-directory-table tbody td {grid-column:auto;grid-row:auto;}
+ .student-directory-redesign.academic-directory-redesign .academic-directory-table tbody .academic-directory-first,
+ .student-directory-redesign.academic-directory-redesign .academic-directory-table tbody .academic-directory-actions {grid-column:1/-1;}
+ .academic-directory-redesign .academic-directory-mobile-label {display:block;color:#64748b;font-size:.69rem;font-weight:600;margin-bottom:3px;}
+}
+@container student-directory (max-width:650px) {
+ .student-directory-redesign.academic-directory-redesign .academic-directory-search {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .academic-directory-redesign .academic-directory-live-filters {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .academic-directory-redesign .academic-directory-filter-actions {grid-column:1/-1;}
+}

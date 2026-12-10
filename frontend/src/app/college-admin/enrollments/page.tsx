@@ -8,8 +8,10 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../students/students.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -196,29 +198,27 @@ export default function CollegeAdminEnrollmentsPage() {
   const resetFilters = () => { setSearch(""); setAppliedSearch({query:""}); };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-students-ui student-directory-redesign academic-directory-redesign academic-directory-enrollments">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="student-page-header">
               <div>
-                <h2 className="fw-bold mb-1">
-                  Student Enrollments
-                </h2>
-                <p className="text-muted mb-0">
+                <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Student Enrollments</h1>
+                <p className="academic-directory-description">
                   Assign students to their academic class and section.
                 </p>
               </div>
               <Link
-                className="btn btn-primary"
+                className="student-primary-action"
                 href="/college-admin/enrollments/create"
               >
-                Enroll Student
+                <AdminIcon name="add" size={18}/> Enroll Student
               </Link>
             </div>
 
@@ -228,43 +228,28 @@ export default function CollegeAdminEnrollmentsPage() {
               </div>
             )}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-                <div className="row g-2">
-                  <div className="col-md-8">
-                    <input
-                      className="form-control"
-                      placeholder="Search student or roll number"
-                      value={search}
-                      onChange={(event) =>
-                        setSearch(event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="col-md-2 d-grid">
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      onClick={handleSearch}
-                    >
-                      Search
-                    </button>
-                  </div>
-                  <div className="col-md-2 d-grid"><button type="button" className="btn btn-outline-secondary" onClick={resetFilters}>Reset Filters</button></div>
-                </div>
-              </div>
+            <div className="student-summary-grid">
+              <div className="student-summary-card"><span className="student-summary-icon"><AdminIcon name="enrollments" size={20}/></span><div><small>Enrollments shown</small><strong>{loading?"—":enrollments.length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon active"><AdminIcon name="status" size={20}/></span><div><small>Active enrollments</small><strong>{loading?"—":enrollments.filter(item=>item.is_active).length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon muted"><AdminIcon name="pending" size={20}/></span><div><small>Inactive enrollments</small><strong>{loading?"—":enrollments.filter(item=>!item.is_active).length}</strong></div></div>
             </div>
-
+            <section className="student-toolbar-card"><form className="student-search-form academic-directory-search" onSubmit={event=>{event.preventDefault();void handleSearch();}}>
+              <div className="student-search-field"><AdminIcon name="search" size={18}/><input aria-label="Search student or roll number" placeholder="Search student or roll number" value={search} onChange={event=>setSearch(event.target.value)}/></div>
+              <button type="submit" className="student-search-button"><AdminIcon name="search" size={17}/> Search</button>
+              <button type="button" className="student-clear-button" onClick={resetFilters}>Reset Filters</button>
+            </form></section>
             {roleConflicts.length > 0 && <div className="alert alert-warning" role="alert"><h5 className="fw-semibold">Enrollment Role Conflicts</h5><p>Review these active enrollments. Shared email addresses may indicate separate accounts for the same person. Correct the email or deactivate the student enrollment after checking the records. No records are deleted automatically.</p><div className="table-responsive"><table className="table table-sm mb-0"><thead><tr><th>Student</th><th>Enrollment ID</th><th>Reason</th></tr></thead><tbody>{roleConflicts.map(item => <tr key={item.enrollment_id}><td>{item.student_name} (@{item.username})</td><td>{item.enrollment_id}</td><td>{item.reason}</td></tr>)}</tbody></table></div></div>}
+            <section className="student-list-card">
+              <div className="student-list-card-header"><div className="student-directory-title"><AdminIcon name="enrollments" size={22}/><h2>Enrollment Directory</h2><span className="student-directory-count" role="status">{loading?"Loading…":`${enrollments.length} records`}</span></div></div>
             {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
+              <div className="academic-directory-state">
+                <div className="student-state-panel">
                   Loading enrollments...
                 </div>
               </div>
             ) : enrollments.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+              <div className="academic-directory-state">
+                <div className="student-state-panel text-center">
                   <h5 className="fw-bold">
                     No Enrollments
                   </h5>
@@ -274,24 +259,24 @@ export default function CollegeAdminEnrollmentsPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="table-responsive">
-                  <table className="table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Student</th>
-                        <th>Roll Number</th>
-                        <th>Academic Session</th>
-                        <th>Class</th>
-                        <th>Section</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+              <div className="academic-directory-table-region">
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table academic-directory-table align-middle mb-0" role="table" aria-label="Enrollment Directory">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">Student</th>
+                        <th scope="col" role="columnheader">Roll Number</th>
+                        <th scope="col" role="columnheader">Academic Session</th>
+                        <th scope="col" role="columnheader">Class</th>
+                        <th scope="col" role="columnheader">Section</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {enrollments.map((enrollment) => (
-                        <tr key={enrollment.enrollment_id}>
-                          <td>
+                        <tr key={enrollment.enrollment_id} role="row">
+                          <td role="cell" className="academic-directory-first"><div className="academic-directory-identity"><span className="student-avatar academic-directory-avatar"><AdminIcon name="enrollments" size={17}/></span><div className="academic-directory-identity-copy">
                             <div className="fw-semibold">
                               <Link
                                 className="lms-entity-link"
@@ -310,8 +295,8 @@ export default function CollegeAdminEnrollmentsPage() {
                                 @{enrollment.username}
                               </Link>
                             </div>
-                          </td>
-                          <td>
+                          </div></div></td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Roll Number</span>
                             {enrollment.roll_number ? (
                               <Link
                                 className="lms-entity-link"
@@ -322,7 +307,7 @@ export default function CollegeAdminEnrollmentsPage() {
                               </Link>
                             ) : "-"}
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Academic Session</span>
                             <Link
                               className="lms-entity-link"
                               href={`/college-admin/academic-sessions/${enrollment.academic_session_id}/edit`}
@@ -331,7 +316,7 @@ export default function CollegeAdminEnrollmentsPage() {
                               {enrollment.academic_session}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Class</span>
                             <Link
                               className="lms-entity-link"
                               href={`/college-admin/classes/${enrollment.class_id}/edit`}
@@ -340,7 +325,7 @@ export default function CollegeAdminEnrollmentsPage() {
                               {enrollment.classroom_name}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Section</span>
                             <Link
                               className="lms-entity-link lms-entity-link-muted"
                               href={`/college-admin/classes/${enrollment.class_id}/edit`}
@@ -349,30 +334,24 @@ export default function CollegeAdminEnrollmentsPage() {
                               {enrollment.section_name}
                             </Link>
                           </td>
-                          <td>
+                          <td role="cell" className="academic-directory-status">
                             <span
-                              className={
-                                enrollment.is_active
-                                  ? "badge bg-success"
-                                  : "badge bg-secondary"
-                              }
+                              className={`student-status-pill ${enrollment.is_active?"active":"inactive"}`}
                             >
                               {enrollment.is_active
                                 ? "Active"
                                 : "Inactive"}
                             </span>
                           </td>
-                          <td>
-                            <div className="d-flex flex-wrap gap-2">
+                          <td role="cell" className="academic-directory-actions"><div className="academic-directory-action-row">
+                            <div className="academic-directory-action-inner">
                               <Link
-                                className="btn btn-outline-primary btn-sm"
+                                className="student-icon-action"
                                 href={`/college-admin/enrollments/${enrollment.enrollment_id}/edit`}
-                              >
-                                View/Edit
-                              </Link>
+                              ><AdminIcon name="edit" size={15}/><span>View/Edit</span></Link>
                               <button
                                 type="button"
-                                className="btn btn-outline-secondary btn-sm"
+                                className="student-icon-action"
                                 disabled={saving}
                                 onClick={() => toggleStatus(enrollment)}
                               >
@@ -381,7 +360,7 @@ export default function CollegeAdminEnrollmentsPage() {
                                   : "Activate"}
                               </button>
                             </div>
-                          </td>
+                          </div></td>
                         </tr>
                       ))}
                     </tbody>
@@ -389,6 +368,7 @@ export default function CollegeAdminEnrollmentsPage() {
                 </div>
               </div>
             )}
+            </section>
           </div>
         </div>
       </main>

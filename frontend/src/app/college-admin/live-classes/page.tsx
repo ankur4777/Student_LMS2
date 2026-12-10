@@ -11,10 +11,12 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import { formatTime12Hour } from "@/utils/time";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../students/students.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -70,16 +72,8 @@ function getSavedAdmin() {
 }
 
 function statusClass(status: string) {
-  if (status === "scheduled") {
-    return "badge bg-primary";
-  }
-  if (status === "live") {
-    return "badge bg-success";
-  }
-  if (status === "completed") {
-    return "badge bg-secondary";
-  }
-  return "badge bg-danger";
+  const tone = status === "live" || status === "completed" ? "active" : status === "scheduled" ? "scheduled" : status === "expired" || status === "cancelled" ? "danger" : "inactive";
+  return `student-status-pill live-status-${status} ${tone}`;
 }
 
 
@@ -254,38 +248,41 @@ export default function CollegeAdminLiveClassesPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-module-ui ca-live-classes-page">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-students-ui student-directory-redesign academic-directory-redesign academic-directory-live-classes">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="student-page-header">
               <div>
-                <h2 className="fw-bold mb-1">Live Classes</h2>
-                <p className="text-muted mb-0">
+                <div className="student-page-kicker">TEACHING &amp; LEARNING</div><h1>Live Classes</h1>
+                <p className="academic-directory-description">
                   Manage scheduled live classes for your institution.
                 </p>
               </div>
               <Link
-                className="btn btn-primary"
+                className="student-primary-action"
                 href="/college-admin/live-classes/create"
               >
-                Schedule Live Class
+                <AdminIcon name="add" size={18}/> Schedule Live Class
               </Link>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-                <div className="row g-2">
-                  <div className="col-md-2">
+            <div className="student-summary-grid">
+              <div className="student-summary-card"><span className="student-summary-icon"><AdminIcon name="live" size={20}/></span><div><small>Live classes shown</small><strong>{loading?"—":classes.length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon active"><AdminIcon name="status" size={20}/></span><div><small>Completed classes</small><strong>{loading?"—":classes.filter(item=>item.status==='completed').length}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon muted"><AdminIcon name="calendar" size={20}/></span><div><small>Scheduled or live</small><strong>{loading?"—":classes.filter(item=>item.status==='scheduled'||item.status==='live').length}</strong></div></div>
+            </div>
+            <section className="student-toolbar-card"><div className="academic-directory-live-filters">
+                  <div className="academic-directory-filter-field">
                     <select
-                      className="form-select"
+                      className="form-select" aria-label="Filter by status"
                       value={status}
                       onChange={(event) => setStatus(event.target.value)}
                     >
@@ -297,15 +294,15 @@ export default function CollegeAdminLiveClassesPage() {
                       <option value="expired">Expired</option>
                     </select>
                   </div>
-                  <div className="col-md-2">
+                  <div className="academic-directory-filter-field">
                     <input
                       className="form-control"
-                      type="date"
+                      type="date" aria-label="Filter by date"
                       value={date}
                       onChange={(event) => setDate(event.target.value)}
                     />
                   </div>
-                  <div className="col-md-2">
+                  <div className="academic-directory-filter-field">
                     <SearchableSelect searchLabel="Search teachers"
                       className="form-select"
                       value={teacher}
@@ -319,7 +316,7 @@ export default function CollegeAdminLiveClassesPage() {
                       ))}
                     </SearchableSelect>
                   </div>
-                  <div className="col-md-2">
+                  <div className="academic-directory-filter-field">
                     <SearchableSelect searchLabel="Search subjects"
                       className="form-select"
                       value={subject}
@@ -333,39 +330,39 @@ export default function CollegeAdminLiveClassesPage() {
                       ))}
                     </SearchableSelect>
                   </div>
-                  <div className="col-md-2">
+                  <div className="academic-directory-filter-field">
                     <input
                       className="form-control"
-                      placeholder="Search title"
+                      placeholder="Search title" aria-label="Search live class title"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="col-md-2 d-flex gap-2 flex-wrap">
+                  <div className="academic-directory-filter-actions">
                     <button
                       type="button"
-                      className="btn btn-outline-primary"
+                      className="student-search-button"
                       onClick={applyFilters}
                     >
                       Filter
                     </button>
-                    <button type="button" className="btn btn-outline-secondary" disabled={!status && !date && !teacher && !subject && !search} onClick={() => {setStatus(""); setDate(""); setTeacher(""); setSubject(""); setSearch(""); setError("");}}>
+                    <button type="button" className="student-clear-button" disabled={!status && !date && !teacher && !subject && !search} onClick={() => {setStatus(""); setDate(""); setTeacher(""); setSubject(""); setSearch(""); setError("");}}>
                       Reset Filters
                     </button>
                   </div>
-                </div>
-              </div>
-            </div>
+                </div></section>
 
+            <section className="student-list-card">
+              <div className="student-list-card-header"><div className="student-directory-title"><AdminIcon name="live" size={22}/><h2>Live Class Directory</h2><span className="student-directory-count" role="status">{loading?"Loading…":`${classes.length} records`}</span></div></div>
             {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
+              <div className="academic-directory-state">
+                <div className="student-state-panel">
                   Loading live classes...
                 </div>
               </div>
             ) : classes.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
+              <div className="academic-directory-state">
+                <div className="student-state-panel text-center">
                   <h5 className="fw-bold">{status || date || teacher || subject || search ? "No Matching Live Classes" : "No Live Classes"}</h5>
                   <p className="text-muted mb-0">
                     {status || date || teacher || subject || search ? "Try changing or clearing the filters." : "Scheduled live classes will appear here."}
@@ -373,54 +370,54 @@ export default function CollegeAdminLiveClassesPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="table-responsive">
-                  <table className="table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Title</th>
-                        <th>Teacher</th>
-                        <th>Subject</th>
-                        <th>Class / Section</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                        <th>Recording</th>
-                        <th>Actions</th>
+              <div className="academic-directory-table-region">
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table academic-directory-table align-middle mb-0" role="table" aria-label="Live Class Directory">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" role="columnheader">Title</th>
+                        <th scope="col" role="columnheader">Teacher</th>
+                        <th scope="col" role="columnheader">Subject</th>
+                        <th scope="col" role="columnheader">Class / Section</th>
+                        <th scope="col" role="columnheader">Date</th>
+                        <th scope="col" role="columnheader">Time</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader">Recording</th>
+                        <th scope="col" role="columnheader">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {classes.map((item) => (
-                        <tr key={item.id}>
-                          <td>
+                        <tr key={item.id} role="row">
+                          <td role="cell" className="academic-directory-first"><div className="academic-directory-identity"><span className="student-avatar academic-directory-avatar"><AdminIcon name="live" size={17}/></span><div className="academic-directory-identity-copy">
                             <div className="fw-semibold">{item.title}</div>
                             {item.meeting_link && (
                               <div className="text-muted small">
                                 Meeting link set
                               </div>
                             )}
-                          </td>
-                          <td>{item.teacher_name}</td>
-                          <td>{item.subject_name}</td>
-                          <td>
+                          </div></div></td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Teacher</span>{item.teacher_name}</td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Subject</span>{item.subject_name}</td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Class / Section</span>
                             {item.class_name} / {item.section_name}
                           </td>
-                          <td className="text-nowrap">{formatClassDate(item.class_date)}</td>
-                          <td className="text-nowrap">
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Date</span>{formatClassDate(item.class_date)}</td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Time</span>
                             {item.start_time && item.end_time ? `${formatTime12Hour(item.start_time)} – ${formatTime12Hour(item.end_time)}` : "—"}
                           </td>
-                          <td>
+                          <td role="cell" className="academic-directory-status">
                             <span className={statusClass(item.status)}>
                               {formatStatus(item.status)}
                             </span>
                           </td>
-                          <td>
+                          <td role="cell"><span className="academic-directory-mobile-label" aria-hidden="true">Recording</span>
                             {item.recording.exists ? (
                               <span
                                 className={
                                   item.recording.is_available
-                                    ? "badge bg-success"
-                                    : "badge bg-secondary"
+                                    ? "student-status-pill active"
+                                    : "student-status-pill inactive"
                                 }
                               >
                                 {item.recording.is_available
@@ -428,31 +425,27 @@ export default function CollegeAdminLiveClassesPage() {
                                   : "Unavailable"}
                               </span>
                             ) : (
-                              <span className="badge bg-light text-dark">
+                              <span className="student-status-pill inactive">
                                 None
                               </span>
                             )}
                           </td>
-                          <td>
-                            <div className="d-flex flex-wrap gap-2">
+                          <td role="cell" className="academic-directory-actions"><div className="academic-directory-action-row">
+                            <div className="academic-directory-action-inner">
                               <Link
-                                className="btn btn-outline-primary btn-sm"
+                                className="student-icon-action"
                                 href={`/college-admin/live-classes/${item.id}`}
-                              >
-                                View
-                              </Link>
+                              ><AdminIcon name="view" size={15}/><span>View</span></Link>
                               {item.can_edit && (
                                 <Link
-                                  className="btn btn-outline-secondary btn-sm"
+                                  className="student-icon-action"
                                   href={`/college-admin/live-classes/${item.id}/edit`}
-                                >
-                                  Edit
-                                </Link>
+                                ><AdminIcon name="edit" size={15}/><span>Edit</span></Link>
                               )}
                               {item.can_cancel && (
                                 <button
                                   type="button"
-                                  className="btn btn-outline-danger btn-sm"
+                                  className="student-icon-action academic-directory-danger"
                                   disabled={saving}
                                   onClick={() => cancelClass(item)}
                                 >
@@ -460,7 +453,7 @@ export default function CollegeAdminLiveClassesPage() {
                                 </button>
                               )}
                             </div>
-                          </td>
+                          </div></td>
                         </tr>
                       ))}
                     </tbody>
@@ -468,6 +461,7 @@ export default function CollegeAdminLiveClassesPage() {
                 </div>
               </div>
             )}
+            </section>
           </div>
         </div>
       </main>
