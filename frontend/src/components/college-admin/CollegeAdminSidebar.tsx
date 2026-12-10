@@ -344,7 +344,7 @@ export default function CollegeAdminSidebar() {
       />
 
       <aside
-        className={`teacher-sidebar ${open ? "sidebar-open" : ""}`}
+        className={`teacher-sidebar college-admin-sidebar-dark ${open ? "sidebar-open" : ""}`}
         style={{
           height: "100vh",
           overflowY: "auto",

@@ -1112,3 +1112,58 @@
 .college-admin-ui-scope .teacher-dashboard:not(.college-admin-dashboard-redesign):not(.college-admin-students-ui):not(.college-admin-teachers-ui) .form-select {
   padding-right: 2.5rem;
 }
+
+/* Dark navy College Admin navigation. Keep layout and other portals unchanged. */
+.college-admin-ui-scope .teacher-sidebar.college-admin-sidebar-dark {
+  --sidebar-dark-bg:#172033;
+  --sidebar-dark-text:#d5deeb;
+  --sidebar-dark-muted:#a6b5c8;
+  --sidebar-dark-hover:#26344a;
+  --sidebar-dark-active:#3c293b;
+  --sidebar-dark-accent:#ff9298;
+  background:var(--sidebar-dark-bg);
+  color:var(--sidebar-dark-text);
+  border-right-color:#2c394e;
+  box-shadow:none;
+  color-scheme:dark;
+  scrollbar-color:#495972 var(--sidebar-dark-bg);
+}
+.college-admin-ui-scope .college-admin-sidebar-dark .teacher-sidebar-brand,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-brand-name { color:#f8fafc; }
+.college-admin-ui-scope .college-admin-sidebar-dark .teacher-sidebar-brand .small { color:var(--sidebar-dark-muted) !important; }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-brand-logo { background:#fff; border-color:#e1e7ef; }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-brand-fallback { background:#3c293b; color:var(--sidebar-dark-accent); border-color:#60404d; }
+.college-admin-ui-scope .college-admin-sidebar-dark .teacher-sidebar-nav a,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-group-toggle {
+  color:var(--sidebar-dark-text);
+  background:transparent;
+}
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-nav-label svg,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-group-toggle .college-admin-nav-label svg,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-submenu a .college-admin-nav-label svg {
+  color:var(--sidebar-dark-muted);
+}
+.college-admin-ui-scope .college-admin-sidebar-dark .teacher-sidebar-nav a:hover,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-group-toggle:hover {
+  background:var(--sidebar-dark-hover);
+  color:#fff;
+}
+.college-admin-ui-scope .college-admin-sidebar-dark .teacher-sidebar-nav a.active,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-group-toggle.active {
+  background:var(--sidebar-dark-active);
+  color:var(--sidebar-dark-accent);
+}
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-dashboard-link.active { box-shadow:inset 3px 0 0 #ef4444; }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-submenu a.active { box-shadow:none; }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-submenu a.active::before { background:#ef4444; }
+.college-admin-ui-scope .college-admin-sidebar-dark .teacher-sidebar-nav a.active .college-admin-nav-label svg,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-group-toggle.active .college-admin-nav-label svg { color:var(--sidebar-dark-accent); }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-chevron { border-color:var(--sidebar-dark-muted); }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-menu-group-toggle.active .college-admin-menu-chevron { border-color:var(--sidebar-dark-accent); }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-nav-divider { background:#354258; }
+.college-admin-ui-scope .college-admin-sidebar-dark .sidebar-product-credit { border-top-color:#354258; }
+.college-admin-ui-scope .college-admin-sidebar-dark .product-credit { color:var(--sidebar-dark-muted); }
+.college-admin-ui-scope .college-admin-sidebar-dark .product-credit span { color:var(--sidebar-dark-accent); }
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-group-badge,
+.college-admin-ui-scope .college-admin-sidebar-dark .college-admin-submenu-badge { background:#c91729;color:#fff; }
+.college-admin-ui-scope .college-admin-sidebar-dark :is(a,button):focus-visible { outline:2px solid var(--sidebar-dark-accent);outline-offset:-2px; }
