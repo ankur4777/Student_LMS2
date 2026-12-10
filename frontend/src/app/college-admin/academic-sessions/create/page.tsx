@@ -7,8 +7,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountField, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -109,102 +112,49 @@ export default function CreateAcademicSessionPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
-      <CollegeAdminSidebar />
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign academic-session-create">
+      <CollegeAdminSidebar/>
       <main className="teacher-dashboard-main">
-        <CollegeAdminTopbar
-          name={admin.name || admin.username || "College Admin"}
-          organization={admin.organization || ""}
-        />
-        <div className="teacher-dashboard-content">
+        <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""}/>
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Add Academic Session</h2>
-              <p className="text-muted mb-0">
-                Create an academic session for your institution.
-              </p>
-            </div>
-
-            {error && <div className="alert alert-danger">{error}</div>}
-
-            <div className="card border-0 shadow-sm">
-              <div className="card-body p-4">
-                <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label className="form-label">Academic Session</label>
-                      <input name="name"
-                        className="form-control"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Start Date</label>
-                      <input name="start_date"
-                        className="form-control"
-                        type="date"
-                        value={startDate}
-                        onChange={(event) =>
-                          setStartDate(event.target.value)
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">End Date</label>
-                      <input name="end_date"
-                        className="form-control"
-                        type="date"
-                        value={endDate}
-                        onChange={(event) =>
-                          setEndDate(event.target.value)
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="col-12">
-                      <div className="form-check">
-                        <input name="is_active"
-                          id="is-active"
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={isActive}
-                          onChange={(event) =>
-                            setIsActive(event.target.checked)
-                          }
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="is-active"
-                        >
-                          Active Session
-                        </label>
-                      </div>
-                    </div>
-                    <div className="col-12 d-flex gap-2">
-                      <button
-                        className="btn btn-primary"
-                        type="submit"
-                        disabled={saving}
-                      >
-                        {saving ? "Saving..." : "Save Academic Session"}
-                      </button>
-                      <button
-                        className="btn btn-outline-secondary"
-                        type="button"
-                        onClick={() =>
-                          router.push("/college-admin/academic-sessions")
-                        }
-                      >
-                        Cancel
-                      </button>
-                    </div>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/academic-sessions")}><AdminIcon name="back" size={17}/> Back to Academic Sessions</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div>
+              <h1>Add Academic Session</h1>
+              <p>Create an academic session for your institution.</p>
+            </div></div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+              <div className="student-create-main">
+                <AccountSection title="Session Information" description="Enter the session name and its academic date range." icon="calendar">
+                  <div className="academic-session-name-field">
+                    <AccountField id="session-name" label="Academic Session" icon="classes" required help="Use a recognizable name, such as 2026-2027 or Fall Session.">
+                      <input id="session-name" name="name" placeholder="Enter academic session name" aria-describedby="session-name-help" value={name} onChange={event=>setName(event.target.value)} required/>
+                    </AccountField>
                   </div>
-                </form>
+                  <AccountField id="start-date" label="Start Date" required>
+                    <input id="start-date" name="start_date" type="date" value={startDate} onChange={event=>setStartDate(event.target.value)} required/>
+                  </AccountField>
+                  <AccountField id="end-date" label="End Date" required>
+                    <input id="end-date" name="end_date" type="date" value={endDate} onChange={event=>setEndDate(event.target.value)} required/>
+                  </AccountField>
+                  <div className="academic-session-active-field">
+                    <label className="academic-session-active-label" htmlFor="is-active">
+                      <span className="academic-session-active-copy"><strong>Active Session</strong><small id="active-session-help">Choose whether to request activation when saving this session.</small></span>
+                      <input id="is-active" name="is_active" type="checkbox" className="academic-session-switch" checked={isActive} aria-describedby="active-session-help" onChange={event=>setIsActive(event.target.checked)}/>
+                    </label>
+                  </div>
+                </AccountSection>
+                <div className="student-form-card student-account-create-footer">
+                  <div className="student-form-actions">
+                    <button type="button" className="student-form-cancel" onClick={()=>router.push("/college-admin/academic-sessions")}>Cancel</button>
+                    <button type="submit" className="student-form-submit" disabled={saving}>{saving?"Saving...":"Save Academic Session"}</button>
+                  </div>
+                </div>
               </div>
-            </div>
+              <AccountSetupGuide title="Academic Session Setup" items={["Enter a clear session name for easy identification.","Choose the start and end dates for the academic period.","Select Active Session if you want to request activation. Session date and activation rules still apply.","Use the Academic Sessions directory to edit or manage the status of saved sessions."]}/>
+            </form>
           </div>
         </div>
       </main>

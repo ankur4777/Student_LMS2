@@ -1245,3 +1245,18 @@
   .student-directory-redesign.academic-session-redesign .academic-session-search {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
   .academic-session-redesign .student-page-header {flex-wrap:wrap;}
 }
+
+/* Academic session creation: same visual system as the account creation forms. */
+.academic-session-create .academic-session-name-field,
+.academic-session-create .academic-session-active-field {grid-column:1 / -1;min-width:0;}
+.academic-session-create .academic-session-active-field {margin-top:3px;}
+.academic-session-create .academic-session-active-label {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid #dfe4eb;background:#f8fafb;border-radius:9px;cursor:pointer;}
+.academic-session-create .academic-session-active-copy {display:grid;gap:4px;min-width:0;}
+.academic-session-create .academic-session-active-copy strong {color:#263348;font-size:.82rem;font-weight:650;}
+.academic-session-create .academic-session-active-copy small {color:#64748b;font-size:.73rem;line-height:1.45;}
+.academic-session-create .academic-session-switch {appearance:none;-webkit-appearance:none;position:relative;flex:0 0 40px;width:40px;height:23px;margin:0;border:1px solid #9aa6b5;border-radius:999px;background:#a6b1bf;cursor:pointer;transition:background-color .15s ease;}
+.academic-session-create .academic-session-switch::before {content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s ease;}
+.academic-session-create .academic-session-switch:checked {background:#168348;border-color:#168348;}
+.academic-session-create .academic-session-switch:checked::before {transform:translateX(17px);}
+.academic-session-create .academic-session-switch:focus-visible {outline:2px solid #c91729;outline-offset:3px;}
+@media(prefers-reduced-motion:reduce) {.academic-session-create .academic-session-switch,.academic-session-create .academic-session-switch::before {transition:none;}}
