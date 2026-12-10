@@ -10,6 +10,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -250,21 +253,19 @@ export default function CreateTeacherAssignmentPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-create-standard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Add Teacher Assignment</h2>
-              <p className="text-muted mb-0">
-                Assign a teacher to a subject, class and section.
-              </p>
-            </div>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/teacher-assignments")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Add Teacher Assignment</h1><p>Assign a teacher to a subject, class and section.</p>
+            </div></div>
             {error && <div className="alert alert-danger">{error}</div>}
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -273,13 +274,10 @@ export default function CreateTeacherAssignmentPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell"><div className="student-create-main"><AccountSection title="Teaching Assignment" description="Connect a teacher to a subject, class and section." icon="assignments"><div className="college-create-full"><div className="row g-3 college-create-fields">
                       <div className="col-md-6">
-                        <label className="form-label">Teacher</label>
-                        <SearchableSelect name="teacher_id" searchLabel="Search teachers" alwaysSearch
+                        <label className="form-label" htmlFor="create-teacher-assignments-1">Teacher <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-teacher-assignments-1" name="teacher_id" searchLabel="Search teachers" alwaysSearch
                           className="form-select"
                           value={teacherId}
                           onChange={(event) =>
@@ -296,8 +294,8 @@ export default function CreateTeacherAssignmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <SearchableSelect searchLabel="Search academic sessions"
+                        <label className="form-label" htmlFor="create-teacher-assignments-2">Academic Session <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-teacher-assignments-2" searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -317,8 +315,8 @@ export default function CreateTeacherAssignmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect searchLabel="Search classes"
+                        <label className="form-label" htmlFor="create-teacher-assignments-3">Class <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-teacher-assignments-3" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) => {
@@ -337,8 +335,8 @@ export default function CreateTeacherAssignmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Subject</label>
-                        <SearchableSelect name="subject_id" searchLabel="Search subjects"
+                        <label className="form-label" htmlFor="create-teacher-assignments-4">Subject <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-teacher-assignments-4" name="subject_id" searchLabel="Search subjects"
                           className="form-select"
                           value={subjectId}
                           onChange={(event) =>
@@ -356,8 +354,8 @@ export default function CreateTeacherAssignmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Section</label>
-                        <SearchableSelect name="section_id" searchLabel="Search sections"
+                        <label className="form-label" htmlFor="create-teacher-assignments-5">Section <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-teacher-assignments-5" name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -373,16 +371,16 @@ export default function CreateTeacherAssignmentPage() {
                           ))}
                         </SearchableSelect>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></div></AccountSection><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-create-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Assignment"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push(
@@ -392,11 +390,7 @@ export default function CreateTeacherAssignmentPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
+                      </div></div></div><AccountSetupGuide title="Setup Guidance" items={["Select the teacher and academic session.","Choose the class, subject and section before saving."]}/></form>
             )}
           </div>
         </div>

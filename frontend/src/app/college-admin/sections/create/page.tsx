@@ -10,6 +10,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -203,22 +206,19 @@ export default function CreateSectionPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-create-standard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Add Section</h2>
-              <p className="text-muted mb-0">
-                Create a section for a class.
-              </p>
-            </div>
-
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/sections")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Add Section</h1><p>Create a section for a class.</p>
+            </div></div>
             {error && <div className="alert alert-danger">{error}</div>}
 
             {loading ? (
@@ -228,13 +228,10 @@ export default function CreateSectionPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell"><div className="student-create-main"><AccountSection title="Section Information" description="Select the academic session and class for the new section." icon="sections"><div className="college-create-full"><div className="row g-3 college-create-fields">
                       <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <SearchableSelect searchLabel="Search academic sessions"
+                        <label className="form-label" htmlFor="create-sections-1">Academic Session <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-sections-1" searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -253,8 +250,8 @@ export default function CreateSectionPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect name="class_id" searchLabel="Search classes"
+                        <label className="form-label" htmlFor="create-sections-2">Class <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-sections-2" name="class_id" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) =>
@@ -271,25 +268,25 @@ export default function CreateSectionPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Section Name</label>
+                        <label className="form-label" htmlFor="create-section-name">Section Name <span className="student-required">*</span></label>
                         <label className="form-check mb-2"><input type="checkbox" className="form-check-input" checked={["DEFAULT", "NA", "N/A"].includes(name.toUpperCase())} onChange={event => setName(event.target.checked ? "DEFAULT" : "")} /> <span className="form-check-label">No Section / Default</span></label>
-                        <input name="name"
+                        <input id="create-section-name" name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value.toUpperCase())}
                           required
                         />
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></div></AccountSection><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-create-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Section"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push("/college-admin/sections")
@@ -297,11 +294,7 @@ export default function CreateSectionPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
+                      </div></div></div><AccountSetupGuide title="Setup Guidance" items={["Choose the academic session and then the class.","Use No Section / Default if separate sections are not required."]}/></form>
             )}
           </div>
         </div>

@@ -10,6 +10,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -220,23 +223,19 @@ export default function CreateEnrollmentPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-create-standard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Enroll Student
-              </h2>
-              <p className="text-muted mb-0">
-                Assign a student to a class and section.
-              </p>
-            </div>
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/enrollments")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Enroll Student</h1><p>Assign a student to a class and section.</p>
+            </div></div>
             {error && <div className="alert alert-danger">{error}</div>}
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -245,13 +244,10 @@ export default function CreateEnrollmentPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell"><div className="student-create-main"><AccountSection title="Enrollment Information" description="Choose a student and their academic placement." icon="enrollments"><div className="college-create-full"><div className="row g-3 college-create-fields">
                       <div className="col-md-6">
-                        <label className="form-label">Student</label>
-                        <SearchableSelect name="student_id" searchLabel="Search students by name, username or admission number" alwaysSearch
+                        <label className="form-label" htmlFor="create-enrollments-1">Student <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-enrollments-1" name="student_id" searchLabel="Search students by name, username or admission number" alwaysSearch
                           className="form-select"
                           value={studentId}
                           onChange={(event) =>
@@ -268,8 +264,8 @@ export default function CreateEnrollmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <SearchableSelect searchLabel="Search academic sessions"
+                        <label className="form-label" htmlFor="create-enrollments-2">Academic Session <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-enrollments-2" searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -292,8 +288,8 @@ export default function CreateEnrollmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect searchLabel="Search classes"
+                        <label className="form-label" htmlFor="create-enrollments-3">Class <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-enrollments-3" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) => {
@@ -321,8 +317,8 @@ export default function CreateEnrollmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Section</label>
-                        <SearchableSelect name="section_id" searchLabel="Search sections"
+                        <label className="form-label" htmlFor="create-enrollments-4">Section <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-enrollments-4" name="section_id" searchLabel="Search sections"
                           className="form-select"
                           value={sectionId}
                           onChange={(event) =>
@@ -339,8 +335,8 @@ export default function CreateEnrollmentPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Roll Number</label>
-                        <input name="roll_number"
+                        <label className="form-label" htmlFor="create-enrollments-5">Roll Number <span className="student-required">*</span></label>
+                        <input id="create-enrollments-5" name="roll_number"
                           className="form-control"
                           value={rollNumber}
                           onChange={(event) => {
@@ -353,16 +349,16 @@ export default function CreateEnrollmentPage() {
                           Auto generated from the selected class prefix and class sequence. You can edit it before saving.
                         </div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></div></AccountSection><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-create-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Enrollment"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push("/college-admin/enrollments")
@@ -370,11 +366,7 @@ export default function CreateEnrollmentPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
+                      </div></div></div><AccountSetupGuide title="Setup Guidance" items={["Select the student, session, class and section.","Review the automatically suggested roll number; you can edit it before saving."]}/></form>
             )}
           </div>
         </div>

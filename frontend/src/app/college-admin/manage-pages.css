@@ -132,3 +132,12 @@
 @container college-detail (max-width:1100px) {.college-manage-redesign .management-filter-grid {grid-template-columns:repeat(3,minmax(0,1fr));}.college-manage-redesign .management-filter-wide {grid-column:1/-1;}}
 @container college-detail (max-width:580px) {.college-manage-redesign .management-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.college-manage-redesign .management-course-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.college-manage-redesign .management-summary-card {padding:10px;gap:8px;}.college-manage-redesign .management-summary-icon {width:30px;height:30px;flex-basis:30px;}.college-manage-redesign .management-summary-copy>strong {font-size:1.15rem;}}
 @container college-detail (max-width:340px) {.college-manage-redesign .management-filter-grid,.college-manage-redesign .management-course-grid {grid-template-columns:minmax(0,1fr);}.college-manage-redesign :is(.management-course-title,.management-course-half) {grid-column:1/-1;}}
+
+/* Embedded creation forms: consistent controls without changing management logic. */
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign :is(.management-inline-create,.management-inline-create-page form) :is(.form-control,.form-select) {min-height:40px;font-size:.82rem;padding:8px 11px;border-color:#cfd7e3;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign :is(.management-inline-create,.management-inline-create-page form) .form-select {padding-inline-end:32px;}
+.college-manage-redesign :is(.management-inline-create,.management-inline-create-page form) .student-required {color:#c91729;}
+.college-manage-redesign .management-inline-create .row {--bs-gutter-y:12px;}
+.college-manage-redesign .management-inline-create textarea.form-control {min-height:76px;}
+.college-manage-redesign .management-inline-create #notice-active:checked {background-color:#168348;border-color:#168348;}
+.college-manage-redesign.management-inline-create-page .compact-search-select>.input-group>input,.college-manage-redesign .management-inline-create .compact-search-select>.input-group>input {min-width:0;width:1%;flex:1 1 auto;}

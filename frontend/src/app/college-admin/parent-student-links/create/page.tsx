@@ -11,6 +11,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -184,32 +187,19 @@ export default function CreateParentStudentLinkPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-create-standard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-              <div>
-                <h2 className="fw-bold mb-1">
-                  Create Parent-Student Link
-                </h2>
-                <p className="text-muted mb-0">
-                  Link a parent to a student in this institution.
-                </p>
-              </div>
-              <Link
-                className="btn btn-outline-secondary"
-                href="/college-admin/parent-student-links"
-              >
-                Back
-              </Link>
-            </div>
-
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/parent-student-links")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">PEOPLE</div><h1>Create Parent-Student Link</h1><p>Link a parent to a student in this institution.</p>
+            </div></div>
             {message && <div className="alert alert-success">{message}</div>}
             {error && <div className="alert alert-danger">{error}</div>}
 
@@ -220,13 +210,10 @@ export default function CreateParentStudentLinkPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-4">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell"><div className="student-create-main"><AccountSection title="Parent &amp; Student Information" description="Connect an existing parent to a student." icon="parents"><div className="college-create-full"><div className="row g-3 college-create-fields">
                       <div className="col-md-6">
-                        <label className="form-label">Parent</label>
-                        <SearchableSelect name="parent_profile_id" searchLabel="Search parents by name or username" alwaysSearch
+                        <label className="form-label" htmlFor="create-parent-student-links-1">Parent <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-parent-student-links-1" name="parent_profile_id" searchLabel="Search parents by name or username" alwaysSearch
                           className="form-select"
                           value={parentProfileId}
                           onChange={(event) =>
@@ -247,8 +234,8 @@ export default function CreateParentStudentLinkPage() {
                       </div>
 
                       <div className="col-md-6">
-                        <label className="form-label">Student</label>
-                        <SearchableSelect name="student_profile_id" searchLabel="Search students" alwaysSearch
+                        <label className="form-label" htmlFor="create-parent-student-links-2">Student <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-parent-student-links-2" name="student_profile_id" searchLabel="Search students" alwaysSearch
                           className="form-select"
                           value={studentProfileId}
                           onChange={(event) =>
@@ -269,8 +256,8 @@ export default function CreateParentStudentLinkPage() {
                       </div>
 
                       <div className="col-md-6">
-                        <label className="form-label">Relationship</label>
-                        <select name="relationship"
+                        <label className="form-label" htmlFor="create-parent-student-links-3">Relationship</label>
+                        <select id="create-parent-student-links-3" name="relationship"
                           className="form-select"
                           value={relationship}
                           onChange={(event) =>
@@ -287,26 +274,21 @@ export default function CreateParentStudentLinkPage() {
                           ))}
                         </select>
                       </div>
-                    </div>
-
-                    <div className="d-flex flex-wrap gap-2 mt-4">
+                    </div></div></AccountSection><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-create-save-first">
                       <button
                         type="submit"
-                        className="btn btn-primary"
+                        className="student-form-submit"
                         disabled={saving}
                       >
                         {saving ? "Saving..." : "Save Link"}
                       </button>
                       <Link
-                        className="btn btn-outline-secondary"
+                        className="student-form-cancel"
                         href="/college-admin/parent-student-links"
                       >
                         Cancel
                       </Link>
-                    </div>
-                  </form>
-                </div>
-              </div>
+                    </div></div></div><AccountSetupGuide title="Setup Guidance" items={["Select the existing parent and student accounts.","Choose their relationship and save the link."]}/></form>
             )}
           </div>
         </div>

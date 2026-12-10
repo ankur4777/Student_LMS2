@@ -9,6 +9,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -243,22 +246,19 @@ export default function CreateClassPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-create-standard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Add Class</h2>
-              <p className="text-muted mb-0">
-                Create a class, its sections, and roll number settings in one step.
-              </p>
-            </div>
-
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/classes")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Add Class</h1><p>Create a class, its sections, and roll number settings in one step.</p>
+            </div></div>
             {error && <div className="alert alert-danger">{error}</div>}
 
             {loading ? (
@@ -268,13 +268,10 @@ export default function CreateClassPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell"><div className="student-create-main"><AccountSection title="Class Information" description="Enter the class name and academic session." icon="classes"><div className="college-create-full"><div className="row g-3 college-create-fields">
                       <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <input name="name"
+                        <label className="form-label" htmlFor="create-classes-1">Class <span className="student-required">*</span></label>
+                        <input id="create-classes-1" name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value)}
@@ -282,8 +279,8 @@ export default function CreateClassPage() {
                         />
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <select name="academic_session_id"
+                        <label className="form-label" htmlFor="create-classes-2">Academic Session <span className="student-required">*</span></label>
+                        <select id="create-classes-2" name="academic_session_id"
                           className="form-select"
                           value={academicSessionId}
                           onChange={(event) =>
@@ -300,10 +297,8 @@ export default function CreateClassPage() {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">
-                          Roll Number Prefix
-                        </label>
+                      </div></div></AccountSection><AccountSection title="Roll Number Settings" description="Configure the numbering sequence and preview." icon="enrollments"><div className="college-create-full"><div className="row g-3 college-create-fields"><div className="col-md-6">
+                        <label className="form-label" htmlFor="roll-prefix-options">Roll Number Prefix <span className="student-required">*</span></label>
                         <input name="roll_number_prefix"
                           className="form-control"
                           list="roll-prefix-options"
@@ -327,8 +322,8 @@ export default function CreateClassPage() {
                         </div>
                       </div>
                       <div className="col-md-3">
-                        <label className="form-label">Number Digits</label>
-                        <input name="roll_number_digits"
+                        <label className="form-label" htmlFor="create-classes-3">Number Digits <span className="student-required">*</span></label>
+                        <input id="create-classes-3" name="roll_number_digits"
                           className="form-control"
                           type="number"
                           min="1"
@@ -341,8 +336,8 @@ export default function CreateClassPage() {
                         />
                       </div>
                       <div className="col-md-3">
-                        <label className="form-label">Starting Number</label>
-                        <input name="roll_number_start"
+                        <label className="form-label" htmlFor="create-classes-4">Starting Number <span className="student-required">*</span></label>
+                        <input id="create-classes-4" name="roll_number_start"
                           className="form-control"
                           type="number"
                           min="1"
@@ -373,7 +368,7 @@ export default function CreateClassPage() {
                           </strong>
                         </div>
                       </div>
-                      <div className="col-12">
+                      </div></div></AccountSection><AccountSection title="Class Sections" description="Add the sections for this class." icon="sections"><div className="college-create-full"><div className="row g-3 college-create-fields"><div className="col-12">
                         <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
                           <div>
                             <label className="form-label mb-0">Sections</label>
@@ -420,26 +415,22 @@ export default function CreateClassPage() {
                           ))}
                         </div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></div></AccountSection><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-create-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Class"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() => router.push("/college-admin/classes")}
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
+                      </div></div></div><AccountSetupGuide title="Setup Guidance" items={["Select the academic session for this class.","Set the roll prefix, number of digits and starting number.","Use Add Section to create multiple sections before saving."]}/></form>
             )}
           </div>
         </div>

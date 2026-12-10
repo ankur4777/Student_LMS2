@@ -376,8 +376,7 @@ export default function CollegeAdminNoticesPage() {
               <div className="card-body p-4">
                 <div className="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
                   <div>
-                    <h5 className="fw-bold mb-1">
-                      {editingId ? "Edit Notice" : "Create Notice"}
+                    <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="notices" size={17}/></span><span>{editingId ? "Edit Notice" : "Create Notice"}</span>
                     </h5>
                     <p className="text-muted small mb-0">
                       Choose an audience and publishing window for the announcement.
@@ -394,11 +393,11 @@ export default function CollegeAdminNoticesPage() {
                   )}
                 </div>
 
-                <form ref={feedbackFormRef} onSubmit={submit}>
+                <form ref={feedbackFormRef} onSubmit={submit} className="management-inline-create">
                   <div className="row g-3">
                     <div className="col-12 col-lg-6">
-                      <label className="form-label">Title</label>
-                      <input
+                      <label className="form-label" htmlFor="notice-create-1">Title <span className="student-required">*</span></label>
+                      <input id="notice-create-1"
                         className="form-control"
                         required
                         maxLength={200}
@@ -408,8 +407,8 @@ export default function CollegeAdminNoticesPage() {
                     </div>
 
                     <div className="col-12 col-lg-6">
-                      <label className="form-label">Audience</label>
-                      <select
+                      <label className="form-label" htmlFor="notice-create-2">Audience</label>
+                      <select id="notice-create-2"
                         className="form-select"
                         value={form.audience}
                         onChange={(e) =>
@@ -432,8 +431,8 @@ export default function CollegeAdminNoticesPage() {
 
                     {form.audience === "class" && (
                       <div className="col-12 col-lg-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect searchLabel="Search classes"
+                        <label className="form-label" htmlFor="notice-create-3">Class <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="notice-create-3" searchLabel="Search classes"
                           className="form-select"
                           required
                           value={form.classroom}
@@ -454,8 +453,8 @@ export default function CollegeAdminNoticesPage() {
                     {form.audience === "section" && (
                       <>
                         <div className="col-12 col-lg-6">
-                          <label className="form-label">Class</label>
-                          <SearchableSelect searchLabel="Search classes"
+                          <label className="form-label" htmlFor="notice-create-4">Class</label>
+                          <SearchableSelect compactSearch id="notice-create-4" searchLabel="Search classes"
                             className="form-select"
                             value={form.classroom}
                             onChange={(e) =>
@@ -476,8 +475,8 @@ export default function CollegeAdminNoticesPage() {
                         </div>
 
                         <div className="col-12 col-lg-6">
-                          <label className="form-label">Section</label>
-                          <SearchableSelect searchLabel="Search sections"
+                          <label className="form-label" htmlFor="notice-create-5">Section <span className="student-required">*</span></label>
+                          <SearchableSelect compactSearch id="notice-create-5" searchLabel="Search sections"
                             className="form-select"
                             required
                             value={form.section}
@@ -497,10 +496,10 @@ export default function CollegeAdminNoticesPage() {
                     )}
 
                     <div className="col-12">
-                      <label className="form-label">Message</label>
-                      <textarea
+                      <label className="form-label" htmlFor="notice-create-6">Message <span className="student-required">*</span></label>
+                      <textarea id="notice-create-6"
                         className="form-control"
-                        rows={4}
+                        rows={3}
                         required
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -508,8 +507,8 @@ export default function CollegeAdminNoticesPage() {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label">Publish Date & Time</label>
-                      <input
+                      <label className="form-label" htmlFor="notice-create-7">Publish Date & Time <span className="student-required">*</span></label>
+                      <input id="notice-create-7"
                         type="datetime-local"
                         className="form-control"
                         required
@@ -521,8 +520,8 @@ export default function CollegeAdminNoticesPage() {
                     </div>
 
                     <div className="col-12 col-md-6">
-                      <label className="form-label">Expiry Date & Time</label>
-                      <input
+                      <label className="form-label" htmlFor="notice-create-8">Expiry Date & Time</label>
+                      <input id="notice-create-8"
                         type="datetime-local"
                         className="form-control"
                         value={form.expires_at}

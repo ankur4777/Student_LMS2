@@ -1355,3 +1355,42 @@
 .live-class-create-redesign .student-form-group .input-group > input {width:1%;flex:1 1 auto;}
 .live-class-create-redesign .student-form-group .input-group > button {flex-shrink:0;font-size:.76rem;}
 .live-class-create-redesign .student-form-group textarea {min-height:76px;}
+
+/* Consistent creation forms for academic setup and finance. */
+.student-create-redesign .college-create-full {grid-column:1/-1;min-width:0;}
+.college-create-standard .college-create-fields {--bs-gutter-x:14px;--bs-gutter-y:12px;align-items:start;}
+.college-create-standard .college-create-fields>div {min-width:0;}
+.college-create-standard .college-create-fields .form-label {font-size:.78rem;font-weight:650;color:#263348;margin-bottom:6px;}
+.college-create-standard .college-create-fields :is(.form-control,.form-select) {min-height:40px;border:1px solid #cfd7e3;border-radius:8px;font-size:.82rem;color:#172033;}
+.college-create-standard .college-create-fields .form-select {padding-inline-end:32px;}
+.college-create-standard .college-create-fields .form-text {font-size:.73rem;line-height:1.45;color:#64748b;}
+.college-create-standard .college-create-fields .alert {font-size:.78rem;padding:10px 12px;}
+.college-create-standard .college-create-fields .input-group {flex-wrap:nowrap;}
+.college-create-standard .college-create-fields .input-group>.form-control {min-width:0;}
+.college-create-standard .college-create-fields .input-group-text,.college-create-standard .college-create-fields .btn {font-size:.77rem;}
+.college-create-standard .college-create-fields .compact-search-select-row {display:flex;align-items:stretch;gap:5px;min-width:0;}
+.college-create-standard .college-create-fields .compact-search-select-row>select {flex:1 1 0;width:0;min-width:0;}
+.college-create-standard .college-create-fields .compact-search-toggle {display:grid;place-items:center;flex:0 0 36px;width:36px;min-height:40px;border:1px solid #cfd7e3;border-radius:8px;background:#fff;color:#64748b;padding:0;}
+.college-create-standard .college-create-fields .compact-search-select>.input-group {margin-top:6px;margin-bottom:0!important;}
+.college-create-standard .college-create-fields .compact-search-select small {font-size:.7rem;}
+.college-create-standard .college-create-save-first {flex-direction:row-reverse;justify-content:flex-start;}
+.student-create-redesign .college-fee-form {min-width:0;gap:12px;}
+.student-create-redesign .college-fee-form .student-form-group select {background-image:var(--bs-form-select-bg-img);padding-inline-end:30px;}
+.student-create-redesign .college-fee-component-toolbar {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:.75rem;color:#64748b;}
+.student-create-redesign .college-fee-component-toolbar button {display:inline-flex;gap:6px;align-items:center;color:#b91c28;}
+.student-create-redesign .college-fee-component {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 36px;gap:8px;align-items:end;padding:10px;margin-bottom:8px;background:#f8fafb;border:1px solid #e2e7ee;border-radius:9px;}
+.student-create-redesign .college-fee-remove {height:40px;width:36px;padding:0;}
+.student-create-redesign .college-fee-total {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#eef9f1;border:1px solid #d7ebdb;border-radius:9px;padding:11px 12px;color:#08752f;font-size:.84rem;font-weight:650;}
+.student-create-redesign .college-fee-total strong {font-size:1.15rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.student-create-redesign .college-fee-active {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#f8fafb;border:1px solid #dfe4eb;border-radius:9px;cursor:pointer;}
+.student-create-redesign .college-fee-active span {min-width:0;}
+.student-create-redesign .college-fee-active strong,.student-create-redesign .college-fee-active small {display:block;}
+.student-create-redesign .college-fee-active strong {font-size:.82rem;color:#263348;}
+.student-create-redesign .college-fee-active small {font-size:.73rem;color:#64748b;}
+.student-create-redesign .college-fee-switch {appearance:none;position:relative;flex:0 0 40px;width:40px;height:23px;margin:0;border:1px solid #9aa6b5;border-radius:999px;background:#a6b1bf;cursor:pointer;}
+.student-create-redesign .college-fee-switch::before {content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;background:#fff;border-radius:50%;}
+.student-create-redesign .college-fee-switch:checked {background:#168348;border-color:#168348;}
+.student-create-redesign .college-fee-switch:checked::before {transform:translateX(17px);}
+.student-create-redesign .college-fee-switch:focus-visible {outline:2px solid #c91729;outline-offset:3px;}
+@container student-create (max-width:950px) {.student-create-redesign .college-fee-component {grid-template-columns:repeat(2,minmax(0,1fr));}.student-create-redesign .college-fee-remove {justify-self:end;}}
+@container student-create (max-width:520px) {.college-create-standard .college-create-save-first {flex-direction:column-reverse;}.student-create-redesign .college-fee-component {grid-template-columns:minmax(0,1fr);}.college-create-standard .college-create-fields .input-group {flex-wrap:wrap;}}

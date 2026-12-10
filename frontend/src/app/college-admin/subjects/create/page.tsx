@@ -10,6 +10,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -205,22 +208,19 @@ export default function CreateSubjectPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign college-create-standard">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
           name={admin.name || admin.username || "College Admin"}
           organization={admin.organization || ""}
         />
-        <div className="teacher-dashboard-content">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Add Subject</h2>
-              <p className="text-muted mb-0">
-                Create a subject for a class.
-              </p>
-            </div>
-
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/subjects")}><AdminIcon name="back" size={17}/> Back</button>
+              <div className="student-page-kicker">ACADEMIC SETUP</div><h1>Add Subject</h1><p>Create a subject for a class.</p>
+            </div></div>
             {error && <div className="alert alert-danger">{error}</div>}
 
             {loading ? (
@@ -230,13 +230,10 @@ export default function CreateSubjectPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell"><div className="student-create-main"><AccountSection title="Subject Information" description="Set up a subject for the selected class." icon="subjects"><div className="college-create-full"><div className="row g-3 college-create-fields">
                       <div className="col-md-6">
-                        <label className="form-label">Academic Session</label>
-                        <SearchableSelect searchLabel="Search academic sessions"
+                        <label className="form-label" htmlFor="create-subjects-1">Academic Session <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-subjects-1" searchLabel="Search academic sessions"
                           className="form-select"
                           value={sessionId}
                           onChange={(event) => {
@@ -255,8 +252,8 @@ export default function CreateSubjectPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Class</label>
-                        <SearchableSelect name="class_id" searchLabel="Search classes"
+                        <label className="form-label" htmlFor="create-subjects-2">Class <span className="student-required">*</span></label>
+                        <SearchableSelect compactSearch id="create-subjects-2" name="class_id" searchLabel="Search classes"
                           className="form-select"
                           value={classId}
                           onChange={(event) =>
@@ -273,8 +270,8 @@ export default function CreateSubjectPage() {
                         </SearchableSelect>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Subject Name</label>
-                        <input name="name"
+                        <label className="form-label" htmlFor="create-subjects-3">Subject Name <span className="student-required">*</span></label>
+                        <input id="create-subjects-3" name="name"
                           className="form-control"
                           value={name}
                           onChange={(event) => setName(event.target.value)}
@@ -282,8 +279,8 @@ export default function CreateSubjectPage() {
                         />
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label">Subject Code</label>
-                        <input name="code"
+                        <label className="form-label" htmlFor="create-subjects-4">Subject Code</label>
+                        <input id="create-subjects-4" name="code"
                           className="form-control"
                           value={code}
                           onChange={(event) => setCode(event.target.value)}
@@ -298,16 +295,16 @@ export default function CreateSubjectPage() {
                           to exclude students or make it an optional subject.
                         </div>
                       </div>
-                      <div className="col-12 d-flex gap-2">
+                      </div></div></AccountSection><div className="student-form-card student-account-create-footer"><div className="student-form-actions college-create-save-first">
                         <button
-                          className="btn btn-primary"
+                          className="student-form-submit"
                           type="submit"
                           disabled={saving}
                         >
                           {saving ? "Saving..." : "Save Subject"}
                         </button>
                         <button
-                          className="btn btn-outline-secondary"
+                          className="student-form-cancel"
                           type="button"
                           onClick={() =>
                             router.push("/college-admin/subjects")
@@ -315,11 +312,7 @@ export default function CreateSubjectPage() {
                         >
                           Cancel
                         </button>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
+                      </div></div></div><AccountSetupGuide title="Setup Guidance" items={["Choose the academic session and class.","Enter the subject name and a code if needed.","Manage student access from the Subjects directory after saving."]}/></form>
             )}
           </div>
         </div>
