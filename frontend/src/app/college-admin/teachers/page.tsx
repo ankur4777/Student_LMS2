@@ -11,7 +11,7 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
-import "./teachers.css";
+import "../students/students.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -102,12 +102,12 @@ export default function CollegeAdminTeachersPage() {
     return result;
   }, [clearSession, getToken, router]);
 
-  const loadTeachers = useCallback(async (query = search) => {
-    const url = new URL(`${API_BASE}/api/accounts/college-admin/teachers/`);
+  const loadTeachers = useCallback(async (query = "") => {
+    const url = new URL(`${API_BASE}/api/accounts/college-admin/teachers/`, window.location.origin);
     if (query.trim()) url.searchParams.set("search", query.trim());
     const result = await fetchJson(url.toString());
     setTeachers(result.teachers || []);
-  }, [fetchJson, search]);
+  }, [fetchJson]);
 
   useEffect(() => {
     let mounted = true;
@@ -180,7 +180,7 @@ export default function CollegeAdminTeachersPage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-teachers-ui">
+    <div className="teacher-dashboard college-admin-students-ui student-directory-redesign account-directory-six teacher-directory-redesign">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -189,15 +189,15 @@ export default function CollegeAdminTeachersPage() {
           organization={admin.organization || ""}
         />
 
-        <div className="teacher-dashboard-content teacher-management-page">
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="teacher-page-header">
+            <div className="student-page-header">
               <div>
-                <div className="teacher-page-kicker">FACULTY MANAGEMENT</div>
+                <div className="student-page-kicker">FACULTY MANAGEMENT</div>
                 <h1>Teachers</h1>
                 <p>Manage faculty accounts, professional profiles, assignments and account status.</p>
               </div>
-              <Link className="teacher-primary-action" href="/college-admin/teachers/create">
+              <Link className="student-primary-action" href="/college-admin/teachers/create">
                 <AdminIcon name="add" size={18} />
                 <span>Add Teacher</span>
               </Link>
@@ -205,24 +205,24 @@ export default function CollegeAdminTeachersPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
 
-            <div className="teacher-summary-grid">
-              <div className="teacher-summary-card">
-                <span className="teacher-summary-icon"><AdminIcon name="teachers" size={20} /></span>
+            <div className="student-summary-grid">
+              <div className="student-summary-card">
+                <span className="student-summary-icon"><AdminIcon name="teachers" size={20} /></span>
                 <div><small>Teachers shown</small><strong>{stats.total}</strong></div>
               </div>
-              <div className="teacher-summary-card">
-                <span className="teacher-summary-icon active"><AdminIcon name="status" size={20} /></span>
+              <div className="student-summary-card">
+                <span className="student-summary-icon active"><AdminIcon name="status" size={20} /></span>
                 <div><small>Active accounts</small><strong>{stats.active}</strong></div>
               </div>
-              <div className="teacher-summary-card">
-                <span className="teacher-summary-icon muted"><AdminIcon name="pending" size={20} /></span>
+              <div className="student-summary-card">
+                <span className="student-summary-icon muted"><AdminIcon name="pending" size={20} /></span>
                 <div><small>Inactive accounts</small><strong>{stats.inactive}</strong></div>
               </div>
             </div>
 
-            <section className="teacher-toolbar-card">
-              <form ref={feedbackFormRef} className="teacher-search-form" onSubmit={handleSearch}>
-                <div className="teacher-search-field">
+            <section className="student-toolbar-card">
+              <form ref={feedbackFormRef} className="student-search-form" onSubmit={handleSearch}>
+                <div className="student-search-field">
                   <AdminIcon name="search" size={18} />
                   <input
                     aria-label="Search teachers"
@@ -233,7 +233,7 @@ export default function CollegeAdminTeachersPage() {
                 </div>
 
                 <select
-                  className="teacher-status-filter"
+                  className="student-status-filter"
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value)}
                   aria-label="Filter by account status"
@@ -243,55 +243,51 @@ export default function CollegeAdminTeachersPage() {
                   <option value="inactive">Inactive</option>
                 </select>
 
-                <button type="submit" className="teacher-search-button">
+                <button type="submit" className="student-search-button">
                   <AdminIcon name="search" size={17} />
                   Search
                 </button>
 
                 {(search || statusFilter !== "all") && (
-                  <button type="button" className="teacher-clear-button" onClick={() => void clearSearch()}>
+                  <button type="button" className="student-clear-button" onClick={() => void clearSearch()}>
                     Clear
                   </button>
                 )}
               </form>
             </section>
 
-            <section className="teacher-list-card">
-              <div className="teacher-list-card-header">
-                <div>
+            <section className="student-list-card">
+              <div className="student-list-card-header">
+                <div className="student-directory-title">
+                  <AdminIcon name="teachers" size={22}/>
                   <h2>Faculty Directory</h2>
-                  <p>{visibleTeachers.length} {visibleTeachers.length === 1 ? "teacher" : "teachers"} in the current view</p>
+                  <span className="student-directory-count" role="status">{visibleTeachers.length} {visibleTeachers.length === 1 ? "Teacher" : "Teachers"}</span>
                 </div>
               </div>
 
               {loading ? (
-                <div className="teacher-state-panel">Loading teachers...</div>
+                <div className="student-state-panel">Loading teachers...</div>
               ) : visibleTeachers.length === 0 ? (
-                <div className="teacher-empty-state">
+                <div className="student-empty-state">
                   <span><AdminIcon name="teachers" size={28} /></span>
                   <h3>No Teachers Found</h3>
                   <p>Try another search or add a new teacher account.</p>
                   <Link href="/college-admin/teachers/create">Add Teacher</Link>
                 </div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table teacher-directory-table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Teacher</th>
-                        <th>Username</th>
-                        <th>Contact</th>
-                        <th>Qualification</th>
-                        <th>Status</th>
-                        <th className="text-end">Actions</th>
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table align-middle mb-0" role="table" aria-label="Faculty directory">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        {["Teacher","Username","Contact","Qualification","Status","Actions"].map(label=><th key={label} scope="col" role="columnheader">{label}</th>)}
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {visibleTeachers.map((teacher) => (
-                        <tr key={teacher.id}>
-                          <td>
-                            <div className="teacher-person-cell">
-                              <span className="teacher-avatar">{initials(teacher.name, teacher.username)}</span>
+                        <tr key={teacher.id} role="row">
+                          <td role="cell" className="student-directory-person">
+                            <div className="student-person-cell">
+                              <span className="student-avatar">{initials(teacher.name, teacher.username)}</span>
                               <div>
                                 <strong>
                                   <Link
@@ -316,33 +312,35 @@ export default function CollegeAdminTeachersPage() {
                               </div>
                             </div>
                           </td>
-                          <td>
+                          <td role="cell" className="student-directory-username">
+                            <span className="student-directory-mobile-label" aria-hidden="true">Username</span>
                             <Link
-                              className="teacher-username lms-entity-link"
+                              className="student-username lms-entity-link"
                               href={`/college-admin/teachers/${teacher.id}`}
                               title="Open teacher details"
                             >
                               @{teacher.username}
                             </Link>
                           </td>
-                          <td>
-                            <div className="teacher-contact-cell">
-                              <span><AdminIcon name="mail" size={14} />{teacher.email || "-"}</span>
-                              <span><AdminIcon name="phone" size={14} />{teacher.profile?.phone || "-"}</span>
+                          <td role="cell" className="student-directory-contact">
+                            <div className="student-contact-cell">
+                              <span className="student-contact-line"><AdminIcon name="mail" size={14}/><span aria-label="Email">{teacher.email || "—"}</span></span>
+                              <span className="student-contact-line"><AdminIcon name="phone" size={14}/><span aria-label="Phone">{teacher.profile?.phone || "—"}</span></span>
                             </div>
                           </td>
-                          <td>
-                            <span className="teacher-qualification">{teacher.profile?.qualification || "-"}</span>
+                          <td role="cell" className="account-directory-extra">
+                            <span className="student-directory-mobile-label" aria-hidden="true">Qualification</span>
+                            <span>{teacher.profile?.qualification || "-"}</span>
                           </td>
-                          <td>
-                            <span className={`teacher-status-pill ${teacher.is_active ? "active" : "inactive"}`}>
+                          <td role="cell" className="student-directory-status">
+                            <span className={`student-status-pill ${teacher.is_active ? "active" : "inactive"}`}>
                               <i />{teacher.is_active ? "Active" : "Inactive"}
                             </span>
                           </td>
-                          <td>
-                            <div className="teacher-row-actions">
+                          <td role="cell" className="student-directory-actions">
+                            <div className="student-row-actions">
                               <Link
-                                className="teacher-icon-action"
+                                className="student-icon-action"
                                 href={`/college-admin/teachers/${teacher.id}`}
                                 title="View teacher"
                               >
@@ -350,7 +348,7 @@ export default function CollegeAdminTeachersPage() {
                                 <span>View</span>
                               </Link>
                               <Link
-                                className="teacher-icon-action"
+                                className="student-icon-action"
                                 href={`/college-admin/teachers/${teacher.id}/edit`}
                                 title="Edit teacher"
                               >
@@ -359,7 +357,7 @@ export default function CollegeAdminTeachersPage() {
                               </Link>
                               <button
                                 type="button"
-                                className="teacher-status-action"
+                                className="student-status-action"
                                 disabled={saving}
                                 onClick={() => void toggleStatus(teacher)}
                               >

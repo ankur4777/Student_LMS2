@@ -1198,3 +1198,26 @@
 /* Account creation forms reuse the Add Student design without changing other pages. */
 .student-create-redesign .student-account-create-footer { border:1px solid #dfe4eb;border-radius:12px; }
 .student-create-redesign .student-account-create-footer .student-form-actions { border-top:0; }
+
+/* Faculty and parent directories share the student directory design, with
+   six columns and sufficient width for the three existing actions. */
+.student-directory-redesign.account-directory-six .student-directory-table th:nth-child(1) { width:21%; }
+.student-directory-redesign.account-directory-six .student-directory-table th:nth-child(2) { width:12%; }
+.student-directory-redesign.account-directory-six .student-directory-table th:nth-child(3) { width:25%; }
+.student-directory-redesign.account-directory-six .student-directory-table th:nth-child(4) { width:13%; }
+.student-directory-redesign.account-directory-six .student-directory-table th:nth-child(5) { width:9%; }
+.student-directory-redesign.account-directory-six .student-directory-table th:nth-child(6) { width:20%; }
+.student-directory-redesign.account-directory-six .account-directory-linked { display:inline-flex; align-items:center; border:1px solid #dfe4eb; background:#fff; color:#475569; font-size:.73rem; font-weight:600; padding:5px 8px; border-radius:999px; text-decoration:none; white-space:normal; }
+.student-directory-redesign.account-directory-six .account-directory-linked:hover { color:#bd1728; border-color:#efb4bb; }
+.student-directory-redesign.account-directory-six .account-directory-review { color:#925508; font-size:.71rem; line-height:1.4; overflow-wrap:anywhere; text-decoration:underline; }
+@container student-directory (max-width:1250px) {
+  .student-directory-redesign.account-directory-six .student-directory-table th:nth-child(1) { width:19%; }
+  .student-directory-redesign.account-directory-six .student-directory-table th:nth-child(2) { width:11%; }
+  .student-directory-redesign.account-directory-six .student-directory-table th:nth-child(3) { width:23%; }
+  .student-directory-redesign.account-directory-six .student-directory-table th:nth-child(4) { width:12%; }
+  .student-directory-redesign.account-directory-six .student-directory-table th:nth-child(5) { width:10%; }
+  .student-directory-redesign.account-directory-six .student-directory-table th:nth-child(6) { width:25%; }
+}
+@container student-directory (max-width:1050px) {
+  .student-directory-redesign.account-directory-six .account-directory-extra { grid-column:1 / -1; }
+}

@@ -8,9 +8,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../students/students.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -49,6 +51,12 @@ function getSavedAdmin() {
   } catch {
     return {};
   }
+}
+
+function initials(name: string, username: string) {
+  const value = (name || username || "P").trim();
+  const parts = value.split(/\s+/).filter(Boolean);
+  return (parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : value.slice(0,2)).toUpperCase();
 }
 
 export default function CollegeAdminParentsPage() {
@@ -177,171 +185,71 @@ export default function CollegeAdminParentsPage() {
     }
   };
 
+  const stats = {
+    total: parents.length,
+    active: parents.filter(parent => parent.is_active).length,
+    inactive: parents.filter(parent => !parent.is_active).length,
+  };
+
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
-      <CollegeAdminSidebar />
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-students-ui student-directory-redesign account-directory-six parent-directory-redesign">
+      <CollegeAdminSidebar/>
       <main className="teacher-dashboard-main">
-        <CollegeAdminTopbar
-          name={admin.name || admin.username || "College Admin"}
-          organization={admin.organization || ""}
-        />
-        <div className="teacher-dashboard-content">
+        <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""}/>
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-              <div>
-                <h2 className="fw-bold mb-1">Parents</h2>
-                <p className="text-muted mb-0">
-                  Manage parents in your institution.
-                </p>
-              </div>
-              <Link
-                className="btn btn-primary"
-                href="/college-admin/parents/create"
-              >
-                Add Parent
-              </Link>
+            <div className="student-page-header">
+              <div><div className="student-page-kicker">PARENT MANAGEMENT</div><h1>Parents</h1><p>Manage parent and guardian accounts, linked students and account status.</p></div>
+              <Link className="student-primary-action" href="/college-admin/parents/create"><AdminIcon name="add" size={18}/><span>Add Parent</span></Link>
             </div>
-
-            {error && <div className="alert alert-danger">{error}</div>}
-
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-                <div className="row g-2">
-                  <div className="col-md-6">
-                    <input
-                      className="form-control"
-                      aria-label="Search parents" placeholder="Search by name, username, email, or phone"
-                      onKeyDown={e => {if (e.key === "Enter") handleSearch();}}
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                    />
-                  </div>
-                  <div className="col-md-2"><select className="form-select" aria-label="Parent status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-                  <div className="col-md-2 d-grid">
-                    <button type="button" className="btn btn-outline-primary" onClick={handleSearch}>Search</button>
-                  </div>
-                  <div className="col-md-2 d-grid">
-                    <button type="button" className="btn btn-outline-secondary" onClick={resetFilters}>Reset Filters</button>
-                  </div>
-                </div>
-              </div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            <div className="student-summary-grid">
+              <div className="student-summary-card"><span className="student-summary-icon"><AdminIcon name="parents" size={20}/></span><div><small>Parents shown</small><strong>{stats.total}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon active"><AdminIcon name="status" size={20}/></span><div><small>Active accounts</small><strong>{stats.active}</strong></div></div>
+              <div className="student-summary-card"><span className="student-summary-icon muted"><AdminIcon name="pending" size={20}/></span><div><small>Inactive accounts</small><strong>{stats.inactive}</strong></div></div>
             </div>
-
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading parents...
-                </div>
-              </div>
-            ) : parents.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
-                  <h5 className="fw-bold">No Parents</h5>
-                  <p className="text-muted mb-0">
-                    {applied.search || applied.status ? "No matching parents. Reset filters to see all parents." : "Parents created for this college will appear here."}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="table-responsive">
-                  <table className="table align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Username</th>
-                        <th>Email / Phone</th>
-                        <th>Status</th>
-                        <th>Linked Students</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {parents.map((parent) => (
-                        <tr key={parent.id}>
-                          <td>
-                            <div className="fw-semibold">
-                              <Link
-                                className="lms-entity-link"
-                                href={`/college-admin/parents/${parent.id}`}
-                                title="Open parent details"
-                              >
-                                {parent.name}
-                              </Link>
-                            </div>
-                            <div className="text-muted small">
-                              {parent.profile?.occupation || "-"}
+            <section className="student-toolbar-card">
+              <form className="student-search-form" onSubmit={event=>{event.preventDefault();handleSearch();}}>
+                <div className="student-search-field"><AdminIcon name="search" size={18}/><input aria-label="Search parents" placeholder="Search by name, username, email, or phone" value={search} onChange={event=>setSearch(event.target.value)}/></div>
+                <select className="student-status-filter" aria-label="Filter by account status" value={status} onChange={event=>setStatus(event.target.value)}><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                <button type="submit" className="student-search-button"><AdminIcon name="search" size={17}/>Search</button>
+                {(search || status || applied.search || applied.status) && <button type="button" className="student-clear-button" onClick={resetFilters}>Clear</button>}
+              </form>
+            </section>
+            <section className="student-list-card">
+              <div className="student-list-card-header"><div className="student-directory-title"><AdminIcon name="parents" size={22}/><h2>Parent Directory</h2><span className="student-directory-count" role="status">{parents.length} {parents.length===1?"Parent":"Parents"}</span></div></div>
+              {loading ? <div className="student-state-panel">Loading parents...</div> : !parents.length ? (
+                <div className="student-empty-state"><span><AdminIcon name="parents" size={28}/></span><h3>No Parents Found</h3><p>{applied.search || applied.status ? "No matching parents. Reset filters to see all parents." : "Parents created for this college will appear here."}</p><Link href="/college-admin/parents/create">Add Parent</Link></div>
+              ) : (
+                <div className="student-directory-wrap">
+                  <table className="table student-directory-table align-middle mb-0" role="table" aria-label="Parent directory">
+                    <thead role="rowgroup"><tr role="row">{["Parent","Username","Contact","Linked Students","Status","Actions"].map(label=><th key={label} scope="col" role="columnheader">{label}</th>)}</tr></thead>
+                    <tbody role="rowgroup">
+                      {parents.map(parent=>(
+                        <tr key={parent.id} role="row">
+                          <td role="cell" className="student-directory-person"><div className="student-person-cell"><span className="student-avatar">{initials(parent.name,parent.username)}</span><div><strong><Link className="lms-entity-link" href={`/college-admin/parents/${parent.id}`} title="Open parent details">{parent.name || parent.username}</Link></strong><small>{parent.profile?.occupation || "—"}</small></div></div></td>
+                          <td role="cell" className="student-directory-username"><span className="student-directory-mobile-label" aria-hidden="true">Username</span><Link className="student-username lms-entity-link" href={`/college-admin/parents/${parent.id}`} title="Open parent details">@{parent.username.trim()}</Link></td>
+                          <td role="cell" className="student-directory-contact">
+                            <div className="student-contact-cell">
+                              <span className="student-contact-line"><AdminIcon name="mail" size={14}/><span aria-label="Email">{parent.email || "—"}</span></span>
+                              <span className="student-contact-line"><AdminIcon name="phone" size={14}/><span aria-label="Phone">{parent.profile?.phone || "—"}</span></span>
+                              {!!parent.review_fields?.length && <Link href={`/college-admin/parents/${parent.id}/edit`} className="account-directory-review">Needs review: {parent.review_fields.join(", ")}</Link>}
                             </div>
                           </td>
-                          <td>
-                            <Link
-                              className="lms-entity-link lms-entity-link-muted"
-                              href={`/college-admin/parents/${parent.id}`}
-                              title="Open parent details"
-                            >
-                              {`@${parent.username.trim()}`}
-                            </Link>
-                          </td>
-                          <td>
-                            <div>{parent.email || "-"}</div>
-                            <div className="text-muted small">
-                              {parent.profile?.phone || "-"}
-                            </div>
-                            {!!parent.review_fields?.length && <Link href={`/college-admin/parents/${parent.id}/edit`} className="d-block small text-warning">Needs review: {parent.review_fields.join(", ")}</Link>}
-                          </td>
-                          <td>
-                            <span
-                              className={
-                                parent.is_active
-                                  ? "badge bg-success"
-                                  : "badge bg-secondary"
-                              }
-                            >
-                              {parent.is_active ? "Active" : "Inactive"}
-                            </span>
-                          </td>
-                          <td>
-                            <Link
-                              className="lms-entity-link-pill"
-                              href={`/college-admin/parents/${parent.id}`}
-                              title="View linked students"
-                            >
-                              {parent.linked_students_count} linked
-                            </Link>
-                          </td>
-                          <td>
-                            <div className="d-flex flex-wrap gap-2">
-                              <Link
-                                className="btn btn-outline-primary btn-sm"
-                                href={`/college-admin/parents/${parent.id}`}
-                              >
-                                View
-                              </Link>
-                              <Link
-                                className="btn btn-outline-secondary btn-sm"
-                                href={`/college-admin/parents/${parent.id}/edit`}
-                              >
-                                Edit
-                              </Link>
-                              <button
-                                type="button"
-                                className="btn btn-outline-secondary btn-sm"
-                                disabled={saving}
-                                onClick={() => toggleStatus(parent)}
-                              >
-                                {parent.is_active
-                                  ? "Deactivate"
-                                  : "Activate"}
-                              </button>
-                            </div>
-                          </td>
+                          <td role="cell" className="account-directory-extra"><span className="student-directory-mobile-label" aria-hidden="true">Linked Students</span><Link className="lms-entity-link-pill account-directory-linked" href={`/college-admin/parents/${parent.id}`} title="View linked students">{parent.linked_students_count} linked</Link></td>
+                          <td role="cell" className="student-directory-status"><span className={`student-status-pill ${parent.is_active?"active":"inactive"}`}><i/>{parent.is_active?"Active":"Inactive"}</span></td>
+                          <td role="cell" className="student-directory-actions"><div className="student-row-actions">
+                            <Link className="student-icon-action" href={`/college-admin/parents/${parent.id}`} title="View parent"><AdminIcon name="view" size={17}/><span>View</span></Link>
+                            <Link className="student-icon-action" href={`/college-admin/parents/${parent.id}/edit`} title="Edit parent"><AdminIcon name="edit" size={17}/><span>Edit</span></Link>
+                            <button type="button" className="student-status-action" disabled={saving} onClick={()=>void toggleStatus(parent)}>{parent.is_active?"Deactivate":"Activate"}</button>
+                          </div></td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </div>
-            )}
+              )}
+            </section>
           </div>
         </div>
       </main>
