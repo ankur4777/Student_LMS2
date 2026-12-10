@@ -8,8 +8,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -308,7 +311,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-feature-access">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-admin-feature-access college-detail-redesign college-manage-redesign manage-class-feature-access">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -406,9 +409,7 @@ export default function CollegeAdminClassFeatureAccessPage() {
                 <div className="card-body p-4">
                   <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
                     <div>
-                      <h5 className="fw-bold mb-1">
-                        Class Feature Permissions
-                      </h5>
+                      <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="status" size={17}/></span><span>Class Feature Permissions</span></h5>
 
                       <p className="text-muted mb-0">
                         Student and parent permissions are separate.
@@ -430,19 +431,19 @@ export default function CollegeAdminClassFeatureAccessPage() {
                   </div>
 
                   {features.length === 0 && <div className="alert alert-warning">Permissions could not be loaded. Select a class again to retry.</div>}
-                  <div className="row g-3">
+                  <div className="manage-permission-grid">
                     {features.map((feature) => (
                       <div
-                        className="col-lg-6"
+                        className="manage-permission-item"
                         key={feature.key}
                       >
-                        <div className="border rounded-3 p-3 h-100">
+                        <div className="border rounded-3 p-3 h-100 manage-permission-card">
                           <div className="fw-semibold mb-3">
                             {feature.label}
                             {feature.key === "assignment_reopen" && <p className="small text-muted fw-normal mt-1 mb-0">Allow students to request a new deadline for expired assignments and teachers to approve those requests. Existing approved extensions remain valid.</p>}
                           </div>
 
-                          <div className="d-flex flex-column gap-3">
+                          <div className="d-flex flex-column gap-2">
                             <div className="d-flex justify-content-between align-items-center gap-3">
                               <div>
                                 <div className="fw-medium">

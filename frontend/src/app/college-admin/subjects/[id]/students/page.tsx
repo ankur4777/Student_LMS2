@@ -7,8 +7,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../detail-pages.css";
+import "../../../manage-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -245,7 +248,7 @@ export default function SubjectStudentsPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-detail-redesign college-manage-redesign manage-subjects-id-students">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -258,9 +261,6 @@ export default function SubjectStudentsPage() {
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
               <div>
-                <div className="text-danger fw-semibold small mb-2">
-                  COLLEGE ADMIN
-                </div>
                 <h2 className="fw-bold mb-1">
                   Manage Subject Students
                 </h2>
@@ -273,12 +273,12 @@ export default function SubjectStudentsPage() {
 
               <button
                 type="button"
-                className="btn btn-outline-secondary"
+                className="btn btn-outline-secondary manage-back-button"
                 onClick={() =>
                   router.push("/college-admin/subjects")
                 }
               >
-                Back to Subjects
+                <AdminIcon name="back" size={16}/> Back to Subjects
               </button>
             </div>
 
@@ -298,14 +298,27 @@ export default function SubjectStudentsPage() {
               </div>
             ) : (
               <>
+                <div className="manage-subject-stats" aria-label="Subject student selection summary">
+                  {[
+                    { label: "Total Students", count: students.length, icon: "students", tone: "neutral" },
+                    { label: "Studying Subject", count: selectedCount, icon: "status", tone: "active" },
+                    { label: "Not Studying", count: students.length - selectedCount, icon: "pending", tone: "muted" },
+                  ].map(item => (
+                    <div className="manage-subject-stat" key={item.label}>
+                      <span className={"manage-stat-icon " + item.tone}><AdminIcon name={item.icon as "students" | "status" | "pending"} size={20}/></span>
+                      <div><small>{item.label}</small><strong>{item.count}</strong></div>
+                    </div>
+                  ))}
+                </div>
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <div className="row g-3 align-items-end">
-                      <div className="col-lg-5">
-                        <label className="form-label">
+                    <h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="subjects" size={17}/></span><span>Student Assignment Settings</span></h5>
+                    <div className="manage-subject-filters">
+                      <div className="manage-subject-mode">
+                        <label htmlFor="subject-assignment-mode" className="form-label">
                           Student Assignment Mode
                         </label>
-                        <select name="student_assignment_mode"
+                        <select id="subject-assignment-mode" name="student_assignment_mode"
                           className="form-select"
                           value={mode}
                           onChange={(event) =>
@@ -328,21 +341,21 @@ export default function SubjectStudentsPage() {
                         </div>
                       </div>
 
-                      <div className="col-lg-3">
-                        <label className="form-label">Search</label>
-                        <input
+                      <div>
+                        <label htmlFor="subject-student-search" className="form-label">Search</label>
+                        <div className="manage-search-icon"><AdminIcon name="search" size={16}/><input id="subject-student-search"
                           className="form-control"
                           value={search}
                           onChange={(event) =>
                             setSearch(event.target.value)
                           }
                           placeholder="Name, username, email or roll no."
-                        />
+                        /></div>
                       </div>
 
-                      <div className="col-lg-2">
-                        <label className="form-label">Section</label>
-                        <select
+                      <div>
+                        <label htmlFor="subject-section-filter" className="form-label">Section</label>
+                        <select id="subject-section-filter"
                           className="form-select"
                           value={sectionFilter}
                           onChange={(event) =>
@@ -358,17 +371,9 @@ export default function SubjectStudentsPage() {
                         </select>
                       </div>
 
-                      <div className="col-lg-2">
-                        <div className="small text-muted">
-                          Studying subject
-                        </div>
-                        <div className="fs-5 fw-bold">
-                          {selectedCount} / {students.length}
-                        </div>
-                      </div>
                     </div>
 
-                    <div className="d-flex gap-2 flex-wrap mt-3">
+                    <div className="manage-subject-bulk">
                       <button
                         type="button"
                         className="btn btn-outline-primary btn-sm"
@@ -383,21 +388,23 @@ export default function SubjectStudentsPage() {
                       >
                         Clear All
                       </button>
+                      <small>Applies to all students in this class.</small>
                     </div>
                   </div>
                 </div>
 
-                <div className="card border-0 shadow-sm">
-                  <div className="table-responsive">
-                    <table className="table align-middle mb-0">
+                <div className="card border-0 shadow-sm manage-subject-directory">
+                  <div className="manage-directory-heading"><h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="students" size={17}/></span><span>Subject Student Directory</span></h5><span className="manage-directory-count" role="status">{filteredStudents.length} of {students.length} students</span></div>
+                  <div className="table-responsive manage-subject-table-wrap">
+                    <table className="table align-middle mb-0 college-detail-table manage-subject-table" aria-label="Subject student selection">
                       <thead>
                         <tr>
-                          <th style={{ width: 70 }}>Study</th>
-                          <th>Student</th>
-                          <th>Username</th>
-                          <th>Roll Number</th>
-                          <th>Section</th>
-                          <th>Email</th>
+                          <th scope="col" className="manage-subject-study">Study</th>
+                          <th scope="col">Student</th>
+                          <th scope="col">Username</th>
+                          <th scope="col">Roll Number</th>
+                          <th scope="col">Section</th>
+                          <th scope="col">Email</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -413,8 +420,8 @@ export default function SubjectStudentsPage() {
                         ) : (
                           filteredStudents.map((student) => (
                             <tr key={student.student_profile_id}>
-                              <td>
-                                <input
+                              <td data-label="Study">
+                                <input aria-label={`Include ${student.name || student.username} in this subject`}
                                   className="form-check-input"
                                   type="checkbox"
                                   checked={student.studies_subject}
@@ -425,13 +432,11 @@ export default function SubjectStudentsPage() {
                                   }
                                 />
                               </td>
-                              <td className="fw-semibold">
-                                {student.name}
-                              </td>
-                              <td>{student.username}</td>
-                              <td>{student.roll_number || "-"}</td>
-                              <td>{student.section_name}</td>
-                              <td>{student.email || "-"}</td>
+                              <td className="fw-semibold" data-label="Student"><div className="manage-person"><span className="manage-person-avatar">{(student.name || student.username || "S").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()}</span><span>{student.name}</span></div></td>
+                              <td data-label="Username">{student.username}</td>
+                              <td data-label="Roll Number">{student.roll_number || "-"}</td>
+                              <td data-label="Section">{student.section_name}</td>
+                              <td data-label="Email">{student.email || "-"}</td>
                             </tr>
                           ))
                         )}
@@ -439,7 +444,7 @@ export default function SubjectStudentsPage() {
                     </table>
                   </div>
 
-                  <div className="card-body border-top d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                  <div className="card-body border-top manage-subject-save">
                     <div className="text-muted small">
                       Checked students will receive this subject&apos;s
                       assignments, exams, classes, documents and related

@@ -14,6 +14,8 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -216,7 +218,7 @@ export default function CollegeAdminAssignmentsPage() {
   );
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-assignments">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -360,17 +362,17 @@ export default function CollegeAdminAssignmentsPage() {
                 </div>
               ) : (
                 <div className="table-responsive">
-                  <table className="table align-middle mb-0">
+                  <table className="table align-middle mb-0 college-detail-table">
                     <thead>
                       <tr>
-                        <th>Assignment</th>
-                        <th>Teacher</th>
-                        <th>Subject</th>
-                        <th>Class / Section</th>
-                        <th>Due</th>
-                        <th>Status</th>
-                        <th>Progress</th>
-                        <th>Action</th>
+                        <th scope="col">Assignment</th>
+                        <th scope="col">Teacher</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Class / Section</th>
+                        <th scope="col">Due</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Progress</th>
+                        <th scope="col">Action</th>
                       </tr>
                     </thead>
                     <tbody>

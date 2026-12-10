@@ -7,10 +7,13 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
 
 import "../../teacher/dashboard/dashboard.css";
 import "./profile.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import { formatAdminName } from "@/utils/adminFormat";
 
@@ -409,7 +412,7 @@ export default function CollegeAdminProfilePage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-profile">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -441,7 +444,7 @@ export default function CollegeAdminProfilePage() {
                 <section className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
                     <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-                      <div><h5 className="fw-bold mb-1">My Profile</h5><span className="text-muted small">Your personal account details</span></div>
+                      <div><h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>My Profile</span></h5><span className="text-muted small">Your personal account details</span></div>
                       <button type="button" className="btn btn-outline-primary btn-sm" disabled={saving} onClick={() => {
                         setFirstName(account.first_name || ""); setLastName(account.last_name || ""); setEmail(account.email || "");
                         setEditingProfile(!editingProfile);
@@ -467,7 +470,7 @@ export default function CollegeAdminProfilePage() {
                   <section className="card border-0 shadow-sm mb-4">
                     <div className="card-body p-4">
                       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 className="fw-bold mb-0">Institution Settings</h5>
+                        <h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Institution Settings</span></h5>
                         <button type="button" className="btn btn-outline-primary btn-sm" disabled={savingInstitution} onClick={() => { resetInstitutionDraft(organization); setEditingInstitution(!editingInstitution); }}>{editingInstitution ? "Cancel" : "Edit Settings"}</button>
                       </div>
                       <div className="cad-profile-tabs mb-4" aria-label="Institution settings sections">

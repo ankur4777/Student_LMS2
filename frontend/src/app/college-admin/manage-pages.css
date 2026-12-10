@@ -1,0 +1,78 @@
+/* Management screens: shared visual treatment, scoped to College Admin.
+   No selection, filtering, save or permission logic is changed. */
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .container-fluid > .mb-4:first-child,
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .container-fluid > .d-flex.mb-4:first-child {
+  min-height:0; padding:0 0 4px; margin-bottom:14px!important;align-items:flex-start!important;
+}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content h2 {font-size:clamp(1.3rem,2.1vw,1.85rem);color:#172033;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .card-body {padding:14px 16px!important;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .college-detail-table thead th {background:#bd1728!important;color:#fff!important;padding:9px 10px;font-size:.73rem;white-space:normal;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .college-detail-table tbody td {padding:9px 10px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .college-detail-table tbody tr:nth-child(even)>td {background:#f5f7fa;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .college-detail-table tbody tr:nth-child(odd)>td {background:#fff;}
+.college-admin-ui-scope .teacher-dashboard.college-manage-redesign .teacher-dashboard-content .form-switch .form-check-input:checked {background-color:#168348;border-color:#168348;}
+.college-manage-redesign .teacher-dashboard-content .card .form-check-input:focus-visible {outline:2px solid #c91729;outline-offset:2px;}
+.college-manage-redesign .manage-back-button {display:inline-flex;align-items:center;gap:6px;}
+.college-manage-redesign .manage-directory-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;flex-wrap:wrap;}
+.college-manage-redesign .manage-directory-heading .college-detail-heading {margin:0!important;}
+.college-manage-redesign .manage-directory-count {font-size:.73rem;font-weight:650;color:#b91c28;background:#fff0f2;border-radius:999px;padding:5px 9px;}
+.manage-subjects-id-students .manage-subject-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+.manage-subjects-id-students .manage-subject-stat {display:flex;align-items:center;gap:10px;border:1px solid #dfe4eb;border-radius:12px;padding:11px 14px;min-width:0;background:#fff;}
+.manage-subjects-id-students .manage-stat-icon {display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#fff0f2;color:#c91729;flex-shrink:0;}
+.manage-subjects-id-students .manage-stat-icon.active {background:#e3f6e8;color:#08752f;}
+.manage-subjects-id-students .manage-stat-icon.muted {background:#eef1f5;color:#64748b;}
+.manage-subjects-id-students .manage-subject-stat small {display:block;font-size:.74rem;color:#64748b;line-height:1.4;}
+.manage-subjects-id-students .manage-subject-stat strong {display:block;font-size:1.35rem;color:#172033;line-height:1.2;margin-top:3px;}
+.manage-subjects-id-students .manage-subject-stat:has(.active) strong {color:#08752f;}
+.manage-subjects-id-students .manage-subject-filters {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.65fr);align-items:start;gap:12px;}
+.manage-subjects-id-students .manage-subject-filters>div {min-width:0;}
+.manage-subjects-id-students .manage-search-icon {position:relative;}
+.manage-subjects-id-students .manage-search-icon svg {position:absolute;left:10px;top:11px;color:#64748b;pointer-events:none;}
+.manage-subjects-id-students .manage-search-icon input {padding-left:34px;}
+.manage-subjects-id-students .manage-subject-bulk {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.manage-subjects-id-students .manage-subject-bulk small {color:#64748b;font-size:.71rem;}
+.college-admin-ui-scope .teacher-dashboard.manage-subjects-id-students .teacher-dashboard-content .manage-subject-table {table-layout:fixed;width:100%;min-width:0!important;}
+.manage-subjects-id-students .manage-subject-table th:first-child {width:64px;}
+.manage-subjects-id-students .manage-subject-table th:nth-child(2) {width:24%;}
+.manage-subjects-id-students .manage-subject-table th:nth-child(3) {width:18%;}
+.manage-subjects-id-students .manage-subject-table th:nth-child(4) {width:15%;}
+.manage-subjects-id-students .manage-subject-table th:nth-child(5) {width:10%;}
+.manage-subjects-id-students .manage-subject-table th:nth-child(6) {width:auto;}
+.manage-subjects-id-students .manage-subject-table-wrap {overflow:visible!important;}
+.manage-subjects-id-students .manage-person {display:flex;align-items:center;gap:8px;min-width:0;}
+.manage-subjects-id-students .manage-person-avatar {display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#fff0f2;color:#b91c28;font-size:.67rem;font-weight:700;}
+.manage-subjects-id-students .manage-person>span:last-child {min-width:0;overflow-wrap:anywhere;}
+.manage-subjects-id-students .manage-subject-save {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.manage-subjects-id-students .manage-subject-save .text-muted {flex:1 1 280px;font-size:.75rem;}
+.manage-subjects-id-students .manage-subject-save button {flex-shrink:0;}
+.manage-class-feature-access .manage-permission-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.manage-class-feature-access .manage-permission-item {min-width:0;}
+.manage-class-feature-access .manage-permission-card {background:#fafbfc;border-color:#dfe4eb!important;padding:12px!important;}
+.manage-class-feature-access .manage-permission-card>.fw-semibold {font-size:.84rem;margin-bottom:10px!important;}
+.manage-class-feature-access .manage-permission-card .fw-medium {font-size:.77rem;}
+.manage-class-feature-access .manage-permission-card .border-top {padding-top:9px!important;}
+.manage-class-feature-access .manage-permission-card .form-switch .form-check-input {cursor:pointer;}
+.manage-leave-requests .lms-leave-stat-row {gap:10px;}
+.manage-leave-requests .lms-leave-item-head {gap:8px;}
+@container college-detail (max-width:1000px) {
+ .manage-class-feature-access .manage-permission-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@container college-detail (max-width:720px) {
+ .manage-subjects-id-students .manage-subject-filters {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .manage-subjects-id-students .manage-subject-mode {grid-column:1/-1;}
+ .manage-subjects-id-students .manage-subject-table,.manage-subjects-id-students .manage-subject-table tbody {display:block;}
+ .manage-subjects-id-students .manage-subject-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+ .manage-subjects-id-students .manage-subject-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:10px 12px;border-bottom:1px solid #e9edf2;}
+ .manage-subjects-id-students .manage-subject-table tbody tr:nth-child(even) {background:#f5f7fa;}
+ .college-admin-ui-scope .teacher-dashboard.manage-subjects-id-students .teacher-dashboard-content .manage-subject-table tbody td {display:block;min-width:0;padding:0;border:0;background:transparent;}
+ .manage-subjects-id-students .manage-subject-table td[data-label="Student"],.manage-subjects-id-students .manage-subject-table td[data-label="Email"],.manage-subjects-id-students .manage-subject-table td[colspan] {grid-column:1/-1;}
+ .manage-subjects-id-students .manage-subject-table td[data-label]:not([data-label="Student"])::before {content:attr(data-label);display:block;font-size:.68rem;font-weight:600;color:#64748b;margin-bottom:3px;}
+}
+@container college-detail (max-width:460px) {
+ .manage-class-feature-access .manage-permission-grid {grid-template-columns:minmax(0,1fr);}
+ .manage-subjects-id-students .manage-subject-stats {gap:6px;}
+ .manage-subjects-id-students .manage-subject-stat {flex-direction:column;align-items:flex-start;padding:9px 7px;gap:5px;}
+ .manage-subjects-id-students .manage-subject-stat small {overflow-wrap:anywhere;}
+ .manage-subjects-id-students .manage-subject-filters {grid-template-columns:minmax(0,1fr);}
+ .manage-subjects-id-students .manage-subject-save button {width:100%;}
+}

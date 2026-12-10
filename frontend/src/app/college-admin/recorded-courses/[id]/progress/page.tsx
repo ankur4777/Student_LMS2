@@ -6,7 +6,10 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../detail-pages.css";
+import "../../../manage-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Attempt = {number:number; title:string; status:string; score_percent:number|null; total_questions:number; correct_count:number|null; submitted_at:string|null};
@@ -27,7 +30,7 @@ const date = (value:string|null) => value ? new Date(value).toLocaleString() : "
 
 function Attempts({items}:{items:Attempt[]}) {
   return items.length===0 ? <p className="small text-muted mb-2">No attempts yet.</p> :
-  <div className="table-responsive"><table className="table table-sm"><thead><tr><th>Attempt</th><th>Score</th><th>Result</th><th>Submitted</th></tr></thead>
+  <div className="table-responsive"><table className="table table-sm college-detail-table"><thead><tr><th scope="col">Attempt</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col">Submitted</th></tr></thead>
   <tbody>{items.map(a=><tr key={a.number}><td>{a.number}</td><td>{a.score_percent===null?"—":`${a.correct_count}/${a.total_questions} (${a.score_percent}%)`}</td><td>{label(a.status)}</td><td>{date(a.submitted_at)}</td></tr>)}</tbody></table></div>;
 }
 
@@ -92,7 +95,7 @@ export default function CourseProgressPage(){
     {field:"exam_status",title:"Final Exam",values:["not_started","in_progress","passed","failed"]},
     {field:"certificate_status",title:"Certificate",values:["issued","eligible","not_eligible"]},
   ];
-  return <div className="teacher-dashboard"><CollegeAdminSidebar/><main className="teacher-dashboard-main">
+  return <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-recorded-courses-id-progress"><CollegeAdminSidebar/><main className="teacher-dashboard-main">
     <CollegeAdminTopbar name={admin.name||admin.username||"College Admin"} organization={admin.organization||""}/>
     <div className="teacher-dashboard-content"><div className="container-fluid">
       <Link href={`/college-admin/recorded-courses/${id}`} className="btn btn-link px-0">← Back to Manage Course</Link>
@@ -109,19 +112,19 @@ export default function CourseProgressPage(){
           ["Learning completed",report.summary.learning_completed],["Final exam passed",report.summary.final_exam_passed],
           ["Certificates issued",report.summary.certificates_issued],["Avg. lesson completion",report.summary.average_lesson_percent+"%"]
         ].map(([title,value])=><div className="col-6 col-lg-4 col-xl-2" key={title}><div className="card card-body border-0 shadow-sm h-100"><div className="small text-muted">{title}</div><strong className="fs-4">{value}</strong></div></div>)}</div>
-        <div className="card border-0 shadow-sm mb-3"><div className="table-responsive"><table className="table align-middle mb-0"><thead><tr><th>Student</th><th>Access</th><th>Lessons</th><th>Modules</th><th>Required Quizzes</th><th>Final Exam</th><th>Certificate</th><th>Action</th></tr></thead><tbody>
+        <div className="card border-0 shadow-sm mb-3"><div className="table-responsive"><table className="table align-middle mb-0 college-detail-table"><thead><tr><th scope="col">Student</th><th scope="col">Access</th><th scope="col">Lessons</th><th scope="col">Modules</th><th scope="col">Required Quizzes</th><th scope="col">Final Exam</th><th scope="col">Certificate</th><th scope="col">Action</th></tr></thead><tbody>
           {report.students.length===0?<tr><td colSpan={8} className="text-muted p-4">No matching students.</td></tr>:report.students.map(s=><tr key={s.access_id}><td><strong>{s.student_name}</strong><div className="small text-muted">{s.admission_number}</div></td><td>{label(s.access_status)}</td><td style={{minWidth:120}}>{s.completed_lessons}/{s.lesson_count} ({s.lesson_percent}%)<div className="progress mt-1" style={{height:6}} role="progressbar" aria-label="Lesson completion" aria-valuenow={s.lesson_percent} aria-valuemin={0} aria-valuemax={100}><div className="progress-bar" style={{width:`${s.lesson_percent}%`}}/></div></td><td>{s.completed_modules}/{s.module_count}</td><td>{s.passed_required_quizzes}/{s.required_quizzes}</td><td>{label(s.exam_status)}{s.exam_best_score!==null&&<div className="small">{s.exam_best_score}%</div>}</td><td>{label(s.certificate_status)}</td><td><button type="button" className="btn btn-sm btn-outline-primary" onClick={()=>setDetailId(s.access_id)}>View Details</button></td></tr>)}
         </tbody></table></div><div className="card-body d-flex justify-content-between align-items-center flex-wrap gap-2"><small>Page {page} · {report.summary.students} matching students</small><div className="d-flex gap-2"><button type="button" className="btn btn-sm btn-outline-secondary" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button><button type="button" className="btn btn-sm btn-outline-secondary" disabled={page*report.page_size>=report.summary.students} onClick={()=>setPage(p=>p+1)}>Next</button></div></div></div>
       </>}
       {detailId!==null&&<section className="card card-body border-0 shadow-sm mb-4" aria-label="Individual student progress">
-        <div className="d-flex justify-content-between align-items-center mb-3"><h5 className="mb-0">Individual Student Progress</h5><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setDetailId(null)}>Close</button></div>
+        <div className="d-flex justify-content-between align-items-center mb-3"><h5 className="mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="students" size={17}/></span><span>Individual Student Progress</span></h5><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setDetailId(null)}>Close</button></div>
         {detailLoading?<p>Loading student details...</p>:detailError?<div className="alert alert-danger">{detailError}</div>:detail&&<>
           <h5>{detail.student_name} <small className="text-muted">{detail.admission_number}</small></h5>
           <p className="small">Learning: {label(detail.learning_status)} · Average video watched: {detail.average_watched_percent}% · Last activity: {date(detail.last_activity)} · Access expires: {date(detail.access_expires_at)}</p>
           <h6 className="fw-bold">Modules and Quiz Attempts</h6>
           {detail.modules?.length===0&&<p className="text-muted small">No active course modules.</p>}
           {detail.modules?.map(module=><div className="border rounded p-3 mb-2" key={module.module_id}><strong>Module {module.position}: {module.title}</strong><p className="small mb-1">{label(module.status)} · {module.completed_lessons}/{module.lesson_count} lessons complete · {module.quiz_required?(module.quiz_passed?"Required quiz passed":"Required quiz pending"):"No published quiz required"}</p><Attempts items={module.quiz_attempts}/></div>)}
-          <h6 className="fw-bold mt-3">Video Lesson Progress</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Lesson</th><th>Watched</th><th>Completed</th></tr></thead><tbody>{detail.lessons?.map(l=><tr key={l.id}><td>{l.title}</td><td>{l.watched_percent}%</td><td>{l.completed?"Yes":"No"}</td></tr>)}</tbody></table></div>
+          <h6 className="fw-bold mt-3">Video Lesson Progress</h6><div className="table-responsive"><table className="table table-sm college-detail-table"><thead><tr><th scope="col">Lesson</th><th scope="col">Watched</th><th scope="col">Completed</th></tr></thead><tbody>{detail.lessons?.map(l=><tr key={l.id}><td>{l.title}</td><td>{l.watched_percent}%</td><td>{l.completed?"Yes":"No"}</td></tr>)}</tbody></table></div>
           <h6 className="fw-bold">Final Examination History</h6><Attempts items={detail.final_exam_results||[]}/>
           <h6 className="fw-bold">Certificate</h6><p>{label(detail.certificate_status)}{detail.certificate_id&&<> · <Link href={`/verify-certificate/${detail.certificate_id}`} target="_blank" rel="noopener noreferrer">Verify Certificate</Link> · Issued {date(detail.certificate_issued_at)}</>}</p>
         </>}

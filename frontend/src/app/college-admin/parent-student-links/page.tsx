@@ -8,8 +8,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -244,7 +247,7 @@ export default function CollegeAdminParentStudentLinksPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-detail-redesign college-manage-redesign manage-parent-student-links">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -314,16 +317,17 @@ export default function CollegeAdminParentStudentLinksPage() {
               </div>
             ) : (
               <div className="card border-0 shadow-sm">
+                <div className="manage-directory-heading"><h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="parents" size={17}/></span><span>Parent-Student Directory</span></h5><span className="manage-directory-count" role="status">{links.length} links</span></div>
                 <div className="table-responsive">
-                  <table className="table align-middle mb-0">
+                  <table className="table align-middle mb-0 college-detail-table">
                     <thead>
                       <tr>
-                        <th>Parent</th>
-                        <th>Parent Username / Email</th>
-                        <th>Student</th>
-                        <th>Student Username / Roll Number</th>
-                        <th>Relationship</th>
-                        <th>Actions</th>
+                        <th scope="col">Parent</th>
+                        <th scope="col">Parent Username / Email</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Student Username / Roll Number</th>
+                        <th scope="col">Relationship</th>
+                        <th scope="col">Actions</th>
                       </tr>
                     </thead>
                     <tbody>

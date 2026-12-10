@@ -12,6 +12,8 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -222,7 +224,7 @@ export default function CollegeAdminResultsPage() {
   );
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-results">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -378,18 +380,18 @@ export default function CollegeAdminResultsPage() {
                 </div>
               ) : (
                 <div className="table-responsive">
-                  <table className="table align-middle mb-0">
+                  <table className="table align-middle mb-0 college-detail-table">
                     <thead>
                       <tr>
-                        <th>Exam</th>
-                        <th>Subject</th>
-                        <th>Teacher</th>
-                        <th>Class / Section</th>
-                        <th>Academic Session</th>
-                        <th>Exam Date</th>
-                        <th>Status</th>
-                        <th>Entered</th>
-                        <th>Action</th>
+                        <th scope="col">Exam</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Teacher</th>
+                        <th scope="col">Class / Section</th>
+                        <th scope="col">Academic Session</th>
+                        <th scope="col">Exam Date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Entered</th>
+                        <th scope="col">Action</th>
                       </tr>
                     </thead>
                     <tbody>

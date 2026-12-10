@@ -12,6 +12,8 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -225,7 +227,7 @@ export default function CollegeAdminAttendancePage() {
   };
 
   return (
-    <div className="teacher-dashboard college-admin-module-ui ca-attendance-page">
+    <div className="teacher-dashboard college-admin-module-ui ca-attendance-page college-detail-redesign college-manage-redesign manage-attendance">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -395,19 +397,19 @@ export default function CollegeAdminAttendancePage() {
                   </div>
                 ) : (
                   <div className="table-responsive">
-                    <table className="table align-middle college-admin-attendance-table">
+                    <table className="table align-middle college-admin-attendance-table college-detail-table">
                       <thead>
                         <tr>
-                          <th>Date</th>
-                          <th>Teacher</th>
-                          <th>Subject</th>
-                          <th>Class / Section</th>
-                          <th>Topic</th>
-                          <th>Present (Including Late)</th>
-                          <th>Absent</th>
-                          <th>Late (Subset)</th>
-                          <th>Attendance %</th>
-                          <th>Action</th>
+                          <th scope="col">Date</th>
+                          <th scope="col">Teacher</th>
+                          <th scope="col">Subject</th>
+                          <th scope="col">Class / Section</th>
+                          <th scope="col">Topic</th>
+                          <th scope="col">Present (Including Late)</th>
+                          <th scope="col">Absent</th>
+                          <th scope="col">Late (Subset)</th>
+                          <th scope="col">Attendance %</th>
+                          <th scope="col">Action</th>
                         </tr>
                       </thead>
                       <tbody>

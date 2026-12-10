@@ -12,7 +12,10 @@ import { useRouter } from "next/navigation";
 import ProductCredit from "@/components/common/ProductCredit";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import "../../../teacher/dashboard/dashboard.css";
+import "../../detail-pages.css";
+import "../../manage-pages.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -541,7 +544,7 @@ export default function AssignFeePage() {
   );
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-fees-assign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""} />
@@ -662,7 +665,7 @@ export default function AssignFeePage() {
                           <div className="card border-0 bg-light">
                             <div className="card-body">
                               <div className="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
-                                <h5 className="fw-bold mb-0">Student Preview</h5>
+                                <h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="students" size={17}/></span><span>Student Preview</span></h5>
                                 <span className="badge bg-primary">Students Found: {preview?.eligible_students ?? 0}</span>
                               </div>
                               {previewLoading ? (
@@ -671,14 +674,14 @@ export default function AssignFeePage() {
                                 <div className="text-center text-muted py-4">Select a class to preview eligible active enrollments.</div>
                               ) : (
                                 <div className="table-responsive">
-                                  <table className="table align-middle mb-0">
+                                  <table className="table align-middle mb-0 college-detail-table">
                                     <thead>
                                       <tr>
-                                        <th>Roll No.</th>
-                                        <th>Student</th>
-                                        <th>Class</th>
-                                        <th>Section</th>
-                                        <th>Status</th>
+                                        <th scope="col">Roll No.</th>
+                                        <th scope="col">Student</th>
+                                        <th scope="col">Class</th>
+                                        <th scope="col">Section</th>
+                                        <th scope="col">Status</th>
                                       </tr>
                                     </thead>
                                     <tbody>

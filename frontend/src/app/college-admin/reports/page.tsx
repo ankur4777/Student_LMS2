@@ -9,8 +9,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -231,7 +234,7 @@ export default function CollegeAdminReportsPage() {
     return next;
   });
   const reportTable = (headers:string[], rows:any[][]) => (
-    <div className="table-responsive"><table className="table table-hover align-middle mb-0">
+    <div className="table-responsive"><table className="table table-hover align-middle mb-0 college-detail-table">
       <thead className="table-light"><tr>{headers.map(h => <th key={h} className="text-nowrap">{h}</th>)}</tr></thead>
       <tbody>{rows.length ? rows.map((row,i) => <tr key={i}>{row.map((cell,j) => <td key={j} className="text-nowrap">{cell}</td>)}</tr>) :
         <tr><td colSpan={headers.length} className="text-center text-muted py-4">No data available for selected filters.</td></tr>}</tbody>
@@ -402,7 +405,7 @@ export default function CollegeAdminReportsPage() {
   );
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-reports">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -424,7 +427,7 @@ export default function CollegeAdminReportsPage() {
 
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body">
-                <h5 className="fw-bold mb-3">Report Filters</h5>
+                <h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="search" size={17}/></span><span>Report Filters</span></h5>
                 <div className="row g-3">
                   <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Academic Session</label><SearchableSelect searchLabel="Search academic sessions" className="form-select" value={filters.academic_session} onChange={e=>setFilter("academic_session",e.target.value)}><option value="">All Sessions</option>{options.academic_sessions.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</SearchableSelect></div>
                   <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Class</label><SearchableSelect searchLabel="Search classes" className="form-select" value={filters.classroom} onChange={e=>setFilter("classroom",e.target.value)}><option value="">All Classes</option>{filteredClasses.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {options.academic_sessions.find((y:any) => y.id === x.academic_session_id)?.name || "Session"}</option>)}</SearchableSelect></div>
@@ -478,12 +481,12 @@ export default function CollegeAdminReportsPage() {
 
                 {details && (
                   <>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Class-Wise Performance</h5><p className="text-muted small">Students are unique within each class. Enrollment counts are additive across classes; a student enrolled in multiple classes may appear in more than one row. Registered accounts are institution-wide.</p>{reportTable(["Class","Session","Students","Enrollments","Sections","Attendance","Assignments","Results","Expected Fees","Collected","Pending"], details.classes.map((x:any)=>[x.name,x.academic_session,x.students,x.active_enrollments??"N/A",x.sections,percentValue(x.attendance_percentage),x.assignments,x.published_results,money(x.expected_fees),money(x.collected_fees),money(x.pending_fees)]))}</div></div>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Section-Wise Attendance</h5>{reportTable(["Class","Section","Students","Attendance"],details.sections.map((x:any)=>[x.class,x.section,x.students,percentValue(x.attendance_percentage)]))}</div></div>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Subject-Wise Academic Analytics</h5>{reportTable(["Subject","Attendance","Assignments","Published Results","Average Marks"],details.subjects.map((x:any)=>[x.subject,percentValue(x.attendance_percentage),x.assignments,x.published_results,percentValue(x.average_percentage)]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Class-Wise Performance</span></h5><p className="text-muted small">Students are unique within each class. Enrollment counts are additive across classes; a student enrolled in multiple classes may appear in more than one row. Registered accounts are institution-wide.</p>{reportTable(["Class","Session","Students","Enrollments","Sections","Attendance","Assignments","Results","Expected Fees","Collected","Pending"], details.classes.map((x:any)=>[x.name,x.academic_session,x.students,x.active_enrollments??"N/A",x.sections,percentValue(x.attendance_percentage),x.assignments,x.published_results,money(x.expected_fees),money(x.collected_fees),money(x.pending_fees)]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="attendance" size={17}/></span><span>Section-Wise Attendance</span></h5>{reportTable(["Class","Section","Students","Attendance"],details.sections.map((x:any)=>[x.class,x.section,x.students,percentValue(x.attendance_percentage)]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="subjects" size={17}/></span><span>Subject-Wise Academic Analytics</span></h5>{reportTable(["Subject","Attendance","Assignments","Published Results","Average Marks"],details.subjects.map((x:any)=>[x.subject,percentValue(x.attendance_percentage),x.assignments,x.published_results,percentValue(x.average_percentage)]))}</div></div>
                     <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Low Attendance Students <span className="badge bg-warning text-dark">&lt; 75%</span></h5>{reportTable(["Student","Roll No.","Class","Section","Present (incl. late)","Absent","Late (subset)","Attendance"],details.low_attendance_students.map((x:any)=>[x.student,x.roll_number||"-",x.class,x.section,numberValue(x.present)+numberValue(x.late),x.absent,x.late,percentValue(x.attendance_percentage)]))}</div></div>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3">Teacher / Live Class Activity</h5>{reportTable(["Teacher","Scheduled","Live","Completed","Cancelled","Expired"],details.teacher_activity.map((x:any)=>[x.teacher,x.scheduled,x.live??"N/A",x.completed,x.cancelled,x.expired??"N/A"]))}</div></div>
-                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1">Outstanding Fees</h5><p className="text-muted small">Student-level pending fee position.</p>{reportTable(["Student","Roll No.","Class","Section","Expected","Paid","Pending","Status"],details.outstanding_fees.map((x:any)=>[x.student,x.roll_number||"-",x.class||"-",x.section||"-",money(x.expected),money(x.paid),money(x.pending),String(x.status).replaceAll("_"," ")]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="live" size={17}/></span><span>Teacher / Live Class Activity</span></h5>{reportTable(["Teacher","Scheduled","Live","Completed","Cancelled","Expired"],details.teacher_activity.map((x:any)=>[x.teacher,x.scheduled,x.live??"N/A",x.completed,x.cancelled,x.expired??"N/A"]))}</div></div>
+                    <div className="card border-0 shadow-sm mb-4"><div className="card-body p-4"><h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="fees" size={17}/></span><span>Outstanding Fees</span></h5><p className="text-muted small">Student-level pending fee position.</p>{reportTable(["Student","Roll No.","Class","Section","Expected","Paid","Pending","Status"],details.outstanding_fees.map((x:any)=>[x.student,x.roll_number||"-",x.class||"-",x.section||"-",money(x.expected),money(x.paid),money(x.pending),String(x.status).replaceAll("_"," ")]))}</div></div>
                   </>
                 )}
 
@@ -493,7 +496,7 @@ export default function CollegeAdminReportsPage() {
                       <div className="card-body p-4">
                         <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
                           <div>
-                            <h5 className="fw-bold mb-1">Attendance Overview</h5>
+                            <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="attendance" size={17}/></span><span>Attendance Overview</span></h5>
                             <p className="text-muted small mb-0">
                               Overall attendance includes Present and Late; Late is a subset of Present. No counted records displays N/A.
                             </p>
@@ -590,7 +593,7 @@ export default function CollegeAdminReportsPage() {
                   <div className="col-12">
                     <div className="card border-0 shadow-sm">
                       <div className="card-body p-4">
-                        <h5 className="fw-bold mb-1">Results</h5>
+                        <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Results</span></h5>
                         <p className="text-muted small mb-3">
                           Published results for the selected reporting filters.
                         </p>

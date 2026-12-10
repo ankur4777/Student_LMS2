@@ -10,8 +10,11 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -348,7 +351,7 @@ export default function CollegeAdminNoticesPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-notices">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -675,7 +678,7 @@ export default function CollegeAdminNoticesPage() {
 
             <div className="card border-0 shadow-sm">
               <div className="card-body border-bottom">
-                <h5 className="fw-bold mb-0">Notices</h5>
+                <h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="notices" size={17}/></span><span>Notices</span></h5>
               </div>
 
               {loading ? (
@@ -689,17 +692,17 @@ export default function CollegeAdminNoticesPage() {
                 </div>
               ) : (
                 <div className="table-responsive">
-                  <table className="table align-middle mb-0">
+                  <table className="table align-middle mb-0 college-detail-table">
                     <thead>
                       <tr>
-                        <th>Notice</th>
-                        <th>Audience</th>
-                        <th>Target</th>
-                        <th>Publish</th>
-                        <th>Expiry</th>
-                        <th>Status</th>
-                        <th>Attachment</th>
-                        <th>Actions</th>
+                        <th scope="col">Notice</th>
+                        <th scope="col">Audience</th>
+                        <th scope="col">Target</th>
+                        <th scope="col">Publish</th>
+                        <th scope="col">Expiry</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Attachment</th>
+                        <th scope="col">Actions</th>
                       </tr>
                     </thead>
                     <tbody>

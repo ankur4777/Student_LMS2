@@ -12,9 +12,12 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 
 import "../../teacher/dashboard/dashboard.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -268,7 +271,7 @@ export default function RecordedContentPurchasesPage() {
     classPurchases.filter((item) => item.status === "pending").length;
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-recorded-course-purchases">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -296,7 +299,7 @@ export default function RecordedContentPurchasesPage() {
 
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body border-bottom">
-                <h5 className="fw-bold mb-1">Recorded Course Purchases</h5>
+                <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="fees" size={17}/></span><span>Recorded Course Purchases</span></h5>
                 <div className="text-muted small">
                   Purchases for complete recorded courses.
                 </div>
@@ -312,16 +315,16 @@ export default function RecordedContentPurchasesPage() {
                     No recorded course purchases yet.
                   </div>
                 ) : (
-                  <table className="table align-middle mb-0">
+                  <table className="table align-middle mb-0 college-detail-table">
                     <thead>
                       <tr>
-                        <th>Student</th>
-                        <th>Course</th>
-                        <th>Buyer</th>
-                        <th>Amount</th>
-                        <th>Created</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Buyer</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Created</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -392,7 +395,7 @@ export default function RecordedContentPurchasesPage() {
 
             <div className="card border-0 shadow-sm">
               <div className="card-body border-bottom">
-                <h5 className="fw-bold mb-1">Recorded Class Purchases</h5>
+                <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="fees" size={17}/></span><span>Recorded Class Purchases</span></h5>
                 <div className="text-muted small">
                   Purchases for individual recordings uploaded after live
                   classes.
@@ -409,16 +412,16 @@ export default function RecordedContentPurchasesPage() {
                     No recorded class purchases yet.
                   </div>
                 ) : (
-                  <table className="table align-middle mb-0">
+                  <table className="table align-middle mb-0 college-detail-table">
                     <thead>
                       <tr>
-                        <th>Student</th>
-                        <th>Recorded Class</th>
-                        <th>Subject / Date</th>
-                        <th>Amount</th>
-                        <th>Created</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Recorded Class</th>
+                        <th scope="col">Subject / Date</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Created</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
                       </tr>
                     </thead>
                     <tbody>

@@ -6,6 +6,8 @@ import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import LeaveQueue from "@/components/leave-requests/LeaveQueue";
 import "../../teacher/dashboard/dashboard.css";
 import "../../leave-requests.css";
+import "../detail-pages.css";
+import "../manage-pages.css";
 
 type Admin = {name?: string; username?: string; organization?: string};
 function getAdmin(): Admin {
@@ -17,7 +19,7 @@ function getAdmin(): Admin {
 export default function CollegeAdminLeaveRequestsPage() {
   const [admin] = useState<Admin>(getAdmin);
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-leave-requests">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""} />
