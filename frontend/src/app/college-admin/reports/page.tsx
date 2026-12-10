@@ -9,7 +9,8 @@ import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
-import AdminIcon from "@/components/college-admin/AdminIcon";
+import AdminIcon, {type AdminIconName} from "@/components/college-admin/AdminIcon";
+import ManagementSummary, {type ManagementMetric} from "@/components/college-admin/ManagementSummary";
 
 import "../../teacher/dashboard/dashboard.css";
 import "../detail-pages.css";
@@ -198,18 +199,21 @@ export default function CollegeAdminReportsPage() {
     };
   }, [clearSession, router, appliedFilters, initialFiltersReady]);
 
-  const cards = [
-    ["Registered Students (Institution)", data?.academic.registered_students ?? "N/A"],
-    ["Unique Enrolled Students", data?.academic.unique_enrolled_students ?? "N/A"],
-    ["Active Enrollments", data?.academic.active_enrollments ?? "N/A"],
-    ["Total Teachers", numberValue(data?.academic.total_teachers)],
-    ["Classes", numberValue(data?.academic.total_classes)],
-    ["Sections", numberValue(data?.academic.total_sections)],
-    ["Subjects", numberValue(data?.academic.total_subjects)],
-    ["Overall Attendance", percentValue(data?.attendance.overall_percentage)],
-    ["Fees Collected", money(data?.fees.total_collected_amount)],
-    ["Fees Pending", money(data?.fees.total_pending_amount)],
-    ["Fee Collection", formatAdminPercent(adminFeePercent(data?.fees.total_collected_amount, data?.fees.total_expected_amount))],
+  const feePercent = adminFeePercent(data?.fees.total_collected_amount, data?.fees.total_expected_amount);
+  const attendance = attendanceTone(data?.attendance.overall_percentage);
+  const cards: ManagementMetric[] = [
+    {label:"Registered Students (Institution)",value:data?.academic.registered_students ?? "N/A",icon:"students",tone:"blue"},
+    {label:"Unique Enrolled Students",value:data?.academic.unique_enrolled_students ?? "N/A",icon:"students",tone:"blue"},
+    {label:"Active Enrollments",value:data?.academic.active_enrollments ?? "N/A",icon:"enrollments",tone:"green"},
+    {label:"Total Teachers",value:numberValue(data?.academic.total_teachers),icon:"teachers",tone:"purple"},
+    {label:"Classes",value:numberValue(data?.academic.total_classes),icon:"classes",tone:"blue"},
+    {label:"Sections",value:numberValue(data?.academic.total_sections),icon:"sections",tone:"purple"},
+    {label:"Subjects",value:numberValue(data?.academic.total_subjects),icon:"subjects",tone:"blue"},
+    {label:"Overall Attendance",value:percentValue(data?.attendance.overall_percentage),icon:"attendance",tone:attendance==="success"?"green":attendance==="warning"?"amber":attendance==="danger"?"red":"slate"},
+    {label:"Expected Fees",value:money(data?.fees.total_expected_amount),icon:"fees",tone:"blue"},
+    {label:"Fees Collected",value:money(data?.fees.total_collected_amount),icon:"status",tone:collectedTone(data?.fees.total_collected_amount)==="success"?"green":"slate"},
+    {label:"Fees Pending",value:money(data?.fees.total_pending_amount),icon:"pending",tone:Number(data?.fees.total_pending_amount)>0?"amber":"slate"},
+    {label:"Fee Collection",value:formatAdminPercent(feePercent),icon:"results",tone:feePercent===null?"slate":feePercent>=100?"green":"amber"},
   ];
 
   const resultEntries = Object.entries(data?.results || {});
@@ -380,25 +384,25 @@ export default function CollegeAdminReportsPage() {
     title: string,
     subtitle: string,
     items: [string, string | number][],
+    icon: AdminIconName,
   ) => (
     <div className="card border-0 shadow-sm h-100">
       <div className="card-body p-4">
         <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
           <div>
-            <h5 className="fw-bold mb-1">{title}</h5>
+            <h5 className="fw-bold mb-1 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name={icon} size={17}/></span><span>{title}</span></h5>
             <p className="text-muted small mb-0">{subtitle}</p>
           </div>
         </div>
 
-        <div className="row g-3">
-          {items.map(([label, value]) => (
-            <div key={label} className="col-6">
-              <div className="border rounded-3 p-3 h-100 bg-light">
-                <div className="text-muted small mb-1">{label}</div>
-                <div className="fs-5 fw-bold">{value}</div>
-              </div>
-            </div>
-          ))}
+        <div className="report-metric-grid">
+          {items.map(([label, value]) => {
+            const tone = ["Collected","Paid Count","Completed","Total Submissions"].includes(label) ? "green" : ["Pending","Pending Submissions","Pending / Partial / Overdue","Scheduled"].includes(label) ? "amber" : ["Cancelled","Expired"].includes(label) ? "red" : "blue";
+            return <div key={label} className={`report-metric-tile tone-${tone}`}>
+              <div className="text-muted small mb-1">{label}</div>
+              <div className="report-metric-number">{value}</div>
+            </div>;
+          })}
         </div>
       </div>
     </div>
@@ -425,18 +429,18 @@ export default function CollegeAdminReportsPage() {
               </div>
             </div>
 
-            <div className="card border-0 shadow-sm mb-4">
+            <div className="card border-0 shadow-sm mb-4 management-filter-card">
               <div className="card-body">
                 <h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="search" size={17}/></span><span>Report Filters</span></h5>
-                <div className="row g-3">
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Academic Session</label><SearchableSelect searchLabel="Search academic sessions" className="form-select" value={filters.academic_session} onChange={e=>setFilter("academic_session",e.target.value)}><option value="">All Sessions</option>{options.academic_sessions.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</SearchableSelect></div>
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Class</label><SearchableSelect searchLabel="Search classes" className="form-select" value={filters.classroom} onChange={e=>setFilter("classroom",e.target.value)}><option value="">All Classes</option>{filteredClasses.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {options.academic_sessions.find((y:any) => y.id === x.academic_session_id)?.name || "Session"}</option>)}</SearchableSelect></div>
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Section</label><SearchableSelect searchLabel="Search sections" className="form-select" value={filters.section} onChange={e=>setFilter("section",e.target.value)}><option value="">All Sections</option>{filteredSections.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</SearchableSelect></div>
-                  <div className="col-12 col-md-6 col-xl-2"><label className="form-label">Subject</label><SearchableSelect searchLabel="Search subjects" className="form-select" value={filters.subject} onChange={e=>setFilter("subject",e.target.value)}><option value="">All Subjects</option>{filteredSubjects.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</SearchableSelect></div>
-                  <div className="col-6 col-xl-2"><label className="form-label">From</label><input type="date" className="form-control" value={filters.date_from} max={filters.date_to || undefined} onChange={e=>setFilter("date_from",e.target.value)}/></div>
-                  <div className="col-6 col-xl-2"><label className="form-label">To</label><input type="date" className="form-control" value={filters.date_to} min={filters.date_from || undefined} onChange={e=>setFilter("date_to",e.target.value)}/></div>
+                <div className="management-filter-grid">
+                  <div><label className="form-label" htmlFor="report-session">Academic Session</label><SearchableSelect compactSearch id="report-session" searchLabel="Search academic sessions" className="form-select" value={filters.academic_session} onChange={e=>setFilter("academic_session",e.target.value)}><option value="">All Sessions</option>{options.academic_sessions.map((x:any)=><option key={x.id} value={x.id}>{x.name}</option>)}</SearchableSelect></div>
+                  <div><label className="form-label" htmlFor="report-class">Class</label><SearchableSelect compactSearch id="report-class" searchLabel="Search classes" className="form-select" value={filters.classroom} onChange={e=>setFilter("classroom",e.target.value)}><option value="">All Classes</option>{filteredClasses.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {options.academic_sessions.find((y:any) => y.id === x.academic_session_id)?.name || "Session"}</option>)}</SearchableSelect></div>
+                  <div><label className="form-label" htmlFor="report-section">Section</label><SearchableSelect compactSearch id="report-section" searchLabel="Search sections" className="form-select" value={filters.section} onChange={e=>setFilter("section",e.target.value)}><option value="">All Sections</option>{filteredSections.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</SearchableSelect></div>
+                  <div><label className="form-label" htmlFor="report-subject">Subject</label><SearchableSelect compactSearch id="report-subject" searchLabel="Search subjects" className="form-select" value={filters.subject} onChange={e=>setFilter("subject",e.target.value)}><option value="">All Subjects</option>{filteredSubjects.map((x:any)=><option key={x.id} value={x.id}>{x.name} · {classContext(x.classroom_id)}</option>)}</SearchableSelect></div>
+                  <div><label className="form-label" htmlFor="report-from">From</label><input id="report-from" type="date" className="form-control" value={filters.date_from} max={filters.date_to || undefined} onChange={e=>setFilter("date_from",e.target.value)}/></div>
+                  <div><label className="form-label" htmlFor="report-to">To</label><input id="report-to" type="date" className="form-control" value={filters.date_to} min={filters.date_from || undefined} onChange={e=>setFilter("date_to",e.target.value)}/></div>
                 </div>
-                <div className="d-flex gap-2 mt-3 flex-wrap">
+                <div className="report-filter-actions d-flex gap-2 mt-3 flex-wrap">
                   <button className="btn btn-primary" onClick={()=>setAppliedFilters({...filters})}>Apply Filters</button>
                   <button className="btn btn-outline-secondary" onClick={()=>{const empty={academic_session:"",classroom:"",section:"",subject:"",date_from:"",date_to:""};setFilters(empty);setAppliedFilters(empty)}}>Reset Filters</button>
                   <button className="btn btn-outline-primary" onClick={exportCsv} disabled={exportingCsv || loading}>
@@ -466,18 +470,7 @@ export default function CollegeAdminReportsPage() {
               </div>
             ) : data ? (
               <>
-                <div className="row g-3 mb-4">
-                  {cards.map(([label, value]) => (
-                    <div key={label} className="col-12 col-sm-6 col-xl-3">
-                      <div className="card border-0 shadow-sm h-100">
-                        <div className="card-body">
-                          <div className="text-muted small mb-2">{label}</div>
-                          <div className={`fs-4 fw-bold portal-metric-value portal-tone-${label === "Overall Attendance" ? attendanceTone(data.attendance.overall_percentage) : label === "Fees Collected" || label === "Fee Collection" ? collectedTone(data.fees.total_collected_amount) : label === "Pending Fees" ? "warning" : "info"}`}>{value}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ManagementSummary items={cards}/>
 
                 {details && (
                   <>
@@ -501,7 +494,7 @@ export default function CollegeAdminReportsPage() {
                               Overall attendance includes Present and Late; Late is a subset of Present. No counted records displays N/A.
                             </p>
                           </div>
-                          <span className={`badge portal-metric-badge portal-tone-${attendanceTone(data.attendance.overall_percentage)}`}>
+                          <span className={`badge report-attendance-percent portal-metric-badge portal-tone-${attendanceTone(data.attendance.overall_percentage)}`}>
                             {percentValue(data.attendance.overall_percentage)}
                           </span>
                         </div>
@@ -522,20 +515,16 @@ export default function CollegeAdminReportsPage() {
                           />
                         </div>
 
-                        <div className="row g-3">
+                        <div className="report-metric-grid">
                           {[
                             ["Present (incl. late)", numberValue(data.attendance.present) + numberValue(data.attendance.late), "bg-success"],
                             ["Absent", numberValue(data.attendance.absent), "bg-danger"],
                             ["Late (subset)", numberValue(data.attendance.late), "bg-warning text-dark"],
                             ["Excused", numberValue(data.attendance.excused), "bg-secondary"],
                           ].map(([label, value, className]) => (
-                            <div key={label} className="col-6">
-                              <div className="d-flex justify-content-between align-items-center border rounded-3 p-3 bg-light">
+                            <div key={label} className="report-metric-tile report-attendance-tile">
                                 <span className="text-muted small">{label}</span>
-                                <span className={`badge ${className}`}>
-                                  {value}
-                                </span>
-                              </div>
+                                <span className={`badge ${className}`}>{value}</span>
                             </div>
                           ))}
                         </div>
@@ -552,7 +541,7 @@ export default function CollegeAdminReportsPage() {
                         ["Total Submissions", numberValue(data.assignments.total_submissions)],
                         ["Expected Submissions", numberValue(data.assignments.expected_submissions)],
                         ["Pending Submissions", numberValue(data.assignments.pending_submissions)],
-                      ],
+                      ], "assignments",
                     )}
                   </div>
                 </div>
@@ -569,7 +558,7 @@ export default function CollegeAdminReportsPage() {
                         ["Completed", numberValue(data.live_classes.completed)],
                         ["Cancelled", numberValue(data.live_classes.cancelled)],
                         ["Expired", numberValue(data.live_classes.expired)],
-                      ],
+                      ], "live",
                     )}
                   </div>
 
@@ -586,7 +575,7 @@ export default function CollegeAdminReportsPage() {
                           "Pending / Partial / Overdue",
                           numberValue(data.fees.pending_count),
                         ],
-                      ],
+                      ], "fees",
                     )}
                   </div>
 
@@ -603,17 +592,11 @@ export default function CollegeAdminReportsPage() {
                             No result metrics available.
                           </div>
                         ) : (
-                          <div className="row g-3">
+                          <div className="report-results-grid">
                             {resultEntries.map(([label, value]) => (
-                              <div key={label} className="col-12 col-sm-6 col-xl-3">
-                                <div className="border rounded-3 p-3 bg-light h-100">
-                                  <div className="text-muted small mb-1">
-                                    {labelize(label)}
-                                  </div>
-                                  <div className="fs-5 fw-bold">
-                                    {value ?? 0}
-                                  </div>
-                                </div>
+                              <div key={label} className="report-metric-tile tone-green">
+                                <div className="text-muted small mb-1">{labelize(label)}</div>
+                                <div className="report-metric-number">{value ?? 0}</div>
                               </div>
                             ))}
                           </div>
