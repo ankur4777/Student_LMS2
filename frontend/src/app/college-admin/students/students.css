@@ -1221,3 +1221,27 @@
 @container student-directory (max-width:1050px) {
   .student-directory-redesign.account-directory-six .account-directory-extra { grid-column:1 / -1; }
 }
+
+/* Academic Sessions: reuse the directory design without affecting other lists. */
+.student-directory-redesign.academic-session-redesign .academic-session-stats {grid-template-columns:repeat(4,minmax(0,1fr));}
+.student-directory-redesign.academic-session-redesign .academic-session-search {grid-template-columns:minmax(0,1fr) minmax(120px,180px) auto;}
+.academic-session-redesign .academic-session-expired-icon {background:#fff4e5;border-color:#fae2bd;color:#925508;}
+.academic-session-redesign .academic-session-avatar {border-radius:8px;}
+.academic-session-redesign .academic-session-date {font-variant-numeric:tabular-nums;}
+.academic-session-redesign .student-status-pill.expired {background:#fff1da;color:#925508;}
+.academic-session-redesign .student-status-pill.expired i {background:#b7791f;}
+.academic-session-redesign .academic-session-activation {display:block;color:#925508;font-size:.69rem;line-height:1.35;margin-top:5px;}
+.student-directory-redesign.academic-session-redesign .student-directory-table th:nth-child(1) {width:27%;}
+.student-directory-redesign.academic-session-redesign .student-directory-table th:nth-child(2),
+.student-directory-redesign.academic-session-redesign .student-directory-table th:nth-child(3) {width:18%;}
+.student-directory-redesign.academic-session-redesign .student-directory-table th:nth-child(4) {width:15%;}
+.student-directory-redesign.academic-session-redesign .student-directory-table th:nth-child(5) {width:22%;}
+@container student-directory (max-width:1050px) {
+  .academic-session-redesign .academic-session-start,.academic-session-redesign .academic-session-end {grid-column:1 / -1;}
+  .academic-session-redesign .student-directory-status {max-width:145px;}
+}
+@container student-directory (max-width:650px) {
+  .student-directory-redesign.academic-session-redesign .academic-session-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .student-directory-redesign.academic-session-redesign .academic-session-search {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .academic-session-redesign .student-page-header {flex-wrap:wrap;}
+}
