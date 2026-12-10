@@ -1347,3 +1347,11 @@
  .fee-edit-redesign .fee-edit-card .col-12.d-flex {flex-wrap:wrap;}
 }
 @media(prefers-reduced-motion:reduce) {.college-edit-redesign .college-edit-switch::before {transition:none;}}
+
+/* Schedule Live Class: match shared creation forms and keep long fields full width. */
+.live-class-create-redesign .live-class-create-full {grid-column:1/-1;min-width:0;}
+.live-class-create-redesign .student-form-group :is(input,select,textarea) {max-width:100%;min-width:0;}
+.live-class-create-redesign .student-form-group select.form-select {padding-inline-end:34px; background-image:var(--bs-form-select-bg-img);background-repeat:no-repeat;background-position:right 12px center;background-size:16px 12px;}
+.live-class-create-redesign .student-form-group .input-group > input {width:1%;flex:1 1 auto;}
+.live-class-create-redesign .student-form-group .input-group > button {flex-shrink:0;font-size:.76rem;}
+.live-class-create-redesign .student-form-group textarea {min-height:76px;}

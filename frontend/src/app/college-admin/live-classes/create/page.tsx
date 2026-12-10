@@ -10,6 +10,9 @@ import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar"
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../students/students.css";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import { AccountSection, AccountField, AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -174,40 +177,26 @@ export default function CollegeAdminCreateLiveClassPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-admin-students-ui student-create-redesign live-class-create-redesign">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
-        <CollegeAdminTopbar
-          name={admin.name || admin.username || "College Admin"}
-          organization={admin.organization || ""}
-        />
-        <div className="teacher-dashboard-content">
+        <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""} />
+        <div className="teacher-dashboard-content student-management-page">
           <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">Schedule Live Class</h2>
-              <p className="text-muted mb-0">
-                Create a live class from an active teacher assignment.
-              </p>
-            </div>
-
-            {error && <div className="alert alert-danger">{error}</div>}
-
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading live class setup...
-                </div>
-              </div>
-            ) : (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <form ref={feedbackFormRef} onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-12">
-                        <label className="form-label">
-                          Teacher Assignment
-                        </label>
-                        <SearchableSelect name="teacher_assignment" searchLabel="Search teacher, subject or class"
+            <div className="student-page-header"><div>
+              <button type="button" className="student-back-link mb-3" onClick={() => router.push("/college-admin/live-classes")}><AdminIcon name="back" size={17}/> Back to Live Classes</button>
+              <div className="student-page-kicker">TEACHING &amp; LEARNING</div>
+              <h1>Schedule Live Class</h1>
+              <p>Create a live class from an active teacher assignment.</p>
+            </div></div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {loading ? <div className="student-list-card"><div className="student-state-panel">Loading live class setup...</div></div> : (
+              <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
+                <div className="student-create-main">
+                  <AccountSection title="Class & Schedule" description="Choose the teaching assignment and class timing." icon="calendar">
+                    <div className="live-class-create-full">
+                      <AccountField id="live-teacher-assignment" label="Teacher Assignment" required>
+                        <SearchableSelect id="live-teacher-assignment" name="teacher_assignment" searchLabel="Search teacher, subject or class"
                           className="form-select"
                           value={teacherAssignmentId}
                           onChange={(event) =>
@@ -231,96 +220,42 @@ export default function CollegeAdminCreateLiveClassPage() {
                             </option>
                           ))}
                         </SearchableSelect>
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Title</label>
-                        <input name="title"
-                          className="form-control"
-                          value={title}
-                          onChange={(event) => setTitle(event.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Date</label>
-                        <input name="class_date"
-                          className="form-control"
-                          type="date"
-                          value={classDate}
-                          onChange={(event) =>
-                            setClassDate(event.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label">Start Time</label>
-                        <input name="start_time"
-                          className="form-control"
-                          type="time"
-                          value={startTime}
-                          onChange={(event) =>
-                            setStartTime(event.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label">End Time</label>
-                        <input name="end_time"
-                          className="form-control"
-                          type="time"
-                          value={endTime}
-                          onChange={(event) =>
-                            setEndTime(event.target.value)
-                          }
-                          required
-                        />
-                      </div>
-                      <div className="col-12">
-                        <label className="form-label">Meeting Link</label>
-                        <input name="meeting_link"
-                          className="form-control"
-                          type="url"
-                          value={meetingLink}
-                          onChange={(event) =>
-                            setMeetingLink(event.target.value)
-                          }
-                        />
-                      </div>
-                      <div className="col-12">
-                        <label className="form-label">Description</label>
-                        <textarea name="description"
-                          className="form-control"
-                          rows={4}
-                          value={description}
-                          onChange={(event) =>
-                            setDescription(event.target.value)
-                          }
-                        />
-                      </div>
-                      <div className="col-12 d-flex gap-2">
-                        <button
-                          className="btn btn-primary"
-                          type="submit"
-                          disabled={saving}
-                        >
-                          {saving ? "Scheduling..." : "Schedule Live Class"}
-                        </button>
-                        <button
-                          className="btn btn-outline-secondary"
-                          type="button"
-                          onClick={() =>
-                            router.push("/college-admin/live-classes")
-                          }
-                        >
-                          Cancel
-                        </button>
-                      </div>
+                      </AccountField>
                     </div>
-                  </form>
+                    <AccountField id="live-title" label="Title" required>
+                      <input id="live-title" name="title" placeholder="Enter class title" value={title} onChange={event => setTitle(event.target.value)} required/>
+                    </AccountField>
+                    <AccountField id="live-date" label="Date" required>
+                      <input id="live-date" name="class_date" type="date" value={classDate} onChange={event => setClassDate(event.target.value)} required/>
+                    </AccountField>
+                    <AccountField id="live-start-time" label="Start Time" required>
+                      <input id="live-start-time" name="start_time" type="time" value={startTime} onChange={event => setStartTime(event.target.value)} required/>
+                    </AccountField>
+                    <AccountField id="live-end-time" label="End Time" required>
+                      <input id="live-end-time" name="end_time" type="time" value={endTime} onChange={event => setEndTime(event.target.value)} required/>
+                    </AccountField>
+                  </AccountSection>
+                  <AccountSection title="Meeting Information" description="Add the online meeting link and class description." icon="live">
+                    <div className="live-class-create-full">
+                      <AccountField id="live-meeting-link" label="Meeting Link" help="Optional — enter the meeting URL if available.">
+                        <input id="live-meeting-link" name="meeting_link" type="url" placeholder="https://..." value={meetingLink} onChange={event => setMeetingLink(event.target.value)} aria-describedby="live-meeting-link-help"/>
+                      </AccountField>
+                    </div>
+                    <div className="live-class-create-full">
+                      <AccountField id="live-description" label="Description">
+                        <textarea id="live-description" name="description" rows={3} placeholder="Enter class details or instructions" value={description} onChange={event => setDescription(event.target.value)}/>
+                      </AccountField>
+                    </div>
+                  </AccountSection>
+                  <div className="student-form-card student-account-create-footer">
+                    <div className="student-form-actions">
+                      <button type="button" className="student-form-cancel" onClick={() => router.push("/college-admin/live-classes")}>Cancel</button>
+                      <button type="submit" className="student-form-submit" disabled={saving}>{saving ? "Scheduling..." : "Schedule Live Class"}</button>
+                    </div>
+                  </div>
                 </div>
-              </div>
+                <AccountSetupGuide title="Live Class Setup" items={["Choose an active teacher assignment for the correct subject, class and section.","Set the class date, start time and end time. The end time must be after the start time.","Add a meeting link and any instructions if available.","Review the schedule before saving."]}/>
+              </form>
             )}
           </div>
         </div>
