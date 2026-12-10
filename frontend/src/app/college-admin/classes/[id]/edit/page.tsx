@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
+import ClassStudentRoster from "@/components/college-admin/ClassStudentRoster";
 import { AccountSetupGuide } from "@/components/college-admin/AccountCreateFields";
 
 import "../../../../teacher/dashboard/dashboard.css";
@@ -245,9 +246,9 @@ export default function EditClassPage() {
             <div className="student-page-header"><div>
               <button type="button" className="student-back-link mb-3" onClick={()=>router.push("/college-admin/classes")}><AdminIcon name="back" size={17}/> Back</button>
               <div className="student-page-kicker">ACADEMIC SETUP</div>
-              <h1>Edit Class</h1>
+              <h1>{classroom ? classroom.name : "Class Details"}</h1>
               <p className="text-muted mb-0">
-                Update class, academic session, and roll number settings.
+                View assigned students and manage class, academic session, and roll number settings.
               </p>
             </div></div>
 
@@ -260,6 +261,8 @@ export default function EditClassPage() {
                 </div>
               </div>
             ) : classroom ? (
+              <>
+              <ClassStudentRoster key={classroom.id} classId={classroom.id} className={classroom.name} academicSession={classroom.academic_session}/>
               <form ref={feedbackFormRef} onSubmit={handleSubmit} className="student-form-shell">
                 <div className="student-create-main"><section className="student-form-card student-form-section">
                   <div className="student-section-heading"><span><AdminIcon name="classes" size={18}/></span><div><h2>Class Information</h2><p>Review the class and roll number configuration.</p></div></div>
@@ -381,6 +384,7 @@ export default function EditClassPage() {
                 </div>
                 <AccountSetupGuide title="Editing Guidance" items={["Check the academic session and roll number settings.","Review the information before saving your changes."]}/>
               </form>
+              </>
             ) : null}
           </div>
         </div>

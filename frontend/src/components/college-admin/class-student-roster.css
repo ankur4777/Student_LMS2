@@ -1,0 +1,31 @@
+/* Class roster, scoped to the College Admin class detail screen. */
+.class-roster {margin:0 0 18px;background:#fff;border:1px solid #dfe4eb;border-radius:12px;min-width:0;box-shadow:0 2px 7px #0f172a0b;scroll-margin-top:90px;}
+.class-roster-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;}
+.class-roster-title {display:flex;align-items:center;gap:10px;min-width:0;}
+.class-roster-icon {width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;background:#fff0f2;color:#bd1728;border-radius:9px;}
+.class-roster .class-roster-title h2 {font-size:1.05rem!important;font-weight:750;margin:0;color:#172033;}
+.class-roster-title p,.class-roster-footer {font-size:.76rem;color:#64748b;margin:3px 0 0;overflow-wrap:anywhere;}
+.class-roster-count {display:inline-block;background:#e3f6e8;color:#08752f;border-radius:999px;padding:6px 10px;font-size:.75rem;font-weight:650;}
+.class-roster-filters {padding:0 16px 14px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;}
+.class-roster-filters>div {min-width:0;}
+.class-roster-filters label {display:block;font-size:.76rem;font-weight:600;color:#344257;margin-bottom:5px;}
+.class-roster-filters :is(.form-control,.form-select,.btn) {min-height:38px;font-size:.8rem;}
+.class-roster-search {position:relative;}
+.class-roster-search svg {position:absolute;top:50%;inset-inline-start:10px;transform:translateY(-50%);color:#64748b;pointer-events:none;}
+.college-admin-ui-scope .class-roster #roster-search {padding-inline-start:35px;}
+.class-roster-table-wrap {overflow-x:auto;}
+.class-roster-table {width:100%;border-collapse:collapse;text-align:left;font-size:.8rem;}
+.class-roster-table th {padding:10px 12px;background:#bd1728;color:white;font-size:.73rem;font-weight:650;}
+.class-roster-table td {padding:10px 12px;color:#263348;border-bottom:1px solid #e9edf2;overflow-wrap:anywhere;vertical-align:middle;}
+.class-roster-table tbody tr:nth-child(even) {background:#f5f7fa;}
+.class-roster-name {font-weight:650;}
+.class-roster-username {display:block;color:#64748b;font-size:.72rem;margin-top:3px;}
+.class-roster-status {display:inline-block;border-radius:999px;padding:5px 9px;font-size:.72rem;font-weight:650;white-space:nowrap;}
+.class-roster-status.active {background:#e3f6e8;color:#08752f;}
+.class-roster-status.inactive {background:#eef1f5;color:#526174;}
+.class-roster-view {display:inline-flex;align-items:center;gap:4px;color:#b91c28;font-weight:600;text-decoration:none;}
+.class-roster-footer {padding:10px 16px;margin:0;}
+.class-roster-state {padding:24px 16px;text-align:center;color:#64748b;font-size:.85rem;}
+.class-roster-state h3 {font-size:1rem;color:#172033;margin-bottom:7px;}
+@media(max-width:1000px){.class-roster-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:650px){.class-roster-filters{grid-template-columns:minmax(0,1fr);}.class-roster-table,.class-roster-table tbody{display:block;}.class-roster-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}.class-roster-table tr{display:block;padding:8px 12px;border-top:1px solid #e9edf2;}.class-roster-table td{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.5fr);gap:6px;padding:6px 0;border:0;}.class-roster-table td:before{content:attr(data-label);color:#64748b;font-size:.72rem;font-weight:600;}.class-roster-table td .class-roster-username{grid-column:2;}.class-roster-table td .class-roster-status{justify-self:start;}}

@@ -4728,6 +4728,7 @@ def serialize_college_enrollment(enrollment):
         "enrollment_id": enrollment.id,
         "student_id": enrollment.student_id,
         "student_user_id": student_user.id,
+        "admission_number": enrollment.student.admission_number,
         "academic_session_id": academic_session.id,
         "class_id": classroom.id,
         "section_id": section.id,
@@ -5369,6 +5370,25 @@ class CollegeAdminEnrollmentsAPIView(APIView):
             "student__user__username",
         )
 
+        class_id = request.query_params.get("class_id")
+        if class_id is not None:
+            try:
+                class_pk = int(class_id)
+                if class_pk <= 0 or class_pk > 9223372036854775807:
+                    raise ValueError
+            except (TypeError, ValueError):
+                return Response({"detail": "Invalid class ID."}, status=400)
+            if not ClassRoom.objects.filter(
+                pk=class_pk, organization=organization,
+                academic_session__organization=organization,
+            ).exists():
+                return Response({"detail": "Class not found."}, status=404)
+            enrollments = enrollments.filter(
+                section__classroom_id=class_pk,
+                section__classroom__organization=organization,
+                section__classroom__academic_session__organization=organization,
+            )
+
         search = request.query_params.get("search", "").strip()
 
         if search:
@@ -5379,12 +5399,17 @@ class CollegeAdminEnrollmentsAPIView(APIView):
                 | Q(roll_number__icontains=search)
             )
 
-        conflicts = flagged_enrollments(StudentEnrollment.objects.filter(
+        conflict_candidates = StudentEnrollment.objects.filter(
             student__user__organization=organization,
             section__organization=organization,
             section__classroom__organization=organization,
             section__classroom__academic_session__organization=organization,
-        )).select_related("student__user", "section__classroom__academic_session").order_by("id")
+        )
+        if class_id is not None:
+            conflict_candidates = conflict_candidates.filter(section__classroom_id=class_pk)
+        conflicts = flagged_enrollments(conflict_candidates).select_related(
+            "student__user", "section__classroom__academic_session"
+        ).order_by("id")
 
         return Response({
             "role_conflicts": [

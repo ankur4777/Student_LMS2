@@ -250,7 +250,7 @@ export default function CollegeAdminClassesPage() {
                             <Link
                               className="lms-entity-link"
                               href={`/college-admin/classes/${item.id}/edit`}
-                              title="Open class"
+                              title="Open class and assigned students"
                             >
                               {item.name}
                             </Link>
@@ -274,6 +274,7 @@ export default function CollegeAdminClassesPage() {
                             </Link>
                           </td>
                           <td role="cell" className="academic-directory-actions"><div className="academic-directory-action-row">
+                            <Link className="student-icon-action" href={`/college-admin/classes/${item.id}/edit#class-students`}><AdminIcon name="students" size={15}/><span>View Students</span></Link>
                             <Link
                               className="student-icon-action"
                               href={`/college-admin/classes/${item.id}/edit`}
