@@ -10,9 +10,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import { formatTime12Hour } from "@/utils/time";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../detail-pages.css";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 const API_BASE = getApiBaseUrl();
@@ -80,10 +82,10 @@ function statusClass(status: string) {
     return "badge bg-primary";
   }
   if (status === "live") {
-    return "badge bg-success";
+    return "badge bg-success college-detail-status-live";
   }
   if (status === "completed") {
-    return "badge bg-secondary";
+    return "badge bg-success";
   }
   return "badge bg-danger";
 }
@@ -250,7 +252,7 @@ export default function CollegeAdminLiveClassDetailPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-detail-redesign detail-live-classes">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -259,9 +261,9 @@ export default function CollegeAdminLiveClassDetailPage() {
         />
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">Live Class Details</h2>
+                <h2 className="fw-bold mb-1 college-detail-title">Live Class Details</h2>
                 <p className="text-muted mb-0">
                   Review schedule, academic, meeting, and recording details.
                 </p>
@@ -300,43 +302,41 @@ export default function CollegeAdminLiveClassDetailPage() {
                 </div>
               </div>
             ) : liveClass ? (
-              <>
-                <div className="card border-0 shadow-sm mb-4">
+              <div className="college-detail-live-grid">
+                <div className="card border-0 shadow-sm college-detail-live-card live-detail-card-1">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Live Class Information
-                    </h5>
-                    <div className="row g-4">
+                    <h5 className="fw-bold mb-4 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="live" size={17}/></span><span>Live Class Information</span></h5>
+                    <div className="row g-3 college-detail-fields">
                       <div className="col-md-4">
-                        <div className="text-muted small">Title</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="documents" size={14}/><span>Title</span></div>
                         <div className="fw-semibold">{liveClass.title}</div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Status</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="status" size={14}/><span>Status</span></div>
                         <span className={statusClass(liveClass.status)}>
                           {formatStatus(liveClass.status)}
                         </span>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Date</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="calendar" size={14}/><span>Date</span></div>
                         <div className="fw-semibold">
                           {formatAdminDate(liveClass.class_date)}
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Start Time</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="pending" size={14}/><span>Start Time</span></div>
                         <div className="fw-semibold">
                           {formatTime12Hour(liveClass.start_time)}
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">End Time</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="pending" size={14}/><span>End Time</span></div>
                         <div className="fw-semibold">
                           {formatTime12Hour(liveClass.end_time)}
                         </div>
                       </div>
                       <div className="col-12">
-                        <div className="text-muted small">Description</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="documents" size={14}/><span>Description</span></div>
                         <div className="fw-semibold">
                           {formatValue(liveClass.description)}
                         </div>
@@ -345,14 +345,12 @@ export default function CollegeAdminLiveClassDetailPage() {
                   </div>
                 </div>
 
-                <div className="card border-0 shadow-sm mb-4">
+                <div className="card border-0 shadow-sm college-detail-live-card live-detail-card-2">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Academic Information
-                    </h5>
-                    <div className="row g-4">
+                    <h5 className="fw-bold mb-4 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
+                    <div className="row g-3 college-detail-fields">
                       <div className="col-md-4">
-                        <div className="text-muted small">Teacher</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="teachers" size={14}/><span>Teacher</span></div>
                         <div className="fw-semibold">
                           <Link
                             className="lms-entity-link"
@@ -363,7 +361,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Subject</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="subjects" size={14}/><span>Subject</span></div>
                         <div className="fw-semibold">
                           <Link
                             className="lms-entity-link"
@@ -377,7 +375,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Class / Section</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="classes" size={14}/><span>Class / Section</span></div>
                         <div className="fw-semibold">
                           <Link
                             className="lms-entity-link"
@@ -395,9 +393,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">
-                          Academic Session
-                        </div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="calendar" size={14}/><span>Academic Session</span></div>
                         <div className="fw-semibold">
                           <Link
                             className="lms-entity-link"
@@ -411,14 +407,12 @@ export default function CollegeAdminLiveClassDetailPage() {
                   </div>
                 </div>
 
-                <div className="card border-0 shadow-sm mb-4">
+                <div className="card border-0 shadow-sm college-detail-live-card live-detail-card-3">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Meeting Information
-                    </h5>
-                    <div className="row g-4">
+                    <h5 className="fw-bold mb-4 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="live" size={17}/></span><span>Meeting Information</span></h5>
+                    <div className="row g-3 college-detail-fields">
                       <div className="col-12">
-                        <div className="text-muted small">Meeting Link</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="live" size={14}/><span>Meeting Link</span></div>
                         <div className="fw-semibold">
                           {formatValue(liveClass.meeting_link)}
                         </div>
@@ -427,22 +421,20 @@ export default function CollegeAdminLiveClassDetailPage() {
                   </div>
                 </div>
 
-                <div className="card border-0 shadow-sm">
+                <div className="card border-0 shadow-sm college-detail-live-card live-detail-card-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Recording Information
-                    </h5>
+                    <h5 className="fw-bold mb-4 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="live" size={17}/></span><span>Recording Information</span></h5>
                     {liveClass.recording.exists ? (
                       <>
-                        <div className="row g-4">
+                        <div className="row g-3 college-detail-fields">
                           <div className="col-md-4">
-                            <div className="text-muted small">Title</div>
+                            <div className="text-muted small college-detail-field-label"><AdminIcon name="documents" size={14}/><span>Title</span></div>
                             <div className="fw-semibold">
                               {formatValue(liveClass.recording.title)}
                             </div>
                           </div>
                           <div className="col-md-4">
-                            <div className="text-muted small">Status</div>
+                            <div className="text-muted small college-detail-field-label"><AdminIcon name="status" size={14}/><span>Status</span></div>
                             <span
                               className={
                                 liveClass.recording.is_available
@@ -456,7 +448,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                             </span>
                           </div>
                           <div className="col-md-4">
-                            <div className="text-muted small">Uploaded At</div>
+                            <div className="text-muted small college-detail-field-label"><AdminIcon name="calendar" size={14}/><span>Uploaded At</span></div>
                             <div className="fw-semibold">
                               {formatValue(liveClass.recording.uploaded_at)}
                             </div>
@@ -537,7 +529,7 @@ export default function CollegeAdminLiveClassDetailPage() {
                     )}
                   </div>
                 </div>
-              </>
+              </div>
             ) : null}
           </div>
         </div>

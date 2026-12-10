@@ -7,8 +7,10 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../detail-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -151,7 +153,7 @@ export default function CollegeAdminStudentAttendancePage() {
   }, [clearSession, params.id, router]);
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign detail-attendance-students">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -162,9 +164,9 @@ export default function CollegeAdminStudentAttendancePage() {
 
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex justify-content-between align-items-center mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">Student Attendance</h2>
+                <h2 className="fw-bold mb-1 college-detail-title">Student Attendance</h2>
                 <p className="text-muted mb-0">
                   Attendance history for one student.
                 </p>
@@ -247,16 +249,16 @@ export default function CollegeAdminStudentAttendancePage() {
                       </div>
                     ) : (
                       <div className="table-responsive">
-                        <table className="table align-middle">
+                        <table className="table align-middle college-detail-table">
                           <thead>
                             <tr>
-                              <th>Date</th>
-                              <th>Subject</th>
-                              <th>Teacher</th>
-                              <th>Topic</th>
-                              <th>Time</th>
-                              <th>Status</th>
-                              <th>Remarks</th>
+                              <th scope="col">Date</th>
+                              <th scope="col">Subject</th>
+                              <th scope="col">Teacher</th>
+                              <th scope="col">Topic</th>
+                              <th scope="col">Time</th>
+                              <th scope="col">Status</th>
+                              <th scope="col">Remarks</th>
                             </tr>
                           </thead>
                           <tbody>

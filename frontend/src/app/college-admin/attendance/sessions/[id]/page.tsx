@@ -7,8 +7,10 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../detail-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -152,7 +154,7 @@ export default function CollegeAdminAttendanceSessionPage() {
   }, [clearSession, params.id, router]);
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign detail-attendance-sessions">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -163,9 +165,9 @@ export default function CollegeAdminAttendanceSessionPage() {
 
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex justify-content-between align-items-center mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">
+                <h2 className="fw-bold mb-1 college-detail-title">
                   Attendance Session Details
                 </h2>
                 <p className="text-muted mb-0">
@@ -287,14 +289,14 @@ export default function CollegeAdminAttendanceSessionPage() {
                 <div className="card border-0 shadow-sm">
                   <div className="card-body">
                     <div className="table-responsive">
-                      <table className="table align-middle">
+                      <table className="table align-middle college-detail-table">
                         <thead>
                           <tr>
-                            <th>Student</th>
-                            <th>Username</th>
-                            <th>Roll Number</th>
-                            <th>Status</th>
-                            <th>Remarks</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Roll Number</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Remarks</th>
                           </tr>
                         </thead>
                         <tbody>

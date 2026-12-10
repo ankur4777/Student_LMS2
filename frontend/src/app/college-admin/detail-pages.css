@@ -1,0 +1,91 @@
+/* College Admin detail and management routes only.
+   The existing data, handlers and nested editor components are unchanged. */
+.college-detail-redesign .teacher-dashboard-main,.college-detail-redesign .teacher-dashboard-content,.college-detail-redesign .teacher-dashboard-content > .container-fluid {min-width:0;}
+.college-detail-redesign .teacher-dashboard-content > .container-fluid {container:college-detail / inline-size;}
+.college-detail-redesign .teacher-dashboard-content {color:#243145;}
+.college-detail-redesign .college-detail-page-heading {margin-bottom:14px!important;align-items:flex-start!important;gap:10px!important;}
+.college-detail-redesign .college-detail-page-heading > div {min-width:0;}
+.college-detail-redesign .college-detail-page-heading > .d-flex {flex-wrap:wrap;}
+.college-detail-redesign .college-detail-title {color:#172033;font-size:clamp(1.3rem,2.2vw,1.85rem);font-weight:750!important;line-height:1.2;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-page-heading p {font-size:.8rem;color:#64748b!important;line-height:1.45;}
+.college-detail-redesign .teacher-dashboard-content :is(.card,.student-detail-card,.teacher-detail-card,.student-profile-hero,.teacher-profile-hero,.student-side-card,.teacher-side-card) {border:1px solid #dfe4eb!important;border-radius:12px;box-shadow:0 2px 7px rgba(15,23,42,.045)!important;min-width:0;background:#fff;}
+.college-detail-redesign .teacher-dashboard-content .card.mb-4 {margin-bottom:12px!important;}
+.college-detail-redesign .teacher-dashboard-content .card.mb-3 {margin-bottom:10px!important;}
+.college-detail-redesign .teacher-dashboard-content .card-body {padding:14px 16px!important;min-width:0;overflow-wrap:anywhere;}
+.college-detail-redesign .teacher-dashboard-content .card-body.py-5 {padding:22px 16px!important;}
+.college-detail-redesign .teacher-dashboard-content .row {--bs-gutter-x:12px;--bs-gutter-y:12px;}
+.college-detail-redesign .teacher-dashboard-content .row.mb-4 {margin-bottom:12px!important;}
+.college-detail-redesign .college-detail-heading {display:flex;align-items:center;gap:9px;font-size:.96rem!important;font-weight:700!important;line-height:1.35;color:#172033;margin-bottom:12px!important;}
+.college-detail-redesign .college-detail-heading-icon {display:inline-grid;place-items:center;width:32px;height:32px;flex:0 0 32px;background:#fff0f2;color:#c91729;border-radius:8px;}
+.college-detail-redesign .college-detail-fields {--bs-gutter-y:12px!important;--bs-gutter-x:12px!important;}
+.college-detail-redesign .college-detail-fields > div {min-width:0;overflow-wrap:anywhere;}
+.college-detail-redesign .college-detail-field-label {display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#64748b!important;font-size:.73rem!important;font-weight:550;}
+.college-detail-redesign .college-detail-field-label svg {flex-shrink:0;color:#758399;}
+.college-detail-redesign .college-detail-fields .fw-semibold {font-size:.84rem;line-height:1.45;color:#243145;}
+.college-detail-redesign .teacher-dashboard-content .card-body .text-muted.small {font-size:.73rem;color:#64748b!important;}
+.college-detail-redesign .teacher-dashboard-content .card-body .fs-4 {font-size:1.3rem!important;line-height:1.3;font-variant-numeric:tabular-nums;}
+.college-detail-redesign .teacher-dashboard-content .card-body .fs-5 {font-size:1.12rem!important;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.college-detail-redesign .teacher-dashboard-content .card-body hr.my-4 {margin:14px 0!important;}
+.college-detail-redesign .teacher-dashboard-content :is(.btn,.student-primary-action,.teacher-primary-action,.student-secondary-action,.teacher-secondary-action) {border-radius:8px;font-size:.77rem;min-height:34px;white-space:normal;}
+.college-detail-redesign .teacher-dashboard-content :is(.btn-primary,.student-primary-action,.teacher-primary-action) {background:#c91729;border-color:#c91729;color:#fff;}
+.college-detail-redesign .teacher-dashboard-content :is(.btn-primary,.student-primary-action,.teacher-primary-action):hover:not(:disabled) {background:#a91323;border-color:#a91323;color:#fff;}
+.college-detail-redesign .teacher-dashboard-content .btn-outline-primary {color:#b91c28;border-color:#e9b4ba;}
+.college-detail-redesign .teacher-dashboard-content .btn-outline-primary:hover:not(:disabled) {background:#fff0f2;border-color:#c91729;color:#a91323;}
+.college-detail-redesign .teacher-dashboard-content :is(input.form-control,select.form-select,textarea.form-control) {min-height:38px;border:1px solid #cfd7e3;border-radius:8px;font-size:.8rem;min-width:0;}
+.college-detail-redesign .teacher-dashboard-content :is(.form-control,.form-select):focus {border-color:#c91729;box-shadow:0 0 0 3px #c9172915;}
+.college-detail-redesign .teacher-dashboard-content :is(.form-control,.form-select).is-invalid {border-color:#c91729;}
+.college-detail-redesign .teacher-dashboard-content .form-label {font-size:.77rem;font-weight:650;color:#263348;}
+.college-detail-redesign .teacher-dashboard-content .form-text {font-size:.72rem;color:#64748b;}
+.college-detail-redesign .teacher-dashboard-content .badge {font-size:.7rem;font-weight:650;line-height:1.2;padding:5px 9px;border-radius:999px;white-space:normal;}
+.college-detail-redesign .teacher-dashboard-content .badge.bg-success {background:#e3f6e8!important;color:#08752f!important;}
+.college-detail-redesign .teacher-dashboard-content .badge.bg-primary {background:#e7efff!important;color:#1759cf!important;}
+.college-detail-redesign .teacher-dashboard-content .badge.bg-secondary {background:#eef1f5!important;color:#526174!important;}
+.college-detail-redesign .teacher-dashboard-content .badge.bg-danger {background:#fce6e9!important;color:#bc1630!important;}
+.college-detail-redesign .teacher-dashboard-content .badge.bg-warning {background:#fff1da!important;color:#925508!important;}
+.college-detail-redesign .teacher-dashboard-content .badge.college-detail-status-live {background:#dff6f7!important;color:#087480!important;}
+.college-detail-redesign .teacher-dashboard-content .table-responsive {max-width:100%;min-width:0;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table {width:100%;font-size:.78rem;margin-bottom:0;--bs-table-bg:transparent;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table thead th {background:#bd1728!important;color:#fff!important;font-size:.73rem;font-weight:650;line-height:1.35;text-transform:none;letter-spacing:0;border:0;padding:9px 10px;box-shadow:none;white-space:normal;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table tbody td {padding:9px 10px;vertical-align:middle;border-bottom:1px solid #e9edf2;overflow-wrap:anywhere;white-space:normal;box-shadow:none;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table tbody tr:nth-child(even)>td {background:#f5f7fa;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table tbody tr:nth-child(odd)>td {background:#fff;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table tbody tr:last-child>td {border-bottom:0;}
+.college-detail-redesign .teacher-dashboard-content .college-detail-table td .d-flex {flex-wrap:wrap;}
+.college-detail-redesign .teacher-dashboard-content :is(button,a,select):focus-visible {outline:2px solid #c91729;outline-offset:2px;}
+/* Profile views: retain existing quick actions and linked academic records. */
+.college-detail-redesign :is(.student-profile-hero,.teacher-profile-hero) {padding:12px 15px;margin-bottom:12px;flex-wrap:wrap;gap:12px;}
+.college-detail-redesign :is(.student-profile-identity,.teacher-profile-identity) {gap:10px;min-width:0;}
+.college-detail-redesign :is(.student-profile-identity,.teacher-profile-identity)>div {min-width:0;overflow-wrap:anywhere;}
+.college-detail-redesign :is(.student-profile-avatar,.teacher-profile-avatar) {width:44px;height:44px;flex:0 0 44px;font-size:.85rem;}
+.college-detail-redesign :is(.student-profile-identity,.teacher-profile-identity) h1 {font-size:1.08rem;}
+.college-detail-redesign :is(.student-profile-meta,.teacher-profile-meta) {flex-wrap:wrap;gap:6px;margin-top:5px;}
+.college-detail-redesign :is(.student-detail-shell,.teacher-detail-shell) {grid-template-columns:minmax(0,1fr) minmax(210px,25%);gap:12px;}
+.college-detail-redesign :is(.student-detail-shell,.teacher-detail-shell)>div {min-width:0;}
+.college-detail-redesign :is(.student-detail-card,.teacher-detail-card) {margin-bottom:12px;}
+.college-detail-redesign :is(.student-detail-section,.teacher-detail-section) {padding:14px 16px;}
+.college-detail-redesign :is(.student-section-heading,.teacher-section-heading) {margin-bottom:12px;align-items:center;}
+.college-detail-redesign :is(.student-section-heading,.teacher-section-heading)>span {background:#fff0f2;color:#c91729;}
+.college-detail-redesign :is(.student-detail-grid,.teacher-detail-grid) {gap:12px 18px;}
+.college-detail-redesign :is(.student-detail-item,.teacher-detail-item)>span {font-size:.73rem;color:#64748b;margin-bottom:4px;}
+.college-detail-redesign :is(.student-detail-item,.teacher-detail-item)>strong {font-size:.83rem;color:#243145;overflow-wrap:anywhere;}
+.college-detail-redesign :is(.student-side-card,.teacher-side-card) {padding:14px;}
+/* Live class view: two compact cards per row on wider content areas. */
+.college-detail-redesign .college-detail-live-grid {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;}
+.college-detail-redesign .college-detail-live-card {margin:0!important;height:100%;min-width:0;}
+.college-detail-redesign .live-detail-card-1 .college-detail-fields>.col-md-4,.college-detail-redesign .live-detail-card-2 .college-detail-fields>.col-md-4 {flex:0 0 auto;width:50%;}
+.college-detail-redesign .live-detail-card-3,.college-detail-redesign .live-detail-card-4 {grid-column:1/-1;height:auto;}
+@container college-detail (max-width:860px) {
+ .college-detail-redesign .college-detail-live-grid {grid-template-columns:minmax(0,1fr);}
+ .college-detail-redesign :is(.student-detail-shell,.teacher-detail-shell) {grid-template-columns:minmax(0,1fr);}
+}
+@container college-detail (max-width:560px) {
+ .college-detail-redesign .teacher-dashboard-content .card-body {padding:12px!important;}
+ .college-detail-redesign :is(.student-detail-section,.teacher-detail-section) {padding:12px;}
+ .college-detail-redesign :is(.student-detail-grid,.teacher-detail-grid) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ .college-detail-redesign .college-detail-fields>.col-md-4 {flex:0 0 auto;width:50%;}
+ .college-detail-redesign .college-detail-page-heading {flex-wrap:wrap;}
+}
+@container college-detail (max-width:330px) {
+ .college-detail-redesign :is(.student-detail-grid,.teacher-detail-grid) {grid-template-columns:minmax(0,1fr);}
+ .college-detail-redesign .college-detail-fields>.col-md-4,.college-detail-redesign .live-detail-card-1 .college-detail-fields>.col-md-4,.college-detail-redesign .live-detail-card-2 .college-detail-fields>.col-md-4 {width:100%;}
+}

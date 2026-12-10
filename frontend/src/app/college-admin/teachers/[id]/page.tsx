@@ -12,6 +12,7 @@ import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../teacher/dashboard/dashboard.css";
 import "../teachers.css";
+import "../../detail-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -126,7 +127,7 @@ export default function CollegeAdminTeacherDetailPage() {
   }, [clearSession, params.id, router]);
 
   return (
-    <div className="teacher-dashboard college-admin-teachers-ui">
+    <div className="teacher-dashboard college-admin-teachers-ui college-detail-redesign detail-teachers">
       <CollegeAdminSidebar />
 
       <main className="teacher-dashboard-main">
@@ -278,12 +279,12 @@ export default function CollegeAdminTeacherDetailPage() {
                           </div>
                         ) : (
                           <div className="table-responsive">
-                            <table className="table teacher-directory-table align-middle mb-0">
+                            <table className="table teacher-directory-table align-middle mb-0 college-detail-table">
                               <thead>
                                 <tr>
-                                  <th>Subject</th>
-                                  <th>Class</th>
-                                  <th>Section</th>
+                                  <th scope="col">Subject</th>
+                                  <th scope="col">Class</th>
+                                  <th scope="col">Section</th>
                                 </tr>
                               </thead>
                               <tbody>

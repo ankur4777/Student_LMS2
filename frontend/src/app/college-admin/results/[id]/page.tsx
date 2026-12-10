@@ -11,9 +11,11 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../detail-pages.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -215,7 +217,7 @@ export default function CollegeAdminResultDetailPage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-detail-redesign detail-results">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -224,9 +226,9 @@ export default function CollegeAdminResultDetailPage() {
         />
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">Result Detail</h2>
+                <h2 className="fw-bold mb-1 college-detail-title">Result Detail</h2>
                 <p className="text-muted mb-0">
                   Review results, publish completed marks, or remove unused drafts.
                 </p>
@@ -248,7 +250,7 @@ export default function CollegeAdminResultDetailPage() {
 
             {error && <div className="alert alert-danger">{error}</div>}
             {exam?.metadata_state === "review_required" && exam.status !== "published" && <section className="card border-0 shadow-sm mb-4"><div className="card-body">
-              <h5>Repair Exam Subject and Teacher</h5>
+              <h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="edit" size={17}/></span><span>Repair Exam Subject and Teacher</span></h5>
               <p className="text-muted">Choose the responsible teacher assignment for this section. Existing marks and online exam attempts cannot be reassigned here.</p>
               <label htmlFor="exam-metadata-assignment" className="form-label">Subject and Teacher</label>
               <select name="teacher_assignment_id" id="exam-metadata-assignment" className="form-select mb-3" value={metadataAssignmentId} onChange={e => setMetadataAssignmentId(e.target.value)} disabled={saving}>
@@ -272,7 +274,7 @@ export default function CollegeAdminResultDetailPage() {
                   <div className="col-lg-4">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
-                        <h5 className="fw-bold">Exam Information</h5>
+                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Exam Information</span></h5>
                         <div className="fw-semibold">{exam.name}</div>
                         <div className="mt-2">Exam Date: {formatAdminDate(exam.exam_date)}</div>
                         <span className={statusClass(exam.status)}>
@@ -284,7 +286,7 @@ export default function CollegeAdminResultDetailPage() {
                   <div className="col-lg-4">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
-                        <h5 className="fw-bold">Academic Information</h5>
+                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
                         <div>Subject: {exam.subject_names || "Needs review"}</div>
                         <div>
                           Class / Section: {exam.classroom_name} /{" "}
@@ -297,7 +299,7 @@ export default function CollegeAdminResultDetailPage() {
                   <div className="col-lg-4">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
-                        <h5 className="fw-bold">Teacher Information</h5>
+                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>Teacher Information</span></h5>
                         <div>{exam.teacher_names || "Needs review"}</div>
                       </div>
                     </div>
@@ -324,24 +326,24 @@ export default function CollegeAdminResultDetailPage() {
 
                 <div className="card border-0 shadow-sm">
                   <div className="card-body">
-                    <h5 className="fw-bold mb-3">Student Results</h5>
+                    <h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Student Results</span></h5>
                     {students.length === 0 ? (
                       <div className="text-muted py-4 text-center">
                         No eligible students found.
                       </div>
                     ) : (
                       <div className="table-responsive">
-                        <table className="table align-middle mb-0">
+                        <table className="table align-middle mb-0 college-detail-table">
                           <thead>
                             <tr>
-                              <th>Student</th>
-                              <th>Username</th>
-                              <th>Roll No.</th>
-                              <th>Marks</th>
-                              <th>Total Marks</th>
-                              <th>Percentage</th>
-                              <th>Status</th>
-                              <th>Remarks</th>
+                              <th scope="col">Student</th>
+                              <th scope="col">Username</th>
+                              <th scope="col">Roll No.</th>
+                              <th scope="col">Marks</th>
+                              <th scope="col">Total Marks</th>
+                              <th scope="col">Percentage</th>
+                              <th scope="col">Status</th>
+                              <th scope="col">Remarks</th>
                             </tr>
                           </thead>
                           <tbody>

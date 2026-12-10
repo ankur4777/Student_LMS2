@@ -9,8 +9,10 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../detail-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -85,7 +87,7 @@ function statusClass(statusValue: string) {
     return "badge bg-success";
   }
   if (statusValue === "submitted") {
-    return "badge bg-primary";
+    return "badge bg-success";
   }
   if (statusValue === "late") {
     return "badge bg-warning text-dark";
@@ -205,7 +207,7 @@ export default function CollegeAdminAssignmentDetailPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign detail-assignments">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -214,9 +216,9 @@ export default function CollegeAdminAssignmentDetailPage() {
         />
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">Assignment Details</h2>
+                <h2 className="fw-bold mb-1 college-detail-title">Assignment Details</h2>
                 <p className="text-muted mb-0">
                   View assignment instructions, download files and monitor submissions.
                 </p>
@@ -243,7 +245,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                   <div className="col-12">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
-                        <h5 className="fw-bold">Assignment Information</h5>
+                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="assignments" size={17}/></span><span>Assignment Information</span></h5>
                         <div className="fw-semibold">{assignment.title}</div>
                         <div className="mt-2" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                           {assignment.instructions || "No additional instructions provided."}
@@ -278,7 +280,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                   <div className="col-lg-6">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
-                        <h5 className="fw-bold">Academic Information</h5>
+                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
                         <div>
                           Subject:{" "}
                           <Link
@@ -319,7 +321,7 @@ export default function CollegeAdminAssignmentDetailPage() {
                   <div className="col-lg-6">
                     <div className="card border-0 shadow-sm h-100">
                       <div className="card-body">
-                        <h5 className="fw-bold">Teacher Information</h5>
+                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>Teacher Information</span></h5>
                         <div>
                           <Link
                             className="lms-entity-link"
@@ -353,23 +355,23 @@ export default function CollegeAdminAssignmentDetailPage() {
 
                 <div className="card border-0 shadow-sm">
                   <div className="card-body">
-                    <h5 className="fw-bold mb-3">Student Submissions</h5>
+                    <h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="documents" size={17}/></span><span>Student Submissions</span></h5>
                     {students.length === 0 ? (
                       <div className="text-muted py-4 text-center">
                         No eligible students found.
                       </div>
                     ) : (
                       <div className="table-responsive">
-                        <table className="table align-middle mb-0">
+                        <table className="table align-middle mb-0 college-detail-table">
                           <thead>
                             <tr>
-                              <th>Student</th>
-                              <th>Username</th>
-                              <th>Roll No.</th>
-                              <th>Status</th>
-                              <th>Submitted At</th>
-                              <th>Marks</th>
-                              <th>Feedback</th>
+                              <th scope="col">Student</th>
+                              <th scope="col">Username</th>
+                              <th scope="col">Roll No.</th>
+                              <th scope="col">Status</th>
+                              <th scope="col">Submitted At</th>
+                              <th scope="col">Marks</th>
+                              <th scope="col">Feedback</th>
                             </tr>
                           </thead>
                           <tbody>

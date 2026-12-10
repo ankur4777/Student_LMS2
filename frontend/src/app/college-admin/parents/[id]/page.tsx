@@ -9,8 +9,10 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../detail-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -267,7 +269,7 @@ export default function CollegeAdminParentDetailPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign detail-parents">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -276,9 +278,9 @@ export default function CollegeAdminParentDetailPage() {
         />
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">Parent Details</h2>
+                <h2 className="fw-bold mb-1 college-detail-title">Parent Details</h2>
                 <p className="text-muted mb-0">
                   View parent account, profile, and linked students.
                 </p>
@@ -306,26 +308,24 @@ export default function CollegeAdminParentDetailPage() {
               <>
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Account Information
-                    </h5>
-                    <div className="row g-4">
+                    <h5 className="fw-bold mb-4 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="students" size={17}/></span><span>Account Information</span></h5>
+                    <div className="row g-3 college-detail-fields">
                       <div className="col-md-4">
-                        <div className="text-muted small">Name</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="parents" size={14}/><span>Name</span></div>
                         <div className="fw-semibold">{parent.name}</div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Username</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="teachers" size={14}/><span>Username</span></div>
                         <div className="fw-semibold">{parent.username}</div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Email</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="mail" size={14}/><span>Email</span></div>
                         <div className="fw-semibold">
                           {formatValue(parent.email)}
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Status</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="status" size={14}/><span>Status</span></div>
                         <span
                           className={
                             parent.is_active
@@ -342,18 +342,16 @@ export default function CollegeAdminParentDetailPage() {
 
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Parent Information
-                    </h5>
-                    <div className="row g-4">
+                    <h5 className="fw-bold mb-4 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="parents" size={17}/></span><span>Parent Information</span></h5>
+                    <div className="row g-3 college-detail-fields">
                       <div className="col-md-4">
-                        <div className="text-muted small">Phone</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="phone" size={14}/><span>Phone</span></div>
                         <div className="fw-semibold">
                           {formatValue(parent.profile?.phone)}
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="text-muted small">Occupation</div>
+                        <div className="text-muted small college-detail-field-label"><AdminIcon name="documents" size={14}/><span>Occupation</span></div>
                         <div className="fw-semibold">
                           {formatValue(parent.profile?.occupation)}
                         </div>
@@ -365,9 +363,7 @@ export default function CollegeAdminParentDetailPage() {
                 <div className="card border-0 shadow-sm">
                   <div className="card-body p-4">
                     <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-                      <h5 className="fw-bold mb-0">
-                        Linked Students
-                      </h5>
+                      <h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="students" size={17}/></span><span>Linked Students</span></h5>
                     </div>
 
                     {linkError && (
@@ -433,15 +429,15 @@ export default function CollegeAdminParentDetailPage() {
                       </div>
                     ) : (
                       <div className="table-responsive">
-                        <table className="table align-middle mb-0">
+                        <table className="table align-middle mb-0 college-detail-table">
                           <thead>
                             <tr>
-                              <th>Student</th>
-                              <th>Roll Number</th>
-                              <th>Class / Section</th>
-                              <th>Academic Session</th>
-                              <th>Relationship</th>
-                              <th>Actions</th>
+                              <th scope="col">Student</th>
+                              <th scope="col">Roll Number</th>
+                              <th scope="col">Class / Section</th>
+                              <th scope="col">Academic Session</th>
+                              <th scope="col">Relationship</th>
+                              <th scope="col">Actions</th>
                             </tr>
                           </thead>
                           <tbody>

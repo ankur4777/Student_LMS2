@@ -9,8 +9,10 @@ import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import "../../../../teacher/dashboard/dashboard.css";
+import "../../../detail-pages.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -114,10 +116,10 @@ export default function StudentFeeDetailPage() {
 
   if (loading) return <div className="p-5 text-center">Loading fee details...</div>;
 
-  return <div className="teacher-dashboard"><CollegeAdminSidebar/><main className="teacher-dashboard-main">
+  return <div className="teacher-dashboard college-detail-redesign detail-fees-student-fees"><CollegeAdminSidebar/><main className="teacher-dashboard-main">
     <CollegeAdminTopbar name={admin.name || admin.username || "College Admin"} organization={admin.organization || ""}/>
     <div className="teacher-dashboard-content"><div className="container-fluid">
-      <div className="d-flex justify-content-between flex-wrap gap-2 mb-4"><div><h2 className="fw-bold">Student Fee Detail</h2><p className="text-muted mb-0">{fee?.student?.name} • {fee?.enrollment?.class_room} / {fee?.enrollment?.section}</p></div><div className="d-flex gap-2"><button className="btn btn-outline-primary" onClick={() => downloadPdf(`/api/fees/documents/invoice/${id}/`, `fee-invoice-${id}.pdf`)}>Download Invoice</button><button type="button" className="btn btn-outline-warning" disabled={reminderSending || !fee || Number(fee.outstanding_amount) <= 0} onClick={() => void sendReminder()}>{reminderSending ? "Sending..." : "Send Fee Reminder"}</button><button className="btn btn-outline-secondary" onClick={() => router.push("/college-admin/fees")}>Back to Fees</button></div></div>
+      <div className="d-flex justify-content-between flex-wrap gap-2 mb-4 college-detail-page-heading"><div><h2 className="fw-bold mb-1 college-detail-title">Student Fee Detail</h2><p className="text-muted mb-0">{fee?.student?.name} • {fee?.enrollment?.class_room} / {fee?.enrollment?.section}</p></div><div className="d-flex gap-2"><button className="btn btn-outline-primary" onClick={() => downloadPdf(`/api/fees/documents/invoice/${id}/`, `fee-invoice-${id}.pdf`)}>Download Invoice</button><button type="button" className="btn btn-outline-warning" disabled={reminderSending || !fee || Number(fee.outstanding_amount) <= 0} onClick={() => void sendReminder()}>{reminderSending ? "Sending..." : "Send Fee Reminder"}</button><button className="btn btn-outline-secondary" onClick={() => router.push("/college-admin/fees")}>Back to Fees</button></div></div>
       {error && <div className="alert alert-danger">{error}</div>}
       {reminderMessage && <div className="alert alert-success" role="status">{reminderMessage}</div>}
       {fee && <>
@@ -125,7 +127,7 @@ export default function StudentFeeDetailPage() {
 
         <div className="card border-0 shadow-sm mb-4"><div className="card-body"><div className="row g-3"><div className="col-md-4"><b>Fee Structure</b><div>{fee.fee_structure?.name}</div></div><div className="col-md-3"><b>Session</b><div>{fee.academic_session?.name}</div></div><div className="col-md-3"><b>Due Date</b><div>{formatAdminDate(fee.due_date)}</div></div><div className="col-md-2"><b>Status</b><div className="text-capitalize">{String(fee.status).replace("_"," ")}</div></div></div></div></div>
 
-        <h4 className="fw-bold">Installments</h4>
+        <h4 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="calendar" size={17}/></span><span>Installments</span></h4>
         <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form ref={installmentFeedbackForm} onSubmit={addInstallment} className="row g-2">
           <div className="col-md-3"><input className="form-control" placeholder="Installment name" value={installment.name} onChange={e=>setInstallment({...installment,name:e.target.value})} required/></div>
           <div className="col-md-3"><input type="number" min="0.01" step="0.01" className="form-control" placeholder="Amount" value={installment.amount} onChange={e=>setInstallment({...installment,amount:e.target.value})} required/></div>
@@ -133,9 +135,9 @@ export default function StudentFeeDetailPage() {
           <div className="col-md-1"><input type="number" min="1" className="form-control" value={installment.sequence} onChange={e=>setInstallment({...installment,sequence:e.target.value})}/></div>
           <div className="col-md-2 d-grid"><button className="btn btn-outline-primary">Add</button></div>
         </form></div></div>
-        <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Name</th><th>Amount</th><th>Paid</th><th>Pending</th><th>Due</th><th>Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{formatAdminDate(x.due_date)}</td><td className="text-capitalize">{formatUiLabel(x.status)}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
+        <div className="card border-0 shadow-sm mb-4"><div className="table-responsive"><table className="table mb-0 college-detail-table"><thead><tr><th scope="col">Name</th><th scope="col">Amount</th><th scope="col">Paid</th><th scope="col">Pending</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead><tbody>{fee.installments?.length ? fee.installments.map((x:any)=><tr key={x.id}><td>{x.name}</td><td>{money(x.amount)}</td><td>{money(x.paid_amount)}</td><td>{money(x.outstanding_amount)}</td><td>{formatAdminDate(x.due_date)}</td><td className="text-capitalize">{formatUiLabel(x.status)}</td></tr>) : <tr><td colSpan={6} className="text-center text-muted py-3">No installments added.</td></tr>}</tbody></table></div></div>
 
-        <h4 className="fw-bold">Record Payment</h4>
+        <h4 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="fees" size={17}/></span><span>Record Payment</span></h4>
         <div className="card border-0 shadow-sm mb-3"><div className="card-body"><form ref={paymentFeedbackForm} onSubmit={addPayment} className="row g-2">
           <div className="col-md-2"><input type="number" min="0.01" step="0.01" max={fee.outstanding_amount} className="form-control" placeholder="Amount" value={payment.amount} onChange={e=>setPayment({...payment,amount:e.target.value})} required/></div>
           <div className="col-md-2"><input type="date" className="form-control" value={payment.payment_date} onChange={e=>setPayment({...payment,payment_date:e.target.value})} required/></div>
@@ -145,8 +147,8 @@ export default function StudentFeeDetailPage() {
           <div className="col-md-2 d-grid"><button className="btn btn-primary">Record</button></div>
         </form></div></div>
 
-        <h4 className="fw-bold">Payment History</h4>
-        <div className="card border-0 shadow-sm"><div className="table-responsive"><table className="table mb-0"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Installment</th><th>Reference</th><th>Recorded By</th><th>Receipt</th></tr></thead><tbody>{fee.payments?.length ? fee.payments.map((p:any)=><tr key={p.id}><td>{formatAdminDate(p.payment_date)}</td><td>{money(p.amount)}</td><td className="text-capitalize">{String(p.payment_method).replace("_"," ")}</td><td>{p.installment?.name || "-"}</td><td>{p.reference_number || "-"}</td><td>{p.recorded_by}</td><td><button className="btn btn-outline-secondary btn-sm" onClick={() => downloadPdf(`/api/fees/documents/receipt/${p.id}/`, `fee-receipt-${p.id}.pdf`)}>Download</button></td></tr>) : <tr><td colSpan={7} className="text-center text-muted py-3">No payments recorded.</td></tr>}</tbody></table></div></div>
+        <h4 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="fees" size={17}/></span><span>Payment History</span></h4>
+        <div className="card border-0 shadow-sm"><div className="table-responsive"><table className="table mb-0 college-detail-table"><thead><tr><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Method</th><th scope="col">Installment</th><th scope="col">Reference</th><th scope="col">Recorded By</th><th scope="col">Receipt</th></tr></thead><tbody>{fee.payments?.length ? fee.payments.map((p:any)=><tr key={p.id}><td>{formatAdminDate(p.payment_date)}</td><td>{money(p.amount)}</td><td className="text-capitalize">{String(p.payment_method).replace("_"," ")}</td><td>{p.installment?.name || "-"}</td><td>{p.reference_number || "-"}</td><td>{p.recorded_by}</td><td><button className="btn btn-outline-secondary btn-sm" onClick={() => downloadPdf(`/api/fees/documents/receipt/${p.id}/`, `fee-receipt-${p.id}.pdf`)}>Download</button></td></tr>) : <tr><td colSpan={7} className="text-center text-muted py-3">No payments recorded.</td></tr>}</tbody></table></div></div>
       </>}
     </div></div>
   </main></div>;

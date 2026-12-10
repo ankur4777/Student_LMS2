@@ -9,8 +9,10 @@ import { useParams, useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../teacher/dashboard/dashboard.css";
+import "../../detail-pages.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -198,7 +200,7 @@ export default function CollegeAdminDocumentDetailPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard college-detail-redesign detail-documents">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -207,9 +209,9 @@ export default function CollegeAdminDocumentDetailPage() {
         />
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4 college-detail-page-heading">
               <div>
-                <h2 className="fw-bold mb-1">Document Detail</h2>
+                <h2 className="fw-bold mb-1 college-detail-title">Document Detail</h2>
                 <p className="text-muted mb-0">
                   Read-only document monitoring.
                 </p>
@@ -235,7 +237,7 @@ export default function CollegeAdminDocumentDetailPage() {
                 <div className="col-lg-4">
                   <div className="card border-0 shadow-sm h-100">
                     <div className="card-body">
-                      <h5 className="fw-bold">Document Information</h5>
+                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="documents" size={17}/></span><span>Document Information</span></h5>
                       <div className="fw-semibold">{document.title}</div>
                       <div className="text-muted mt-2">
                         {document.description || "-"}
@@ -259,7 +261,7 @@ export default function CollegeAdminDocumentDetailPage() {
                 <div className="col-lg-4">
                   <div className="card border-0 shadow-sm h-100">
                     <div className="card-body">
-                      <h5 className="fw-bold">Academic Information</h5>
+                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
                       <div>
                         Subject:{" "}
                         <Link
@@ -301,7 +303,7 @@ export default function CollegeAdminDocumentDetailPage() {
                 <div className="col-lg-4">
                   <div className="card border-0 shadow-sm h-100">
                     <div className="card-body">
-                      <h5 className="fw-bold">Teacher Information</h5>
+                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>Teacher Information</span></h5>
                       <div>
                         <Link
                           className="lms-entity-link"
