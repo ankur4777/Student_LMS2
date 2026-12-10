@@ -298,8 +298,8 @@ export default function CreateClassPage() {
                         </select>
                       </div>
                       </div></div></AccountSection><AccountSection title="Roll Number Settings" description="Configure the numbering sequence and preview." icon="enrollments"><div className="college-create-full"><div className="row g-3 college-create-fields"><div className="col-md-6">
-                        <label className="form-label" htmlFor="roll-prefix-options">Roll Number Prefix <span className="student-required">*</span></label>
-                        <input name="roll_number_prefix"
+                        <label className="form-label" htmlFor="create-class-roll-prefix">Roll Number Prefix <span className="student-required">*</span></label>
+                        <input id="create-class-roll-prefix" name="roll_number_prefix"
                           className="form-control"
                           list="roll-prefix-options"
                           value={rollNumberPrefix}

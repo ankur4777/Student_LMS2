@@ -1375,7 +1375,7 @@
 .college-create-standard .college-create-fields .compact-search-select small {font-size:.7rem;}
 .college-create-standard .college-create-save-first {flex-direction:row-reverse;justify-content:flex-start;}
 .student-create-redesign .college-fee-form {min-width:0;gap:12px;}
-.student-create-redesign .college-fee-form .student-form-group select {background-image:var(--bs-form-select-bg-img);padding-inline-end:30px;}
+.student-create-redesign .college-fee-form .student-form-group select {background-image:var(--bs-form-select-bg-img);background-repeat:no-repeat;background-position:right 10px center;background-size:16px 12px;padding-inline-end:30px;}
 .student-create-redesign .college-fee-component-toolbar {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:.75rem;color:#64748b;}
 .student-create-redesign .college-fee-component-toolbar button {display:inline-flex;gap:6px;align-items:center;color:#b91c28;}
 .student-create-redesign .college-fee-component {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 36px;gap:8px;align-items:end;padding:10px;margin-bottom:8px;background:#f8fafb;border:1px solid #e2e7ee;border-radius:9px;}
