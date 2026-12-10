@@ -27,8 +27,9 @@
 .manage-subjects-id-students .manage-subject-filters {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.65fr);align-items:start;gap:12px;}
 .manage-subjects-id-students .manage-subject-filters>div {min-width:0;}
 .manage-subjects-id-students .manage-search-icon {position:relative;}
-.manage-subjects-id-students .manage-search-icon svg {position:absolute;left:10px;top:11px;color:#64748b;pointer-events:none;}
-.manage-subjects-id-students .manage-search-icon input {padding-left:34px;}
+.manage-subjects-id-students .manage-search-icon > svg {position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#64748b;pointer-events:none;z-index:1;}
+/* Override the general College Admin input padding, including on focus. */
+.college-admin-ui-scope .manage-subjects-id-students .manage-search-icon > #subject-student-search {padding-inline-start:38px;}
 .manage-subjects-id-students .manage-subject-bulk {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
 .manage-subjects-id-students .manage-subject-bulk small {color:#64748b;font-size:.71rem;}
 .college-admin-ui-scope .teacher-dashboard.manage-subjects-id-students .teacher-dashboard-content .manage-subject-table {table-layout:fixed;width:100%;min-width:0!important;}
