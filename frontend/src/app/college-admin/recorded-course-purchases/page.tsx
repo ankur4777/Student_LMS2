@@ -105,6 +105,7 @@ function purchaseBadge(status: string) {
 
 export default function RecordedContentPurchasesPage() {
   const feedbackFormRef = useFeedbackFormRef<HTMLFormElement>(null);
+  const verifyDialogRef = useFeedbackFormRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [admin] = useState<any>(getSavedAdmin);
 
@@ -185,10 +186,28 @@ export default function RecordedContentPurchasesPage() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    const dialog = verifyDialogRef.current;
+    if (!dialog) return;
+    if (verifyTarget && !dialog.open) dialog.showModal();
+    else if (!verifyTarget && dialog.open) dialog.close();
+    if (!verifyTarget) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [verifyTarget]);
+
+  function closeVerification() {
+    if (busy) return;
+    setVerifyTarget(null);
+    setError("");
+    setReference("");
+  }
+
   async function verify(event: FormEvent) {
     event.preventDefault();
 
-    if (!verifyTarget) {
+    if (!verifyTarget || busy) {
       return;
     }
     if (!verificationHasProof && !reference.trim()) {
@@ -295,7 +314,7 @@ export default function RecordedContentPurchasesPage() {
               </span>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && !verifyTarget && <div className="alert alert-danger" role="alert">{error}</div>}
 
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body border-bottom">
@@ -357,8 +376,12 @@ export default function RecordedContentPurchasesPage() {
                             {purchase.status === "pending" ? (
                               <div className="d-flex gap-2 flex-wrap">
                               <button
+                                type="button"
                                 className="btn btn-sm btn-primary"
+                                disabled={busy}
+                                aria-haspopup="dialog"
                                 onClick={() => {
+                                  setError("");
                                   setVerifyTarget({
                                     type: "course",
                                     id: purchase.id,
@@ -457,8 +480,12 @@ export default function RecordedContentPurchasesPage() {
                             {purchase.status === "pending" ? (
                               <div className="d-flex gap-2 flex-wrap">
                               <button
+                                type="button"
                                 className="btn btn-sm btn-primary"
+                                disabled={busy}
+                                aria-haspopup="dialog"
                                 onClick={() => {
+                                  setError("");
                                   setVerifyTarget({
                                     type: "class",
                                     id: purchase.id,
@@ -493,84 +520,47 @@ export default function RecordedContentPurchasesPage() {
               </div>
             </div>
 
-            {verifyTarget && (
-              <div className="card border-0 shadow-sm mt-4">
-                <div className="card-body">
-                  <h5 className="fw-bold mb-3">
-                    Verify Payment — {verifyTarget.title}
-                  </h5>
-
-                  <div className="alert alert-warning">
-                    Confirm that payment has actually been received before
-                    verifying. Verification immediately grants the student
-                    access.
+            <dialog ref={verifyDialogRef} className="purchase-verify-dialog" aria-labelledby="purchase-verify-title" onCancel={event => { event.preventDefault(); closeVerification(); }}>
+              {verifyTarget && <>
+                <div className="purchase-verify-header">
+                  <span className="purchase-verify-icon"><AdminIcon name="fees" size={21}/></span>
+                  <div className="purchase-verify-heading">
+                    <h2 id="purchase-verify-title">Verify Payment</h2>
+                    <p>{verifyTarget.title}</p>
                   </div>
-
-                  <form ref={feedbackFormRef} onSubmit={verify}>
-                    <div className="row g-3">
-                      <div className="col-md-4">
-                        <label className="form-label">Payment Method</label>
-                        <select name="payment_method"
-                          className="form-select"
-                          value={method}
-                          onChange={(event) =>
-                            setMethod(event.target.value)
-                          }
-                          required
-                        >
+                  <button type="button" className="purchase-verify-close" aria-label="Close payment verification" disabled={busy} onClick={closeVerification}>×</button>
+                </div>
+                <form ref={feedbackFormRef} onSubmit={verify}>
+                  <div className="purchase-verify-body">
+                    <div className="alert alert-warning purchase-verify-warning">
+                      Confirm that payment has actually been received before verifying. Verification immediately grants the student access.
+                    </div>
+                    {error && <div className="alert alert-danger purchase-verify-error" role="alert">{error}</div>}
+                    <div className="purchase-verify-fields">
+                      <div>
+                        <label className="form-label" htmlFor="purchase-verify-method">Payment Method <span className="text-danger">*</span></label>
+                        <select id="purchase-verify-method" name="payment_method" className="form-select" value={method} onChange={event => setMethod(event.target.value)} required disabled={busy}>
                           <option value="cash">Cash</option>
-                          <option value="bank_transfer">
-                            Bank Transfer
-                          </option>
+                          <option value="bank_transfer">Bank Transfer</option>
                           <option value="upi">UPI</option>
                           <option value="card">Card</option>
                           <option value="other">Other</option>
                         </select>
                       </div>
-
-                      <div className="col-md-5">
-                        <label className="form-label">
-                          Payment Reference
-                        </label>
-                        <input name="payment_reference"
-                          className="form-control"
-                          value={reference}
-                          onChange={(event) =>
-                            setReference(event.target.value)
-                          }
-                          placeholder="Receipt / UTR / transaction reference"
-                          required={!verificationHasProof}
-                          maxLength={120}
-                          pattern={method === "upi" ? "[0-9]{12}" : undefined}
-                        />
-                        <small className="text-muted">{method === "upi" ? "Enter the verified 12-digit UPI reference." : "Required without uploaded proof. Check the receipt or bank transaction before granting access."}</small>
-                      </div>
-
-                      <div className="col-md-3 d-flex align-items-end gap-2">
-                        <button
-                          className="btn btn-success"
-                          disabled={busy}
-                        >
-                          {busy
-                            ? "Verifying..."
-                            : "Confirm & Grant Access"}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="btn btn-outline-secondary"
-                          disabled={busy}
-                          onClick={() => setVerifyTarget(null)}
-                        >
-                          Cancel
-                        </button>
+                      <div>
+                        <label className="form-label" htmlFor="purchase-verify-reference">Payment Reference {!verificationHasProof && <span className="text-danger">*</span>}</label>
+                        <input id="purchase-verify-reference" name="payment_reference" className="form-control" value={reference} onChange={event => setReference(event.target.value)} placeholder="Receipt / UTR / transaction reference" required={!verificationHasProof} maxLength={120} pattern={method === "upi" ? "[0-9]{12}" : undefined} aria-describedby="purchase-verify-reference-help" readOnly={busy}/>
+                        <small id="purchase-verify-reference-help" className="text-muted">{method === "upi" ? "Enter the verified 12-digit UPI reference." : "Required without uploaded proof. Check the receipt or bank transaction before granting access."}</small>
                       </div>
                     </div>
-                  </form>
-                </div>
-              </div>
-            )}
-          </div>
+                  </div>
+                  <div className="purchase-verify-footer">
+                    <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={closeVerification}>Cancel</button>
+                    <button type="submit" className="btn btn-success" disabled={busy}>{busy ? "Verifying..." : "Confirm & Grant Access"}</button>
+                  </div>
+                </form>
+              </>}
+            </dialog>          </div>
         </div>
       </main>
     </div>
