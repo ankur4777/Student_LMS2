@@ -4,17 +4,22 @@ import { feedbackFetch } from "@/utils/formFeedback";
 import { formatAdminDateTime as formatDate } from "@/utils/adminFormat";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
+import AdminIcon, {type AdminIconName} from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+import {getApiBaseUrl} from "@/lib/apiBaseUrl";
+import {formatUiLabel} from "@/utils/uiLabel";
 
 import "../../teacher/dashboard/dashboard.css";
 import "../detail-pages.css";
 import "../manage-pages.css";
+import "./notifications.css";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = getApiBaseUrl();
 
 interface CollegeAdminUser {
   username?: string;
@@ -50,12 +55,26 @@ function getSavedAdmin() {
   }
 }
 
-function formatType(type: string) {
-  return type
-    .replace("_", " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+function notificationIcon(type: string): AdminIconName {
+  switch (type) {
+    case "assignment": return "assignments";
+    case "attendance": return "attendance";
+    case "result": return "results";
+    case "live_class": return "live";
+    case "system": return "status";
+    default: return "notices";
+  }
 }
-
+function notificationTone(type: string) {
+  switch (type) {
+    case "assignment": return "purple";
+    case "attendance": return "green";
+    case "result": return "blue";
+    case "live_class": return "amber";
+    case "system": return "slate";
+    default: return "red";
+  }
+}
 
 function isValidCollegeAdminRoute(url: string | null) {
   return Boolean(
@@ -73,6 +92,8 @@ export default function CollegeAdminNotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
+  const [search, setSearch] = useState("");
 
   const clearSession = useCallback(() => {
     localStorage.removeItem("college_admin_access_token");
@@ -222,6 +243,15 @@ export default function CollegeAdminNotificationsPage() {
     }
   };
 
+  const readCount = notifications.filter(item => item.is_read).length;
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return notifications.filter(item =>
+      (filter === "all" || (filter === "read" ? item.is_read : !item.is_read)) &&
+      (!term || [item.title,item.message,formatUiLabel(item.notification_type)].some(value => value.toLowerCase().includes(term)))
+    );
+  }, [notifications, filter, search]);
+
   return (
     <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-notifications">
       <CollegeAdminSidebar />
@@ -241,122 +271,67 @@ export default function CollegeAdminNotificationsPage() {
                 </h2>
 
                 <p className="text-muted mb-0">
-                  {`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}
+                  Manage updates and stay informed about your institution.
                 </p>
               </div>
 
               <button
                 type="button"
-                className="btn btn-outline-primary"
-                disabled={saving || unreadCount === 0}
+                className="btn btn-primary notification-mark-all"
+                disabled={loading || saving || unreadCount === 0}
                 onClick={markAllAsRead}
               >
-                Mark All as Read
+                <AdminIcon name="status" size={17}/> Mark All as Read
               </button>
             </div>
 
             {error && (
-              <div className="alert alert-danger">
+              <div className="alert alert-danger" role="alert">
                 {error}
               </div>
             )}
 
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading notifications...
-                </div>
+            <ManagementSummary items={[
+              {label:"Total Notifications",value:loading?"—":notifications.length,icon:"notices",tone:"blue"},
+              {label:"Unread Notifications",value:loading?"—":unreadCount,icon:"pending",tone:unreadCount>0?"red":"slate"},
+              {label:"Read Notifications",value:loading?"—":readCount,icon:"status",tone:"green"},
+            ]}/>
+
+            <section className="notification-inbox" aria-labelledby="notification-inbox-title">
+              <header className="notification-inbox-header">
+                <div className="notification-inbox-title"><span className="college-detail-heading-icon"><AdminIcon name="notices" size={19}/></span><div><h3 id="notification-inbox-title">Notification Inbox</h3><p>Review your latest updates.</p></div></div>
+                <div className="notification-search"><AdminIcon name="search" size={17}/><input id="notification-search" type="search" className="form-control" aria-label="Search notifications" placeholder="Search notifications..." value={search} onChange={event=>setSearch(event.target.value)}/></div>
+              </header>
+              <div className="notification-filters" aria-label="Filter notifications">
+                {([{id:"all",label:"All",count:notifications.length},{id:"unread",label:"Unread",count:unreadCount},{id:"read",label:"Read",count:readCount}] as const).map(item=>
+                  <button key={item.id} type="button" aria-pressed={filter===item.id} className={filter===item.id?"selected":""} onClick={()=>setFilter(item.id)}>{item.label}<span>{loading?"—":item.count}</span></button>
+                )}
               </div>
-            ) : notifications.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center">
-                  <h5 className="fw-bold">
-                    No Notifications
-                  </h5>
-
-                  <p className="text-muted mb-0">
-                    New notifications will appear here.
-                  </p>
+              {loading ? <div className="notification-empty" role="status">Loading notifications...</div> : visible.length === 0 ? (
+                <div className="notification-empty"><span className="notification-empty-icon"><AdminIcon name={filter==="unread"&&!search?"status":"notices"} size={26}/></span>
+                  <h5>{error?"Unable to display notifications":search?"No matching notifications":filter==="unread"?"You're all caught up":filter==="read"?"No read notifications":"No Notifications"}</h5>
+                  <p>{error?"Check the error above and refresh the page.":search?"Try searching with different keywords.":filter==="unread"?"You have no unread notifications.":filter==="read"?"Read notifications will appear here.":"New notifications will appear here."}</p>
+                  {(search || filter!=="all") && <button type="button" className="btn btn-outline-secondary btn-sm" onClick={()=>{setSearch("");setFilter("all");}}>Clear Filters</button>}
                 </div>
-              </div>
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {notifications.map((notification) => (
-                  <div
-                    key={notification.id}
-                    className={
-                      notification.is_read
-                        ? "card border-0 shadow-sm"
-                        : "card border-primary shadow-sm"
-                    }
-                  >
-                    <div className="card-body p-4">
-                      <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                        <div>
-                          <div className="d-flex align-items-center gap-2 mb-2">
-                            <span className="badge bg-secondary">
-                              {formatType(
-                                notification.notification_type
-                              )}
-                            </span>
-
-                            <span
-                              className={
-                                notification.is_read
-                                  ? "badge bg-light text-dark"
-                                  : "badge bg-primary"
-                              }
-                            >
-                              {notification.is_read
-                                ? "Read"
-                                : "Unread"}
-                            </span>
-                          </div>
-
-                          <h5 className="fw-bold mb-2">
-                            {notification.title}
-                          </h5>
-
-                          <p className="text-muted mb-2">
-                            {notification.message}
-                          </p>
-
-                          <div className="text-muted small">
-                            {formatDate(notification.created_at)}
-                          </div>
-                        </div>
-
-                        <div className="d-flex gap-2 flex-wrap">
-                          {isValidCollegeAdminRoute(
-                            notification.related_url
-                          ) && (
-                            <Link
-                              className="btn btn-outline-secondary btn-sm"
-                              href={notification.related_url || "#"}
-                            >
-                              Open
-                            </Link>
-                          )}
-
-                          {!notification.is_read && (
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              disabled={saving}
-                              onClick={() =>
-                                markAsRead(notification.id)
-                              }
-                            >
-                              Mark as Read
-                            </button>
-                          )}
-                        </div>
-                      </div>
+              ) : (
+                <div className="notification-list">
+                  {visible.map(notification=><article key={notification.id} className={`notification-item ${notification.is_read?"is-read":"is-unread"}`}>
+                    <span className={`notification-type-icon tone-${notificationTone(notification.notification_type)}`}><AdminIcon name={notificationIcon(notification.notification_type)} size={21}/></span>
+                    <div className="notification-copy">
+                      <div className="notification-item-meta"><span className="notification-category">{formatUiLabel(notification.notification_type) || "General"}</span><span className={`notification-state ${notification.is_read?"read":"unread"}`}>{notification.is_read?<AdminIcon name="status" size={12}/>:<span className="notification-unread-dot"/>}{notification.is_read?"Read":"Unread"}</span></div>
+                      <h4>{notification.title}</h4>
+                      <p>{notification.message}</p>
+                      <time dateTime={notification.created_at}><AdminIcon name="calendar" size={13}/>{formatDate(notification.created_at)}</time>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                    <div className="notification-item-actions">
+                      {isValidCollegeAdminRoute(notification.related_url) && <Link className="btn btn-outline-primary btn-sm" href={notification.related_url || "#"}><AdminIcon name="view" size={15}/> Open</Link>}
+                      {!notification.is_read && <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={()=>void markAsRead(notification.id)}><AdminIcon name="status" size={15}/> Mark as Read</button>}
+                    </div>
+                  </article>)}
+                </div>
+              )}
+              {!loading && !error && <footer className="notification-inbox-footer">Showing {visible.length} of {notifications.length} notifications</footer>}
+            </section>
           </div>
         </div>
       </main>

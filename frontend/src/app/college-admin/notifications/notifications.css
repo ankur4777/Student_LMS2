@@ -1,0 +1,43 @@
+/* College Admin notification inbox — same palette as management screens. */
+.manage-notifications .management-summary-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+.manage-notifications .notification-mark-all {display:inline-flex;align-items:center;gap:7px;}
+.manage-notifications .notification-inbox {background:#fff;border:1px solid #dfe4eb;border-radius:12px;box-shadow:0 2px 7px #0f172a0b;min-width:0;overflow:hidden;}
+.manage-notifications .notification-inbox-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;}
+.manage-notifications .notification-inbox-title {display:flex;align-items:center;gap:10px;min-width:0;}
+.manage-notifications .notification-inbox-title h3 {font-size:1rem;font-weight:750;color:#172033;margin:0;}
+.manage-notifications .notification-inbox-title p {font-size:.74rem;color:#64748b;margin:3px 0 0;}
+.manage-notifications .notification-search {position:relative;flex:0 1 300px;min-width:0;}
+.manage-notifications .notification-search svg {position:absolute;top:50%;inset-inline-start:11px;transform:translateY(-50%);color:#64748b;pointer-events:none;z-index:1;}
+.college-admin-ui-scope .teacher-dashboard.manage-notifications #notification-search {padding-inline-start:36px;}
+.manage-notifications .notification-filters {display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 12px;border-bottom:1px solid #dfe4eb;}
+.manage-notifications .notification-filters button {display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #dfe4eb;border-radius:8px;background:#fff;color:#526174;font-size:.78rem;font-weight:650;}
+.manage-notifications .notification-filters button.selected {background:#fff0f2;color:#bd1728;border-color:#e6aab1;}
+.manage-notifications .notification-filters button span {font-size:.69rem;padding:2px 6px;background:#eef1f5;border-radius:999px;color:#526174;}
+.manage-notifications .notification-filters button.selected span {background:#fce6e9;color:#bd1728;}
+.manage-notifications .notification-list {padding:0 16px;}
+.manage-notifications .notification-item {display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid #e9edf2;min-width:0;}
+.manage-notifications .notification-item:last-child {border-bottom:0;}
+.manage-notifications .notification-item.is-unread {background:#fff7f8;margin:0 -16px;padding-inline:13px 16px;border-inline-start:3px solid #bd1728;}
+.manage-notifications .notification-type-icon {--n-color:#bd1728;--n-bg:#fff0f2;display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:var(--n-bg);color:var(--n-color);}
+.manage-notifications .notification-type-icon.tone-purple {--n-color:#7123a9;--n-bg:#f1e7fc;}
+.manage-notifications .notification-type-icon.tone-green {--n-color:#08752f;--n-bg:#e3f6e8;}
+.manage-notifications .notification-type-icon.tone-blue {--n-color:#1759cf;--n-bg:#e7efff;}
+.manage-notifications .notification-type-icon.tone-amber {--n-color:#925508;--n-bg:#fff1da;}
+.manage-notifications .notification-type-icon.tone-slate {--n-color:#526174;--n-bg:#eef1f5;}
+.manage-notifications .notification-copy {flex:1;min-width:0;overflow-wrap:anywhere;}
+.manage-notifications .notification-item-meta {display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+.manage-notifications .notification-category,.manage-notifications .notification-state {display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:650;padding:4px 8px;border-radius:999px;background:#eef1f5;color:#526174;}
+.manage-notifications .notification-state.read {background:#e3f6e8;color:#08752f;}
+.manage-notifications .notification-state.unread {background:#fce6e9;color:#bc1630;}
+.manage-notifications .notification-unread-dot {width:6px;height:6px;background:currentColor;border-radius:50%;}
+.manage-notifications .notification-copy h4 {font-size:.95rem;font-weight:750;color:#172033;margin:0 0 5px;}
+.manage-notifications .notification-copy p {font-size:.82rem;color:#475569;margin:0 0 8px;white-space:pre-wrap;}
+.manage-notifications .notification-copy time {display:inline-flex;align-items:center;gap:5px;color:#64748b;font-size:.73rem;}
+.manage-notifications .notification-item-actions {display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.manage-notifications .notification-item-actions .btn {display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:normal;}
+.manage-notifications .notification-inbox-footer {padding:10px 16px;border-top:1px solid #e9edf2;color:#64748b;font-size:.74rem;}
+.manage-notifications .notification-empty {text-align:center;padding:32px 16px;color:#64748b;font-size:.82rem;}
+.manage-notifications .notification-empty-icon {display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border-radius:12px;background:#eef1f5;color:#526174;}
+.manage-notifications .notification-empty h5 {font-size:1rem;color:#172033;font-weight:700;}
+@container college-detail (max-width:600px){.manage-notifications .notification-search{flex-basis:100%;}.manage-notifications .notification-item{flex-wrap:wrap;}.manage-notifications .notification-item-actions{flex-basis:100%;justify-content:flex-start;padding-inline-start:52px;}.manage-notifications .management-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.manage-notifications .management-summary-grid{grid-template-columns:1fr;}.manage-notifications .notification-search{flex-basis:100%;}.manage-notifications .notification-item{flex-wrap:wrap;}.manage-notifications .notification-item-actions{flex-basis:100%;justify-content:flex-start;padding-inline-start:52px;}}
