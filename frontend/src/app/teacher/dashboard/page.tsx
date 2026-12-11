@@ -12,6 +12,7 @@ import NoticeFeed from "@/components/notices/NoticeFeed";
 import { formatTime12Hour } from "@/utils/time";
 
 import "./dashboard.css";
+import "./teacher-dashboard-refresh.css";
 
 interface TeacherInfo {
   username: string;
@@ -137,7 +138,7 @@ export default function TeacherDashboard() {
 
   if (loading) {
     return (
-      <div className="teacher-dashboard teacher-dashboard-polished">
+      <div className="teacher-dashboard teacher-dashboard-polished teacher-dashboard-refresh">
         <TeacherSidebar />
         <main className="teacher-dashboard-main">
           <div className="teacher-dashboard-content">
@@ -260,18 +261,16 @@ export default function TeacherDashboard() {
             <section className="teacher-panel teacher-assigned-classes-panel">
               <div className="teacher-panel-header">
                 <div>
-                  <h2>Assigned Classes & Students</h2>
+                  <h2><span className="td-section-icon"><TeacherIcon name="students" size={18}/></span>Assigned Classes & Students</h2>
                   <p>
                     Total students you teach in each assigned class.
                   </p>
                 </div>
-                <Link href="/teacher/students">View Students</Link>
+                <Link className="td-panel-link" href="/teacher/students">View Students<TeacherIcon name="arrow" size={14}/></Link>
               </div>
 
               {data.assigned_classes.length === 0 ? (
-                <div className="text-muted small p-3">
-                  No classes assigned yet. Contact your college administrator.
-                </div>
+                <div className="td-empty"><span className="td-empty-icon"><TeacherIcon name="classes" size={23}/></span><div><strong>No classes assigned yet</strong><p>Contact your college administrator.</p></div></div>
               ) : (
                 <div className="teacher-assigned-class-grid">
                   {data.assigned_classes.map((item) => (
@@ -280,32 +279,21 @@ export default function TeacherDashboard() {
                       key={item.classroom_id}
                     >
                       <div className="teacher-assigned-class-top">
-                        <div>
+                        <div className="td-class-identity"><span className="td-item-icon tone-blue"><TeacherIcon name="classes" size={20}/></span><div>
                           <strong>{item.classroom_name}</strong>
                           <small>
                             {item.academic_session || "Academic session"}
                           </small>
-                        </div>
+                        </div></div>
 
-                        <div className="teacher-student-count">
+                        <div className="teacher-student-count"><TeacherIcon name="students" size={19}/>
                           <strong>{item.total_students}</strong>
                           <span>Students</span>
                         </div>
                       </div>
 
                       <div className="teacher-assigned-class-meta">
-                        <span>
-                          Sections:{" "}
-                          {item.sections.length
-                            ? item.sections.join(", ")
-                            : "-"}
-                        </span>
-                        <span>
-                          Subjects:{" "}
-                          {item.subjects.length
-                            ? item.subjects.join(", ")
-                            : "-"}
-                        </span>
+                        <div><span className="td-meta-label">Sections</span><div className="td-tags">{item.sections.length?item.sections.map(section=><span key={section} className="td-tag section-tag">{section}</span>):<span>—</span>}</div></div><div><span className="td-meta-label">Subjects</span><div className="td-tags">{item.subjects.length?item.subjects.map(subject=><span key={subject} className="td-tag">{subject}</span>):<span>—</span>}</div></div>
                       </div>
                     </div>
                   ))}
@@ -313,32 +301,30 @@ export default function TeacherDashboard() {
               )}
             </section>
 
-            <section className="teacher-dashboard-grid">
-              <article className="teacher-panel">
+            <section className="teacher-dashboard-grid td-schedule-grid">
+              <article className="teacher-panel td-today-panel">
                 <div className="teacher-panel-header">
                   <div>
-                    <h2>Today&apos;s Classes</h2>
+                    <h2><span className="td-section-icon"><TeacherIcon name="calendar" size={18}/></span>Today&apos;s Classes</h2>
                     <p>Your schedule and quick class access for today.</p>
                   </div>
-                  <Link href="/teacher/classes">View All</Link>
+                  <Link className="td-panel-link" href="/teacher/classes">View All<TeacherIcon name="arrow" size={14}/></Link>
                 </div>
 
                 <div className="teacher-class-list">
                   {data.today_classes.length === 0 ? (
-                    <div className="text-muted small p-3">
-                      No classes scheduled for today.
-                    </div>
+                    <div className="td-empty"><span className="td-empty-icon"><TeacherIcon name="calendar" size={24}/></span><div><strong>No classes scheduled for today</strong><p>Your upcoming teaching sessions are available in My Classes.</p></div><Link className="btn btn-outline-primary btn-sm" href="/teacher/classes">View Schedule</Link></div>
                   ) : (
                     data.today_classes.map((liveClass) => (
-                      <div className="teacher-class-item" key={liveClass.id}>
-                        <div>
+                      <div className="teacher-class-item td-record-row" key={liveClass.id}>
+                        <span className="td-item-icon tone-blue"><TeacherIcon name="video" size={19}/></span><div className="td-record-copy">
                           <strong>{liveClass.title}</strong>
                           <small>
                             {liveClass.subject_name} · {liveClass.section_name}
                           </small>
                           <div className="teacher-class-meta">
                             <span>{formatTime12Hour(liveClass.start_time)} - {formatTime12Hour(liveClass.end_time)}</span>
-                            <span>{formatUiLabel(liveClass.status)}</span>
+                            <span className={`td-class-status status-${liveClass.status.toLowerCase().replace(/[^a-z0-9]+/g,"-")}`}>{formatUiLabel(liveClass.status)}</span>
                           </div>
                         </div>
 
@@ -358,10 +344,10 @@ export default function TeacherDashboard() {
                 </div>
               </article>
 
-              <article className="teacher-panel">
+              <article className="teacher-panel td-quick-panel">
                 <div className="teacher-panel-header">
                   <div>
-                    <h2>Quick Access</h2>
+                    <h2><span className="td-section-icon"><TeacherIcon name="dashboard" size={18}/></span>Quick Access</h2>
                     <p>Open common teaching tasks quickly.</p>
                   </div>
                 </div>
@@ -370,7 +356,7 @@ export default function TeacherDashboard() {
                   {quickLinks.map((item) => (
                     <Link className="teacher-quick-link" href={item.href} key={item.href}>
                       <span>
-                        <TeacherIcon name={item.icon} size={17} />
+                        <span className={`td-item-icon tone-${item.icon==="attendance"?"green":item.icon==="assignments"?"purple":item.icon==="results"?"blue":item.icon==="documents"?"slate":"red"}`}><TeacherIcon name={item.icon} size={18}/></span>
                         <span>{item.label}</span>
                       </span>
                       <TeacherIcon name="arrow" size={15} />
@@ -380,27 +366,22 @@ export default function TeacherDashboard() {
               </article>
             </section>
 
-            <section className="teacher-dashboard-grid">
+            <section className="teacher-dashboard-grid td-academic-grid">
               {(data.assignments.length > 0 || data.assigned_classes.length > 0) && <article className="teacher-panel">
                 <div className="teacher-panel-header">
                   <div>
-                    <h2>Teaching Assignments</h2>
+                    <h2><span className="td-section-icon"><TeacherIcon name="assignments" size={18}/></span>Teaching Assignments</h2>
                     <p>Subjects and sections currently assigned to you.</p>
                   </div>
-                  <Link href="/teacher/classes">My Classes</Link>
+                  <Link className="td-panel-link" href="/teacher/classes">My Classes<TeacherIcon name="arrow" size={14}/></Link>
                 </div>
 
                 <div className="teacher-assignment-list">
                   {data.assignments.length === 0 ? (
-                    <div className="text-muted small p-3">
-                      No teaching assignments found.
-                    </div>
+                    <div className="td-empty"><span className="td-empty-icon"><TeacherIcon name="assignments" size={23}/></span><div><strong>No teaching assignments found</strong><p>Assigned subjects will appear here.</p></div></div>
                   ) : (
                     data.assignments.map((assignment) => (
-                      <div className="teacher-assignment-item" key={assignment.id}>
-                        <strong>{assignment.subject_name}</strong>
-                        <small>{assignment.section_name}</small>
-                      </div>
+                      <div className="teacher-assignment-item td-record-row" key={assignment.id}><span className="td-item-icon tone-purple"><TeacherIcon name="classes" size={18}/></span><div className="td-record-copy"><strong>{assignment.subject_name}</strong><small>{assignment.section_name}</small></div><span className="td-assigned-badge">Assigned</span></div>
                     ))
                   )}
                 </div>
@@ -409,25 +390,18 @@ export default function TeacherDashboard() {
               <article className="teacher-panel">
                 <div className="teacher-panel-header">
                   <div>
-                    <h2>Recent Recordings</h2>
+                    <h2><span className="td-section-icon"><TeacherIcon name="recordings" size={18}/></span>Recent Recordings</h2>
                     <p>Your latest uploaded recorded classes.</p>
                   </div>
-                  <Link href="/teacher/recordings">View All</Link>
+                  <Link className="td-panel-link" href="/teacher/recordings">View All<TeacherIcon name="arrow" size={14}/></Link>
                 </div>
 
                 <div className="teacher-assignment-list">
                   {data.recordings.length === 0 ? (
-                    <div className="text-muted small p-3">
-                      No recordings uploaded. <Link className="btn btn-outline-primary btn-sm ms-2" href="/teacher/recordings">Upload Recording</Link>
-                    </div>
+                    <div className="td-empty"><span className="td-empty-icon"><TeacherIcon name="recordings" size={23}/></span><div><strong>No recordings uploaded</strong><p>Uploaded class recordings will appear here.</p></div><Link className="btn btn-outline-primary btn-sm" href="/teacher/recordings">Upload Recording</Link></div>
                   ) : (
                     data.recordings.slice(0, 4).map((recording) => (
-                      <div className="teacher-assignment-item" key={recording.public_id}>
-                        <strong>{recording.title}</strong>
-                        <small>
-                          {recording.subject_name} · {recording.section_name} · {formatDate(recording.class_date)}
-                        </small>
-                      </div>
+                      <div className="teacher-assignment-item td-record-row" key={recording.public_id}><span className="td-item-icon tone-blue"><TeacherIcon name="recordings" size={20}/></span><div className="td-record-copy"><strong>{recording.title}</strong><small>{recording.subject_name} · {recording.section_name} · {formatDate(recording.class_date)}</small></div><span className={`td-recording-badge ${recording.is_available?"available":"unavailable"}`}>{recording.is_available?"Available":"Unavailable"}</span></div>
                     ))
                   )}
                 </div>
@@ -438,6 +412,7 @@ export default function TeacherDashboard() {
               <NoticeFeed
                 tokenKey="teacher_access_token"
                 loginPath="/teacher/login"
+                compactDashboard
               />
             </div>
           </div>

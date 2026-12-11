@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import TeacherIcon from "@/components/teacher/TeacherIcon";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
@@ -21,6 +22,7 @@ interface NoticeFeedProps {
   tokenKey: string;
   loginPath: string;
   title?: string;
+  compactDashboard?: boolean;
 }
 
 function audienceLabel(value: string) {
@@ -39,6 +41,7 @@ export default function NoticeFeed({
   tokenKey,
   loginPath,
   title = "Notices & Announcements",
+  compactDashboard = false,
 }: NoticeFeedProps) {
   const router = useRouter();
   const [notices, setNotices] = useState<NoticeItem[]>([]);
@@ -112,18 +115,18 @@ export default function NoticeFeed({
   }, [loginPath, router, tokenKey]);
 
   return (
-    <div className="card border-0 shadow-sm mt-4">
+    <div className={`card border-0 shadow-sm mt-4${compactDashboard?" td-notice-card":""}`}>
       <div className="card-body p-4">
         <div className="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
           <div>
-            <h5 className="fw-bold mb-1">{title}</h5>
+            <h5 className="fw-bold mb-1">{compactDashboard&&<span className="td-section-icon"><TeacherIcon name="notifications" size={18}/></span>}{title}</h5>
             <p className="text-muted small mb-0">
               Current announcements relevant to you.
             </p>
           </div>
 
-          {notices.length > 0 && (
-            <span className="badge bg-primary">
+          {(notices.length > 0 || (compactDashboard && !loading && !error)) && (
+            <span className={compactDashboard?"badge bg-success":"badge bg-primary"}>
               {notices.length} active
             </span>
           )}
@@ -134,9 +137,7 @@ export default function NoticeFeed({
         ) : error ? (
           <div className="alert alert-warning mb-0">{error}</div>
         ) : notices.length === 0 ? (
-          <div className="text-muted">
-            No active notices at the moment.
-          </div>
+          compactDashboard ? <div className="td-empty td-notice-empty"><span className="td-empty-icon"><TeacherIcon name="notifications" size={23}/></span><div><strong>No active notices at the moment</strong><p>New announcements from your institution will appear here.</p></div></div> : <div className="text-muted">No active notices at the moment.</div>
         ) : (
           <div className="row g-3">
             {notices.map((notice) => {
