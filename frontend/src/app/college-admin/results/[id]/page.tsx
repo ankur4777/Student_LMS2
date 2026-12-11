@@ -12,10 +12,13 @@ import { useParams, useRouter } from "next/navigation";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 import "../../../teacher/dashboard/dashboard.css";
 import "../../detail-pages.css";
+import "../../manage-pages.css";
+import "./result-detail.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -76,6 +79,7 @@ function statusClass(statusValue: string) {
   if (statusValue === "published" || statusValue === "entered") {
     return "badge bg-success";
   }
+  if (statusValue === "pending" || statusValue === "unpublished") return "badge bg-warning text-dark";
   return "badge bg-secondary";
 }
 
@@ -216,8 +220,19 @@ export default function CollegeAdminResultDetailPage() {
     } finally { setSaving(false); }
   };
 
+  const publishBlockReason = exam && exam.status !== "published"
+    ? exam.metadata_state === "review_required" ? "Review the exam subject and teacher before publishing."
+      : !summary ? "Wait for the result summary to load."
+      : summary.eligible_students === 0 ? "No eligible students are available for this exam."
+      : summary.pending_students !== 0 ? "All eligible students must have marks entered before publishing."
+      : ""
+    : "";
+  const enteredPercent = summary && summary.eligible_students > 0
+    ? Math.max(0, Math.min(100, summary.results_entered / summary.eligible_students * 100))
+    : 0;
+
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard college-detail-redesign detail-results">
+    <div ref={feedbackScopeRef} className="teacher-dashboard college-detail-redesign college-manage-redesign detail-results">
       <CollegeAdminSidebar />
       <main className="teacher-dashboard-main">
         <CollegeAdminTopbar
@@ -233,22 +248,23 @@ export default function CollegeAdminResultDetailPage() {
                   Review results, publish completed marks, or remove unused drafts.
                 </p>
               </div>
-              <div className="d-flex gap-2 flex-wrap">
+              <div className="d-flex gap-2 flex-wrap result-detail-actions">
+                <Link className="btn btn-outline-secondary" href="/college-admin/results"><AdminIcon name="back" size={16}/> Back</Link>
                 {exam && (
                   <>
-                    <button type="button" className="btn btn-outline-primary" disabled={saving || (exam.status !== "published" && (exam.metadata_state === "review_required" || summary?.pending_students !== 0 || summary?.eligible_students === 0))} onClick={() => void updateExam(exam.status === "published" ? "unpublish" : "publish")}>
-                      {exam.status === "published" ? "Unpublish" : "Publish Results"}
+                    <button type="button" className={exam.status === "published" ? "btn btn-outline-primary" : "btn btn-primary"} disabled={saving || (exam.status !== "published" && (exam.metadata_state === "review_required" || summary?.pending_students !== 0 || summary?.eligible_students === 0))} onClick={() => void updateExam(exam.status === "published" ? "unpublish" : "publish")}>
+                      <AdminIcon name="status" size={16}/> {exam.status === "published" ? "Unpublish" : "Publish Results"}
                     </button>
                     {exam.status !== "published" && (
                       <button type="button" className="btn btn-outline-danger" disabled={saving} onClick={() => void updateExam("delete")}>Delete Unused Draft</button>
                     )}
                   </>
                 )}
-                <Link className="btn btn-outline-secondary" href="/college-admin/results">Back</Link>
               </div>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {!loading && publishBlockReason && <div className="result-publish-note" role="status"><AdminIcon name="pending" size={17}/><span>{publishBlockReason}</span></div>}
             {exam?.metadata_state === "review_required" && exam.status !== "published" && <section className="card border-0 shadow-sm mb-4"><div className="card-body">
               <h5 className="college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="edit" size={17}/></span><span>Repair Exam Subject and Teacher</span></h5>
               <p className="text-muted">Choose the responsible teacher assignment for this section. Existing marks and online exam attempts cannot be reassigned here.</p>
@@ -270,63 +286,51 @@ export default function CollegeAdminResultDetailPage() {
             ) : exam ? (
               <>
                 {exam.metadata_state === "review_required" && <div className="alert alert-warning">The subject or responsible teacher is missing or inconsistent. Review the original records before publishing. Use the repair controls for unused drafts; exams with historical marks require a separate review.</div>}
-                <div className="row g-3 mb-4">
-                  <div className="col-lg-4">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body">
-                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Exam Information</span></h5>
-                        <div className="fw-semibold">{exam.name}</div>
-                        <div className="mt-2">Exam Date: {formatAdminDate(exam.exam_date)}</div>
-                        <span className={statusClass(exam.status)}>
-                          {formatUiLabel(exam.status)}
-                        </span>
-                      </div>
+                <div className="result-information-grid">
+                  <section className="card border-0 shadow-sm h-100">
+                    <div className="card-body">
+                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Exam Information</span></h5>
+                      <dl className="result-information-list">
+                        <div><dt>Exam Title</dt><dd>{exam.name}</dd></div>
+                        <div><dt>Exam Date</dt><dd>{formatAdminDate(exam.exam_date)}</dd></div>
+                        <div><dt>Status</dt><dd><span className={statusClass(exam.status)}>{formatUiLabel(exam.status)}</span></dd></div>
+                      </dl>
                     </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body">
-                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
-                        <div>Subject: {exam.subject_names || "Needs review"}</div>
-                        <div>
-                          Class / Section: {exam.classroom_name} /{" "}
-                          {exam.section_name}
-                        </div>
-                        <div>Session: {exam.academic_session_name || "-"}</div>
-                      </div>
+                  </section>
+                  <section className="card border-0 shadow-sm h-100">
+                    <div className="card-body">
+                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
+                      <dl className="result-information-list">
+                        <div><dt>Subject</dt><dd>{exam.subject_names || "Needs review"}</dd></div>
+                        <div><dt>Class / Section</dt><dd>{exam.classroom_name || "—"} / {exam.section_name || "—"}</dd></div>
+                        <div><dt>Academic Session</dt><dd>{exam.academic_session_name || "—"}</dd></div>
+                      </dl>
                     </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body">
-                        <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>Teacher Information</span></h5>
-                        <div>{exam.teacher_names || "Needs review"}</div>
-                      </div>
+                  </section>
+                  <section className="card border-0 shadow-sm h-100">
+                    <div className="card-body">
+                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>Teacher Information</span></h5>
+                      <dl className="result-information-list">
+                        <div><dt>Responsible Teacher</dt><dd>{exam.teacher_names || "Needs review"}</dd></div>
+                      </dl>
                     </div>
-                  </div>
+                  </section>
                 </div>
 
-                <div className="row g-3 mb-4">
-                  {[
-                    ["Eligible Students", summary?.eligible_students ?? 0],
-                    ["Results Entered", summary?.results_entered ?? 0],
-                    ["Pending", summary?.pending_students ?? 0],
-                    ["Status", summary?.status ?? "-"],
-                  ].map(([label, value]) => (
-                    <div key={label} className="col-xl-3 col-md-6">
-                      <div className="card border-0 shadow-sm h-100">
-                        <div className="card-body">
-                          <div className="text-muted small">{label}</div>
-                          <div className="fs-4 fw-bold">{value}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ManagementSummary items={[
+                  {label:"Eligible Students",value:summary?.eligible_students ?? "—",icon:"students",tone:"blue"},
+                  {label:"Results Entered",value:summary?.results_entered ?? "—",icon:"status",tone:summary && summary.results_entered>0?"green":"slate"},
+                  {label:"Pending",value:summary?.pending_students ?? "—",icon:"pending",tone:summary && summary.pending_students>0?"amber":"slate"},
+                  {label:"Status",value:formatUiLabel(summary?.status || exam.status) || "—",icon:"results",tone:exam.status==="published"?"green":"amber"},
+                ]}/>
+                {summary && summary.eligible_students > 0 && <section className="result-entry-progress" aria-label="Result entry progress">
+                  <div className="result-entry-progress-label"><strong>Marks Entry Progress</strong><span>{summary.results_entered} of {summary.eligible_students} students · {Math.round(enteredPercent)}%</span></div>
+                  <div className="result-entry-track" role="progressbar" aria-label="Marks entry completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(enteredPercent)}><div className={enteredPercent===100?"complete":""} style={{width:`${enteredPercent}%`}}/></div>
+                </section>}
 
                 <div className="card border-0 shadow-sm">
                   <div className="card-body">
-                    <h5 className="fw-bold mb-3 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Student Results</span></h5>
+                    <div className="result-table-heading"><h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="results" size={17}/></span><span>Student Results</span></h5><span className="result-table-count">{students.length} student{students.length===1?"":"s"}</span></div>
                     {students.length === 0 ? (
                       <div className="text-muted py-4 text-center">
                         No eligible students found.
@@ -349,7 +353,7 @@ export default function CollegeAdminResultDetailPage() {
                           <tbody>
                             {students.map((student) => (
                               <tr key={student.student_profile_id}>
-                                <td>{student.student_name}</td>
+                                <td className="fw-semibold">{student.student_name}</td>
                                 <td>{student.username}</td>
                                 <td>{student.roll_number || "-"}</td>
                                 <td>{displayValue(student.marks_obtained)}</td>
