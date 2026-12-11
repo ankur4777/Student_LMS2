@@ -53,3 +53,13 @@
 @container mysls-content (max-width:850px){.teacher-ui-scope .teacher-dashboard-refresh .teacher-dashboard-grid{grid-template-columns:1fr;}}
 @container mysls-content (max-width:400px){.teacher-ui-scope .teacher-dashboard-refresh .teacher-assigned-class-meta,.teacher-ui-scope .teacher-dashboard-refresh .teacher-quick-links{grid-template-columns:1fr;}}
 @media(max-width:575px){.teacher-ui-scope .teacher-dashboard-refresh .teacher-dashboard-grid,.teacher-ui-scope .teacher-dashboard-refresh .teacher-quick-links,.teacher-ui-scope .teacher-dashboard-refresh .teacher-assigned-class-meta{grid-template-columns:1fr;}.teacher-dashboard-refresh .td-empty .btn{width:100%;}}
+
+/* Match the College Admin card hierarchy and keep the loaded dashboard compact. */
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-panel-header h2{line-height:1.25;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-panel-header h2 .td-section-icon svg,.teacher-ui-scope .teacher-dashboard-refresh .td-item-icon svg,.teacher-ui-scope .teacher-dashboard-refresh .td-empty-icon svg{display:block;flex:none;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-class-meta .td-class-status.status-completed,.teacher-ui-scope .teacher-dashboard-refresh .teacher-class-meta .td-class-status.status-live{color:#08752f;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-class-meta .td-class-status:is(.status-scheduled,.status-upcoming,.status-pending){color:#925508;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-class-meta .td-class-status:is(.status-expired,.status-cancelled,.status-canceled){color:#bc1630;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-assigned-class-card:only-child{grid-column:1/-1;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-quick-links>.teacher-quick-link:last-child:nth-child(odd){grid-column:1/-1;}
+.teacher-ui-scope .teacher-dashboard-refresh .teacher-assigned-class-meta>div{min-width:0;}

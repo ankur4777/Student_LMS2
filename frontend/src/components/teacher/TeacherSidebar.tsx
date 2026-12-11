@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -63,73 +64,66 @@ const navSections: TeacherNavSection[] = [
   },
 ];
 
+const dashboardItem = navSections[0].items[0];
+const groupIcons: Record<string, TeacherIconName> = {
+  Teaching:"video", Academics:"classes", Resources:"documents", Account:"profile",
+};
+
 export default function TeacherSidebar() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-
-  const isActive = (href: string) => {
-    if (pathname === href) return true;
-    if (href === "/teacher/dashboard") return false;
-    return pathname.startsWith(`${href}/`);
-  };
-
-  return (
-    <>
-      <button
-        type="button"
-        className="dashboard-menu-toggle teacher-menu-toggle"
-        aria-label="Open navigation"
-        onClick={() => setOpen(true)}
-      >
-        Menu
-      </button>
-
-      <div
-        className={`dashboard-menu-backdrop ${open ? "show" : ""}`}
-        onClick={() => setOpen(false)}
-      />
-
-      <aside
-        className={`teacher-sidebar teacher-portal-sidebar ${open ? "sidebar-open" : ""}`}
-      >
-        <div className="teacher-sidebar-brand teacher-portal-brand">
-          <OrganizationBrand
-            tokenKey="teacher_access_token"
-            userStorageKey="teacher_user"
-            portalLabel="Teacher Portal"
-          />
-        </div>
-
-        <nav className="teacher-sidebar-nav teacher-portal-nav">
-          {navSections.map((section) => (
-            <section className="teacher-nav-section" key={section.label}>
-              <div className="teacher-nav-section-title">{section.label}</div>
-
-              <div className="teacher-nav-section-items">
-                {section.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={isActive(item.href) ? "active" : ""}
-                    onClick={() => setOpen(false)}
-                  >
-                    <span className="teacher-nav-label">
-                      <span className="teacher-nav-icon">
-                        <TeacherIcon name={item.icon} size={18} />
-                      </span>
-                      <span className="teacher-nav-text">{item.label}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </nav>
-
-        <div className="sidebar-product-credit">
-          <ProductCredit />
-        </div>
-      </aside>
-    </>
-  );
+  const [open,setOpen] = useState(false);
+  const [unreadCount,setUnreadCount] = useState(0);
+  const isActive = (href:string) => pathname===href || (href!==dashboardItem.href && !!pathname?.startsWith(href+"/"));
+  const groups = navSections.slice(1);
+  const activeGroup = groups.find(section=>section.items.some(item=>isActive(item.href)))?.label ?? null;
+  const [openGroup,setOpenGroup] = useState<string|null>(activeGroup);
+  useEffect(()=>{setOpenGroup(activeGroup);},[activeGroup,pathname]);
+  const loadUnread = useCallback(async()=>{
+    const token=localStorage.getItem("teacher_access_token");
+    if(!token) return;
+    try{
+      const response=await fetch(`${getApiBaseUrl()}/api/notifications/unread-count/`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"});
+      if(response.ok){const result=await response.json();setUnreadCount(Math.max(0,Number(result.unread_count)||0));}
+    }catch{/* Keep the previous count if the network is unavailable. */}
+  },[]);
+  useEffect(()=>{
+    void loadUnread();
+    const refresh=()=>void loadUnread();
+    window.addEventListener("lms:notifications-updated",refresh);
+    window.addEventListener("focus",refresh);
+    return()=>{window.removeEventListener("lms:notifications-updated",refresh);window.removeEventListener("focus",refresh);};
+  },[loadUnread]);
+  return <>
+    <button type="button" className="dashboard-menu-toggle teacher-menu-toggle" aria-label="Open navigation" aria-expanded={open} onClick={()=>setOpen(true)}>Menu</button>
+    <div className={`dashboard-menu-backdrop ${open?"show":""}`} onClick={()=>setOpen(false)}/>
+    <aside className={`teacher-sidebar teacher-portal-sidebar teacher-grouped-sidebar ${open?"sidebar-open":""}`}>
+      <div className="teacher-sidebar-brand teacher-grouped-brand">
+        <OrganizationBrand tokenKey="teacher_access_token" userStorageKey="teacher_user" portalLabel="Teacher Portal"/>
+      </div>
+      <nav className="teacher-sidebar-nav teacher-grouped-nav" aria-label="Teacher navigation">
+        <Link href={dashboardItem.href} className={`teacher-grouped-dashboard ${isActive(dashboardItem.href)?"active":""}`} aria-current={isActive(dashboardItem.href)?"page":undefined} onClick={()=>setOpen(false)}>
+          <span className="teacher-grouped-label"><TeacherIcon name={dashboardItem.icon} size={18}/><span>{dashboardItem.label}</span></span>
+        </Link>
+        <div className="teacher-grouped-divider"/>
+        {groups.map(section=>{
+          const expanded=openGroup===section.label;
+          const sectionActive=section.items.some(item=>isActive(item.href));
+          const id="teacher-nav-"+section.label.toLowerCase();
+          return <div key={section.label} className="teacher-grouped-section">
+            <button type="button" className={`teacher-grouped-toggle ${sectionActive?"active":""}`} aria-expanded={expanded} aria-controls={id} onClick={()=>setOpenGroup(current=>current===section.label?null:section.label)}>
+              <span className="teacher-grouped-label"><TeacherIcon name={groupIcons[section.label]} size={18}/><span>{section.label==="Teaching"?"Teaching & Learning":section.label==="Resources"?"Resources & Communication":section.label}</span></span>
+              <span className="teacher-grouped-meta">{section.label==="Resources"&&unreadCount>0&&<span className="teacher-grouped-badge">{unreadCount}</span>}<span className={`teacher-grouped-chevron ${expanded?"open":""}`} aria-hidden="true"/></span>
+            </button>
+            <div id={id} className="teacher-grouped-submenu" hidden={!expanded}>
+              {section.items.map(item=><Link key={item.href} href={item.href} className={isActive(item.href)?"active":""} aria-current={isActive(item.href)?"page":undefined} onClick={()=>setOpen(false)}>
+                <span className="teacher-grouped-label"><TeacherIcon name={item.icon} size={16}/><span>{item.label}</span></span>
+                {item.href==="/teacher/notifications"&&unreadCount>0&&<span className="teacher-grouped-badge">{unreadCount}</span>}
+              </Link>)}
+            </div>
+          </div>;
+        })}
+      </nav>
+      <div className="sidebar-product-credit"><ProductCredit/></div>
+    </aside>
+  </>;
 }
