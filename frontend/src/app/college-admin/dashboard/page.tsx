@@ -4,6 +4,7 @@ import { formatUiLabel } from "@/utils/uiLabel";
 
 import { adminFeePercent, formatAdminPercent, formatAdminName, formatAdminDate as formatDate, formatAdminMoney as money } from "@/utils/adminFormat";
 import { adminDonutBackground } from "@/utils/adminCharts";
+import AttendanceRing from "@/components/college-admin/AttendanceRing";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -526,22 +527,16 @@ export default function CollegeAdminDashboardPage() {
                     </div>
 
                     <div className="cad-attendance-body">
-                      <div
-                        className="cad-ring"
-                        role="img"
-                        aria-label={`Attendance records: ${present} on time, ${late} late, ${absent} absent, ${excused} excused`}
-                        style={{ background: adminDonutBackground([
-                          { value: present, color: "#18b66d" },
-                          { value: late, color: "#f7b521" },
-                          { value: absent, color: "#ff4f5e" },
-                          { value: excused, color: "#98a3b5" },
-                        ]) }}
-                      >
-                        <div className={`cad-ring-inner portal-metric portal-tone-${attendanceColor}`}>
-                          <strong>{reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}</strong>
-                          <span>Overall Attendance</span>
-                        </div>
-                      </div>
+                      <AttendanceRing
+                        series={[
+                          {label:"Present (on time)",value:present,color:"#18b66d",textColor:"#08752f"},
+                          {label:"Late",value:late,color:"#f7b521",textColor:"#925508"},
+                          {label:"Absent",value:absent,color:"#ff4f5e",textColor:"#bc1630"},
+                          {label:"Excused",value:excused,color:"#98a3b5",textColor:"#526174"},
+                        ]}
+                        overallLabel={reports?.attendance?.overall_percentage == null && data.summary.attendance_percentage == null ? "N/A" : `${Math.round(attendance)}%`}
+                        attendanceColor={attendanceColor}
+                      />
 
                       <div className="cad-attendance-stats">
                         {[
