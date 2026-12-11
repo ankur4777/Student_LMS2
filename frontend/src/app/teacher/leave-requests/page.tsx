@@ -17,7 +17,7 @@ function getTeacher(): Teacher {
 export default function TeacherLeaveRequestsPage() {
   const [teacher] = useState<Teacher>(getTeacher);
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard teacher-management-refresh tm-leave">
       <TeacherSidebar />
       <main className="teacher-dashboard-main">
         <TeacherTopbar name={teacher.name || teacher.username || "Teacher"} organization={teacher.organization || ""} />

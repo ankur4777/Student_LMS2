@@ -1,4 +1,7 @@
 "use client";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+
 import { useRef as useFeedbackScopeRef } from "react";
 import { feedbackFetch } from "@/utils/formFeedback";
 import Link from "next/link";
@@ -451,7 +454,7 @@ export default function TeacherAttendancePage() {
   };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard teacher-management-refresh tm-attendance">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -494,15 +497,15 @@ export default function TeacherAttendancePage() {
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
 
-                <p className="form-text mt-0">Students load automatically when you select a class and date.</p>
+                <h5 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="search" size={17}/></span>Attendance Filters</h5><p className="form-text mt-0">Students load automatically when you select a class and date.</p>
                 <div className="row g-3">
 
                   <div className="col-lg-8">
-                    <label className="form-label">
+                    <label className="form-label" htmlFor="teacher-attendance-class">
                       Class / Subject
                     </label>
 
-                    <select name="assignment_id"
+                    <select id="teacher-attendance-class" name="assignment_id"
                       className="form-select"
                       style={{ appearance: "auto" }}
                       aria-label="Class or subject"
@@ -548,11 +551,11 @@ export default function TeacherAttendancePage() {
                   </div>
 
                   <div className="col-lg-4">
-                    <label className="form-label">
+                    <label className="form-label" htmlFor="teacher-attendance-date">
                       Date
                     </label>
 
-                    <input name="date"
+                    <input id="teacher-attendance-date" name="date"
                       type="date"
                       max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}
                       className="form-control"
@@ -586,11 +589,9 @@ export default function TeacherAttendancePage() {
                   <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
                     <div>
-                      <h5 className="fw-bold mb-1">
-                        {
+                      <h5 className="tm-heading fw-bold mb-1"><span className="tm-heading-icon"><AdminIcon name="attendance" size={17}/></span><span>{
                           activeAssignment.subject_name
-                        }
-                      </h5>
+                        }</span></h5>
 
                       <div className="text-muted">
                         {
@@ -609,11 +610,15 @@ export default function TeacherAttendancePage() {
                       onClick={markAllPresent}
                       disabled={loadingSession}
                     >
-                      Mark All Present
+                      <AdminIcon name="status" size={16}/> Mark All Present
                     </button>
 
                   </div>
 
+                  {!loadingSession && <ManagementSummary items={[
+                    {label:"Total Students",value:activeAssignment.students.length,icon:"students",tone:"blue"},
+                    ...([{status:"present",label:"Present (on time)",icon:"status",tone:"green"},{status:"late",label:"Late",icon:"pending",tone:"amber"},{status:"absent",label:"Absent",icon:"attendance",tone:"red"},{status:"excused",label:"Excused",icon:"documents",tone:"slate"}] as const).map(item=>({label:item.label,value:activeAssignment.students.filter(student=>(attendance[student.student_profile_id]?.status || "present")===item.status).length,icon:item.icon,tone:item.tone}))
+                  ]}/>}
                   {loadingSession && (
                     <div className="alert alert-info py-2">
                       Loading attendance...
@@ -684,7 +689,7 @@ export default function TeacherAttendancePage() {
 
                                   <td>
                                     <select
-                                      className={`form-select ${(value?.status || "present") === "present" ? "attendance-present-select" : ""}`}
+                                      className={`form-select tm-attendance-status status-${value?.status || "present"} ${(value?.status || "present") === "present" ? "attendance-present-select" : ""}`} aria-label={`Attendance status for ${student.name}`}
                                       value={
                                         value?.status ||
                                         "present"
@@ -722,7 +727,7 @@ export default function TeacherAttendancePage() {
                                     <input
                                       type="text"
                                       className="form-control"
-                                      placeholder="Optional"
+                                      placeholder="Optional remarks" aria-label={`Remarks for ${student.name}`}
                                       disabled={
                                         loadingSession
                                       }
@@ -750,7 +755,7 @@ export default function TeacherAttendancePage() {
 
                   {activeAssignment.students.length >
                     0 && (
-                    <div className="text-end mt-4">
+                    <div className="tm-action-footer"><small className="text-muted">Review the selected statuses before saving. Late counts toward overall attendance.</small>
                       <button
                         type="button"
                         className="btn btn-primary"
@@ -760,7 +765,7 @@ export default function TeacherAttendancePage() {
                           loadingSession
                         }
                       >
-                        {saving
+                        <AdminIcon name="status" size={16}/> {saving
                           ? "Saving..."
                           : existingSession
                           ? "Update Attendance"

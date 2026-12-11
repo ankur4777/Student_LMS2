@@ -1,0 +1,83 @@
+/* Teacher management screens: reuse the College Admin visual hierarchy without affecting other roles. */
+.teacher-ui-scope .teacher-management-refresh .teacher-dashboard-content .card{border:1px solid #dfe4eb!important;border-radius:12px;box-shadow:0 2px 7px #0f172a0b!important;}
+.teacher-ui-scope .teacher-management-refresh .teacher-dashboard-content .card-body{padding:14px 16px!important;}
+.teacher-ui-scope .teacher-management-refresh .teacher-dashboard-content .mb-4{margin-bottom:14px!important;}
+.teacher-ui-scope .teacher-management-refresh .tm-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px;color:#172033;font-size:1rem;font-weight:750;line-height:1.3;}
+.teacher-management-refresh .tm-heading-icon,.teacher-management-refresh .management-leave-heading-icon{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:#fff0f2;color:#bd1728;}
+.teacher-management-refresh .tm-help{font-size:.78rem;color:#64748b;margin:0 0 12px;}
+.teacher-ui-scope .teacher-management-refresh .form-label{font-size:.77rem;font-weight:600;color:#344257;margin-bottom:5px;}
+.teacher-ui-scope .teacher-management-refresh :is(.form-control,.form-select){min-height:38px;font-size:.82rem;border-color:#cfd7e3;}
+.teacher-ui-scope .teacher-management-refresh :is(.form-control,.form-select):focus{border-color:#bd1728;box-shadow:0 0 0 2px #bd17281a;outline:none;}
+.teacher-ui-scope .teacher-management-refresh :is(.form-control,.form-select):focus-visible{outline:2px solid #bd1728;outline-offset:2px;}
+.teacher-ui-scope .teacher-management-refresh .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:normal;}
+.teacher-management-refresh .tm-action-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid #e9edf2;padding-top:12px;margin-top:12px;}
+.teacher-management-refresh .tm-action-footer small{margin-inline-end:auto;font-size:.73rem;}
+.teacher-ui-scope .teacher-management-refresh .table{margin-bottom:0;}
+.teacher-ui-scope .teacher-management-refresh .table th{font-size:.72rem;padding:10px 12px;}
+.teacher-ui-scope .teacher-management-refresh .table td{font-size:.8rem;padding:10px 12px;vertical-align:middle;}
+.teacher-ui-scope .teacher-management-refresh .table td .form-control,.teacher-ui-scope .teacher-management-refresh .table td .form-select{min-height:36px;}
+.teacher-ui-scope.portal-qa-scope .tm-attendance select.tm-attendance-status.status-present{background-color:#e3f6e8!important;color:#08752f!important;border-color:#a9dcb8!important;}
+.teacher-ui-scope.portal-qa-scope .tm-attendance select.tm-attendance-status.status-late{background-color:#fff1da!important;color:#925508!important;border-color:#efd9ab!important;}
+.teacher-ui-scope.portal-qa-scope .tm-attendance select.tm-attendance-status.status-absent{background-color:#fce6e9!important;color:#bc1630!important;border-color:#efb9c2!important;}
+.teacher-ui-scope.portal-qa-scope .tm-attendance select.tm-attendance-status.status-excused{background-color:#eef1f5!important;color:#526174!important;border-color:#dfe4eb!important;}
+.teacher-management-refresh .tm-student-search{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.teacher-management-refresh .tm-search-input{position:relative;flex:1 1 220px;min-width:0;}
+.teacher-management-refresh .tm-search-input svg{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:#64748b;z-index:1;}
+.teacher-ui-scope .tm-students #tm-student-search{padding-inline-start:36px;width:100%;}
+.teacher-management-refresh .tm-table-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;}
+.teacher-management-refresh .tm-count{font-size:.73rem;font-weight:650;color:#526174;background:#eef1f5;border-radius:999px;padding:5px 9px;}
+.teacher-ui-scope .tm-leave .lms-leave-intro{margin-bottom:14px;}
+.teacher-ui-scope .tm-leave .lms-leave-card{border-color:#dfe4eb;border-radius:12px;padding:14px 16px;}
+.teacher-ui-scope .tm-leave .lms-leave-card-head{margin-bottom:12px;flex-wrap:wrap;}
+.teacher-ui-scope .tm-leave .lms-leave-card-head h3{display:flex;align-items:center;gap:9px;font-size:1rem;}
+.teacher-ui-scope .tm-leave .lms-leave-item{padding:12px;border-color:#dfe4eb;border-radius:9px;}
+.teacher-ui-scope .tm-leave .lms-leave-item h4{font-size:.9rem;color:#172033;}
+.teacher-ui-scope .tm-leave .lms-leave-item p{font-size:.8rem;margin-top:8px;}
+.teacher-ui-scope .tm-leave .lms-leave-meta{font-size:.75rem;color:#64748b;}
+.teacher-ui-scope .tm-leave .lms-leave-badge.is-approved{background:#e3f6e8;color:#08752f;}
+.teacher-ui-scope .tm-leave .lms-leave-badge.is-pending{background:#fff1da;color:#925508;}
+.teacher-ui-scope .tm-leave .lms-leave-badge.is-rejected{background:#fce6e9;color:#bc1630;}
+.teacher-ui-scope .tm-assignments .teacher-assignments-panel{border:1px solid #dfe4eb;border-radius:12px;box-shadow:0 2px 7px #0f172a0b;}
+.teacher-ui-scope .tm-assignments .teacher-assignments-panel-header{padding:14px 16px;gap:10px;}
+.teacher-ui-scope .tm-assignments .teacher-assignments-kicker{color:#bd1728;}
+.teacher-ui-scope .tm-assignments .teacher-assignments-panel-header p{font-size:.78rem;color:#64748b;}
+.teacher-ui-scope .tm-assignments .tm-assignment-metrics{padding:12px 16px 0;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-list{padding:12px 16px;gap:10px;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-card{border:1px solid #dfe4eb;border-radius:10px;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-card:hover{transform:none;box-shadow:0 2px 7px #0f172a0b;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-card-main,.teacher-ui-scope .tm-assignments .teacher-assignment-edit{padding:12px;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-title-row h6{font-size:.9rem;color:#172033;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-icon{background:#fff0f2;color:#bd1728;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-status.published{background:#e3f6e8;color:#08752f;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-status.expired{background:#fce6e9;color:#bc1630;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-status:is(.draft,.closed){background:#eef1f5;color:#526174;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-instructions{margin:10px 0 0 53px;font-size:.8rem;color:#64748b;overflow-wrap:anywhere;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-meta-grid{margin-top:12px;gap:8px;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-meta{padding:8px;background:#f5f7fa;border-color:#dfe4eb;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-meta-icon{background:#e7efff;color:#1759cf;border:0;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-meta small{color:#64748b;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-card-actions{padding:10px 12px;border-radius:0 0 10px 10px;justify-content:flex-end;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-edit{background:#f5f7fa;}
+.teacher-ui-scope .tm-assignments .teacher-assignment-edit-heading>span{color:#bd1728;}
+.teacher-ui-scope .tm-assignments input[type=file].form-control{padding:8px;background:#f5f7fa;border:1px dashed #cfd7e3;}
+.teacher-ui-scope .tm-assignments input[type=file]::file-selector-button{margin:0 10px 0 0;padding:6px 10px;border:1px solid #e6aab1;border-radius:7px;background:white;color:#bd1728;font-weight:650;}
+.teacher-ui-scope .tm-assignments .tm-publish-switch{padding:10px 12px 10px 46px;border:1px solid #dfe4eb;border-radius:8px;background:#f5f7fa;}
+.teacher-ui-scope .tm-assignments .tm-publish-switch input:checked{background-color:#08752f;border-color:#08752f;}
+.teacher-ui-scope .tm-assignments .tm-publish-switch label{font-size:.83rem;font-weight:600;}
+.teacher-management-refresh .tm-empty-inline{display:flex;align-items:center;gap:9px;padding:11px;border:1px dashed #dfe4eb;background:#f5f7fa;border-radius:9px;font-size:.8rem;color:#344257;}
+.teacher-management-refresh .tm-empty-inline p{margin:3px 0 0;font-size:.74rem;color:#64748b;}
+.teacher-management-refresh .tm-info-grid>div{min-width:0;overflow-wrap:anywhere;}
+.teacher-management-refresh .tm-info-grid .fw-semibold{font-size:.86rem;color:#243145;}
+.teacher-management-refresh .tm-progress{padding:12px 14px;border:1px solid #dfe4eb;border-radius:10px;background:white;margin-bottom:12px;}
+.teacher-management-refresh .tm-progress>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:#526174;margin-bottom:6px;}
+.teacher-management-refresh .tm-progress progress{display:block;appearance:none;width:100%;height:7px;accent-color:#08752f;border:0;border-radius:8px;overflow:hidden;background:#e9edf2;}
+.teacher-management-refresh .tm-progress progress::-webkit-progress-bar{background:#e9edf2;}
+.teacher-management-refresh .tm-progress progress::-webkit-progress-value{background:#08752f;}
+.teacher-management-refresh .tm-progress progress::-moz-progress-bar{background:#08752f;}
+.teacher-management-refresh .tm-grade-cell{min-width:150px;}
+.teacher-management-refresh .tm-answer-cell{min-width:140px;max-width:280px;}
+.teacher-management-refresh .tm-feedback-cell{min-width:100px;max-width:210px;}
+.teacher-management-refresh .tm-grade-cell:has(input){min-width:240px;}
+@container mysls-content (max-width:700px){.teacher-ui-scope .teacher-management-refresh .management-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.teacher-ui-scope .tm-assignments .teacher-assignment-meta-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:575px){.teacher-ui-scope .teacher-management-refresh .management-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.teacher-management-refresh .tm-action-footer .btn{flex:1 1 auto;}.teacher-ui-scope .tm-assignments .teacher-assignment-meta-grid{grid-template-columns:1fr;}.teacher-ui-scope .tm-assignments .teacher-assignment-instructions{margin-left:0;}.teacher-management-refresh .tm-student-search .btn{flex:1 1 auto;}}
+@media(max-width:350px){.teacher-ui-scope .teacher-management-refresh .management-summary-grid{grid-template-columns:1fr;}}

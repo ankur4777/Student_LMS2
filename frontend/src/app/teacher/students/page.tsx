@@ -1,4 +1,7 @@
 "use client";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
@@ -154,7 +157,7 @@ export default function TeacherStudentsPage() {
   const searchDisabled = loading || (!allStudents.length && !submittedSearch);
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard teacher-management-refresh tm-students">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -178,23 +181,24 @@ export default function TeacherStudentsPage() {
               </span>
             </div>
 
+            <ManagementSummary items={[{label:"Total Students",value:loading?"—":new Set(allStudents.map(item=>item.student_profile_id)).size,icon:"students",tone:"blue"},{label:"Assigned Class / Sections",value:loading?"—":classOptions.length,icon:"classes",tone:"purple"},{label:"Subjects I Teach (with students)",value:loading?"—":subjectOptions.length,icon:"subjects",tone:"blue"}]}/>
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body">
-                <form
-                  className="d-flex gap-2 flex-wrap"
+                <h5 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="search" size={17}/></span>Student Filters</h5><form
+                  className="tm-student-search"
                   onSubmit={handleSearch}
                 >
-                  <input
+                  <div className="tm-search-input"><AdminIcon name="search" size={17}/><input id="tm-student-search" type="search"
                     className="form-control flex-grow-1"
-                    style={{ flexBasis: "12rem", width: "auto", minWidth: 0 }}
+                    
                     disabled={searchDisabled}
                     aria-label="Search students"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search name, admission or roll no."
-                  />
+                  /></div>
                   <button className="btn btn-primary" type="submit" disabled={searchDisabled}>
-                    Search
+                    <AdminIcon name="search" size={15}/> Search
                   </button>
                   {hasFilters && (
                     <button
@@ -202,11 +206,11 @@ export default function TeacherStudentsPage() {
                       type="button"
                       onClick={clearSearch}
                     >
-                      Clear
+                      Reset Filters
                     </button>
                   )}
                 </form>
-                <div className="row g-2 mt-1"><div className="col-md-6"><select aria-label="Filter by class" className="form-select" value={classFilter} disabled={searchDisabled} onChange={event => setClassFilter(event.target.value)}><option value="">All Classes</option>{classOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div><div className="col-md-6"><select aria-label="Filter by subject" className="form-select" value={subjectFilter} disabled={searchDisabled} onChange={event => setSubjectFilter(event.target.value)}><option value="">All Subjects</option>{subjectOptions.map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></div></div>
+                <div className="row g-2 mt-2"><div className="col-md-6"><label className="form-label" htmlFor="tm-student-class">Class / Section</label><select id="tm-student-class" aria-label="Filter by class" className="form-select" value={classFilter} disabled={searchDisabled} onChange={event => setClassFilter(event.target.value)}><option value="">All Classes</option>{classOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div><div className="col-md-6"><label className="form-label" htmlFor="tm-student-subject">Subject</label><select id="tm-student-subject" aria-label="Filter by subject" className="form-select" value={subjectFilter} disabled={searchDisabled} onChange={event => setSubjectFilter(event.target.value)}><option value="">All Subjects</option>{subjectOptions.map(subject => <option key={subject} value={subject}>{subject}</option>)}</select></div></div>
               </div>
             </div>
 
@@ -228,7 +232,7 @@ export default function TeacherStudentsPage() {
                 </div>
               </div>
             ) : (
-              <div className="card border-0 shadow-sm">
+              <div className="card border-0 shadow-sm"><div className="tm-table-head"><h5 className="tm-heading mb-0"><span className="tm-heading-icon"><AdminIcon name="students" size={17}/></span>Student Directory</h5><span className="tm-count">{visibleStudents.length} students</span></div>
                 <div className="table-responsive">
                   <table className="table align-middle mb-0">
                     <thead>
@@ -324,7 +328,7 @@ export default function TeacherStudentsPage() {
                                 )
                               }
                             >
-                              View
+                              <AdminIcon name="view" size={15}/> View
                             </button>
                           </td>
                         </tr>

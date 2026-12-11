@@ -1,4 +1,5 @@
 "use client";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 import { useRef as useFeedbackScopeRef } from "react";
 import { feedbackFetch } from "@/utils/formFeedback";
 import { formatUiLabel } from "@/utils/uiLabel";
@@ -53,10 +54,10 @@ export default function TeacherReopenRequests() {
     finally { setBusy(null); }
   };
   return <section ref={feedbackScopeRef} id="reopen-requests" className="card border-0 shadow-sm mb-4"><div className="card-body p-4">
-    <div className="d-flex justify-content-between flex-wrap gap-2 mb-3"><h5 className="fw-bold mb-0">Assignment Reopen Requests <span className="badge bg-warning text-dark">{items.filter(item => item.status === "pending").length}</span></h5>
+    <div className="d-flex justify-content-between flex-wrap gap-2 mb-3"><h5 className="tm-heading fw-bold mb-0"><span className="tm-heading-icon"><AdminIcon name="pending" size={17}/></span>Assignment Reopen Requests <span className="badge bg-warning text-dark">{items.filter(item => item.status === "pending").length}</span></h5>
       <select className="form-select w-auto" aria-label="Reopen request status" value={filter} onChange={event => setFilter(event.target.value)}><option value="pending">Pending</option><option value="all">All Requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}{message && <div className="alert alert-success" role="status">{message}</div>}
-    {items.filter(item => filter === "all" || item.status === filter).length === 0 && <p className="text-muted mb-0">No requests for this status.</p>}
+    {items.filter(item => filter === "all" || item.status === filter).length === 0 && <div className="tm-empty-inline"><span className="tm-heading-icon"><AdminIcon name="status" size={18}/></span><div><strong>No requests for this status</strong><p>Assignment reopening requests will appear here.</p></div></div>}
     {items.filter(item => filter === "all" || item.status === filter).map(item => <article className="border rounded p-3 mb-3" key={item.id}>
       <strong>{item.assignment_title}</strong><div>{item.student_name} · {item.admission_number} · <span className={`badge ${item.status === "approved" ? "bg-success" : item.status === "rejected" ? "bg-danger" : "bg-warning text-dark"}`}>{formatUiLabel(item.status)}</span></div>
       <p className="my-2" style={{ whiteSpace: "pre-wrap" }}>{item.reason}</p>

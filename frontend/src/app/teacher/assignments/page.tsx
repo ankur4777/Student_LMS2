@@ -1,4 +1,7 @@
 "use client";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+
 import { feedbackFetch } from "@/utils/formFeedback";
 import { useRef as useFeedbackFormRef } from "react";
 import DeadlineCountdown from "@/components/common/DeadlineCountdown";
@@ -10,6 +13,7 @@ import { useRouter } from "next/navigation";
 import TeacherReopenRequests from "@/components/assignments/TeacherReopenRequests";
 import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
+import {formatAdminTime} from "@/utils/adminFormat";
 import TeacherIcon from "@/components/teacher/TeacherIcon";
 import "../dashboard/dashboard.css";
 import "./assignments.css";
@@ -542,7 +546,7 @@ const handleDeleteAssignment = async (
 };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard teacher-management-refresh tm-assignments">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -578,12 +582,10 @@ const handleDeleteAssignment = async (
             {/* CREATE ASSIGNMENT */}
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
-                <h5 className="fw-bold mb-4">
-                  Create Assignment
-                </h5>
+                <h5 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="assignments" size={17}/></span>Create Assignment</h5><p className="tm-help">Select a class, set a deadline and choose whether to publish immediately.</p>
 
                 {!loading && teachingAssignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator for a teaching assignment. <Link href="/teacher/classes">My Classes</Link></div>}
-                <form ref={feedbackFormRef} onSubmit={handleCreateAssignment}>
+                <form className="tm-assignment-form" ref={feedbackFormRef} onSubmit={handleCreateAssignment}>
                   <fieldset disabled={loading || creating || teachingAssignments.length === 0}>
                   <div className="row g-3">
                     <div className="col-lg-6">
@@ -705,7 +707,7 @@ const handleDeleteAssignment = async (
                     </div>
 
                     <div className="col-12">
-                      <div className="form-check">
+                      <div className="form-check form-switch tm-publish-switch">
                         <input
                           id="publish-assignment"
                           type="checkbox"
@@ -725,7 +727,7 @@ const handleDeleteAssignment = async (
                       </div>
                     </div>
 
-                    <div className="col-12">
+                    <div className="col-12 tm-action-footer">
                       <button
                         type="submit"
                         className="btn btn-primary"
@@ -749,40 +751,22 @@ const handleDeleteAssignment = async (
                   <span className="teacher-assignments-kicker">
                     ASSIGNMENT LIBRARY
                   </span>
-                  <h5>My Assignments</h5>
+                  <h5 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="assignments" size={17}/></span>My Assignments</h5>
                   <p>
                     Review published work, submissions and drafts from one place.
                   </p>
                 </div>
 
-                <div className="teacher-assignment-summary">
-                  <div>
-                    <strong>{assignments.length}</strong>
-                    <span>Total</span>
-                  </div>
-                  <div>
-                    <strong>
-                      {
-                        assignments.filter(
-                          (assignment) => (assignment.status ?? (assignment.is_published ? "published" : "draft")) === "published"
-                        ).length
-                      }
-                    </strong>
-                    <span>Published</span>
-                  </div>
-                  <div>
-                    <strong>
-                      {
-                        assignments.filter(
-                          (assignment) => !assignment.is_published
-                        ).length
-                      }
-                    </strong>
-                    <span>Drafts</span>
-                  </div>
-                </div>
+                
               </div>
 
+              <div className="tm-assignment-metrics"><ManagementSummary items={[
+                {label:"Total",value:loading?"—":assignments.length,icon:"assignments",tone:"blue"},
+                {label:"Published",value:loading?"—":assignments.filter(item=>(item.status ?? (item.is_published?"published":"draft"))==="published").length,icon:"status",tone:"green"},
+                {label:"Drafts",value:loading?"—":assignments.filter(item=>!item.is_published && item.status!=="closed" && item.status!=="overdue" && item.status!=="expired").length,icon:"documents",tone:"slate"},
+                {label:"Expired",value:loading?"—":assignments.filter(item=>item.status==="overdue"||item.status==="expired").length,icon:"pending",tone:"red"},
+                {label:"Closed",value:loading?"—":assignments.filter(item=>item.status==="closed").length,icon:"status",tone:"slate"},
+              ]}/></div>
               {loading ? (
                 <div className="teacher-assignment-empty">
                   Loading assignments...
@@ -813,12 +797,10 @@ const handleDeleteAssignment = async (
                               <h6>{assignment.title}</h6>
                               <span
                                 className={
-                                  assignment.is_published
-                                    ? "teacher-assignment-status published"
-                                    : "teacher-assignment-status draft"
+                                  `teacher-assignment-status ${assignment.status==="closed"?"closed":assignment.status==="overdue"||assignment.status==="expired"?"expired":assignment.is_published?"published":"draft"}`
                                 }
                               >
-                                {assignment.status === "closed" ? "Closed" : assignment.status === "overdue" ? "Expired" : assignment.is_published ? "Published" : "Draft"}
+                                {assignment.status === "closed" ? "Closed" : (assignment.status === "overdue" || assignment.status === "expired") ? "Expired" : assignment.is_published ? "Published" : "Draft"}
                               </span>
                             </div>
 
@@ -857,7 +839,7 @@ const handleDeleteAssignment = async (
                               <small>Due time</small>
                               <strong>
                                 {assignment.due_time
-                                  ? assignment.due_time.slice(0, 5)
+                                  ? formatAdminTime(assignment.due_time)
                                   : "End of day"}
                               </strong>
                               {assignment.is_published && assignment.status !== "closed" && <DeadlineCountdown deadline={assignment.deadline_at} now={now} label="Original deadline in"/>}
@@ -935,7 +917,7 @@ const handleDeleteAssignment = async (
                         <div className="teacher-assignment-edit">
                           <div className="teacher-assignment-edit-heading">
                             <span>EDIT ASSIGNMENT</span>
-                            <h6>Update Assignment Details</h6>
+                            <h6 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="edit" size={17}/></span>Update Assignment Details</h6>
                           </div>
 
                           <div className="row g-3">
@@ -1015,7 +997,7 @@ const handleDeleteAssignment = async (
                             </div>
 
                             <div className="col-12">
-                              <div className="form-check">
+                              <div className="form-check form-switch tm-publish-switch">
                                 <input
                                   id={`edit-published-${assignment.id}`}
                                   type="checkbox"
@@ -1035,7 +1017,7 @@ const handleDeleteAssignment = async (
                             </div>
 
                             <div className="col-12">
-                              <div className="d-flex gap-2 flex-wrap">
+                              <div className="tm-action-footer d-flex gap-2 flex-wrap">
                                 <button
                                   type="button"
                                   className="btn btn-primary btn-sm"

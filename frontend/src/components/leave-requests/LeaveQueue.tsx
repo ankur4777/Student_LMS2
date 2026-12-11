@@ -149,13 +149,13 @@ export default function LeaveQueue({ role }: { role: Role }) {
       <div className="lms-leave-intro">
         <h2>{role === "student" ? "Leave Status" : role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
         <p>{role === "student" ? "See whether your parent or guardian's leave request is pending, approved or rejected, and read the admin's decision note." : role === "teacher"
-          ? "Read absence requests submitted by parents for your assigned classes. Only the college admin can approve or reject requests."
+          ? "Read leave requests submitted by parents for your assigned classes. Only the college admin can approve or reject requests."
           : "Review parent-submitted requests for upcoming scheduled classes, and inform parents and teachers of your decision."}
         </p>
       </div>
       {error && <div className="lms-leave-alert lms-leave-error" role="alert">{error}</div>}
       {feedback && <div className="lms-leave-alert lms-leave-success" role="status">{feedback}</div>}
-      {role === "college-admin" ? <ManagementSummary items={[{label:"Total Requests",value:counts.all,icon:"documents",tone:"blue"},{label:"Pending",value:counts.pending,icon:"pending",tone:"amber"},{label:"Approved",value:counts.approved,icon:"status",tone:"green"},{label:"Rejected",value:counts.rejected,icon:"notices",tone:"red"}]}/> : <div className="lms-leave-stat-row" aria-label="Leave request totals">
+      {role !== "student" ? <ManagementSummary items={[{label:"Total Requests",value:counts.all,icon:"documents",tone:"blue"},{label:"Pending",value:counts.pending,icon:"pending",tone:"amber"},{label:"Approved",value:counts.approved,icon:"status",tone:"green"},{label:"Rejected",value:counts.rejected,icon:"notices",tone:"red"}]}/> : <div className="lms-leave-stat-row" aria-label="Leave request totals">
         {(["all","pending","approved","rejected"] as const).map(key=>(
           <div className="lms-leave-stat" key={key}>
             <strong>{counts[key]}</strong> {key === "all" ? "Total Requests" : key.charAt(0).toUpperCase() + key.slice(1)}
@@ -164,7 +164,7 @@ export default function LeaveQueue({ role }: { role: Role }) {
       </div>}
       <section className="lms-leave-card">
         <div className="lms-leave-card-head">
-          <h3>{role === "college-admin" && <span className="management-leave-heading-icon"><AdminIcon name="documents" size={17}/></span>}{role === "student" ? "My Leave Requests and Decisions" : role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
+          <h3>{role !== "student" && <span className="management-leave-heading-icon"><AdminIcon name="documents" size={17}/></span>}{role === "student" ? "My Leave Requests and Decisions" : role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
           <select
             aria-label="Filter by request status"
             className="lms-leave-filter"

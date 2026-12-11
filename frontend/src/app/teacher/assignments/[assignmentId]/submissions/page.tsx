@@ -1,5 +1,9 @@
 "use client";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+
 import { useRef as useFeedbackScopeRef } from "react";
+import {formatAdminDate,formatAdminTime,formatAdminDateTime} from "@/utils/adminFormat";
 import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useState } from "react";
@@ -206,7 +210,7 @@ export default function TeacherAssignmentSubmissionsPage() {
 
     if (submission.status === "graded") {
       return (
-        <span className="badge bg-primary">
+        <span className="badge bg-success">
           Graded
         </span>
       );
@@ -416,7 +420,7 @@ const saveGrade = async (submissionId: number) => {
 };
 
   return (
-    <div ref={feedbackScopeRef} className="teacher-dashboard">
+    <div ref={feedbackScopeRef} className="teacher-dashboard teacher-management-refresh tm-submissions">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -432,12 +436,12 @@ const saveGrade = async (submissionId: number) => {
               <div>
                 <button
                   type="button"
-                  className="btn btn-link px-0 mb-2 text-decoration-none"
+                  className="btn btn-outline-secondary mb-2"
                   onClick={() =>
                     router.push("/teacher/assignments")
                   }
                 >
-                  ← Back to Assignments
+                  <AdminIcon name="back" size={16}/> Back to Assignments
                 </button>
 
                 <h2 className="fw-bold mb-1">
@@ -474,8 +478,8 @@ const saveGrade = async (submissionId: number) => {
               <>
                 {assignment && (
                   <div className="card border-0 shadow-sm mb-4">
-                    <div className="card-body p-4">
-                      <div className="row g-3">
+                    <div className="card-body p-4"><h5 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="assignments" size={17}/></span>Assignment Information</h5>
+                      <div className="row g-3 tm-info-grid">
                         <div className="col-md-4">
                           <div className="small text-muted">
                             Class
@@ -503,9 +507,7 @@ const saveGrade = async (submissionId: number) => {
                           </div>
 
                           <div className="fw-semibold">
-                            {assignment.due_date}
-                            {assignment.due_time &&
-                              ` at ${assignment.due_time.slice(0, 5)}`}
+                            {formatAdminDate(assignment.due_date)}{assignment.due_time && ` at ${formatAdminTime(assignment.due_time)}`}
                           </div>
                         </div>
                       </div>
@@ -513,58 +515,14 @@ const saveGrade = async (submissionId: number) => {
                   </div>
                 )}
 
-                {/* SUMMARY */}
-                <div className="row g-3 mb-4">
-                  <div className="col-md-4">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body">
-                        <div className="text-muted small">
-                          Total Students
-                        </div>
-
-                        <h3 className="fw-bold mb-0 mt-2">
-                          {summary.total_students}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-4">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body">
-                        <div className="text-muted small">
-                          Submitted
-                        </div>
-
-                        <h3 className="fw-bold mb-0 mt-2">
-                          {summary.submitted}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-4">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body">
-                        <div className="text-muted small">
-                          Not Submitted
-                        </div>
-
-                        <h3 className="fw-bold mb-0 mt-2">
-                          {summary.not_submitted}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ManagementSummary items={[{label:"Total Students",value:summary.total_students,icon:"students",tone:"blue"},{label:"Submitted",value:summary.submitted,icon:"status",tone:"green"},{label:"Not Submitted",value:summary.not_submitted,icon:"pending",tone:"amber"}]}/>
+                {summary.total_students>0&&<div className="tm-progress"><div><strong>Submission Progress</strong><span>{summary.submitted} of {summary.total_students} students · {Math.round(summary.submitted/summary.total_students*100)}%</span></div><progress aria-label="Assignment submission progress" value={Math.min(summary.submitted,summary.total_students)} max={summary.total_students}/></div>}
 
                 {/* STUDENT SUBMISSIONS */}
                 <div className="card border-0 shadow-sm">
                   <div className="card-body p-4">
 
-                    <h5 className="fw-bold mb-4">
-                      Student Submissions
-                    </h5>
+                    <h5 className="tm-heading"><span className="tm-heading-icon"><AdminIcon name="students" size={17}/></span>Student Submissions</h5>
 
                     {students.length === 0 ? (
                       <div className="text-center py-5 text-muted">
@@ -611,13 +569,11 @@ const saveGrade = async (submissionId: number) => {
 
                                 <td>
                                   {student.submission
-                                    ? new Date(
-                                      student.submission.submitted_at
-                                    ).toLocaleString()
+                                    ? formatAdminDateTime(student.submission.submitted_at)
                                     : "-"}
                                 </td>
 
-                                <td style={{ minWidth: "220px" }}>
+                                <td className="tm-answer-cell">
                                   {student.submission
                                     ?.submission_text || "-"}
 
@@ -641,12 +597,12 @@ const saveGrade = async (submissionId: number) => {
                                     ?.marks_obtained ?? "-"}
                                 </td>
 
-                                <td style={{ minWidth: "180px" }}>
+                                <td className="tm-feedback-cell">
                                   {student.submission
                                     ?.feedback || "-"}
                                 </td>
 
-                                <td style={{ minWidth: "260px" }}>
+                                <td className="tm-grade-cell">
                                   {!student.submission ? (
                                     <span className="text-muted small">
                                       Awaiting submission

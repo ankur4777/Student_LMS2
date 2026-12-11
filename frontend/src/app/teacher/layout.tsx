@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 import "./teacher-ui.css";
 import "../shared-portal-theme.css";
 import "./teacher-grouped-sidebar.css";
+import "./teacher-management-refresh.css";
 
 export default function TeacherLayout({
   children,
