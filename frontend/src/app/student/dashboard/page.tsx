@@ -356,7 +356,7 @@ export default function StudentDashboard() {
               <section className="student-overview-grid">
                 {attendanceEnabled && (
                   <>
-                    <div className="student-overview-card">
+                    <div className="student-overview-card portal-overview-tone tone-blue">
                       <span className="student-overview-icon">
                         <StudentIcon name="classes" size={20} />
                       </span>
@@ -368,7 +368,7 @@ export default function StudentDashboard() {
                       </div>
                     </div>
 
-                    <div className="student-overview-card">
+                    <div className="student-overview-card portal-overview-tone tone-attendance">
                       <span className="student-overview-icon">
                         <StudentIcon name="attendance" size={20} />
                       </span>
@@ -383,7 +383,7 @@ export default function StudentDashboard() {
                 )}
 
                 {classesEnabled && (
-                  <div className="student-overview-card">
+                  <div className="student-overview-card portal-overview-tone tone-amber">
                     <span className="student-overview-icon">
                       <StudentIcon name="clock" size={20} />
                     </span>
@@ -397,7 +397,7 @@ export default function StudentDashboard() {
                 )}
 
                 {recordedClassesEnabled && (
-                  <div className="student-overview-card">
+                  <div className="student-overview-card portal-overview-tone tone-purple">
                     <span className="student-overview-icon">
                       <StudentIcon name="recordings" size={20} />
                     </span>

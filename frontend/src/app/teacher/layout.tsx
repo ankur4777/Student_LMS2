@@ -9,11 +9,12 @@ export const metadata: Metadata = {
 };
 
 import "./teacher-ui.css";
+import "../shared-portal-theme.css";
 
 export default function TeacherLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <PortalNavigation portal="teacher"><div className="teacher-ui-scope portal-qa-scope">{children}</div></PortalNavigation>;
+  return <PortalNavigation portal="teacher"><div className="teacher-ui-scope portal-qa-scope mysls-portal-theme">{children}</div></PortalNavigation>;
 }

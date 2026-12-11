@@ -212,7 +212,7 @@ export default function TeacherDashboard() {
             </section>
 
             <section className="teacher-overview-grid">
-              <div className="teacher-overview-card">
+              <div className="teacher-overview-card portal-overview-tone tone-purple">
                 <span className="teacher-overview-icon">
                   <TeacherIcon name="assignments" size={20} />
                 </span>
@@ -223,7 +223,7 @@ export default function TeacherDashboard() {
                 </div>
               </div>
 
-              <div className="teacher-overview-card">
+              <div className="teacher-overview-card portal-overview-tone tone-blue">
                 <span className="teacher-overview-icon">
                   <TeacherIcon name="calendar" size={20} />
                 </span>
@@ -234,7 +234,7 @@ export default function TeacherDashboard() {
                 </div>
               </div>
 
-              <div className="teacher-overview-card">
+              <div className="teacher-overview-card portal-overview-tone tone-amber">
                 <span className="teacher-overview-icon">
                   <TeacherIcon name="clock" size={20} />
                 </span>
@@ -245,7 +245,7 @@ export default function TeacherDashboard() {
                 </div>
               </div>
 
-              <div className="teacher-overview-card">
+              <div className="teacher-overview-card portal-overview-tone tone-blue">
                 <span className="teacher-overview-icon">
                   <TeacherIcon name="recordings" size={20} />
                 </span>

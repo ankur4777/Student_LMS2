@@ -1,8 +1,7 @@
 "use client";
 import { feedbackFetch } from "@/utils/formFeedback";
-import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import PortalNotificationInbox from "@/components/portal/PortalNotificationInbox";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -46,20 +45,6 @@ function getSavedStudent() {
   } catch {
     return {};
   }
-}
-
-function formatType(type: string) {
-  return type
-    .replace("_", " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function formatDate(value: string) {
-  if (!value) {
-    return "-";
-  }
-
-  return new Date(value).toLocaleString();
 }
 
 function isValidStudentRoute(url: string | null) {
@@ -245,129 +230,7 @@ export default function StudentNotificationsPage() {
               <StudentFeatureRestricted featureName="Notifications" />
             ) : (
               <>
-                <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-              <div>
-                <h2 className="fw-bold mb-1">
-                  Notifications
-                </h2>
-
-                <p className="portal-unread-count text-muted mb-0">
-                  {`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="btn btn-outline-primary"
-                disabled={saving || unreadCount === 0}
-                onClick={markAllAsRead}
-              >
-                Mark All as Read
-              </button>
-            </div>
-
-            {error && (
-              <div className="alert alert-danger">
-                {error}
-              </div>
-            )}
-
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading notifications...
-                </div>
-              </div>
-            ) : notifications.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body portal-empty-state text-center"><PortalEmptyIcon />
-                  <h5 className="fw-bold">
-                    No Notifications
-                  </h5>
-
-                  <p className="text-muted mb-0">
-                    New notifications will appear here.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="d-flex flex-column gap-3">
-                {notifications.map((notification) => (
-                  <div
-                    key={notification.id}
-                    className={
-                      notification.is_read
-                        ? "card border-0 shadow-sm"
-                        : "card border-primary shadow-sm"
-                    }
-                  >
-                    <div className="card-body p-4">
-                      <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                        <div>
-                          <div className="d-flex align-items-center gap-2 mb-2">
-                            <span className="badge bg-secondary">
-                              {formatType(
-                                notification.notification_type
-                              )}
-                            </span>
-
-                            <span
-                              className={
-                                notification.is_read
-                                  ? "badge bg-light text-dark"
-                                  : "badge bg-primary"
-                              }
-                            >
-                              {notification.is_read
-                                ? "Read"
-                                : "Unread"}
-                            </span>
-                          </div>
-
-                          <h5 className="fw-bold mb-2">
-                            {notification.title}
-                          </h5>
-
-                          <p className="text-muted mb-2">
-                            {notification.message}
-                          </p>
-
-                          <div className="text-muted small">
-                            {formatDate(notification.created_at)}
-                          </div>
-                        </div>
-
-                        <div className="d-flex gap-2 flex-wrap">
-                          {isValidStudentRoute(
-                            notification.related_url
-                          ) && (
-                            <Link
-                              className="btn btn-outline-secondary btn-sm"
-                              href={notification.related_url || "#"}
-                            >
-                              Open
-                            </Link>
-                          )}
-
-                          {!notification.is_read && (
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              disabled={saving}
-                              onClick={() =>
-                                markAsRead(notification.id)
-                              }
-                            >
-                              Mark as Read
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                <PortalNotificationInbox notifications={notifications} unreadCount={unreadCount} loading={loading} saving={saving} error={error} onRead={markAsRead} onReadAll={markAllAsRead} canOpen={isValidStudentRoute}/>
               </>
             )}
 

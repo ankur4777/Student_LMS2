@@ -1,0 +1,135 @@
+/* Shared MySLS theme for teacher, student and parent portals. */
+.mysls-portal-theme{
+ --mysls-primary:#bd1728;--mysls-navy:#172033;--mysls-bg:#f5f7fa;--mysls-white:#fff;--mysls-muted:#64748b;--mysls-soft:#fff0f2;--mysls-border:#dfe4eb;
+ --mysls-green:#08752f;--mysls-blue:#1759cf;--mysls-amber:#925508;--mysls-danger:#bc1630;--mysls-purple:#7123a9;--mysls-slate:#526174;
+ --teacher-red:var(--mysls-primary);--student-red:var(--mysls-primary);--parent-red:var(--mysls-primary);
+ --teacher-red-dark:#a91323;--student-red-dark:#a91323;--parent-red-dark:#a91323;
+ --teacher-red-soft:var(--mysls-soft);--student-red-soft:var(--mysls-soft);--parent-red-soft:var(--mysls-soft);
+ --teacher-bg:var(--mysls-bg);--student-bg:var(--mysls-bg);--parent-bg:var(--mysls-bg);
+ --teacher-text:var(--mysls-navy);--student-text:var(--mysls-navy);--parent-text:var(--mysls-navy);
+ --teacher-muted:var(--mysls-muted);--student-muted:var(--mysls-muted);--parent-muted:var(--mysls-muted);
+ --teacher-border:var(--mysls-border);--student-border:var(--mysls-border);--parent-border:var(--mysls-border);
+}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-sidebar,.student-portal-sidebar,.parent-sidebar){background:var(--mysls-navy);border-color:#29364c;color:#fff;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-sidebar,.student-portal-sidebar,.parent-sidebar) :is(h5,strong){color:#fff;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-sidebar,.student-portal-sidebar,.parent-sidebar) :is(small,.teacher-nav-section-title,.student-nav-section-title,.parent-nav-section-title){color:#b5c2d4;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-nav,.student-portal-nav,.parent-sidebar-nav) a{color:#e3e9f1;background:transparent;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-nav,.student-portal-nav,.parent-sidebar-nav) a svg{color:#b5c2d4;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-nav,.student-portal-nav,.parent-sidebar-nav) a:hover{background:#28364c;color:#fff;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-nav,.student-portal-nav,.parent-sidebar-nav) a.active{background:var(--mysls-primary);color:#fff;box-shadow:none;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-portal-nav,.student-portal-nav,.parent-sidebar-nav) a:is(:hover,.active) svg{color:#fff;}
+.mysls-portal-theme.portal-qa-scope .sidebar-product-credit{border-color:#344258;}
+.mysls-portal-theme.portal-qa-scope .sidebar-product-credit :is(a,p,span,small){color:#cbd5e1;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content){min-width:0;container-type:inline-size;container-name:mysls-content;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) :is(h2,h3,h4,h5,h6){color:var(--mysls-navy);}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .card{border-radius:12px;border-color:var(--mysls-border);min-width:0;box-shadow:0 2px 7px #0f172a0b;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .card-body{min-width:0;overflow-wrap:anywhere;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .text-muted{color:var(--mysls-muted)!important;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .btn-primary:not(.assignment-submit-action){--bs-btn-bg:var(--mysls-primary);--bs-btn-border-color:var(--mysls-primary);--bs-btn-hover-bg:#a91323;--bs-btn-hover-border-color:#a91323;background:var(--mysls-primary);border-color:var(--mysls-primary);color:#fff;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .btn-primary:not(.assignment-submit-action):hover:not(:disabled){background:#a91323;border-color:#a91323;color:#fff;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .btn-outline-primary{border-color:#e6aab1;color:var(--mysls-primary);background:#fff;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .btn-outline-primary:hover:not(:disabled){background:var(--mysls-soft);color:#a91323;border-color:var(--mysls-primary);}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) :is(input.form-control,textarea.form-control,select.form-select){min-width:0;border-color:#cfd7e3;border-radius:8px;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) :is(.form-control,.form-select):focus{border-color:var(--mysls-primary);box-shadow:0 0 0 3px #bd172815;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .form-control.is-invalid{border-color:var(--mysls-danger);}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .table thead th{background:var(--mysls-primary)!important;color:white!important;border-color:#a91323;vertical-align:middle;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .table tbody tr:nth-child(even)>td{background-color:var(--mysls-bg);}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .table td{overflow-wrap:anywhere;vertical-align:middle;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .badge{font-weight:650;border-radius:999px;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .badge.bg-success{background:#e3f6e8!important;color:#08752f!important;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .badge.bg-primary{background:#e7efff!important;color:#1759cf!important;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .badge.bg-warning{background:#fff1da!important;color:#925508!important;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .badge.bg-danger{background:#fce6e9!important;color:#bc1630!important;}
+.mysls-portal-theme.portal-qa-scope :is(.teacher-dashboard-content,.student-dashboard-content,.dashboard-content) .badge.bg-secondary{background:#eef1f5!important;color:#526174!important;}
+.mysls-portal-theme .portal-overview-tone{--overview-tone:#1759cf;--overview-bg:#e7efff;border-color:var(--mysls-border);border-radius:12px;min-width:0;}
+.mysls-portal-theme .portal-overview-tone.tone-purple{--overview-tone:#7123a9;--overview-bg:#f1e7fc;}
+.mysls-portal-theme .portal-overview-tone.tone-amber{--overview-tone:#925508;--overview-bg:#fff1da;}
+.mysls-portal-theme .portal-overview-tone.tone-attendance{--overview-tone:#08752f;--overview-bg:#e3f6e8;}
+.mysls-portal-theme .portal-overview-tone :is(.teacher-overview-icon,.student-overview-icon,.parent-overview-icon){color:var(--overview-tone)!important;background:var(--overview-bg)!important;border-color:transparent;}
+.mysls-portal-theme .portal-overview-tone strong:not(.portal-metric-value){color:var(--overview-tone)!important;}
+.mysls-portal-theme .portal-overview-tone:has(.portal-tone-warning){--overview-tone:#925508;--overview-bg:#fff1da;}
+.mysls-portal-theme .portal-overview-tone:has(.portal-tone-danger){--overview-tone:#bc1630;--overview-bg:#fce6e9;}
+.mysls-portal-theme .portal-overview-tone:has(.portal-tone-neutral){--overview-tone:#526174;--overview-bg:#eef1f5;}
+.mysls-portal-theme .portal-section-icon,.mysls-portal-theme .college-detail-heading-icon{display:inline-grid;place-items:center;width:32px;height:32px;flex:0 0 32px;background:var(--mysls-soft);color:var(--mysls-primary);border-radius:8px;vertical-align:middle;}
+.mysls-portal-theme .portal-profile-refresh h5:has(.portal-section-icon){display:flex;align-items:center;gap:9px;margin-bottom:12px!important;font-size:1rem;}
+.mysls-portal-theme .portal-profile-refresh .portal-profile-field-grid>div{min-width:0;}
+.mysls-portal-theme .portal-profile-refresh .portal-profile-field-grid>div>.text-muted.small{padding:9px 10px 3px;background:#f5f7fa;border:1px solid #dfe4eb;border-bottom:0;border-radius:8px 8px 0 0;}
+.mysls-portal-theme .portal-profile-refresh .portal-profile-field-grid>div>.fw-semibold{padding:0 10px 9px;background:#f5f7fa;border:1px solid #dfe4eb;border-top:0;border-radius:0 0 8px 8px;overflow-wrap:anywhere;}
+.mysls-portal-theme .portal-profile-refresh .portal-profile-picture{padding:12px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:10px;}
+.mysls-portal-theme .portal-profile-refresh .portal-profile-picture>.flex-grow-1{min-width:0;}
+.mysls-portal-theme .portal-profile-teacher-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;background:#fff;border:1px solid #dfe4eb;border-radius:12px;margin-bottom:14px;}
+.mysls-portal-theme .portal-profile-teacher-summary div{flex:1;}
+.mysls-portal-theme .portal-profile-teacher-summary small,.mysls-portal-theme .portal-profile-teacher-summary strong{display:block;}
+.mysls-portal-theme .portal-profile-teacher-summary small{color:#64748b;font-size:.75rem;}
+.mysls-portal-theme .portal-profile-teacher-summary strong{color:#7123a9;font-size:1.35rem;}
+.mysls-portal-theme .management-summary-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin:0 0 12px;min-width:0;}
+.mysls-portal-theme .management-summary-card {--metric:#1759cf;--metric-bg:#e7efff;display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:12px;background:#fff;border:1px solid #dfe4eb;border-radius:12px;box-shadow:0 2px 7px #0f172a0b;}
+.mysls-portal-theme .management-summary-card.tone-green {--metric:#08752f;--metric-bg:#e3f6e8;}
+.mysls-portal-theme .management-summary-card.tone-red {--metric:#bc1630;--metric-bg:#fce6e9;}
+.mysls-portal-theme .management-summary-card.tone-amber {--metric:#925508;--metric-bg:#fff1da;}
+.mysls-portal-theme .management-summary-card.tone-purple {--metric:#7123a9;--metric-bg:#f1e7fc;}
+.mysls-portal-theme .management-summary-card.tone-slate {--metric:#526174;--metric-bg:#eef1f5;}
+.mysls-portal-theme .management-summary-icon {display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:var(--metric-bg);color:var(--metric);}
+.mysls-portal-theme .management-summary-copy {min-width:0;overflow-wrap:anywhere;}
+.mysls-portal-theme .management-summary-copy>span {display:block;font-size:.75rem;color:#526174;line-height:1.35;font-weight:550;}
+.mysls-portal-theme .management-summary-copy>strong {display:block;margin-top:3px;color:var(--metric);font-size:1.35rem;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums;}
+/* College Admin notification inbox — same palette as management screens. */
+.shared-notification-inbox .management-summary-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+.shared-notification-inbox .notification-mark-all {display:inline-flex;align-items:center;gap:7px;}
+.shared-notification-inbox .notification-inbox {background:#fff;border:1px solid #dfe4eb;border-radius:12px;box-shadow:0 2px 7px #0f172a0b;min-width:0;overflow:hidden;}
+.shared-notification-inbox .notification-inbox-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;}
+.shared-notification-inbox .notification-inbox-title {display:flex;align-items:center;gap:10px;min-width:0;}
+.shared-notification-inbox .notification-inbox-title h3 {font-size:1rem;font-weight:750;color:#172033;margin:0;}
+.shared-notification-inbox .notification-inbox-title p {font-size:.74rem;color:#64748b;margin:3px 0 0;}
+.shared-notification-inbox .notification-search {position:relative;flex:0 1 300px;min-width:0;}
+.shared-notification-inbox .notification-search svg {position:absolute;top:50%;inset-inline-start:11px;transform:translateY(-50%);color:#64748b;pointer-events:none;z-index:1;}
+.mysls-portal-theme .shared-notification-inbox #notification-search {padding-inline-start:36px;}
+.shared-notification-inbox .notification-filters {display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 12px;border-bottom:1px solid #dfe4eb;}
+.shared-notification-inbox .notification-filters button {display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #dfe4eb;border-radius:8px;background:#fff;color:#526174;font-size:.78rem;font-weight:650;}
+.shared-notification-inbox .notification-filters button.selected {background:#fff0f2;color:#bd1728;border-color:#e6aab1;}
+.shared-notification-inbox .notification-filters button span {font-size:.69rem;padding:2px 6px;background:#eef1f5;border-radius:999px;color:#526174;}
+.shared-notification-inbox .notification-filters button.selected span {background:#fce6e9;color:#bd1728;}
+.shared-notification-inbox .notification-list {padding:0 16px;}
+.shared-notification-inbox .notification-item {display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid #e9edf2;min-width:0;}
+.shared-notification-inbox .notification-item:last-child {border-bottom:0;}
+.shared-notification-inbox .notification-item.is-unread {background:#fff7f8;margin:0 -16px;padding-inline:13px 16px;border-inline-start:3px solid #bd1728;}
+.shared-notification-inbox .notification-type-icon {--n-color:#bd1728;--n-bg:#fff0f2;display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:var(--n-bg);color:var(--n-color);}
+.shared-notification-inbox .notification-type-icon.tone-purple {--n-color:#7123a9;--n-bg:#f1e7fc;}
+.shared-notification-inbox .notification-type-icon.tone-green {--n-color:#08752f;--n-bg:#e3f6e8;}
+.shared-notification-inbox .notification-type-icon.tone-blue {--n-color:#1759cf;--n-bg:#e7efff;}
+.shared-notification-inbox .notification-type-icon.tone-amber {--n-color:#925508;--n-bg:#fff1da;}
+.shared-notification-inbox .notification-type-icon.tone-slate {--n-color:#526174;--n-bg:#eef1f5;}
+.shared-notification-inbox .notification-copy {flex:1;min-width:0;overflow-wrap:anywhere;}
+.shared-notification-inbox .notification-item-meta {display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+.shared-notification-inbox .notification-category,.shared-notification-inbox .notification-state {display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:650;padding:4px 8px;border-radius:999px;background:#eef1f5;color:#526174;}
+.shared-notification-inbox .notification-state.read {background:#e3f6e8;color:#08752f;}
+.shared-notification-inbox .notification-state.unread {background:#fce6e9;color:#bc1630;}
+.shared-notification-inbox .notification-unread-dot {width:6px;height:6px;background:currentColor;border-radius:50%;}
+.shared-notification-inbox .notification-copy h4 {font-size:.95rem;font-weight:750;color:#172033;margin:0 0 5px;}
+.shared-notification-inbox .notification-copy p {font-size:.82rem;color:#475569;margin:0 0 8px;white-space:pre-wrap;}
+.shared-notification-inbox .notification-copy time {display:inline-flex;align-items:center;gap:5px;color:#64748b;font-size:.73rem;}
+.shared-notification-inbox .notification-item-actions {display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.shared-notification-inbox .notification-item-actions .btn {display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:normal;}
+.shared-notification-inbox .notification-inbox-footer {padding:10px 16px;border-top:1px solid #e9edf2;color:#64748b;font-size:.74rem;}
+.shared-notification-inbox .notification-empty {text-align:center;padding:32px 16px;color:#64748b;font-size:.82rem;}
+.shared-notification-inbox .notification-empty-icon {display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border-radius:12px;background:#eef1f5;color:#526174;}
+.shared-notification-inbox .notification-empty h5 {font-size:1rem;color:#172033;font-weight:700;}
+@container mysls-content (max-width:600px){.shared-notification-inbox .notification-search{flex-basis:100%;}.shared-notification-inbox .notification-item{flex-wrap:wrap;}.shared-notification-inbox .notification-item-actions{flex-basis:100%;justify-content:flex-start;padding-inline-start:52px;}.shared-notification-inbox .management-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.shared-notification-inbox .management-summary-grid{grid-template-columns:1fr;}.shared-notification-inbox .notification-search{flex-basis:100%;}.shared-notification-inbox .notification-item{flex-wrap:wrap;}.shared-notification-inbox .notification-item-actions{flex-basis:100%;justify-content:flex-start;padding-inline-start:52px;}}
+
+.mysls-portal-theme .profile-save-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;margin-top:12px;border-top:1px solid #e9edf2;}
+.mysls-portal-theme .profile-security-card{margin-top:12px!important;}
+.mysls-portal-theme .profile-security-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e9edf2;}
+.mysls-portal-theme .profile-security-heading h5{font-size:1rem;color:#172033;}
+.mysls-portal-theme .profile-security-heading p{font-size:.78rem;color:#64748b;}
+.mysls-portal-theme .profile-security-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:#fff0f2;color:#bd1728;}
+.mysls-portal-theme .profile-security-card .input-group{flex-wrap:nowrap;}
+.mysls-portal-theme .profile-security-card .input-group input{flex:1 1 0;width:0;min-width:0;border-start-end-radius:0;border-end-end-radius:0;}
+.mysls-portal-theme .profile-security-card .input-group button{flex-shrink:0;border-start-start-radius:0;border-end-start-radius:0;min-width:58px;}
+.mysls-portal-theme .profile-password-requirements{padding:12px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:9px;}
+.mysls-portal-theme .profile-password-requirements ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;list-style:none;padding:0;}
+.mysls-portal-theme .profile-password-requirements li{display:flex;align-items:center;gap:6px;font-size:.77rem;}
+.mysls-portal-theme .profile-password-check{display:grid;place-items:center;flex:0 0 18px;height:18px;background:#eef1f5;color:#526174;border-radius:50%;}
+.mysls-portal-theme .profile-password-check.passed{background:#e3f6e8;color:#08752f;font-weight:700;}
+.mysls-portal-theme .profile-password-requirements li.text-success{color:#08752f!important;}
+@media(max-width:575px){.mysls-portal-theme .profile-password-requirements ul{grid-template-columns:1fr;}.mysls-portal-theme .profile-save-actions .btn{width:100%;}}

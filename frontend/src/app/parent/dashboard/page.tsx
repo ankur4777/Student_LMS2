@@ -438,7 +438,7 @@ export default function ParentDashboardPage() {
             ) : (
               <>
                 <section className="parent-overview-grid">
-                  <div className="parent-overview-card">
+                  <div className="parent-overview-card portal-overview-tone tone-blue">
                     <span className="parent-overview-icon">
                       <ParentIcon name="children" size={20} />
                     </span>
@@ -450,7 +450,7 @@ export default function ParentDashboardPage() {
                   </div>
 
                   {attendanceAllowed && (
-                    <div className="parent-overview-card">
+                    <div className="parent-overview-card portal-overview-tone tone-attendance">
                       <span className="parent-overview-icon">
                         <ParentIcon name="attendance" size={20} />
                       </span>
@@ -463,7 +463,7 @@ export default function ParentDashboardPage() {
                   )}
 
                   {assignmentsAllowed && (
-                    <div className="parent-overview-card">
+                    <div className="parent-overview-card portal-overview-tone tone-amber">
                       <span className="parent-overview-icon">
                         <ParentIcon name="assignments" size={20} />
                       </span>
@@ -476,7 +476,7 @@ export default function ParentDashboardPage() {
                   )}
 
                   {resultsAllowed && (
-                    <div className="parent-overview-card">
+                    <div className="parent-overview-card portal-overview-tone tone-purple">
                       <span className="parent-overview-icon">
                         <ParentIcon name="results" size={20} />
                       </span>

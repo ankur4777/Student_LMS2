@@ -9,11 +9,12 @@ export const metadata: Metadata = {
 };
 
 import "./parent-ui.css";
+import "../shared-portal-theme.css";
 
 export default function ParentLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <PortalNavigation portal="parent"><div className="parent-ui-scope portal-qa-scope">{children}</div></PortalNavigation>;
+  return <PortalNavigation portal="parent"><div className="parent-ui-scope portal-qa-scope mysls-portal-theme">{children}</div></PortalNavigation>;
 }

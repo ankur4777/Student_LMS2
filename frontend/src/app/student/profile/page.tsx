@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import StudentSidebar from "@/components/student/studentsidebar";
 import StudentTopbar from "@/components/student/studentTopbar";
 import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../dashboard/dashboard.css";
 
@@ -335,7 +336,7 @@ export default function StudentProfilePage() {
   const displayName = displayCase(profile?.name || student.name || student.username || "Student");
 
   return (
-    <div ref={feedbackScopeRef} className="student-dashboard">
+    <div ref={feedbackScopeRef} className="student-dashboard portal-profile-refresh">
       <StudentSidebar />
 
       <main className="student-dashboard-main">
@@ -441,11 +442,9 @@ export default function StudentProfilePage() {
 
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Student Information
-                    </h5>
+                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="students" size={17}/></span>Student Information</h5>
 
-                    <div className="row g-4">
+                    <div className="row g-3 portal-profile-field-grid">
                       <div className="col-md-6 col-xl-4">
                         <div className="text-muted small">
                           Name
@@ -555,9 +554,7 @@ export default function StudentProfilePage() {
 
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Parent / Guardian Information
-                    </h5>
+                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="parents" size={17}/></span>Parent / Guardian Information</h5>
 
                     {parents.length > 0 ? (
                       <div className="row g-3">
@@ -612,12 +609,10 @@ export default function StudentProfilePage() {
 
                 <div className="card border-0 shadow-sm">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Academic Information
-                    </h5>
+                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="classes" size={17}/></span>Academic Information</h5>
 
                     {enrollment ? (
-                      <div className="row g-4">
+                      <div className="row g-3 portal-profile-field-grid">
                         <div className="col-md-6 col-xl-4">
                           <div className="text-muted small">
                             Class
@@ -675,6 +670,7 @@ export default function StudentProfilePage() {
         refreshTokenKey="student_refresh_token"
         userStorageKey="student_user"
         loginPath="/student/login"
+        compactProfile
       />
 
           </div>

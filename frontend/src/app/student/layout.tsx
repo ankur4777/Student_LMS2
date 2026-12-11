@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 import "./student-ui.css";
+import "../shared-portal-theme.css";
 import FloatingTutorChatButton from "@/components/student/FloatingTutorChatButton";
 
 export default function StudentLayout({
@@ -18,7 +19,7 @@ export default function StudentLayout({
 }>) {
   return (
     <PortalNavigation portal="student">
-      <div className="student-ui-scope portal-qa-scope">
+      <div className="student-ui-scope portal-qa-scope mysls-portal-theme">
         {children}
         <FloatingTutorChatButton />
       </div>

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
 import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
+import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../dashboard/dashboard.css";
 
@@ -161,7 +162,7 @@ export default function TeacherProfilePage() {
   }, [clearTeacherSession, getToken, router]);
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard portal-profile-refresh">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -205,29 +206,12 @@ export default function TeacherProfilePage() {
               </div>
             ) : (
               <>
-                <div className="row g-4 mb-4">
-                  <div className="col-md-6 col-xl-3">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-                        <div className="text-muted small mb-2">
-                          Active Assignments
-                        </div>
-
-                        <h3 className="fw-bold mb-0">
-                          {summary.active_assignments}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
+                <div className="portal-profile-teacher-summary"><span className="portal-section-icon"><AdminIcon name="assignments" size={20}/></span><div><small>Active Assignments</small><strong>{summary.active_assignments}</strong></div><Link href="/teacher/classes" className="btn btn-outline-primary btn-sm">My Classes</Link></div>
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Teacher Information
-                    </h5>
+                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="teachers" size={17}/></span>Teacher Information</h5>
 
-                    <div className="row g-4">
+                    <div className="row g-3 portal-profile-field-grid">
                       <div className="col-md-6 col-xl-4">
                         <div className="text-muted small">
                           Name
@@ -313,9 +297,7 @@ export default function TeacherProfilePage() {
 
                 <div className="card border-0 shadow-sm">
                   <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4">
-                      Teaching Assignments
-                    </h5>
+                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="assignments" size={17}/></span>Teaching Assignments</h5>
 
                     {assignments.length === 0 ? (
                       <div className="portal-empty-state text-muted"><PortalEmptyIcon />
@@ -396,6 +378,7 @@ export default function TeacherProfilePage() {
         refreshTokenKey="teacher_refresh_token"
         userStorageKey="teacher_user"
         loginPath="/teacher/login"
+        compactProfile
       />
 
           </div>
