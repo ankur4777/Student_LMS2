@@ -1,7 +1,10 @@
 "use client";
 import { feedbackFetch } from "@/utils/formFeedback";
 import { classStatus } from "@/utils/portalStatus";
-import { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
+import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
+import TeacherIcon from "@/components/teacher/TeacherIcon";
+import { formatAdminDate } from "@/utils/adminFormat";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,6 +12,7 @@ import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
 import { formatTime12Hour } from "@/utils/time";
 import "../dashboard/dashboard.css";
+import "./classes-refresh.css";
 
 interface TeacherClass {
   id: number;
@@ -66,6 +70,7 @@ export default function TeacherClassesPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
@@ -78,6 +83,7 @@ export default function TeacherClassesPage() {
     }
 
     const fetchClasses = async () => {
+      setError("");
       try {
         const response = await feedbackFetch(
           `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/live-classes/teacher/classes/`,
@@ -122,12 +128,17 @@ export default function TeacherClassesPage() {
     fetchClasses();
   }, [router, refreshKey]);
 
-  const filteredClasses =
-    filter === "all"
-      ? classes
-      : classes.filter(
-          (liveClass) => liveClass.category === filter
-        );
+  const counts = {
+    all: classes.length,
+    today: classes.filter(item=>item.category==="today").length,
+    upcoming: classes.filter(item=>item.category==="upcoming").length,
+    completed: classes.filter(item=>item.category==="completed").length,
+  };
+  const searchTerm = search.trim().toLowerCase();
+  const filteredClasses = classes.filter(item=>
+    (filter==="all" || item.category===filter) &&
+    (!searchTerm || [item.title,item.subject_name,item.classroom_name,item.section_name].some(value=>String(value || "").toLowerCase().includes(searchTerm)))
+  );
 
   const updateClassStatus = async (
     liveClass: TeacherClass,
@@ -206,7 +217,7 @@ export default function TeacherClassesPage() {
   };
 
   return (
-    <div className="teacher-dashboard">
+    <div className="teacher-dashboard teacher-classes-refresh">
       <TeacherSidebar />
 
       <main className="teacher-dashboard-main">
@@ -218,59 +229,36 @@ export default function TeacherClassesPage() {
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
 
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <div>
-                <h2 className="fw-bold mb-1">My Classes</h2>
-
-                <p className="text-muted mb-0">
-                  View and manage your assigned classes.
-                </p>
-              </div>
-
-              <span className="badge bg-primary fs-6">
-                {classes.length} Classes
-              </span>
-            </div>
-
-            {/* FILTER BUTTONS */}
-            <div className="d-flex flex-wrap gap-2 mb-4">
-              {[
-                ["all", "All"],
-                ["today", "Today"],
-                ["upcoming", "Upcoming"],
-                ["completed", "Completed"],
-              ].map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={
-                    filter === value
-                      ? "btn btn-primary"
-                      : "btn btn-outline-primary"
-                  }
-                  onClick={() => setFilter(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {loading && (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  Loading classes...
+            <header className="tc-page-header">
+              <div><span className="tc-kicker">Teacher Portal</span><h2 className="fw-bold mb-1">My Classes</h2><p className="text-muted mb-0">View and manage your assigned classes.</p></div>
+              <button type="button" className="btn btn-outline-secondary" disabled={loading || updatingId!==null} onClick={()=>{setLoading(true);setRefreshKey(value=>value+1);}}>Refresh</button>
+            </header>
+            <ManagementSummary items={[
+              {label:"Total Classes",value:loading?"—":counts.all,icon:"classes",tone:"blue"},
+              {label:"Today's Classes",value:loading?"—":counts.today,icon:"calendar",tone:"purple"},
+              {label:"Upcoming",value:loading?"—":counts.upcoming,icon:"pending",tone:"blue"},
+              {label:"Completed",value:loading?"—":counts.completed,icon:"status",tone:"green"},
+            ]}/>
+            <section className="tc-list-panel" aria-label="Class directory">
+              <div className="tc-list-heading"><span className="tc-heading-icon"><AdminIcon name="classes" size={19}/></span><div><h3>Class Schedule</h3><p>Browse classes by schedule and status.</p></div><span className="tc-visible-count">{loading?"—":filteredClasses.length} of {loading?"—":counts.all} classes</span></div>
+              <div className="tc-filter-bar">
+                <div className="tc-tabs" aria-label="Class categories">
+                  {([{value:"all",label:"All"},{value:"today",label:"Today"},{value:"upcoming",label:"Upcoming"},{value:"completed",label:"Completed"}] as const).map(({value,label})=><button key={value} type="button" className={filter===value?"active":""} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}<span>{loading?"—":counts[value]}</span></button>)}
                 </div>
+                <div className="tc-search"><AdminIcon name="search" size={17}/><input type="search" className="form-control" aria-label="Search classes" placeholder="Search class or subject..." value={search} onChange={event=>setSearch(event.target.value)}/></div>
               </div>
+            {loading && (
+              <div className="tc-state" role="status">Loading classes...</div>
             )}
 
             {error && (
-              <div className="alert alert-danger">
+              <div className="alert alert-danger mx-3" role="alert">
                 {error}
               </div>
             )}
 
             {message && (
-              <div className="alert alert-success">
+              <div className="alert alert-success mx-3" role="status">
                 {message}
               </div>
             )}
@@ -278,71 +266,25 @@ export default function TeacherClassesPage() {
             {!loading &&
               !error &&
               filteredClasses.length === 0 && (
-                <div className="card border-0 shadow-sm">
-                  <div className="card-body text-center portal-empty-state"><PortalEmptyIcon />
-                    <button type="button" className="btn btn-outline-secondary btn-sm mb-3" onClick={() => { setLoading(true); setRefreshKey(value => value + 1); }}>Refresh</button>
-                    <h5>{filter === "all" ? "No Classes Assigned Yet" : "No Classes in This Category"}</h5>
-
-                    <p className="text-muted mb-0">
-                      {filter === "all" ? "Contact your college administrator to assign your classes. Your classes will appear here." : "Choose another category or the All tab to see your classes."}
-                    </p>
-                  </div>
-                </div>
+                <div className="tc-state tc-empty"><span className="tc-empty-icon"><TeacherIcon name="calendar" size={26}/></span><h5>{searchTerm?"No matching classes":filter==="all"?"No Classes Assigned Yet":"No Classes in This Category"}</h5><p>{searchTerm?"Try a different class or subject name.":filter==="all"?"Contact your college administrator to assign your classes.":"Choose another category to see your classes."}</p>{(filter!=="all"||searchTerm)&&<button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{setFilter("all");setSearch("");}}>Show All Classes</button>}</div>
               )}
 
-            {!loading &&
-              !error &&
-              filteredClasses.map((liveClass) => (
-                <div
-                  key={liveClass.id}
-                  className="card border-0 shadow-sm mb-3"
-                >
-                  <div className="card-body p-4">
-
-                    <div className="d-flex justify-content-between gap-3 flex-wrap">
-
-                      <div>
-                        <div className="d-flex align-items-center gap-2 mb-2">
-                          <h5 className="fw-bold mb-0">
-                            {liveClass.title}
-                          </h5>
-
-                          <span className={classStatus(liveClass.status).className}>
-                            {classStatus(liveClass.status).label}
-                          </span>
-                        </div>
-
-                        <div className="text-muted mb-2">
-                          {liveClass.subject_name}
-                          {" • "}
-                          {liveClass.classroom_name}
-                          {" • "}
-                          {liveClass.section_name}
-                        </div>
-
-                        <div className="small">
-                          <strong>Date:</strong>{" "}
-                          {liveClass.class_date}
-                        </div>
-
-                        <div className="small mt-1">
-                          <strong>Time:</strong>{" "}
-                          {formatTime12Hour(liveClass.start_time)} -{" "}
-                          {formatTime12Hour(liveClass.end_time)}
-                        </div>
-
-                        {liveClass.description && (
-                          <p className="text-muted mt-3 mb-0">
-                            {liveClass.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="d-flex align-items-start gap-2">
-
-                        {liveClass.has_recording && (
+              {!loading && !error && filteredClasses.length>0 && <div className="tc-class-grid">
+                {filteredClasses.map(liveClass=><article key={liveClass.id} className="tc-class-card">
+                  <header className="tc-class-header">
+                    <span className="tc-class-icon"><TeacherIcon name="video" size={21}/></span>
+                    <div className="tc-class-title"><h4>{liveClass.title}</h4><p>{[liveClass.subject_name,liveClass.classroom_name,liveClass.section_name].filter(Boolean).join(" · ")}</p></div>
+                    <span className={classStatus(liveClass.status).className}>{classStatus(liveClass.status).label}</span>
+                  </header>
+                  <dl className="tc-class-details">
+                    <div><TeacherIcon name="calendar" size={18}/><div><dt>Date</dt><dd>{formatAdminDate(liveClass.class_date)}</dd></div></div>
+                    <div><TeacherIcon name="clock" size={18}/><div><dt>Time</dt><dd>{formatTime12Hour(liveClass.start_time)} – {formatTime12Hour(liveClass.end_time)}</dd></div></div>
+                  </dl>
+                  {liveClass.description && <p className="tc-description">{liveClass.description}</p>}
+                  {(liveClass.has_recording || (liveClass.meeting_link && liveClass.status!=="completed") || liveClass.can_start || liveClass.can_complete) && <footer className="tc-class-actions">
+                    {liveClass.has_recording && (
                           <span className="badge bg-success">
-                            Recording Available
+                            <TeacherIcon name="recordings" size={14}/> Recording Available
                           </span>
                         )}
 
@@ -354,7 +296,7 @@ export default function TeacherClassesPage() {
                               rel="noreferrer"
                               className="btn btn-primary btn-sm"
                             >
-                              Open Class
+                              <TeacherIcon name="video" size={15}/> Open Class
                             </a>
                           )}
 
@@ -387,13 +329,10 @@ export default function TeacherClassesPage() {
                               : "Mark Completed"}
                           </button>
                         )}
-
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-              ))}
+                  </footer>}
+                </article>)}
+              </div>}
+            </section>
 
           </div>
         </div>
