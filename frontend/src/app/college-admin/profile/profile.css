@@ -58,3 +58,52 @@
   .cad-profile-tabs { display: grid; grid-template-columns: 1fr; }
   .cad-profile-tabs button { text-align: left; }
 }
+
+/* College Admin profile and account security — shared MySLS palette. */
+.manage-profile .profile-panel-heading{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #e9edf2;}
+.manage-profile .profile-panel-heading .college-detail-heading{margin-bottom:4px!important;}
+.manage-profile .profile-panel-heading .btn{display:inline-flex;align-items:center;gap:6px;}
+.manage-profile .profile-account-layout{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,2fr);gap:12px;align-items:stretch;}
+.manage-profile .profile-identity{display:flex;gap:12px;align-items:center;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:10px;padding:12px;min-width:0;}
+.manage-profile .profile-avatar{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:#fff0f2;color:#bd1728;font-size:1.15rem;font-weight:750;}
+.manage-profile .profile-identity>div{min-width:0;overflow-wrap:anywhere;}
+.manage-profile .profile-identity h3{font-size:1rem;font-weight:750;color:#172033;margin:0 0 3px;}
+.manage-profile .profile-identity p{font-size:.75rem;color:#64748b;margin:0 0 7px;}
+.manage-profile .profile-status{display:inline-flex;align-items:center;gap:4px;font-size:.73rem;font-weight:650;border-radius:999px;padding:4px 8px;white-space:nowrap;}
+.manage-profile .profile-status.active{background:#e3f6e8;color:#08752f;}
+.manage-profile .profile-status.inactive{background:#eef1f5;color:#526174;}
+.manage-profile .profile-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;}
+.manage-profile .profile-field-grid>div{background:#f8fafc;border:1px solid #e1e6ee;border-radius:9px;padding:10px 12px;min-width:0;}
+.manage-profile .profile-field-grid dt{color:#64748b;font-size:.73rem;font-weight:550;margin-bottom:4px;}
+.manage-profile .profile-field-grid dd{color:#243145;font-size:.85rem;font-weight:650;margin:0;overflow-wrap:anywhere;}
+.manage-profile .cad-profile-tabs{gap:6px;border-bottom:1px solid #dfe4eb;padding-bottom:10px;margin-bottom:12px!important;}
+.manage-profile .cad-profile-tabs button{display:flex;align-items:center;gap:7px;font-size:.78rem;padding:8px 11px;background:#f5f7fa;color:#526174;border:1px solid #dfe4eb;min-width:0;}
+.manage-profile .cad-profile-tabs button svg{flex-shrink:0;}
+.manage-profile .cad-profile-tabs button.active{background:#fff0f2;color:#bd1728;border-color:#e6aab1;}
+.manage-profile .cad-profile-tabs button:focus-visible{outline:2px solid #bd1728;}
+.manage-profile .profile-contact-warning{display:flex;align-items:flex-start;gap:9px;background:#fff1da;border:1px solid #efd9ab;border-radius:9px;color:#805012;padding:10px 12px;font-size:.78rem;line-height:1.5;margin-bottom:12px;}
+.manage-profile .profile-contact-warning svg{flex-shrink:0;margin-top:2px;}
+.manage-profile .profile-settings-content .row>div{min-width:0;}
+.manage-profile .profile-settings-content:not(.is-editing) .profile-institution-fields>div,.manage-profile .profile-settings-content:not(.is-editing).settings-roll .col-md-4,.manage-profile .profile-settings-content:not(.is-editing).settings-region .col-md-6{padding-block:8px;}
+.manage-profile .profile-settings-content .fw-semibold{color:#243145;font-size:.85rem;overflow-wrap:anywhere;}
+.manage-profile .profile-branding-fields .cad-profile-color{padding:8px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:9px;min-width:0;gap:8px;}
+.manage-profile .profile-roll-preview{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e7efff;color:#1759cf;border-radius:9px;font-size:.8rem;}
+.manage-profile .profile-roll-preview strong{overflow-wrap:anywhere;}
+.manage-profile .profile-save-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;margin-top:12px;border-top:1px solid #e9edf2;}
+.manage-profile .profile-security-card{margin-top:12px!important;}
+.manage-profile .profile-security-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e9edf2;}
+.manage-profile .profile-security-heading h5{font-size:1rem;color:#172033;}
+.manage-profile .profile-security-heading p{font-size:.78rem;color:#64748b;}
+.manage-profile .profile-security-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:#fff0f2;color:#bd1728;}
+.manage-profile .profile-security-card .input-group{flex-wrap:nowrap;}
+.manage-profile .profile-security-card .input-group input{flex:1 1 0;width:0;min-width:0;border-start-end-radius:0;border-end-end-radius:0;}
+.manage-profile .profile-security-card .input-group button{flex-shrink:0;border-start-start-radius:0;border-end-start-radius:0;min-width:58px;}
+.manage-profile .profile-password-requirements{padding:12px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:9px;}
+.manage-profile .profile-password-requirements ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;list-style:none;padding:0;}
+.manage-profile .profile-password-requirements li{display:flex;align-items:center;gap:6px;font-size:.77rem;}
+.manage-profile .profile-password-check{display:grid;place-items:center;flex:0 0 18px;height:18px;background:#eef1f5;color:#526174;border-radius:50%;}
+.manage-profile .profile-password-check.passed{background:#e3f6e8;color:#08752f;font-weight:700;}
+.manage-profile .profile-password-requirements li.text-success{color:#08752f!important;}
+@container college-detail (max-width:720px){.manage-profile .profile-account-layout{grid-template-columns:1fr;}}
+@media(max-width:850px){.manage-profile .profile-account-layout{grid-template-columns:1fr;}}
+@media(max-width:575px){.manage-profile .cad-profile-tabs{grid-template-columns:repeat(2,minmax(0,1fr));}.manage-profile .profile-field-grid,.manage-profile .profile-password-requirements ul{grid-template-columns:1fr;}.manage-profile .profile-save-actions .btn{width:100%;}}
