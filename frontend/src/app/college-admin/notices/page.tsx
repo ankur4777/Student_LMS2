@@ -11,10 +11,12 @@ import { useRouter } from "next/navigation";
 import CollegeAdminSidebar from "@/components/college-admin/CollegeAdminSidebar";
 import CollegeAdminTopbar from "@/components/college-admin/CollegeAdminTopbar";
 import AdminIcon from "@/components/college-admin/AdminIcon";
+import ManagementSummary from "@/components/college-admin/ManagementSummary";
 
 import "../../teacher/dashboard/dashboard.css";
 import "../detail-pages.css";
 import "../manage-pages.css";
+import "./notices.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -112,8 +114,8 @@ function noticeStatus(notice: Notice) {
   const expiresAt = notice.expires_at ? new Date(notice.expires_at) : null;
 
   if (!notice.is_active) return { label: "Inactive", className: "bg-secondary" };
-  if (publishAt > now) return { label: "Scheduled", className: "bg-info text-dark" };
-  if (expiresAt && expiresAt <= now) return { label: "Expired", className: "bg-dark" };
+  if (publishAt > now) return { label: "Scheduled", className: "bg-warning text-dark" };
+  if (expiresAt && expiresAt <= now) return { label: "Expired", className: "bg-danger" };
   return { label: "Active", className: "bg-success" };
 }
 
@@ -217,7 +219,9 @@ export default function CollegeAdminNoticesPage() {
     });
   }, [notices, search, audienceFilter, statusFilter, statusClock]);
 
+  const clearAttachmentInput = () => { const input = feedbackFormRef.current?.querySelector<HTMLInputElement>("#notice-attachment"); if (input) input.value = ""; };
   const resetForm = () => {
+    clearAttachmentInput();
     setForm(emptyForm());
     setEditingId(null);
   };
@@ -295,6 +299,7 @@ export default function CollegeAdminNoticesPage() {
   };
 
   const beginEdit = (notice: Notice) => {
+    clearAttachmentInput();
     setEditingId(notice.id);
     setForm({
       title: notice.title,
@@ -309,7 +314,7 @@ export default function CollegeAdminNoticesPage() {
       is_active: notice.is_active,
       attachment: null,
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    feedbackFormRef.current?.scrollIntoView({block:"start", behavior:"smooth"});
   };
 
   const removeNotice = async (notice: Notice) => {
@@ -350,6 +355,12 @@ export default function CollegeAdminNoticesPage() {
     }
   };
 
+  const noticeCounts = useMemo(() => {
+    const counts = {Active:0,Scheduled:0,Expired:0,Inactive:0};
+    for (const item of notices) counts[noticeStatus(item).label as keyof typeof counts]++;
+    return counts;
+  }, [notices, statusClock]);
+
   return (
     <div className="teacher-dashboard college-detail-redesign college-manage-redesign manage-notices">
       <CollegeAdminSidebar />
@@ -369,8 +380,9 @@ export default function CollegeAdminNoticesPage() {
               </p>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
-            {success && <div className="alert alert-success">{success}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {success && <div className="alert alert-success" role="status">{success}</div>}
+            <ManagementSummary items={[{label:"Total Notices",value:loading?"—":notices.length,icon:"notices",tone:"blue"},{label:"Active",value:loading?"—":noticeCounts.Active,icon:"status",tone:"green"},{label:"Scheduled",value:loading?"—":noticeCounts.Scheduled,icon:"calendar",tone:"amber"},{label:"Expired",value:loading?"—":noticeCounts.Expired,icon:"pending",tone:"red"},{label:"Inactive",value:loading?"—":noticeCounts.Inactive,icon:"documents",tone:"slate"}]}/>
 
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
@@ -393,11 +405,11 @@ export default function CollegeAdminNoticesPage() {
                   )}
                 </div>
 
-                <form ref={feedbackFormRef} onSubmit={submit} className="management-inline-create">
+                <form ref={feedbackFormRef} onSubmit={submit} className="management-inline-create notice-editor">
                   <div className="row g-3">
                     <div className="col-12 col-lg-6">
                       <label className="form-label" htmlFor="notice-create-1">Title <span className="student-required">*</span></label>
-                      <input id="notice-create-1"
+                      <input id="notice-create-1" name="title" placeholder="Enter announcement title"
                         className="form-control"
                         required
                         maxLength={200}
@@ -497,7 +509,7 @@ export default function CollegeAdminNoticesPage() {
 
                     <div className="col-12">
                       <label className="form-label" htmlFor="notice-create-6">Message <span className="student-required">*</span></label>
-                      <textarea id="notice-create-6"
+                      <textarea id="notice-create-6" name="message" placeholder="Write your announcement here..."
                         className="form-control"
                         rows={3}
                         required
@@ -533,9 +545,9 @@ export default function CollegeAdminNoticesPage() {
                     </div>
 
                     <div className="col-12 col-lg-8">
-                      <label className="form-label">Attachment</label>
+                      <label className="form-label" htmlFor="notice-attachment">Attachment</label>
 
-                      <div className="border rounded-3 bg-white p-2 d-flex align-items-center gap-3 flex-wrap">
+                      <div className="notice-attachment-box d-flex align-items-center gap-2 flex-wrap">
                         <input
                           id="notice-attachment"
                           type="file"
@@ -554,10 +566,10 @@ export default function CollegeAdminNoticesPage() {
                           className="btn btn-outline-primary mb-0"
                           style={{ minWidth: 132 }}
                         >
-                          Choose File
+                          <AdminIcon name="documents" size={16}/> Choose File
                         </label>
 
-                        <div className="flex-grow-1 text-muted text-truncate">
+                        <div className="notice-attachment-name flex-grow-1 text-muted">
                           {form.attachment
                             ? form.attachment.name
                             : editingId
@@ -569,12 +581,7 @@ export default function CollegeAdminNoticesPage() {
                           <button
                             type="button"
                             className="btn btn-outline-secondary btn-sm"
-                            onClick={() =>
-                              setForm({
-                                ...form,
-                                attachment: null,
-                              })
-                            }
+                            onClick={() => { clearAttachmentInput(); setForm({...form, attachment:null}); }}
                           >
                             Remove
                           </button>
@@ -586,8 +593,9 @@ export default function CollegeAdminNoticesPage() {
                       </div>
                     </div>
 
-                    <div className="col-12 col-lg-4 d-flex align-items-end">
-                      <div className="form-check mb-2">
+                    <div className="col-12 col-lg-4">
+                      <label className="form-label" htmlFor="notice-active">Publication Status</label>
+                      <div className="notice-active-box"><div className="form-check form-switch mb-0">
                         <input
                           id="notice-active"
                           className="form-check-input"
@@ -601,12 +609,12 @@ export default function CollegeAdminNoticesPage() {
                           htmlFor="notice-active"
                           className="form-check-label"
                         >
-                          Active
+                          {form.is_active ? "Active" : "Inactive"}
                         </label>
-                      </div>
+                      </div><small>{form.is_active ? "Visible during the publishing window." : "Hidden from the selected audience."}</small></div>
                     </div>
 
-                    <div className="col-12 d-flex justify-content-end gap-2">
+                    <div className="col-12 notice-editor-actions d-flex justify-content-end gap-2 flex-wrap">
                       {editingId && (
                         <button
                           type="button"
@@ -621,7 +629,7 @@ export default function CollegeAdminNoticesPage() {
                         className="btn btn-primary"
                         disabled={saving}
                       >
-                        {saving
+                        <AdminIcon name="notices" size={16}/> {saving
                           ? "Saving..."
                           : editingId
                           ? "Update Notice"
@@ -635,17 +643,16 @@ export default function CollegeAdminNoticesPage() {
 
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body">
-                <div className="row g-2">
-                  <div className="col-12 col-md-5">
-                    <input
+                <h5 className="fw-bold college-detail-heading mb-3"><span className="college-detail-heading-icon"><AdminIcon name="search" size={17}/></span><span>Notice Filters</span></h5><div className="notice-filter-grid">
+                  <div><label className="form-label" htmlFor="notice-search">Search Notices</label><div className="notice-search-field"><AdminIcon name="search" size={16}/><input id="notice-search" type="search"
                       className="form-control"
                       placeholder="Search notices..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                    />
+                    /></div>
                   </div>
-                  <div className="col-12 col-md-3">
-                    <select
+                  <div><label className="form-label" htmlFor="notice-audience-filter">Audience</label>
+                    <select id="notice-audience-filter"
                       className="form-select"
                       value={audienceFilter}
                       onChange={(e) => setAudienceFilter(e.target.value)}
@@ -659,8 +666,8 @@ export default function CollegeAdminNoticesPage() {
                       <option value="section">Specific Section</option>
                     </select>
                   </div>
-                  <div className="col-12 col-md-2">
-                    <select className="form-select" aria-label="Filter notice status" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                  <div><label className="form-label" htmlFor="notice-status-filter">Status</label>
+                    <select id="notice-status-filter" className="form-select" aria-label="Filter notice status" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
                       <option value="">All Status</option>
                       <option value="active">Active</option>
                       <option value="scheduled">Scheduled</option>
@@ -668,7 +675,7 @@ export default function CollegeAdminNoticesPage() {
                       <option value="inactive">Inactive</option>
                     </select>
                   </div>
-                  <div className="col-12 col-md-2 d-grid">
+                  <div className="d-grid">
                     <button type="button" className="btn btn-outline-secondary" onClick={() => { setSearch(""); setAudienceFilter(""); setStatusFilter(""); }}>Reset Filters</button>
                   </div>
                 </div>
@@ -677,7 +684,7 @@ export default function CollegeAdminNoticesPage() {
 
             <div className="card border-0 shadow-sm">
               <div className="card-body border-bottom">
-                <h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="notices" size={17}/></span><span>Notices</span></h5>
+                <h5 className="fw-bold mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="notices" size={17}/></span><span>Notices</span><span className="notice-list-count">{loading?"—":visibleNotices.length}</span></h5>
               </div>
 
               {loading ? (
@@ -686,7 +693,7 @@ export default function CollegeAdminNoticesPage() {
                 <div className="p-5 text-center">
                   <h5 className="fw-bold">No Notices Found</h5>
                   <p className="text-muted mb-0">
-                    Create your first announcement using the form above.
+                    {notices.length ? "Try changing the search or filters." : "Create your first announcement using the form above."}
                   </p>
                 </div>
               ) : (
@@ -750,7 +757,7 @@ export default function CollegeAdminNoticesPage() {
                               )}
                             </td>
                             <td>
-                              <div className="d-flex gap-2">
+                              <div className="d-flex gap-2 flex-wrap">
                                 <button
                                   type="button"
                                   className="btn btn-outline-primary btn-sm"

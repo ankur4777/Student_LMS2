@@ -1,0 +1,23 @@
+/* Notice editor and directory: scoped to College Admin. */
+.manage-notices .notice-editor{scroll-margin-top:90px;}
+.manage-notices .notice-editor .row>div{min-width:0;}
+.manage-notices .notice-editor textarea.form-control{min-height:86px;}
+.manage-notices .notice-editor .student-required{color:#bc1630;}
+.manage-notices .notice-attachment-box{border:1px dashed #cfd7e3;background:#f8fafc;border-radius:9px;padding:10px;min-width:0;}
+.manage-notices .notice-attachment-box label.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;cursor:pointer;}
+.manage-notices .notice-attachment-box:focus-within{outline:2px solid #bd1728;outline-offset:2px;}
+.manage-notices .notice-attachment-name{font-size:.8rem;min-width:0;overflow-wrap:anywhere;}
+.manage-notices .notice-active-box{background:#f5f7fa;border:1px solid #dfe4eb;border-radius:9px;padding:10px 12px;}
+.manage-notices .notice-active-box .form-check-label{font-weight:650;font-size:.82rem;color:#243145;}
+.manage-notices .notice-active-box small{display:block;font-size:.72rem;color:#64748b;margin-top:4px;}
+.manage-notices .notice-editor-actions{padding-top:12px;border-top:1px solid #e9edf2;}
+.manage-notices .notice-editor-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.manage-notices .notice-filter-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;}
+.manage-notices .notice-filter-grid>div{min-width:0;}
+.manage-notices .notice-search-field{position:relative;}
+.manage-notices .notice-search-field svg{position:absolute;top:50%;inset-inline-start:11px;transform:translateY(-50%);color:#64748b;pointer-events:none;z-index:1;}
+.college-admin-ui-scope .teacher-dashboard.manage-notices #notice-search{padding-inline-start:36px;}
+.manage-notices .notice-filter-grid .btn{min-height:38px;}
+.manage-notices .notice-list-count{margin-inline-start:auto;background:#eef1f5;color:#526174;border-radius:999px;padding:4px 9px;font-size:.72rem;}
+@container college-detail (max-width:760px){.manage-notices .notice-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.manage-notices .notice-filter-grid{grid-template-columns:1fr;}.manage-notices .notice-editor-actions .btn{flex:1;}}

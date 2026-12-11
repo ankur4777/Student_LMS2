@@ -1,0 +1,22 @@
+/* Document detail: responsive, compact read-only metadata. */
+.detail-documents .document-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+.detail-documents .document-detail-card{background:#fff;border:1px solid #dfe4eb;border-radius:12px;padding:14px 16px;min-width:0;box-shadow:0 2px 7px #0f172a0b;}
+.detail-documents .document-overview,.detail-documents .document-file-card{grid-column:1/-1;}
+.detail-documents .document-detail-header{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:14px;flex-wrap:wrap;}
+.detail-documents .document-detail-header>div{flex:1;min-width:0;}
+.detail-documents .document-detail-header h5{font-size:1rem;font-weight:750;color:#172033;margin:0;}
+.detail-documents .document-detail-header p{font-size:.74rem;color:#64748b;margin:3px 0 0;}
+.detail-documents .document-detail-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px;margin:0;}
+.detail-documents .document-detail-fields>div{min-width:0;}
+.detail-documents .document-description{grid-column:1/-1;}
+.detail-documents .document-detail-fields dt{font-size:.73rem;color:#64748b;font-weight:550;margin-bottom:4px;}
+.detail-documents .document-detail-fields dd{font-size:.85rem;color:#243145;font-weight:650;line-height:1.5;margin:0;overflow-wrap:anywhere;white-space:pre-wrap;}
+.detail-documents .document-description dd{font-weight:400;}
+.detail-documents .document-file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:9px;padding:12px;}
+.detail-documents .document-file-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;background:#e7efff;color:#1759cf;border-radius:9px;}
+.detail-documents .document-file-name{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;}
+.detail-documents .document-file-name strong,.detail-documents .document-file-name small{display:block;}
+.detail-documents .document-file-name strong{font-size:.85rem;color:#172033;}
+.detail-documents .document-file-name small{font-size:.75rem;color:#64748b;margin-top:4px;}
+.detail-documents .document-file-row .btn,.detail-documents .college-detail-page-heading .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+@media(max-width:767px){.detail-documents .document-detail-grid{grid-template-columns:1fr;}.detail-documents .document-file-row .btn{width:100%;}}

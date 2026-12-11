@@ -13,6 +13,7 @@ import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../../../teacher/dashboard/dashboard.css";
 import "../../detail-pages.css";
+import "./document-detail.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -213,18 +214,18 @@ export default function CollegeAdminDocumentDetailPage() {
               <div>
                 <h2 className="fw-bold mb-1 college-detail-title">Document Detail</h2>
                 <p className="text-muted mb-0">
-                  Read-only document monitoring.
+                  Review document details, academic information and uploaded files.
                 </p>
               </div>
               <Link
                 className="btn btn-outline-secondary"
                 href="/college-admin/documents"
               >
-                Back
+                <AdminIcon name="back" size={16}/> Back
               </Link>
             </div>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
             {loading ? (
               <div className="card border-0 shadow-sm">
@@ -233,97 +234,40 @@ export default function CollegeAdminDocumentDetailPage() {
                 </div>
               </div>
             ) : document ? (
-              <div className="row g-3">
-                <div className="col-lg-4">
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body">
-                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="documents" size={17}/></span><span>Document Information</span></h5>
-                      <div className="fw-semibold">{document.title}</div>
-                      <div className="text-muted mt-2">
-                        {document.description || "-"}
-                      </div>
-                      <div className="mt-3">
-                        Type: {document.document_type}
-                      </div>
-                      <div>File: {document.filename || "-"}</div>
-                      <div>Format: {document.file_type || "Unknown"}</div>
-                      <div>File size: {typeof document.file_size_bytes === "number" ? `${(document.file_size_bytes / 1024).toFixed(1)} KB` : "Unknown"}</div>
-                      <div>Uploaded: {document.created_at && !Number.isNaN(Date.parse(document.created_at))
-                        ? formatAdminDateTime(document.created_at)
-                        : "—"}</div>
-                      <span className={statusClass(document.status)}>
-                        {formatUiLabel(document.status)}
-                      </span>
-                    </div>
+              <div className="document-detail-grid">
+                <section className="document-detail-card document-overview">
+                  <div className="document-detail-header">
+                    <span className="college-detail-heading-icon"><AdminIcon name="documents" size={19}/></span>
+                    <div><h5>Document Information</h5><p>Title, type and publication details</p></div>
+                    <span className={statusClass(document.status)}>{formatUiLabel(document.status)}</span>
                   </div>
-                </div>
-
-                <div className="col-lg-4">
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body">
-                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={17}/></span><span>Academic Information</span></h5>
-                      <div>
-                        Subject:{" "}
-                        <Link
-                          className="lms-entity-link"
-                          href={`/college-admin/subjects/${document.subject_id}/edit`}
-                        >
-                          {document.subject_name}
-                        </Link>
-                      </div>
-                      <div>
-                        Class / Section:{" "}
-                        <Link
-                          className="lms-entity-link"
-                          href={`/college-admin/classes/${document.class_id}/edit`}
-                        >
-                          {document.classroom_name}
-                        </Link>{" "}
-                        /{" "}
-                        <Link
-                          className="lms-entity-link lms-entity-link-muted"
-                          href={`/college-admin/classes/${document.class_id}/edit`}
-                        >
-                          {document.section_name}
-                        </Link>
-                      </div>
-                      <div>
-                        Session:{" "}
-                        <Link
-                          className="lms-entity-link"
-                          href={`/college-admin/academic-sessions/${document.academic_session_id}/edit`}
-                        >
-                          {document.academic_session_name || "-"}
-                        </Link>
-                      </div>
-                    </div>
+                  <dl className="document-detail-fields">
+                    <div><dt>Document Title</dt><dd>{document.title}</dd></div>
+                    <div><dt>Document Type</dt><dd>{formatUiLabel(document.document_type) || "—"}</dd></div>
+                    <div><dt>Uploaded On</dt><dd>{document.created_at && !Number.isNaN(Date.parse(document.created_at)) ? formatAdminDateTime(document.created_at) : "—"}</dd></div>
+                    <div className="document-description"><dt>Description</dt><dd>{document.description || "No description provided."}</dd></div>
+                  </dl>
+                </section>
+                <section className="document-detail-card">
+                  <div className="document-detail-header"><span className="college-detail-heading-icon"><AdminIcon name="classes" size={19}/></span><div><h5>Academic Information</h5><p>Associated class and subject</p></div></div>
+                  <dl className="document-detail-fields">
+                    <div><dt>Subject</dt><dd><Link className="lms-entity-link" href={`/college-admin/subjects/${document.subject_id}/edit`}>{document.subject_name || "—"}</Link></dd></div>
+                    <div><dt>Class / Section</dt><dd><Link className="lms-entity-link" href={`/college-admin/classes/${document.class_id}/edit`}>{document.classroom_name || "—"}</Link>{" / "}<Link className="lms-entity-link lms-entity-link-muted" href={`/college-admin/classes/${document.class_id}/edit`}>{document.section_name || "—"}</Link></dd></div>
+                    <div><dt>Academic Session</dt><dd><Link className="lms-entity-link" href={`/college-admin/academic-sessions/${document.academic_session_id}/edit`}>{document.academic_session_name || "—"}</Link></dd></div>
+                  </dl>
+                </section>
+                <section className="document-detail-card">
+                  <div className="document-detail-header"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={19}/></span><div><h5>Teacher Information</h5><p>Document owner</p></div></div>
+                  <dl className="document-detail-fields"><div><dt>Responsible Teacher</dt><dd><Link className="lms-entity-link" href={`/college-admin/teachers/${document.teacher_id}`}>{document.teacher_name || "—"}</Link></dd></div></dl>
+                </section>
+                <section className="document-detail-card document-file-card">
+                  <div className="document-detail-header"><span className="college-detail-heading-icon"><AdminIcon name="documents" size={19}/></span><div><h5>Attached File</h5><p>Secure document download</p></div></div>
+                  <div className="document-file-row">
+                    <span className="document-file-icon"><AdminIcon name="documents" size={24}/></span>
+                    <div className="document-file-name"><strong>{document.filename || "Document file"}</strong><small>{document.file_type || "Unknown format"} · {typeof document.file_size_bytes === "number" ? `${(document.file_size_bytes / 1024).toFixed(1)} KB` : "Unknown size"}</small></div>
+                    <button type="button" className="btn btn-primary" disabled={downloading} onClick={downloadDocument}><AdminIcon name="documents" size={16}/> {downloading ? "Downloading..." : "Download File"}</button>
                   </div>
-                </div>
-
-                <div className="col-lg-4">
-                  <div className="card border-0 shadow-sm h-100">
-                    <div className="card-body">
-                      <h5 className="fw-bold college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="teachers" size={17}/></span><span>Teacher Information</span></h5>
-                      <div>
-                        <Link
-                          className="lms-entity-link"
-                          href={`/college-admin/teachers/${document.teacher_id}`}
-                        >
-                          {document.teacher_name}
-                        </Link>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="btn btn-primary mt-4"
-                        disabled={downloading}
-                        onClick={downloadDocument}
-                      >
-                        {downloading ? "Downloading..." : "View / Download File"}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                </section>
               </div>
             ) : (
               <div className="card border-0 shadow-sm">
