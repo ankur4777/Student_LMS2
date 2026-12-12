@@ -12,7 +12,7 @@
 .tr-recordings-panel .tr-search svg{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);color:#64748b;pointer-events:none;}
 .teacher-ui-scope .tr-recordings-panel #tr-recording-search{padding-inline-start:36px;width:100%;min-height:38px;border:1px solid #dfe4eb;border-radius:8px;font-size:.82rem;}
 .tr-recordings-panel .tr-recording-list{border:1px solid #dfe4eb;border-radius:9px;overflow:hidden;}
-.tr-recordings-panel .tr-recording-grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) 86px;gap:12px;align-items:center;}
+.tr-recordings-panel .tr-recording-grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) 170px;gap:12px;align-items:center;}
 .tr-recordings-panel .tr-list-head{padding:10px 14px;background:#bd1728;color:white;font-size:.73rem;font-weight:700;}
 .tr-recordings-panel .tr-list-head span:last-child{text-align:end;}
 .tr-recordings-panel .tr-recording-item+.tr-recording-item{border-top:1px solid #dfe4eb;}
@@ -30,7 +30,9 @@
 .tr-recordings-panel .tr-status.is-available{color:#08752f;background:#e3f6e8;}
 .tr-recordings-panel .tr-status.is-unavailable{color:#526174;background:#eef1f5;}
 .tr-recordings-panel .tr-mobile-label{display:none;color:#64748b;font-size:.71rem;font-weight:600;margin-bottom:4px;}
-.tr-recordings-panel .tr-recording-action{display:flex;justify-content:flex-end;}
+ .tr-recordings-panel .tr-recording-action{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;}
+.teacher-ui-scope .tr-recordings-panel .tr-delete-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:33px;padding:6px 9px;white-space:nowrap;border-radius:7px;font-size:.76rem;}
+.tr-recordings-panel .tr-delete-button svg{width:15px;height:15px;}
 .teacher-ui-scope .tr-recordings-panel .tr-edit-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:33px;padding:6px 10px;white-space:nowrap;border-radius:7px;font-size:.76rem;}
 .tr-recordings-panel .tr-edit-button svg{width:15px;height:15px;}
 .tr-recordings-panel .tr-edit-panel{padding:15px;background:#f5f7fa;border-top:1px solid #dfe4eb;}

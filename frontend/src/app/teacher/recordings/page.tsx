@@ -63,6 +63,7 @@ export default function TeacherRecordingsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [replaceVideo, setReplaceVideo] = useState<File | null>(null);
   const [replaceVideoUrl,setReplaceVideoUrl]=useState("");
 
@@ -393,6 +394,23 @@ export default function TeacherRecordingsPage() {
   }
 };
 
+  const deleteRecording = async (recording: Recording) => {
+    if (deletingId || savingId || !window.confirm(`Delete "${recording.title}"? This cannot be undone. Recordings with purchase or student access history cannot be deleted.`)) return;
+    const token = localStorage.getItem("teacher_access_token");
+    if (!token) { router.replace("/teacher/login"); return; }
+    setDeletingId(recording.public_id); setMessage(""); setError("");
+    try {
+      const response = await feedbackFetch(`${API_BASE}/api/live-classes/teacher/recordings/${recording.public_id}/`, {method:"DELETE",headers:{Authorization:`Bearer ${token}`}});
+      if (response.status===401) { router.replace("/teacher/login"); return; }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "Unable to delete recording.");
+      if (editingId===recording.public_id) cancelEditing();
+      setMessage("Recording deleted successfully.");
+      await loadData(token);
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to delete recording."); }
+    finally { setDeletingId(null); }
+  };
+
   const query = recordingSearch.trim().toLowerCase();
   const visibleRecordings = recordings.filter(recording =>
     [recording.title, recording.live_class, recording.subject, recording.section, recording.class_date]
@@ -554,17 +572,18 @@ export default function TeacherRecordingsPage() {
                         <div className="tr-recording-detail"><span className="tr-mobile-label">Class date</span><strong>{recording.class_date || "—"}</strong></div>
                         <div className="tr-recording-detail"><span className="tr-mobile-label">Status</span><span className={"tr-status "+(recording.is_available?"is-available":"is-unavailable")}><span aria-hidden="true"/>{recording.is_available?"Available":"Unavailable"}</span></div>
                         <div className="tr-recording-action">
-                          <button type="button" className="btn btn-outline-primary btn-sm tr-edit-button" disabled={savingId!==null} aria-expanded={editingId===recording.public_id} onClick={()=>editingId===recording.public_id?cancelEditing():startEditing(recording)}>
+                          <button type="button" className="btn btn-outline-primary btn-sm tr-edit-button" disabled={savingId!==null||deletingId!==null} aria-expanded={editingId===recording.public_id} onClick={()=>editingId===recording.public_id?cancelEditing():startEditing(recording)}>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
                             {editingId===recording.public_id?"Close":"Edit"}
                           </button>
+                          <button type="button" className="btn btn-outline-danger btn-sm tr-delete-button" disabled={savingId!==null||deletingId!==null} onClick={()=>void deleteRecording(recording)} aria-label={`Delete ${recording.title}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>{deletingId===recording.public_id?"Deleting...":"Delete"}</button>
                         </div>
                       </div>
                       {editingId===recording.public_id&&(
                         <div className="tr-edit-panel">
                           <div className="tr-edit-heading"><h6>Edit recording</h6><p>Update the title or replace the video. Leave the video source empty to keep the current video.</p></div>
                           {error&&<div className="alert alert-danger" role="alert">{error}</div>}
-                          <fieldset disabled={savingId!==null}>
+                          <fieldset disabled={savingId!==null||deletingId!==null}>
                             <div className="tr-edit-fields">
                               <div><label htmlFor="tr-edit-title" className="form-label">Recording title *</label><input id="tr-edit-title" type="text" className="form-control" value={editTitle} onChange={e=>setEditTitle(e.target.value)} required/></div>
                               <VideoSourceInput key={editingId} id="replace-recording-video" file={replaceVideo} url={replaceVideoUrl} onChange={(file,url)=>{setReplaceVideo(file);setReplaceVideoUrl(url);}} maxFileSize="500 MB" disabled={savingId!==null}/>

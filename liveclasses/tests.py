@@ -158,6 +158,27 @@ class CollegeAdminLiveClassManagementTests(TestCase):
     def authenticate(self, user):
         self.client.force_authenticate(user=user)
 
+    def test_teacher_can_delete_own_unpurchased_recording_only(self):
+        recording = LiveClassRecording.objects.create(live_class=self.live_class_a, uploaded_by=self.teacher_profile_a, title="Test deletion", video_url="https://youtu.be/dQw4w9WgXcQ")
+        url = f"/api/live-classes/teacher/recordings/{recording.public_id}/"
+        self.authenticate(self.teacher_user_b)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.authenticate(self.admin_a)
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.authenticate(self.teacher_user_a)
+        self.assertEqual(self.client.delete(url).status_code, 200)
+        self.assertFalse(LiveClassRecording.objects.filter(pk=recording.pk).exists())
+        self.assertTrue(LiveClass.objects.filter(pk=self.live_class_a.pk).exists())
+
+    def test_recording_delete_preserves_student_access(self):
+        from recordedcourses.models import RecordedClassAccess
+        recording = LiveClassRecording.objects.create(live_class=self.live_class_a, uploaded_by=self.teacher_profile_a, title="Protected", video_url="https://youtu.be/dQw4w9WgXcQ")
+        RecordedClassAccess.objects.create(organization=self.org_a, recording=recording, student=self.student_user.student_profile)
+        self.authenticate(self.teacher_user_a)
+        response = self.client.delete(f"/api/live-classes/teacher/recordings/{recording.public_id}/")
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(LiveClassRecording.objects.filter(pk=recording.pk).exists())
+
     def test_list_is_tenant_scoped(self):
         self.authenticate(self.admin_a)
 

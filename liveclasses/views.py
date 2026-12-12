@@ -1,4 +1,7 @@
+import logging
 import mimetypes
+from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from datetime import datetime, timedelta
 
 from django.http import FileResponse
@@ -1128,6 +1131,7 @@ class TeacherRecordingsAPIView(APIView):
                 'class_date': recording.live_class.class_date,
                 'is_available': recording.is_available,
                 'uploaded_at': recording.uploaded_at,
+                'video_source': 'link' if recording.video_url else 'file',
             })
 
         return Response(data)
@@ -1198,6 +1202,33 @@ class TeacherRecordingDetailAPIView(APIView):
             'title': updated_recording.title,
             'is_available': updated_recording.is_available,
         })
+
+    def delete(self, request, public_id):
+        user = request.user
+        if user.role != "teacher" or not user.is_active or not user.organization_id:
+            return Response({"detail": "Only teachers can delete recordings."}, status=403)
+        try:
+            with transaction.atomic():
+                recording = get_object_or_404(
+                    LiveClassRecording.objects.select_for_update(),
+                    public_id=public_id, uploaded_by__user=user,
+                    live_class__organization_id=user.organization_id,
+                )
+                if recording.purchases.exists() or recording.student_accesses.exists():
+                    return Response({"detail": "This recording has purchase or student access history. Contact your College Admin before removing it."}, status=409)
+                name, storage = recording.video.name, recording.video.storage
+                recording.delete()
+                if name:
+                    def remove_file():
+                        try:
+                            if not LiveClassRecording.objects.filter(video=name).exists():
+                                storage.delete(name)
+                        except Exception:
+                            logging.getLogger(__name__).exception("Unable to remove deleted recording file")
+                    transaction.on_commit(remove_file)
+        except (ProtectedError, IntegrityError):
+            return Response({"detail": "This recording is linked to other records and cannot be deleted."}, status=409)
+        return Response({"message": "Recording deleted successfully."})
 
 
 class TeacherLiveClassStatusAPIView(APIView):
