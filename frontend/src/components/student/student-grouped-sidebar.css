@@ -1,0 +1,30 @@
+/* Match College Admin dark grouped navigation, scoped to students. */
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar{background:#172033;color:#d5deeb;padding:17px 10px 12px;scrollbar-width:thin;scrollbar-color:#495972 transparent;overflow-y:auto;overflow-x:hidden;height:100dvh;box-sizing:border-box;}
+.student-grouped-sidebar .student-portal-brand{padding:0 2px 23px;margin:0;min-height:0;color:#fff;}
+.student-grouped-sidebar .portal-organization-brand>img,.student-grouped-sidebar .portal-organization-brand>span{width:45px!important;height:45px!important;}
+.student-grouped-sidebar .portal-organization-brand>span{color:#172033;}
+.student-grouped-sidebar .portal-organization-brand small{color:#a6b5c8!important;}
+.student-ui-scope .student-grouped-sidebar .student-grouped-nav{display:flex;flex-direction:column;gap:3px;flex-shrink:0;}
+.student-grouped-sidebar .sg-label{display:flex;align-items:center;gap:9px;min-width:0;flex:1;text-align:left;}
+.student-grouped-sidebar .sg-label>span{min-width:0;overflow-wrap:anywhere;}
+.student-grouped-sidebar .sg-label svg{flex:0 0 auto;color:#a6b5c8;}
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .student-grouped-nav a,.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .sg-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;min-height:42px;border:0;border-radius:8px;color:#d5deeb;background:transparent;font-size:.81rem;font-weight:650;text-decoration:none;box-shadow:none;width:100%;text-align:left;line-height:1.3;}
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .student-grouped-nav a:hover,.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .sg-toggle:hover{background:#26344a;color:#fff;}
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .student-grouped-nav a.is-active,.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .sg-toggle.is-active{background:#3c293b;color:#ff9298;}
+.student-grouped-sidebar .is-active .sg-label svg{color:#ff9298;}
+.student-grouped-sidebar .sg-divider{height:1px;background:#354258;margin:7px 6px 9px;}
+.student-grouped-sidebar .sg-meta{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.student-grouped-sidebar .sg-chevron{width:8px;height:8px;border-right:1.5px solid #a6b5c8;border-bottom:1.5px solid #a6b5c8;transform:rotate(45deg);margin:0 3px 4px;}
+.student-grouped-sidebar .sg-chevron.is-open{transform:rotate(225deg);margin:4px 3px 0;}
+.student-grouped-sidebar .is-active .sg-chevron{border-color:#ff9298;}
+.student-grouped-sidebar .sg-submenu{padding:3px 0 5px 14px;}
+.student-grouped-sidebar .sg-submenu[hidden]{display:none!important;}
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .sg-submenu a{min-height:36px;position:relative;padding:8px 9px 8px 12px;font-size:.76rem;font-weight:600;margin:1px 0;}
+.student-grouped-sidebar .sg-submenu a.is-active::before,.student-grouped-sidebar .sg-dashboard.is-active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;background:#ef4444;border-radius:3px;}
+.student-grouped-sidebar .sg-dashboard{position:relative;}
+.student-grouped-sidebar .sg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;color:#fff;background:#c91729;font-size:.66rem;font-weight:700;}
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .sidebar-product-credit{margin-top:auto;padding:15px 6px 2px;border-top:1px solid #354258;}
+.student-grouped-sidebar .product-credit{color:#a6b5c8;text-align:center;}
+.student-ui-scope.mysls-portal-theme .student-grouped-sidebar .product-credit span{color:#ff9298;}
+.student-grouped-sidebar :is(a,button):focus-visible{outline:2px solid #ff9298;outline-offset:-2px;}
+@media(max-width:991px){.student-ui-scope.mysls-portal-theme .student-grouped-sidebar{width:min(86vw,246px);}.student-grouped-sidebar .sg-toggle{min-height:44px;}}

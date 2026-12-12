@@ -11,6 +11,8 @@ import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components
 import { formatTime12Hour } from "@/utils/time";
 
 import "../dashboard/dashboard.css";
+import StudentIcon from "@/components/student/StudentIcon";
+import "./classes-refresh.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -35,7 +37,8 @@ interface LiveClass {
   section_name: string;
 }
 
-type ClassFilter = "all" | "today" | "upcoming" | "completed";
+type ClassFilter = "all" | "today" | "upcoming" | "live" | "completed" | "expired" | "cancelled";
+const FILTERS: {value:ClassFilter;label:string}[] = [{value:"all",label:"All"},{value:"today",label:"Today"},{value:"upcoming",label:"Upcoming"},{value:"live",label:"Live"},{value:"completed",label:"Completed"},{value:"expired",label:"Expired"},{value:"cancelled",label:"Cancelled"}];
 
 function getSavedStudent() {
   if (typeof window === "undefined") {
@@ -55,22 +58,20 @@ function getSavedStudent() {
   }
 }
 
-function getClassCategory(liveClass: LiveClass) {
-  const today = new Date().toISOString().slice(0, 10);
-
-  if (liveClass.status === "completed") {
-    return "completed";
-  }
-
-  if (liveClass.class_date === today) {
-    return "today";
-  }
-
-  if (liveClass.class_date > today) {
-    return "upcoming";
-  }
-
-  return "completed";
+function todayLocal() {
+  const date=new Date();
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+}
+function matchesFilter(item:LiveClass,filter:ClassFilter,today:string) {
+  if(filter==="all")return true;
+  if(filter==="today")return item.class_date===today;
+  if(filter==="upcoming")return (item.status==="scheduled"||item.status==="upcoming")&&item.class_date>=today;
+  return item.status===filter;
+}
+function dateLabel(value:string){
+  if(!value)return "—";
+  const date=new Date(value+"T00:00:00");
+  return Number.isNaN(date.getTime())?value:date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
 }
 
 export default function StudentClassesPage() {
@@ -79,6 +80,7 @@ export default function StudentClassesPage() {
   const [student] = useState<StudentUser>(getSavedStudent);
   const [classes, setClasses] = useState<LiveClass[]>([]);
   const [filter, setFilter] = useState<ClassFilter>("all");
+  const [search,setSearch]=useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -90,10 +92,12 @@ export default function StudentClassesPage() {
       return;
     }
 
+    let active=true;
+    let inFlight=false;
     async function loadClasses() {
+      if(inFlight)return;
+      inFlight=true;
       try {
-        setLoading(true);
-        setError("");
 
         const response = await fetch(
           `${API_BASE}/api/live-classes/student/classes/`,
@@ -101,6 +105,7 @@ export default function StudentClassesPage() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache:"no-store",
           }
         );
 
@@ -118,13 +123,12 @@ export default function StudentClassesPage() {
           throw new Error(result.detail || "Unable to load classes.");
         }
 
-        setClasses(result);
+        if(active){setClasses(Array.isArray(result)?result:[]);setError("");}
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Unable to load classes."
-        );
+        if(active)setError(err instanceof Error ? err.message : "Unable to load classes.");
       } finally {
-        setLoading(false);
+        inFlight=false;
+        if(active)setLoading(false);
       }
     }
 
@@ -133,19 +137,17 @@ export default function StudentClassesPage() {
     const intervalId = window.setInterval(loadClasses, 5000);
 
     return () => {
+      active=false;
       window.clearInterval(intervalId);
     };
   }, [router]);
 
-  const filteredClasses = useMemo(() => {
-    if (filter === "all") {
-      return classes;
-    }
-
-    return classes.filter(
-      (liveClass) => getClassCategory(liveClass) === filter
-    );
-  }, [classes, filter]);
+  const today=todayLocal();
+  const counts=useMemo(()=>Object.fromEntries(FILTERS.map(f=>[f.value,classes.filter(item=>matchesFilter(item,f.value,today)).length])),[classes,today]);
+  const filteredClasses=useMemo(()=>{
+    const term=search.trim().toLowerCase();
+    return classes.filter(item=>matchesFilter(item,filter,today)&&(!term||[item.title,item.subject_name,item.section_name,item.teacher_name,item.description,item.class_date].some(value=>(value||"").toLowerCase().includes(term))));
+  },[classes,filter,search,today]);
 
   return (
     <div className="student-dashboard">
@@ -162,102 +164,29 @@ export default function StudentClassesPage() {
             {isClassFeatureRestricted(error) ? (
               <StudentFeatureRestricted featureName="My Classes" />
             ) : (
-              <div className="dashboard-panel">
-              <div className="panel-heading">
-                <h5>My Classes</h5>
-                <span className="badge bg-primary">{classes.length}</span>
-              </div>
-
-              <div className="d-flex flex-wrap gap-2 mb-4">
-                {[
-                  ["all", "All"],
-                  ["today", "Today"],
-                  ["upcoming", "Upcoming"],
-                  ["completed", "Completed"],
-                ].map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={
-                      filter === value
-                        ? "btn btn-primary btn-sm"
-                        : "btn btn-outline-primary btn-sm"
-                    }
-                    onClick={() => setFilter(value as ClassFilter)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {loading && <div className="empty-state">Loading classes...</div>}
-
-              {error && <div className="alert alert-danger">{error}</div>}
-
-              {!loading && !error && filteredClasses.length === 0 && (
-                <div className="portal-empty-state empty-state"><PortalEmptyIcon />No classes found.<PortalEmptyActions links={[["Recorded Classes","/student/recorded-classes"],["Buy Recorded Courses","/student/recorded-courses"]]} /></div>
-              )}
-
-              {!loading && !error && filteredClasses.length > 0 && (
-                <div className="row g-3">
-                  {filteredClasses.map((liveClass) => (
-                    <div key={liveClass.id} className="col-lg-4 col-md-6">
-                      <div className="border rounded p-3 h-100">
-                        <div className="d-flex justify-content-between gap-2 mb-2">
-                          <h6 className="fw-bold mb-0">{liveClass.title}</h6>
-                          <span className={classStatus(liveClass.status).className}>
-                            {classStatus(liveClass.status).label}
-                          </span>
-                        </div>
-
-                        <p className="text-muted small mb-2">
-                          {liveClass.subject_name} • {liveClass.section_name}
-                        </p>
-
-                        <p className="small mb-1">
-                          Teacher: {liveClass.teacher_name || "-"}
-                        </p>
-
-                        <p className="small mb-1">
-                          Date: {liveClass.class_date}
-                        </p>
-
-                        <p className="small mb-3">
-                          Time: {formatTime12Hour(liveClass.start_time)} - {formatTime12Hour(liveClass.end_time)}
-                        </p>
-
-                        {liveClass.description && (
-                          <p className="text-muted small">
-                            {liveClass.description}
-                          </p>
-                        )}
-
-                        {liveClass.status === "live" &&
-                        liveClass.can_join &&
-                        liveClass.meeting_link ? (
-                          <a
-                            href={liveClass.meeting_link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn btn-primary btn-sm"
-                          >
-                            Join Class
-                          </a>
-                        ) : liveClass.status === "scheduled" ? (
-                          <button
-                            type="button"
-                            className="btn btn-outline-secondary btn-sm"
-                            disabled
-                            title="The teacher has not started this class yet."
-                          >
-                            Join Class
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="sc-refresh">
+                <header className="sc-page-heading"><h2>My Classes</h2><p>View your class schedule, join live sessions and track completed lessons.</p></header>
+                {!loading&&!error&&<div className="sc-stats">
+                  {([{label:"Total Classes",key:"all",icon:"classes",tone:"blue"},{label:"Today",key:"today",icon:"calendar",tone:"purple"},{label:"Upcoming",key:"upcoming",icon:"clock",tone:"amber"},{label:"Completed",key:"completed",icon:"attendance",tone:"green"}] as const).map(item=><button type="button" key={item.key} className={"sc-stat"+(filter===item.key?" is-selected":"")} onClick={()=>setFilter(item.key)} aria-pressed={filter===item.key}><span className={`sc-icon sc-${item.tone}`}><StudentIcon name={item.icon} size={21}/></span><span><small>{item.label}</small><strong>{counts[item.key]}</strong></span></button>)}
+                </div>}
+                <section className="sc-panel" aria-labelledby="sc-list-heading">
+                  <div className="sc-heading"><span className="sc-icon sc-red"><StudentIcon name="classes" size={21}/></span><div><div className="sc-title"><h5 id="sc-list-heading">Class Schedule</h5><span className="sc-count">{classes.length} total</span></div><p>Find your scheduled classes.</p></div><div className="sc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input className="form-control" type="search" aria-label="Search classes" placeholder="Search classes..." value={search} onChange={e=>setSearch(e.target.value)}/></div></div>
+                  <div className="sc-filters" aria-label="Filter classes">{FILTERS.map(item=><button type="button" key={item.value} aria-pressed={filter===item.value} className={`sc-filter ${filter===item.value?"is-active":""}`} onClick={()=>setFilter(item.value)}>{item.label}<span>{counts[item.value]||0}</span></button>)}</div>
+                  {loading&&<div className="sc-empty" role="status">Loading classes...</div>}
+                  {error&&<div className="alert alert-danger" role="alert">{error}</div>}
+                  {!loading&&!error&&!filteredClasses.length&&<div className="sc-empty"><PortalEmptyIcon/><strong>No classes found</strong><span>{search||filter!=="all"?"Try another search or filter.":"Your assigned classes will appear here."}</span>{search||filter!=="all"?<button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{setFilter("all");setSearch("");}}>Clear Filters</button>:<PortalEmptyActions links={[["Recorded Classes","/student/recorded-classes"],["Buy Recorded Courses","/student/recorded-courses"]]}/>}</div>}
+                  {!loading&&!error&&filteredClasses.length>0&&<div className="sc-list">
+                    <div className="sc-row-grid sc-table-head" aria-hidden="true"><span>Class / Subject</span><span>Teacher</span><span>Date & Time</span><span>Status</span><span>Action</span></div>
+                    {filteredClasses.map(item=><article key={item.id} className="sc-row-grid sc-row">
+                      <div className="sc-class-name"><span className="sc-icon sc-blue"><StudentIcon name="video" size={20}/></span><div><h6>{item.title}</h6><small>{item.subject_name}{item.section_name?` · Section ${item.section_name}`:""}</small>{item.description&&<p className="sc-description">{item.description}</p>}</div></div>
+                      <div><span className="sc-mobile-label">Teacher</span><strong>{item.teacher_name||"—"}</strong></div>
+                      <div><span className="sc-mobile-label">Date & Time</span><strong>{dateLabel(item.class_date)}</strong><small>{formatTime12Hour(item.start_time)} – {formatTime12Hour(item.end_time)}</small></div>
+                      <div><span className="sc-mobile-label">Status</span><span className={classStatus(item.status).className}>{classStatus(item.status).label}</span></div>
+                      <div className="sc-actions">{item.status==="live"&&item.can_join&&item.meeting_link?<a className="btn btn-primary btn-sm" href={item.meeting_link} target="_blank" rel="noreferrer"><StudentIcon name="video" size={15}/> Join Class</a>:item.status==="scheduled"||item.status==="upcoming"?<button type="button" className="btn btn-outline-secondary btn-sm" disabled title="The teacher has not started this class yet.">Join Class</button>:<span className="sc-no-action">—</span>}</div>
+                    </article>)}
+                  </div>}
+                  {!loading&&!error&&<div className="sc-footer">Showing {filteredClasses.length} of {classes.length} classes</div>}
+                </section>
               </div>
             )}
           </div>
