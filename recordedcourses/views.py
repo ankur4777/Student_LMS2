@@ -1,3 +1,4 @@
+from notifications.admin_events import notify_recorded_purchase
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -895,6 +896,8 @@ class StudentRecordedClassPurchasesAPIView(APIView):
                 purchase.paid_at = timezone.now()
                 purchase.save()
                 granted_access = grant_recorded_class_access(purchase)
+            else:
+                notify_recorded_purchase(purchase, "class")
 
         payload = {
             "message": (
@@ -1063,6 +1066,7 @@ class StudentRecordedCoursePurchasesAPIView(APIView):
             amount=course.price,
             status=RecordedCoursePurchase.Status.PENDING,
         )
+        notify_recorded_purchase(purchase, "course")
         return Response({"message": "Purchase created. Access will be granted after payment verification.", "purchase": serialize_purchase(purchase)}, status=201)
 
 
@@ -1124,6 +1128,7 @@ class ParentRecordedCoursePurchasesAPIView(APIView):
             amount=course.price,
             status=RecordedCoursePurchase.Status.PENDING,
         )
+        notify_recorded_purchase(purchase, "course")
         return Response({"message": "Purchase created. Access will be granted after payment verification.", "purchase": serialize_purchase(purchase)}, status=201)
 
 

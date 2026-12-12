@@ -1,3 +1,5 @@
+from django.db.models import Count
+from .admin_events import menu_category
 from academics.feature_access import (
     ParentAnyChildFeaturePermission,
     StudentClassFeaturePermission,
@@ -60,13 +62,16 @@ class NotificationUnreadCountAPIView(APIView):
     parent_feature_key = "notifications"
 
     def get(self, request):
-        unread_count = user_notifications(request.user).filter(
-            is_read=False
-        ).count()
-
-        return Response({
-            "unread_count": unread_count
-        })
+        unread = user_notifications(request.user).filter(is_read=False)
+        if request.user.role != "college_admin":
+            return Response({"unread_count": unread.count()})
+        categories = {}
+        total = 0
+        for row in unread.values("related_url").annotate(count=Count("id")).order_by():
+            category = menu_category(row["related_url"])
+            categories[category] = categories.get(category, 0) + row["count"]
+            total += row["count"]
+        return Response({"unread_count": total, "category_counts": categories})
 
 
 class NotificationMarkReadAPIView(APIView):

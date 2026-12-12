@@ -22,6 +22,7 @@ from accounts.models import ParentProfile, StudentProfile
 
 from notifications.models import Notification
 from notifications.services import create_notification
+from notifications.admin_events import notify_fee_proof
 
 from .models import (
     ZERO,
@@ -1621,6 +1622,7 @@ class StudentFeePaymentProofAPIView(APIView):
                 status=500,
             )
 
+        notify_fee_proof(proof)
         return Response(
             {
                 "message": (
@@ -1780,6 +1782,7 @@ class ParentFeePaymentProofAPIView(APIView):
                 status=500,
             )
 
+        notify_fee_proof(proof)
         return Response(
             {
                 "message": (

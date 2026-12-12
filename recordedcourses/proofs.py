@@ -1,3 +1,4 @@
+from notifications.admin_events import notify_recorded_purchase
 from pathlib import Path
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
@@ -85,6 +86,7 @@ class RecordedPurchaseProofAPIView(APIView):
             return Response({"detail": error}, status=400)
         purchase.proof_document = file
         purchase.save(update_fields=["proof_document", "updated_at"])
+        notify_recorded_purchase(purchase, purchase_type, proof=True)
         return Response({"message": "Payment proof submitted for review.", "has_payment_proof": True})
 
     def get(self, request, purchase_type, purchase_id):
