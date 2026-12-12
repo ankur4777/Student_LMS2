@@ -1245,6 +1245,7 @@ class StudentPurchasedRecordedCoursesAPIView(APIView):
                 "id": access.course_id,
                 "title": access.course.title,
                 "description": access.course.description,
+                "thumbnail_url": access.course.thumbnail_image.url if access.course.thumbnail_image else access.course.thumbnail_url,
                 "access_expires_at": access.expires_at,
                 "lessons": [
                     serialize_lesson(lesson)
