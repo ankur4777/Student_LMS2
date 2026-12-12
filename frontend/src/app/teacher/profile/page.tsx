@@ -11,6 +11,7 @@ import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
 import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../dashboard/dashboard.css";
+import "./profile-refresh.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -161,226 +162,86 @@ export default function TeacherProfilePage() {
     };
   }, [clearTeacherSession, getToken, router]);
 
+  const displayName = profile?.name || profile?.username || teacher.name || teacher.username || "Teacher";
+  const initials = displayName.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("") || "T";
+  const fields = [
+    {label:"Full Name",value:profile?.name},
+    {label:"Username",value:profile?.username},
+    {label:"Employee ID",value:profile?.employee_id},
+    {label:"Qualification",value:profile?.qualification},
+    {label:"College / Organization",value:profile?.organization},
+    {label:"Joining Date",value:profile?.joining_date},
+  ];
+
   return (
     <div className="teacher-dashboard portal-profile-refresh">
       <TeacherSidebar />
-
       <main className="teacher-dashboard-main">
-        <TeacherTopbar
-          name={
-            profile?.name ||
-            teacher.name ||
-            teacher.username ||
-            "Teacher"
-          }
-          organization={
-            profile?.organization ||
-            teacher.organization ||
-            ""
-          }
-        />
-
+        <TeacherTopbar name={displayName} organization={profile?.organization || teacher.organization || ""}/>
         <div className="teacher-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid tp-profile">
             <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Profile
-              </h2>
-
-              <p className="text-muted mb-0">
-                View your teacher account and academic assignments.
-              </p>
+              <h2 className="fw-bold mb-1">Profile</h2>
+              <p className="text-muted mb-0">Manage your account security and view your academic assignments.</p>
             </div>
-
-            {error && (
-              <div className="alert alert-danger">
-                {error}
-              </div>
-            )}
-
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading profile...
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="portal-profile-teacher-summary"><span className="portal-section-icon"><AdminIcon name="assignments" size={20}/></span><div><small>Active Assignments</small><strong>{summary.active_assignments}</strong></div><Link href="/teacher/classes" className="btn btn-outline-primary btn-sm">My Classes</Link></div>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="teachers" size={17}/></span>Teacher Information</h5>
-
-                    <div className="row g-3 portal-profile-field-grid">
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Name
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.name)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Username
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.username)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Email
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.email)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Employee ID
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.employee_id)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Phone
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.phone)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          College / Organization
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.organization)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Qualification
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.qualification)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Joining Date
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.joining_date)}
-                        </div>
-                      </div>
-                    </div>
+            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {loading ? <div className="tp-panel tp-empty" role="status">Loading profile...</div> : profile ? <>
+              <section className="tp-identity" aria-label="Teacher profile overview">
+                <div className="tp-identity-main">
+                  <div className="tp-avatar" aria-hidden="true">{initials}</div>
+                  <div className="tp-identity-text">
+                    <span className="tp-role">TEACHER ACCOUNT</span>
+                    <h3>{displayName}</h3>
+                    <p>{profile.organization || "Teacher Portal"}{profile.employee_id ? " · Employee ID: " + profile.employee_id : ""}</p>
+                    <span className="tp-username">@{profile.username || teacher.username || "teacher"}</span>
                   </div>
                 </div>
-
-                <div className="card border-0 shadow-sm">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="assignments" size={17}/></span>Teaching Assignments</h5>
-
-                    {assignments.length === 0 ? (
-                      <div className="portal-empty-state text-muted"><PortalEmptyIcon />
-                        No active teaching assignments found. <Link href="/teacher/classes">My Classes</Link>
-                      </div>
-                    ) : (
-                      <div className="row g-4">
-                        {assignments.map((assignment) => (
-                          <div
-                            className="col-md-6"
-                            key={assignment.teacher_assignment_id}
-                          >
-                            <div className="border rounded p-3 h-100">
-                              <h6 className="fw-bold mb-3">
-                                {assignment.subject_name}
-                              </h6>
-
-                              <div className="row g-3">
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">
-                                    Subject Code
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {formatValue(
-                                      assignment.subject_code
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">
-                                    Class
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {formatValue(
-                                      assignment.classroom_name
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">
-                                    Section
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {formatValue(
-                                      assignment.section_name
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">
-                                    Academic Session
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {formatValue(
-                                      assignment.academic_session
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                <div className="tp-assignment-summary">
+                  <span className="tp-summary-icon"><AdminIcon name="assignments" size={22}/></span>
+                  <div><small>Active Assignments</small><strong>{summary.active_assignments}</strong></div>
+                  <Link href="/teacher/classes" className="btn btn-outline-primary btn-sm">My Classes <span aria-hidden="true">→</span></Link>
+                </div>
+              </section>
+              <section className="tp-panel" aria-labelledby="tp-info-heading">
+                <div className="tp-heading"><span className="tp-icon"><AdminIcon name="teachers" size={20}/></span><div><h5 id="tp-info-heading">Teacher Information</h5><p>Your personal, contact and employment details.</p></div><span className="tp-readonly">View only</span></div>
+                <div className="tp-info-layout">
+                  <div className="tp-info-group">
+                    <h6>Account & Academic Details</h6>
+                    <dl className="tp-fields">
+                      {fields.map(field=><div key={field.label}><dt>{field.label}</dt><dd>{formatValue(field.value)}</dd></div>)}
+                    </dl>
+                  </div>
+                  <div className="tp-contact">
+                    <h6>Contact Information</h6>
+                    <dl>
+                      <div><span className="tp-contact-icon"><AdminIcon name="mail" size={18}/></span><div><dt>Email Address</dt><dd>{formatValue(profile.email)}</dd></div></div>
+                      <div><span className="tp-contact-icon"><AdminIcon name="phone" size={18}/></span><div><dt>Phone Number</dt><dd>{formatValue(profile.phone)}</dd></div></div>
+                    </dl>
+                    <p>Contact your college administrator if any profile information needs to be updated.</p>
                   </div>
                 </div>
-              </>
-            )}
-      <ChangePasswordCard
-        accessTokenKey="teacher_access_token"
-        refreshTokenKey="teacher_refresh_token"
-        userStorageKey="teacher_user"
-        loginPath="/teacher/login"
-        compactProfile
-      />
-
+              </section>
+              <section className="tp-panel" aria-labelledby="tp-assignment-heading">
+                <div className="tp-heading"><span className="tp-icon"><AdminIcon name="assignments" size={20}/></span><div><div className="tp-title-row"><h5 id="tp-assignment-heading">Teaching Assignments</h5><span className="tp-count">{assignments.length} total</span></div><p>Classes and subjects currently assigned to you.</p></div><Link href="/teacher/classes" className="btn btn-outline-primary btn-sm tp-header-action">My Classes</Link></div>
+                {!assignments.length ? <div className="tp-empty"><PortalEmptyIcon/><strong>No active teaching assignments</strong><span>Your assigned classes will appear here.</span></div> :
+                  <div className="tp-assignment-table">
+                    <table>
+                      <thead><tr><th scope="col">Subject</th><th scope="col">Subject Code</th><th scope="col">Class</th><th scope="col">Section</th><th scope="col">Academic Session</th></tr></thead>
+                      <tbody>{assignments.map(assignment=><tr key={assignment.teacher_assignment_id}>
+                        <td><div className="tp-subject"><span className="tp-subject-icon"><AdminIcon name="subjects" size={18}/></span><strong>{formatValue(assignment.subject_name)}</strong></div></td>
+                        <td><span className="tp-code">{formatValue(assignment.subject_code)}</span></td>
+                        <td>{formatValue(assignment.classroom_name)}</td>
+                        <td>{formatValue(assignment.section_name)}</td>
+                        <td>{formatValue(assignment.academic_session)}</td>
+                      </tr>)}</tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+            </> : !error && <div className="tp-panel tp-empty">Profile information is not available. Contact your college administrator.</div>}
+            <section className="tp-security" aria-label="Account security">
+              <ChangePasswordCard accessTokenKey="teacher_access_token" refreshTokenKey="teacher_refresh_token" userStorageKey="teacher_user" loginPath="/teacher/login" compactProfile/>
+            </section>
           </div>
         </div>
       </main>

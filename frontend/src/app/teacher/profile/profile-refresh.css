@@ -1,0 +1,57 @@
+/* Teacher profile only: shared password component keeps its existing security behavior. */
+.teacher-ui-scope .tp-profile .tp-panel,.teacher-ui-scope .tp-profile .tp-identity{background:#fff;border:1px solid #dfe4eb;border-radius:12px;box-shadow:0 2px 7px #0f172a0a;padding:18px;margin-bottom:16px;min-width:0;}
+.tp-profile .tp-identity{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;}
+.tp-profile .tp-identity-main{display:flex;align-items:center;gap:15px;min-width:0;flex:1 1 280px;}
+.tp-profile .tp-avatar{display:grid;place-items:center;flex:0 0 78px;width:78px;height:78px;background:#fff0f2;color:#bd1728;border:1px solid #f0ccd1;border-radius:18px;font-size:1.8rem;font-weight:750;}
+.tp-profile .tp-identity-text{min-width:0;overflow-wrap:anywhere;}
+.tp-profile .tp-role{display:block;color:#bd1728;font-size:.69rem;letter-spacing:.09em;font-weight:750;margin-bottom:3px;}
+.teacher-ui-scope .tp-profile .tp-identity-text h3{margin:0 0 3px;color:#172033;font-weight:750;font-size:1.4rem;line-height:1.3;}
+.tp-profile .tp-identity-text p{margin:0 0 5px;color:#64748b;font-size:.82rem;}
+.tp-profile .tp-username{font-size:.75rem;color:#526174;}
+.tp-profile .tp-assignment-summary{display:flex;align-items:center;gap:11px;padding:12px 14px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:10px;flex:0 1 auto;min-width:0;}
+.tp-profile .tp-summary-icon,.tp-profile .tp-icon,.tp-profile .tp-contact-icon,.tp-profile .tp-subject-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:8px;background:#fff0f2;color:#bd1728;}
+.tp-profile .tp-summary-icon{background:#f1e7fc;color:#7123a9;}
+.tp-profile .tp-assignment-summary small,.tp-profile .tp-assignment-summary strong{display:block;}
+.tp-profile .tp-assignment-summary small{font-size:.76rem;color:#64748b;}
+.tp-profile .tp-assignment-summary strong{color:#7123a9;font-size:1.4rem;line-height:1.3;font-weight:750;}
+.tp-profile .tp-assignment-summary .btn{margin-left:8px;white-space:nowrap;}
+.tp-profile .tp-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.tp-profile .tp-heading>div{flex:1;min-width:0;}
+.teacher-ui-scope .tp-profile .tp-heading h5{margin:0;font-size:1rem;color:#172033;font-weight:750;}
+.tp-profile .tp-heading p{margin:3px 0 0;font-size:.79rem;color:#64748b;}
+.tp-profile .tp-readonly,.tp-profile .tp-count{background:#eef1f5;color:#526174;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:650;white-space:nowrap;}
+.tp-profile .tp-count{background:#e7efff;color:#1759cf;}
+.tp-profile .tp-title-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.tp-profile .tp-info-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;}
+.tp-profile .tp-info-group,.tp-profile .tp-contact{border:1px solid #dfe4eb;border-radius:9px;padding:14px;min-width:0;}
+.tp-profile .tp-info-group h6,.tp-profile .tp-contact h6{font-weight:700;font-size:.85rem;color:#172033;margin:0 0 12px;}
+.tp-profile .tp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:0;}
+.tp-profile .tp-fields>div{min-width:0;padding:9px 0;border-bottom:1px solid #e9edf2;}
+.tp-profile .tp-fields>div:nth-last-child(-n+2){border-bottom:0;}
+.tp-profile dt{font-size:.74rem;color:#64748b;font-weight:500;margin:0 0 4px;}
+.tp-profile dd{font-size:.86rem;font-weight:650;color:#172033;overflow-wrap:anywhere;margin:0;}
+.tp-profile .tp-contact{background:#f5f7fa;}
+.tp-profile .tp-contact dl{margin:0;}
+.tp-profile .tp-contact dl>div{display:flex;align-items:center;gap:9px;padding:10px 0;}
+.tp-profile .tp-contact dl>div+div{border-top:1px solid #dfe4eb;}
+.tp-profile .tp-contact dl>div>div{min-width:0;}
+.tp-profile .tp-contact-icon{width:32px;height:32px;flex-basis:32px;background:#e7efff;color:#1759cf;}
+.tp-profile .tp-contact p{font-size:.73rem;color:#64748b;margin:10px 0 0;line-height:1.5;}
+.tp-profile .tp-assignment-table{border:1px solid #dfe4eb;border-radius:9px;overflow-x:auto;}
+.tp-profile .tp-assignment-table table{border-collapse:collapse;width:100%;min-width:520px;text-align:left;}
+.tp-profile .tp-assignment-table th{background:#bd1728;color:#fff;padding:11px 13px;font-size:.77rem;font-weight:700;white-space:nowrap;}
+.tp-profile .tp-assignment-table td{padding:12px 13px;border-top:1px solid #dfe4eb;color:#172033;font-size:.82rem;vertical-align:middle;overflow-wrap:anywhere;}
+.tp-profile .tp-assignment-table tbody tr:nth-child(even){background:#f5f7fa;}
+.tp-profile .tp-subject{display:flex;align-items:center;gap:8px;min-width:0;}
+.tp-profile .tp-subject-icon{background:#e7efff;color:#1759cf;width:32px;height:32px;flex-basis:32px;}
+.tp-profile .tp-code{background:#eef1f5;color:#526174;padding:4px 8px;border-radius:5px;font-size:.75rem;font-weight:600;}
+.tp-profile .tp-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px;background:#f5f7fa;border:1px dashed #dfe4eb;border-radius:9px;color:#64748b;text-align:center;font-size:.82rem;}
+.teacher-ui-scope .tp-profile .tp-security .profile-security-card{margin:0 0 16px!important;border:1px solid #dfe4eb!important;border-radius:12px!important;box-shadow:0 2px 7px #0f172a0a!important;}
+.teacher-ui-scope .tp-profile .tp-security .profile-security-card>.card-body{padding:18px!important;}
+.tp-profile .tp-security .profile-security-heading{margin-bottom:16px;}
+.tp-profile .tp-security .profile-password-requirements{background:#f5f7fa;padding:14px;}
+.tp-profile .tp-security .profile-password-requirements ul{gap:9px;}
+.tp-profile .tp-security .profile-save-actions{padding-top:14px;}
+@media(min-width:1200px){.tp-profile .tp-security .profile-security-card form>.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;--bs-gutter-x:0;--bs-gutter-y:0;margin:0;}.tp-profile .tp-security .profile-security-card form>.row>*{width:auto;max-width:100%;margin:0;padding:0;min-width:0;}.tp-profile .tp-security .profile-security-card form>.row>.col-12:nth-child(n+4){grid-column:1/-1;}.tp-profile .tp-security .profile-password-requirements ul{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:900px){.tp-profile .tp-info-layout{grid-template-columns:1fr;}}
+@media(max-width:575px){.teacher-ui-scope .tp-profile .tp-panel,.teacher-ui-scope .tp-profile .tp-identity,.teacher-ui-scope .tp-profile .tp-security .profile-security-card>.card-body{padding:12px!important;}.tp-profile .tp-avatar{width:58px;height:58px;flex-basis:58px;font-size:1.35rem;}.tp-profile .tp-assignment-summary{width:100%;flex:1 1 100%;}.tp-profile .tp-assignment-summary>div{flex:1;}.tp-profile .tp-fields{grid-template-columns:1fr;}.tp-profile .tp-fields>div:nth-last-child(2){border-bottom:1px solid #e9edf2;}.tp-profile .tp-header-action{margin-left:auto;}.tp-profile .tp-heading{gap:8px;}}
