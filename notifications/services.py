@@ -11,6 +11,7 @@ from accounts.models import User
 from studentresults.models import StudentResult
 
 from .models import Notification
+from .admin_events import notify_college_admins
 
 
 LOGGER = logging.getLogger(__name__)
@@ -243,6 +244,7 @@ def notify_notice_published(notice):
 def notify_assignment_published(assignment):
     teacher_assignment = assignment.teacher_assignment
     organization = assignment.organization
+    notify_college_admins(organization, title="Assignment Published", message=f'Assignment "{assignment.title}" has been published.', route="/college-admin/assignments", event=f"assignment-{assignment.pk}-published", notification_type="assignment")
 
     enrollments = eligible_enrollments_for_subject(
         teacher_assignment.subject,
@@ -309,6 +311,7 @@ def notify_assignment_submitted(submission):
         or student_user.username
     )
 
+    notify_college_admins(organization, title="Assignment Submitted", message=f'{student_name} submitted "{assignment.title}".', route="/college-admin/assignments", event=f"submission-{submission.pk}", notification_type="assignment")
     return create_notification(
         organization=organization,
         user=teacher_user,
@@ -331,6 +334,7 @@ def notify_assignment_graded(submission):
 
     if student_user.organization_id != organization.id:
         return None
+    notify_college_admins(organization, title="Assignment Graded", message=f'Assignment "{assignment.title}" was graded for {student_user.get_full_name() or student_user.username}.', route="/college-admin/assignments", event=f"submission-{submission.pk}-graded", notification_type="assignment")
 
     create_notification(
         organization=organization,
@@ -453,6 +457,7 @@ def notify_document_published(document):
 
 def notify_exam_created(exam, teacher_assignment=None):
     organization = exam.organization
+    notify_college_admins(organization, title="New Exam Scheduled", message=f'Exam "{exam.name}" has been scheduled.', route="/college-admin/results", event=f"exam-{exam.pk}-created", notification_type="result")
 
     if teacher_assignment is not None:
         enrollments = eligible_enrollments_for_subject(
@@ -518,6 +523,7 @@ def notify_exam_created(exam, teacher_assignment=None):
 
 def notify_exam_published(exam):
     organization = exam.organization
+    notify_college_admins(organization, title="Results Published", message=f'Results for "{exam.name}" have been published.', route="/college-admin/results", event=f"exam-{exam.pk}-published", notification_type="result")
 
     results = StudentResult.objects.filter(
         exam=exam,
@@ -645,6 +651,7 @@ def notify_recording_available(recording):
     live_class = recording.live_class
     teacher_assignment = live_class.teacher_assignment
     organization = live_class.organization
+    notify_college_admins(organization, title="Class Recording Uploaded", message=f'A recording for "{live_class.title}" has been uploaded by a teacher.', route=f"/college-admin/live-classes/{live_class.pk}", event=f"recording-{recording.pk}", notification_type="live_class")
 
     enrollments = eligible_enrollments_for_subject(
         teacher_assignment.subject,

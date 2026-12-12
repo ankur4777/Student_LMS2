@@ -34,6 +34,7 @@ from .serializers import (
     TeacherRecordingUploadSerializer,
     TeacherRecordingUpdateSerializer,
 )
+from notifications.admin_events import notify_college_admins
 from notifications.services import (
     notify_live_class_scheduled,
     notify_recording_available,
@@ -1217,7 +1218,9 @@ class TeacherRecordingDetailAPIView(APIView):
                 if recording.purchases.exists() or recording.student_accesses.exists():
                     return Response({"detail": "This recording has purchase or student access history. Contact your College Admin before removing it."}, status=409)
                 name, storage = recording.video.name, recording.video.storage
+                title, recording_id, live_class_id = recording.title, recording.pk, recording.live_class_id
                 recording.delete()
+                notify_college_admins(user.organization, title="Class Recording Deleted", message=f'The teacher removed recording "{title}" (#{recording_id}).', route=f"/college-admin/live-classes/{live_class_id}", event=f"recording-deleted-{recording_id}", notification_type="live_class")
                 if name:
                     def remove_file():
                         try:
@@ -1278,8 +1281,11 @@ class TeacherLiveClassStatusAPIView(APIView):
         if error:
             return Response(error, status=status_code)
 
+        previous_status = live_class.status
         live_class.status = next_status
         live_class.save(update_fields=['status', 'updated_at'])
+        if previous_status != next_status:
+            notify_college_admins(user.organization, title="Live Class Status Updated", message=f'Class "{live_class.title}" is now {next_status}.', route=f"/college-admin/live-classes/{live_class.pk}", event=f"class-{live_class.pk}-{next_status}", notification_type="live_class")
 
         return Response({
             'message': 'Live class status updated successfully.',

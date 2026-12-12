@@ -1,3 +1,4 @@
+from notifications.admin_events import notify_college_admins
 from academics.feature_access import ParentChildFeaturePermission, StudentClassFeaturePermission
 
 from rest_framework.views import APIView
@@ -944,6 +945,8 @@ class TeacherSaveAttendanceAPIView(APIView):
                 'remarks': student_attendance.remarks,
             })
 
+        if saved_records:
+            notify_college_admins(user.organization, title="Attendance Submitted", message=f'Attendance for {assignment.subject.name}, section {assignment.section.name}, on {attendance_date} was submitted.', route="/college-admin/attendance", event=f"attendance-{attendance_session.pk}", notification_type="attendance")
         return Response({
             'message': 'Attendance saved successfully.',
             'session_id': attendance_session.id,

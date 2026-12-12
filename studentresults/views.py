@@ -31,6 +31,7 @@ from studentresults.models import Exam, StudentResult
 from studentresults.integrity import historical_exam_results, valid_exam_assignment, exam_metadata_state, exam_eligible_enrollments
 from academics.duplicate_checks import lock_college, exam_conflicts
 from notifications.services import notify_exam_created, notify_exam_published
+from notifications.admin_events import notify_college_admins
 
 
 def _display_name(user):
@@ -1026,6 +1027,8 @@ class TeacherSaveExamMarksAPIView(APIView):
 
             saved_count += 1
 
+        if saved_count:
+            notify_college_admins(request.user.organization, title="Exam Marks Submitted", message=f'Marks for "{exam.name}" have been submitted.', route="/college-admin/results", event=f"exam-{exam.pk}-marks-{assignment.pk}", notification_type="result")
         return Response({
             "message": "Exam marks saved successfully.",
             "saved_count": saved_count,
