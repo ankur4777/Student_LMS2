@@ -410,3 +410,27 @@ class NotificationEmailTests(APITestCase):
                 message__contains="Excluded Subject Homework",
             ).exists()
         )
+
+
+class CollegeAdminActivityTests(APITestCase):
+    def test_admin_events_are_deduplicated_and_tenant_scoped(self):
+        from notifications.admin_events import notify_college_admins
+        org = Organization.objects.create(name="Activity College", code="ACTIVITY")
+        other = Organization.objects.create(name="Other Activity College", code="OTHERACT")
+        admin = User.objects.create_user(username="activity-admin", role="college_admin", organization=org)
+        second = User.objects.create_user(username="activity-admin2", role="college_admin", organization=org)
+        foreign = User.objects.create_user(username="activity-foreign", role="college_admin", organization=other)
+        inactive = User.objects.create_user(username="activity-inactive", role="college_admin", organization=org, is_active=False)
+        data = dict(title="Fee Proof", message="Proof 1", route="/college-admin/fees", event="fee-1")
+        self.assertEqual(notify_college_admins(org, **data), 2)
+        self.assertEqual(notify_college_admins(org, **data), 0)
+        notify_college_admins(org, title="Recording", message="Purchase 2", route="/college-admin/recorded-course-purchases", event="purchase-2")
+        self.assertFalse(Notification.objects.filter(user__in=[foreign, inactive]).exists())
+        self.client.force_authenticate(admin)
+        response = self.client.get(reverse("notification-unread-count"))
+        self.assertEqual(response.data["unread_count"], 2)
+        self.assertEqual(response.data["category_counts"], {"fees": 1, "recorded-course-purchases": 1})
+        fee = Notification.objects.get(user=admin, title="Fee Proof")
+        self.client.patch(reverse("notification-mark-read", kwargs={"notification_id": fee.pk}))
+        self.assertEqual(self.client.get(reverse("notification-unread-count")).data["category_counts"], {"recorded-course-purchases": 1})
+        self.assertEqual(Notification.objects.filter(user=second, is_read=False).count(), 2)

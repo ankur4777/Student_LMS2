@@ -80,6 +80,7 @@ jobs:
             studentresults.tests \
             recordedcourses.tests \
             liveclasses.tests \
+            notifications.tests \
             attendance.tests \
             reports.tests \
             notices.tests \
