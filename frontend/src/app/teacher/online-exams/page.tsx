@@ -44,6 +44,7 @@ export default function TeacherOnlineExamsPage() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [exams, setExams] = useState<OnlineExam[]>([]);
   const [assignmentId, setAssignmentId] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -93,9 +94,22 @@ export default function TeacherOnlineExamsPage() {
 
   const createExam = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!start || !end || !assignmentId || !title.trim()) return;
+    setError("");
+    if (!assignmentId || !title.trim()) {
+      setError("Select your assigned class and enter an exam title.");
+      setStep(1);
+      return;
+    }
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
+    if (!start || !end) {
+      setError("Enter the start and end date and time.");
+      return;
+    }
     const windowMinutes = (new Date(end).getTime() - new Date(start).getTime()) / 60000;
-    if (!Number.isFinite(windowMinutes) || windowMinutes <= 0 || minutes < 1 || minutes > 360 || minutes > windowMinutes) {
+    if (!Number.isFinite(windowMinutes) || windowMinutes <= 0 || !Number.isInteger(minutes) || minutes < 1 || minutes > 360 || minutes > windowMinutes) {
       setError("Choose a valid exam window and a time limit within that window.");
       return;
     }
@@ -133,16 +147,30 @@ export default function TeacherOnlineExamsPage() {
           <div className="container-fluid">
             <div className="mb-4">
               <h2 className="fw-bold mb-1">Online Exams</h2>
-              <p className="text-muted mb-0">Create an exam draft, then choose objective, subjective or mixed question types on the next page. Publish final results after marking.</p>
+              <p className="text-muted mb-0">Create, schedule, build and review your exam before releasing it to students. Publish final results separately after marking.</p>
             </div>
             {error && <div className="alert alert-danger">{error}</div>}
             <div className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
-                <h5 className="fw-bold mb-3">Create Online Exam</h5>
+                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <h5 className="fw-bold mb-0">Create Online Exam</h5>
+                  <span className="text-muted small">Step {step} of 4</span>
+                </div>
+                <ol className="row g-2 list-unstyled mb-4" aria-label="Exam creation progress">
+                  {["Exam details", "Schedule & time limit", "Add questions", "Review & release"].map((label, i) => (
+                    <li key={label} className="col-6 col-lg-3" aria-current={step === i + 1 ? "step" : undefined}>
+                      <div className={`border rounded-3 p-3 h-100 ${step === i + 1 ? "border-primary bg-light" : ""}`}>
+                        <span className={`badge me-2 ${step > i + 1 ? "bg-success" : step === i + 1 ? "bg-primary" : "bg-secondary"}`}>{step > i + 1 ? "✓" : i + 1}</span>
+                        <span className="fw-semibold small">{label}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <h6 className="fw-bold mb-3">{step === 1 ? "Basic exam information" : "When can students take this exam?"}</h6>
                 {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator. <Link href="/teacher/classes">My Classes</Link></div>}
                 <form ref={feedbackFormRef} onSubmit={createExam}>
                   <fieldset disabled={loading || saving || assignments.length === 0}>
-                  <div className="row g-3">
+                  {step === 1 ? <div className="row g-3">
                     <div className="col-md-6">
                       <label className="form-label">Class / Section / Subject <span aria-hidden="true">*</span></label>
                       <select name="teacher_assignment_id" className="form-select" value={assignmentId} onChange={e => setAssignmentId(e.target.value)} required>
@@ -154,21 +182,28 @@ export default function TeacherOnlineExamsPage() {
                       <label className="form-label">Exam Title <span aria-hidden="true">*</span></label>
                       <input name="title" className="form-control" maxLength={150} value={title} onChange={e => setTitle(e.target.value)} placeholder="Science Unit Test" required />
                     </div>
+                  </div> : <div className="row g-3">
+                    <div className="col-12">
+                      <p className="small text-muted mb-0">{title} · {assignments.find(a => String(a.teacher_assignment_id) === assignmentId)?.subject_name}</p>
+                    </div>
                     <div className="col-md-4">
                       <label className="form-label">Start Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
-                      <input type="datetime-local" className="form-control" value={start} onChange={e => setStart(e.target.value)} required />
+                      <input name="starts_at" type="datetime-local" className="form-control" value={start} onChange={e => setStart(e.target.value)} required />
                     </div>
                     <div className="col-md-4">
                       <label className="form-label">End Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
-                      <input type="datetime-local" className="form-control" value={end} onChange={e => setEnd(e.target.value)} required />
+                      <input name="ends_at" type="datetime-local" className="form-control" value={end} onChange={e => setEnd(e.target.value)} required />
                     </div>
                     <div className="col-md-4">
                       <label className="form-label">Time Limit (minutes) <span aria-hidden="true">*</span></label>
                       <input name="duration_minutes" type="number" min={1} max={360} className="form-control" value={minutes} onChange={e => setMinutes(Number(e.target.value))} required />
                     </div>
+                  </div>}
+                  <p className="form-text mt-3">{step === 1 ? "Choose an assigned class, section and subject. You can set the exam schedule next." : "Each student gets the time limit from their start, capped at the exam end. This creates a draft only; students cannot access it until you release it."}</p>
+                  <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                    {step === 2 ? <button type="button" className="btn btn-outline-secondary" onClick={() => { setStep(1); setError(""); }}>← Back</button> : <span />}
+                    <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Creating draft..." : step === 1 ? "Next: Schedule →" : "Save Draft & Add Questions →"}</button>
                   </div>
-                  <p className="form-text mt-3">Start and end define the availability window in your local timezone. Each student gets the time limit from their start, capped at the exam end. Choose question types on the next page. Exams remain drafts until released.</p>
-                  <button className="btn btn-primary" disabled={saving}>{saving ? "Creating..." : "Create Draft & Add Questions"}</button>
                   </fieldset>
                 </form>
               </div>
@@ -190,7 +225,7 @@ export default function TeacherOnlineExamsPage() {
                             <td>{exam.question_count} · {exam.total_marks} marks</td>
                             <td>{new Date(exam.starts_at).toLocaleString()}<div className="text-muted small">Ends {new Date(exam.ends_at).toLocaleString()}</div>{exam.available_to_students && !exam.result_published && <DeadlineCountdown deadline={now < Date.parse(exam.starts_at) ? exam.starts_at : exam.ends_at} now={now} label={now < Date.parse(exam.starts_at) ? "Starts in" : "Window closes in"} expiredLabel="Exam window closed"/>}</td>
                             <td><span className={`badge ${exam.result_published ? "bg-success" : exam.available_to_students ? "bg-primary" : "bg-secondary"}`}>{exam.result_published ? "Results Published" : exam.available_to_students ? "Exam Released" : "Draft"}</span></td>
-                            <td><Link href={`/teacher/online-exams/${exam.id}`} className="btn btn-outline-primary btn-sm">Manage Exam</Link></td>
+                            <td><Link href={`/teacher/online-exams/${exam.id}`} className="btn btn-outline-primary btn-sm">{exam.available_to_students || exam.result_published ? "Manage Exam" : "Continue Draft"}</Link></td>
                           </tr>
                         ))}
                       </tbody>
