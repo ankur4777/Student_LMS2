@@ -1,4 +1,5 @@
 "use client";
+import {resolveVideoPlayback} from "@/utils/videoPlayback";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -28,6 +29,8 @@ export default function StudentRecordingPage() {
 
   useEffect(() => {
     let objectUrl: string | null = null;
+    let active=true;
+    setVideoUrl(null);setError("");setLoading(true);
 
     const loadRecording = async () => {
       const token = localStorage.getItem("student_access_token");
@@ -88,11 +91,10 @@ export default function StudentRecordingPage() {
           return;
         }
 
-        const blob = await response.blob();
-
-        objectUrl = URL.createObjectURL(blob);
-
-        setVideoUrl(objectUrl);
+        const playback=await resolveVideoPlayback(response);
+        if(!active){if(playback.objectUrl) URL.revokeObjectURL(playback.objectUrl);return;}
+        objectUrl=playback.objectUrl;
+        setVideoUrl(playback.url);
       } catch (err) {
         console.error(err);
         setError("Unable to connect to the server.");
@@ -104,6 +106,7 @@ export default function StudentRecordingPage() {
     loadRecording();
 
     return () => {
+      active=false;
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
@@ -146,6 +149,7 @@ export default function StudentRecordingPage() {
       {videoUrl && (
         <video
           src={videoUrl}
+              onError={()=>setError("Video unavailable. Check that the link is still accessible and the format is supported.")}
           controls
           autoPlay
           controlsList="nodownload"

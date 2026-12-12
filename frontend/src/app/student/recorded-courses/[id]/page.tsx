@@ -1,4 +1,5 @@
 "use client";
+import {resolveVideoPlayback} from "@/utils/videoPlayback";
 import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -307,9 +308,10 @@ export default function PurchasedCoursePage() {
           );
         }
 
-        const blob = await response.blob();
+        const playback = await resolveVideoPlayback(response);
 
         if (!active) {
+          if(playback.objectUrl) URL.revokeObjectURL(playback.objectUrl);
           return;
         }
 
@@ -317,8 +319,8 @@ export default function PurchasedCoursePage() {
           URL.revokeObjectURL(currentUrl.current);
         }
 
-        const nextUrl = URL.createObjectURL(blob);
-        currentUrl.current = nextUrl;
+        const nextUrl = playback.url;
+        currentUrl.current = playback.objectUrl || "";
         loadedRevision.current = selectedRevision;
         setVideoUrl(nextUrl);
         setVideoLessonId(selected);
@@ -507,7 +509,8 @@ export default function PurchasedCoursePage() {
                           controlsList="nodownload"
                           disablePictureInPicture
                           onContextMenu={(event) => event.preventDefault()}
-                          src={videoUrl}
+                          onError={()=>setError("Video unavailable. The video link may have expired or the format may not be supported by your browser.")}
+                           src={videoUrl}
                         />
                       ) : (
                         <div className="recorded-video-state">

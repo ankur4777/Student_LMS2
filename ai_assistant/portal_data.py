@@ -45,7 +45,7 @@ def student_portal_module_facts(user, enrollment, allowed_subject_ids, features)
                 teacher_assignment__subject__organization_id=org_id,
                 status=LiveClass.Status.COMPLETED,
                 recording__is_available=True,
-            ).exclude(recording__video="").select_related(
+            ).filter(~Q(recording__video="") | ~Q(recording__video_url="")).select_related(
                 "recording", "teacher_assignment__subject",
             ).order_by("-class_date", "-start_time")[:12]
         )

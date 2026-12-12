@@ -1,4 +1,5 @@
 "use client";
+import {resolveVideoPlayback} from "@/utils/videoPlayback";
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -31,6 +32,8 @@ export default function SecureVideoPlayer({
 
   useEffect(() => {
     let objectUrl: string | null = null;
+    let active=true;
+    setVideoUrl(null);setError("");setLoading(true);
 
     async function loadVideo() {
       const token = localStorage.getItem("student_access_token");
@@ -58,11 +61,10 @@ export default function SecureVideoPlayer({
           return;
         }
 
-        const blob = await response.blob();
-
-        objectUrl = URL.createObjectURL(blob);
-
-        setVideoUrl(objectUrl);
+        const playback=await resolveVideoPlayback(response);
+        if(!active){if(playback.objectUrl) URL.revokeObjectURL(playback.objectUrl);return;}
+        objectUrl=playback.objectUrl;
+        setVideoUrl(playback.url);
       } catch {
         setError("Unable to load recording.");
       } finally {
@@ -73,6 +75,7 @@ export default function SecureVideoPlayer({
     loadVideo();
 
     return () => {
+      active=false;
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
@@ -123,6 +126,7 @@ export default function SecureVideoPlayer({
           {videoUrl && (
             <video
               src={videoUrl}
+              onError={()=>setError("Video unavailable. Check that the link is still accessible and the format is supported.")}
               controls
               autoPlay
               controlsList="nodownload"

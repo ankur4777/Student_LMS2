@@ -746,6 +746,33 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertNotEqual(revision, updated)
         self.assertEqual(self.client.post(url, {**body,"video_revision":updated}, format="json").status_code, 200)
 
+    def test_external_lesson_playback_preserves_access_and_progress(self):
+        self.lesson_a.video = ""
+        self.lesson_a.video_url = "https://media.example.com/lesson.mp4"
+        self.lesson_a.save()
+        url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/play/"
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.grant_access()
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(user=self.student_user_a)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["video_url"], self.lesson_a.video_url)
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        detail = self.client.get(f"/api/recorded-courses/student/my-courses/{self.course_a.id}/")
+        self.assertNotIn("video_url", detail.data["course"]["lessons"][0])
+        progress_url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
+        report = {"video_revision":video_revision(self.lesson_a),"duration_seconds":100,"position_seconds":100,"watched_ranges":[[0,100]]}
+        self.assertTrue(self.client.post(progress_url, report, format="json").data["progress"]["completed"])
+        self.client.force_authenticate(user=self.admin_a)
+        replacement = self.client.patch(f"/api/recorded-courses/college-admin/lessons/{self.lesson_a.id}/", {"video_url":"https://media.example.com/replacement.mp4"}, format="json")
+        self.assertEqual(replacement.status_code, 200, replacement.data)
+        self.assertFalse(RecordedLessonProgress.objects.filter(lesson=self.lesson_a).exists())
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertEqual(self.client.post(progress_url, report, format="json").status_code, 409)
+
     def test_progress_requires_own_active_access(self):
         access = self.grant_access()
         url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
@@ -1290,6 +1317,30 @@ class RecordedClassPurchaseAccessSecurityTests(APITestCase):
             },
             format="json",
         )
+
+    def test_link_recording_is_listed_and_requires_paid_access(self):
+        self.recording_a.video = ""
+        self.recording_a.video_url = "https://media.example.com/class.mp4"
+        self.recording_a.save()
+        self.authenticate(self.student_user_a)
+        listing = self.client.get("/api/live-classes/student/recorded/")
+        self.assertEqual(listing.status_code, 200)
+        item = next(row for row in listing.data if str(row["recording_public_id"]) == str(self.recording_a.public_id))
+        self.assertIsNone(item["recording_playback_url"])
+        self.assertNotIn("video_url", item)
+        play = f"/api/live-classes/student/recordings/{self.recording_a.public_id}/play/"
+        self.assertEqual(self.client.get(play).status_code, 403)
+        purchase = self.create_student_purchase()
+        self.assertEqual(purchase.status_code, 201, purchase.data)
+        self.authenticate(self.admin_a)
+        verify = self.client.post(f"/api/recorded-courses/college-admin/recorded-class-purchases/{purchase.data['purchase']['id']}/verify/", {"payment_method":"cash","payment_reference":"RECEIPT-LINK"}, format="json")
+        self.assertEqual(verify.status_code, 200, verify.data)
+        self.authenticate(self.student_user_a)
+        response = self.client.get(play)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["video_url"], self.recording_a.video_url)
+        self.authenticate(self.student_user_b)
+        self.assertIn(self.client.get(play).status_code, (403, 404))
 
     def test_admin_can_configure_own_recording_purchase_settings(self):
         self.authenticate(self.admin_a)

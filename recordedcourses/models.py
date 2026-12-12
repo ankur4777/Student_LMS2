@@ -10,6 +10,7 @@ from django.core.validators import FileExtensionValidator, MinValueValidator, Ma
 from django.utils.deconstruct import deconstructible
 from django.db import models
 from django.utils import timezone
+from liveclasses.video_sources import validate_video_url
 
 
 @deconstructible
@@ -76,7 +77,9 @@ class RecordedLesson(models.Model):
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     position = models.PositiveIntegerField(default=1)
+    video_url = models.URLField(max_length=2000, blank=True, validators=[validate_video_url])
     video = models.FileField(
+        blank=True,
         max_length=500,
         upload_to=recorded_lesson_upload_path,
         storage=private_recorded_course_storage,
@@ -95,6 +98,8 @@ class RecordedLesson(models.Model):
 
     def clean(self):
         super().clean()
+        if bool(self.video) == bool(self.video_url):
+            raise ValidationError({"video": "Choose exactly one video file or direct video link."})
         if self.module_id and self.module.course_id != self.course_id:
             raise ValidationError({"module": "Module must belong to the lesson course."})
         if self.course_id and self.position is not None:

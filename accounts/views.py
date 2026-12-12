@@ -492,9 +492,7 @@ class StudentDashboardAPIView(APIView):
                 "teacher_assignment__subject",
                 student_profile,
             )
-        ).exclude(
-            recording__video=''
-        ).select_related(
+        ).filter(~Q(recording__video='') | ~Q(recording__video_url='')).select_related(
             'teacher_assignment__teacher__user',
             'teacher_assignment__subject',
             'teacher_assignment__section',

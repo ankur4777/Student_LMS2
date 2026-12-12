@@ -972,3 +972,6 @@ class TeacherRecordingUploadLimitTests(SimpleTestCase):
         video.size += 1
         with self.assertRaises(ValidationError):
             validate_teacher_recording_size(video)
+
+# Include video source validation in the existing liveclasses regression suite.
+from .test_video_sources import VideoSourceTests

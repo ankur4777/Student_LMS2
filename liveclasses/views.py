@@ -25,6 +25,7 @@ from accounts.models import StudentProfile, TeacherProfile
 from academics.models import TeacherAssignment
 
 from .models import LiveClass, LiveClassRecording
+from .video_sources import external_video_response
 from .serializers import (
     LiveClassSerializer,
     TeacherRecordingUploadSerializer,
@@ -155,6 +156,7 @@ def serialize_college_admin_live_class(live_class):
                 'price': recording.price,
                 'access_duration_days': recording.access_duration_days,
                 'uploaded_at': recording.uploaded_at,
+                'video_source': 'link' if recording.video_url else 'file',
             }
             if recording
             else {
@@ -818,9 +820,7 @@ class StudentRecordedClassesAPIView(APIView):
         ).filter(
             status=LiveClass.Status.COMPLETED,
             recording__is_available=True
-        ).exclude(
-            recording__video=''
-        ).select_related(
+        ).filter(~Q(recording__video='') | ~Q(recording__video_url='')).select_related(
             'recording'
         ).order_by(
             '-class_date',
@@ -932,6 +932,9 @@ class StudentRecordingPlaybackAPIView(APIView):
                 },
                 status=403,
             )
+
+        if recording.video_url:
+            return external_video_response(recording.video_url)
 
         if not recording.video:
             return Response(
@@ -1182,7 +1185,7 @@ class TeacherRecordingDetailAPIView(APIView):
 
         if (
             old_video_name
-            and 'video' in request.FILES
+            and ('video' in request.FILES or 'video_url' in serializer.validated_data)
             and old_video_name != updated_recording.video.name
         ):
             updated_recording.video.storage.delete(

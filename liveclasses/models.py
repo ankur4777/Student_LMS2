@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.utils.deconstruct import deconstructible
+from .video_sources import validate_video_url
 
 
 @deconstructible
@@ -106,7 +107,10 @@ class LiveClassRecording(models.Model):
         related_name='recording'
     )
 
+    video_url = models.URLField(max_length=2000, blank=True, validators=[validate_video_url])
+
     video = models.FileField(
+        blank=True,
         upload_to=live_class_recording_upload_path,
         storage=private_recording_storage,
         validators=[

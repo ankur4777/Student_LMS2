@@ -1,4 +1,6 @@
 "use client";
+import VideoSourceInput from "@/components/recorded/VideoSourceInput";
+
 import { feedbackFetch } from "@/utils/formFeedback";
 import { useRef as useFeedbackFormRef } from "react";
 import Link from "next/link";
@@ -18,6 +20,7 @@ interface EligibleClass {
 }
 
 interface Recording {
+  video_source?:"file"|"link";
   id: number;
   public_id: string;
   title: string;
@@ -46,6 +49,8 @@ export default function TeacherRecordingsPage() {
   const [selectedClass, setSelectedClass] = useState("");
   const [title, setTitle] = useState("");
   const [video, setVideo] = useState<File | null>(null);
+  const [videoUrl,setVideoUrl]=useState("");
+  const [videoInputKey,setVideoInputKey]=useState(0);
 
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -57,6 +62,7 @@ export default function TeacherRecordingsPage() {
   const [editTitle, setEditTitle] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [replaceVideo, setReplaceVideo] = useState<File | null>(null);
+  const [replaceVideoUrl,setReplaceVideoUrl]=useState("");
 
   const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -155,14 +161,14 @@ export default function TeacherRecordingsPage() {
       return;
     }
 
-    if (!selectedClass || !title.trim() || !video) {
+    if (!selectedClass || !title.trim() || (!video && !videoUrl.trim())) {
       setError(
-        "Please select a class, enter a title, and choose a video."
+        "Please select a class, enter a title, and upload a video or enter its link."
       );
       return;
     }
 
-    if (video.size > 500 * 1024 * 1024) { setError("Video must be 500 MB or smaller."); return; }
+    if (video && video.size > 500 * 1024 * 1024) { setError("Video must be 500 MB or smaller."); return; }
     try {
       setUploading(true);
       setError("");
@@ -172,7 +178,8 @@ export default function TeacherRecordingsPage() {
 
       formData.append("live_class", selectedClass);
       formData.append("title", title.trim());
-      formData.append("video", video);
+      if (video) formData.append("video", video);
+      else formData.append("video_url",videoUrl.trim());
 
       const response = await feedbackFetch(
         `${API_BASE}/api/live-classes/teacher/recordings/upload/`,
@@ -190,7 +197,7 @@ export default function TeacherRecordingsPage() {
       if (!response.ok) {
         throw new Error(
           result.detail ||
-            result.video?.[0] ||
+            result.video?.[0] || result.video_url?.[0] ||
             result.live_class?.[0] ||
             "Recording upload failed."
         );
@@ -200,7 +207,7 @@ export default function TeacherRecordingsPage() {
 
       setSelectedClass("");
       setTitle("");
-      setVideo(null);
+      setVideo(null);setVideoUrl("");setVideoInputKey(value=>value+1);
 
       const input = document.getElementById(
         "recording-video"
@@ -232,7 +239,7 @@ export default function TeacherRecordingsPage() {
   const cancelEditing = () => {
   setEditingId(null);
   setEditTitle("");
-  setReplaceVideo(null);
+  setReplaceVideo(null);setReplaceVideoUrl("");
 };
 
   const updateRecording = async (
@@ -327,7 +334,7 @@ export default function TeacherRecordingsPage() {
 
     if (replaceVideo) {
       formData.append("video", replaceVideo);
-    }
+    } else if (replaceVideoUrl.trim()) formData.append("video_url",replaceVideoUrl.trim());
 
     const response = await feedbackFetch(
       `${API_BASE}/api/live-classes/teacher/recordings/${publicId}/`,
@@ -355,20 +362,20 @@ export default function TeacherRecordingsPage() {
       throw new Error(
         result.detail ||
           result.title?.[0] ||
-          result.video?.[0] ||
+          result.video?.[0] || result.video_url?.[0] ||
           "Unable to update recording."
       );
     }
 
     setMessage(
-      replaceVideo
+      (replaceVideo || replaceVideoUrl.trim())
         ? "Recording and video updated successfully."
         : "Recording updated successfully."
     );
 
     setEditingId(null);
     setEditTitle("");
-    setReplaceVideo(null);
+    setReplaceVideo(null);setReplaceVideoUrl("");
 
     await loadData(token);
   } catch (err) {
@@ -476,24 +483,7 @@ export default function TeacherRecordingsPage() {
                       />
                     </div>
 
-                    <div className="col-lg-4">
-                      <label className="form-label">
-                        Video File *
-                      </label>
-
-                      <input
-                        id="recording-video"
-                        type="file"
-                        className="form-control"
-                        accept=".mp4,.webm,.mov"
-                        required
-                        onChange={(e) =>
-                          setVideo(
-                            e.target.files?.[0] || null
-                          )
-                        }
-                      />
-                      <small className="form-text">Accepted formats: MP4, WEBM and MOV. Maximum size: 500 MB.</small>
+                    <div className="col-12"><VideoSourceInput key={videoInputKey} id="recording-video-source" file={video} url={videoUrl} onChange={(file,url)=>{setVideo(file);setVideoUrl(url);}} required disabled={uploading} maxFileSize="500 MB"/>
                     </div>
 
                   </div>
@@ -616,25 +606,7 @@ export default function TeacherRecordingsPage() {
         />
       </div>
 
-      <div className="col-lg-6">
-        <label className="form-label">
-          Replace Video
-        </label>
-
-        <input
-          type="file"
-          className="form-control"
-          accept=".mp4,.webm,.mov"
-          onChange={(e) =>
-            setReplaceVideo(
-              e.target.files?.[0] || null
-            )
-          }
-        />
-
-        <small className="text-muted">
-          Leave empty to retain the video. MP4, WEBM or MOV; maximum 500 MB.
-        </small>
+      <div className="col-lg-6"><VideoSourceInput key={editingId} id="replace-recording-video" file={replaceVideo} url={replaceVideoUrl} onChange={(file,url)=>{setReplaceVideo(file);setReplaceVideoUrl(url);}} maxFileSize="500 MB"/>
       </div>
 
     </div>

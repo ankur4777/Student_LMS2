@@ -6,6 +6,8 @@ from django.http import FileResponse
 import mimetypes
 import re
 from django.db import IntegrityError, transaction
+from django.db.models import Q
+from liveclasses.video_sources import external_video_response
 from django.utils import timezone
 from academics.feature_access import (
     StudentClassFeaturePermission,
@@ -58,6 +60,7 @@ def serialize_lesson(lesson):
     return {
         "id": lesson.id,
         "module_id": lesson.module_id,
+        "video_source": "link" if lesson.video_url else "file",
         "title": lesson.title,
         "description": lesson.description,
         "position": lesson.position,
@@ -129,7 +132,7 @@ def student_recording_for_purchase(student, public_id):
             live_class__teacher_assignment__section__student_enrollments__student=student,
             live_class__teacher_assignment__section__student_enrollments__is_active=True,
         )
-        .exclude(video="")
+        .filter(~Q(video="") | ~Q(video_url=""))
         .filter(
             subject_access_filter(
                 "live_class__teacher_assignment__subject",
@@ -491,13 +494,14 @@ class CollegeAdminRecordedCourseLessonsAPIView(APIView):
         title = str(request.data.get("title", "")).strip()
         position = parse_positive_int(request.data.get("position"))
         video = request.FILES.get("video")
+        video_url = str(request.data.get("video_url") or "").strip()
         errors = {}
         if not title:
             errors["title"] = "Title is required."
         if position is None:
             errors["position"] = "Position must be greater than zero."
-        if not video:
-            errors["video"] = "Video file is required."
+        if bool(video) == bool(video_url):
+            errors["video"] = "Choose exactly one video file or direct video link."
         if errors:
             return Response(errors, status=400)
 
@@ -508,7 +512,8 @@ class CollegeAdminRecordedCourseLessonsAPIView(APIView):
                     title=title,
                     description=str(request.data.get("description", "")).strip(),
                     position=position,
-                    video=video,
+                    video=video or "",
+                    video_url=video_url,
                     is_active=parse_bool(request.data.get("is_active"), True),
                 )
                 if "module_id" in request.data and not assign_lesson_module(lesson, request.data["module_id"]):
@@ -557,14 +562,24 @@ class CollegeAdminRecordedLessonDetailAPIView(APIView):
         if "module_id" in request.data and not assign_lesson_module(lesson, request.data["module_id"]):
             return Response({"detail": "Module must belong to this course."}, status=400)
         replacement = request.FILES.get("video")
+        replacement_url = str(request.data.get("video_url") or "").strip()
+        if replacement and replacement_url:
+            return Response({"video_url": "Choose either a file or a video link, not both."}, status=400)
+        if "video_url" in request.data and not replacement_url and not replacement:
+            return Response({"video_url": "Enter a replacement link or upload a file."}, status=400)
+        source_changed = bool(replacement or (replacement_url and replacement_url != lesson.video_url))
         if replacement:
             lesson.video = replacement
+            lesson.video_url = ""
+        elif replacement_url:
+            lesson.video = ""
+            lesson.video_url = replacement_url
 
         try:
             with transaction.atomic():
                 lesson.full_clean()
                 lesson.save()
-                if replacement:
+                if source_changed:
                     RecordedLessonProgress.objects.filter(lesson=lesson).delete()
         except ValidationError as exc:
             return Response(exc.message_dict if hasattr(exc, "message_dict") else {"detail": exc.messages}, status=400)
@@ -1288,6 +1303,8 @@ class StudentRecordedLessonPlaybackAPIView(APIView):
             return Response({"detail": "You do not have active access to this recorded lesson."}, status=403)
         if not module_is_unlocked(access, lesson.module_id):
             return Response({"detail": "This module is locked. Complete the previous module first."}, status=403)
+        if lesson.video_url:
+            return external_video_response(lesson.video_url)
         if not lesson.video:
             return Response({"detail": "Recorded lesson video is unavailable."}, status=404)
         try:

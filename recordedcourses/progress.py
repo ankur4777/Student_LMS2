@@ -18,7 +18,8 @@ MAX_RANGES = 500
 
 def video_revision(lesson):
     # Private storage path stays on the server; clients receive only a revision hash.
-    return sha256(lesson.video.name.encode('utf-8')).hexdigest()
+    source = ('url:' + lesson.video_url) if lesson.video_url else (lesson.video.name or '')
+    return sha256(source.encode('utf-8')).hexdigest()
 
 
 def progress_payload(progress):

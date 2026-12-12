@@ -197,7 +197,24 @@ def validate_teacher_recording_size(video):
     return video
 
 
-class TeacherRecordingUploadSerializer(serializers.ModelSerializer):
+class VideoSourceMixin:
+    def validate(self, attrs):
+        file = attrs.get("video")
+        url = attrs.get("video_url")
+        if file and url:
+            raise serializers.ValidationError({"video_url": "Choose either a file or a video link, not both."})
+        if file:
+            attrs["video_url"] = ""
+        elif url:
+            attrs["video"] = ""
+        elif "video" in attrs or "video_url" in attrs:
+            raise serializers.ValidationError({"video_url": "Select a replacement file or enter a video link."})
+        elif not self.instance or not (self.instance.video or self.instance.video_url):
+            raise serializers.ValidationError({"video": "Upload a video file or enter a video link."})
+        return super().validate(attrs)
+
+
+class TeacherRecordingUploadSerializer(VideoSourceMixin, serializers.ModelSerializer):
     def validate_video(self, video):
         return validate_teacher_recording_size(video)
 
@@ -209,9 +226,10 @@ class TeacherRecordingUploadSerializer(serializers.ModelSerializer):
             'live_class',
             'title',
             'video',
+            'video_url',
         ]
         
-class TeacherRecordingUpdateSerializer(serializers.ModelSerializer):
+class TeacherRecordingUpdateSerializer(VideoSourceMixin, serializers.ModelSerializer):
     def validate_video(self, video):
         return validate_teacher_recording_size(video)
 
@@ -223,4 +241,5 @@ class TeacherRecordingUpdateSerializer(serializers.ModelSerializer):
             'title',
             'is_available',
             'video',
+            'video_url',
         ]
