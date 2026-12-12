@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
 import "../dashboard/dashboard.css";
+import "./recordings-refresh.css";
 
 interface EligibleClass {
   id: number;
@@ -45,6 +46,7 @@ export default function TeacherRecordingsPage() {
   const [teacher, setTeacher] = useState<TeacherUser>({});
   const [eligibleClasses, setEligibleClasses] = useState<EligibleClass[]>([]);
   const [recordings, setRecordings] = useState<Recording[]>([]);
+  const [recordingSearch, setRecordingSearch] = useState("");
 
   const [selectedClass, setSelectedClass] = useState("");
   const [title, setTitle] = useState("");
@@ -232,6 +234,8 @@ export default function TeacherRecordingsPage() {
   const startEditing = (recording: Recording) => {
     setEditingId(recording.public_id);
     setEditTitle(recording.title);
+    setReplaceVideo(null);
+    setReplaceVideoUrl("");
     setMessage("");
     setError("");
   };
@@ -389,6 +393,12 @@ export default function TeacherRecordingsPage() {
   }
 };
 
+  const query = recordingSearch.trim().toLowerCase();
+  const visibleRecordings = recordings.filter(recording =>
+    [recording.title, recording.live_class, recording.subject, recording.section, recording.class_date]
+      .some(value => (value || "").toLowerCase().includes(query))
+  );
+
   return (
     <div className="teacher-dashboard">
       <TeacherSidebar />
@@ -505,152 +515,72 @@ export default function TeacherRecordingsPage() {
             </div>
 
             {/* MY RECORDINGS */}
-            <div className="card border-0 shadow-sm">
-              <div className="card-body p-4">
-
-                <div className="d-flex justify-content-between align-items-center mb-4">
-                  <h5 className="fw-bold mb-0">
-                    My Recordings
-                  </h5>
-
-                  <span className="badge bg-primary">
-                    {recordings.length}
+            <section className="tr-recordings-panel" aria-labelledby="tr-recordings-heading">
+              <div className="tr-recordings-header">
+                <div className="tr-heading-group">
+                  <span className="tr-heading-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
                   </span>
+                  <div>
+                    <div className="tr-title-row"><h5 id="tr-recordings-heading">My Recordings</h5><span className="tr-count">{recordings.length} total</span></div>
+                    <p>Manage your uploaded class videos and links.</p>
+                  </div>
                 </div>
-
-                {loading && (
-                  <p className="mb-0">
-                    Loading recordings...
-                  </p>
-                )}
-
-                {!loading &&
-                  recordings.length === 0 && (
-                    <div className="text-center py-4">
-                      <h6>
-                        No Recordings Uploaded Yet
-                      </h6>
-
-                      <p className="text-muted mb-0">
-                        Uploaded recordings will appear here.
-                      </p>
-                    </div>
-                  )}
-
-                {!loading &&
-                  recordings.map((recording) => (
-                    <div
-                      key={recording.public_id}
-                      className="border rounded p-3 mb-3"
-                    >
-
-                      <div className="d-flex justify-content-between flex-wrap gap-3">
-
-                        <div>
-                          <h6 className="fw-bold mb-1">
-                            {recording.title}
-                          </h6>
-
-                          <div className="small text-muted">
-                            {recording.live_class}
-                          </div>
-
-                          <div className="small mt-2">
-                            {recording.subject}
-                            {" • "}
-                            {recording.section}
-                          </div>
-
-                          <div className="small mt-1">
-                            Class Date:{" "}
-                            {recording.class_date}
-                          </div>
-                        </div>
-
-                        <div className="d-flex flex-column align-items-end gap-2">
-
-                          <button
-                            type="button"
-                            className="btn btn-outline-primary btn-sm"
-                            onClick={() =>
-                              startEditing(recording)
-                            }
-                          >
-                            Edit
-                          </button>
-
-
-
-                        </div>
-
-                      </div>
-
-                      {/* EDIT TITLE */}
-                      {editingId === recording.public_id && (
-  <div className="border-top mt-3 pt-3">
-
-    <div className="row g-3">
-
-      <div className="col-lg-6">
-        <label className="form-label">
-          Recording Title
-        </label>
-
-        <input
-          type="text"
-          className="form-control"
-          value={editTitle}
-          onChange={(e) =>
-            setEditTitle(e.target.value)
-          }
-        />
-      </div>
-
-      <div className="col-lg-6"><VideoSourceInput key={editingId} id="replace-recording-video" file={replaceVideo} url={replaceVideoUrl} onChange={(file,url)=>{setReplaceVideo(file);setReplaceVideoUrl(url);}} maxFileSize="500 MB"/>
-      </div>
-
-    </div>
-
-    <div className="d-flex gap-2 mt-3">
-
-      <button
-        type="button"
-        className="btn btn-primary btn-sm"
-        disabled={
-          savingId === recording.public_id ||
-          !editTitle.trim()
-        }
-        onClick={() =>
-          saveRecordingChanges(recording.public_id)
-        }
-      >
-        {savingId === recording.public_id
-          ? "Saving..."
-          : "Save Changes"}
-      </button>
-
-      <button
-        type="button"
-        className="btn btn-outline-secondary btn-sm"
-        onClick={cancelEditing}
-        disabled={
-          savingId === recording.public_id
-        }
-      >
-        Cancel
-      </button>
-
-    </div>
-
-  </div>
-)}
-                      {}
-
-                    </div>
-                  ))}
-
+                <div className="tr-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                  <input id="tr-recording-search" type="search" className="form-control" aria-label="Search recordings" placeholder="Search recordings..." value={recordingSearch} disabled={loading || editingId !== null || savingId !== null} onChange={e=>setRecordingSearch(e.target.value)}/>
+                </div>
               </div>
-            </div>
+              {loading ? (
+                <div className="tr-empty" role="status">Loading recordings...</div>
+              ) : recordings.length === 0 ? (
+                <div className="tr-empty">
+                  <span className="tr-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
+                  <h6>No recordings uploaded yet</h6><p>Upload a completed class recording to get started.</p>
+                </div>
+              ) : visibleRecordings.length === 0 ? (
+                <div className="tr-empty"><h6>No matching recordings</h6><p>Try another title, subject, section or date.</p><button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>setRecordingSearch("")}>Clear search</button></div>
+              ) : (
+                <div className="tr-recording-list">
+                  <div className="tr-list-head tr-recording-grid" aria-hidden="true"><span>Recording</span><span>Subject / Section</span><span>Class Date</span><span>Status</span><span>Action</span></div>
+                  {visibleRecordings.map(recording=>(
+                    <article key={recording.public_id} className={"tr-recording-item"+(editingId===recording.public_id?" is-editing":"")}>
+                      <div className="tr-recording-grid tr-recording-row">
+                        <div className="tr-recording-name">
+                          <span className="tr-video-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
+                          <div className="tr-name-text"><h6>{recording.title}</h6><p>{recording.live_class}</p>{recording.video_source&&<span className="tr-source">{recording.video_source==="link"?"Video link":"Uploaded file"}</span>}</div>
+                        </div>
+                        <div className="tr-recording-detail"><span className="tr-mobile-label">Subject / Section</span><strong>{recording.subject || "—"}</strong><small>{recording.section ? "Section "+recording.section : "—"}</small></div>
+                        <div className="tr-recording-detail"><span className="tr-mobile-label">Class date</span><strong>{recording.class_date || "—"}</strong></div>
+                        <div className="tr-recording-detail"><span className="tr-mobile-label">Status</span><span className={"tr-status "+(recording.is_available?"is-available":"is-unavailable")}><span aria-hidden="true"/>{recording.is_available?"Available":"Unavailable"}</span></div>
+                        <div className="tr-recording-action">
+                          <button type="button" className="btn btn-outline-primary btn-sm tr-edit-button" disabled={savingId!==null} aria-expanded={editingId===recording.public_id} onClick={()=>editingId===recording.public_id?cancelEditing():startEditing(recording)}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4.8 15z"/></svg>
+                            {editingId===recording.public_id?"Close":"Edit"}
+                          </button>
+                        </div>
+                      </div>
+                      {editingId===recording.public_id&&(
+                        <div className="tr-edit-panel">
+                          <div className="tr-edit-heading"><h6>Edit recording</h6><p>Update the title or replace the video. Leave the video source empty to keep the current video.</p></div>
+                          {error&&<div className="alert alert-danger" role="alert">{error}</div>}
+                          <fieldset disabled={savingId!==null}>
+                            <div className="tr-edit-fields">
+                              <div><label htmlFor="tr-edit-title" className="form-label">Recording title *</label><input id="tr-edit-title" type="text" className="form-control" value={editTitle} onChange={e=>setEditTitle(e.target.value)} required/></div>
+                              <VideoSourceInput key={editingId} id="replace-recording-video" file={replaceVideo} url={replaceVideoUrl} onChange={(file,url)=>{setReplaceVideo(file);setReplaceVideoUrl(url);}} maxFileSize="500 MB" disabled={savingId!==null}/>
+                            </div>
+                            <div className="tr-edit-actions">
+                              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={cancelEditing}>Cancel</button>
+                              <button type="button" className="btn btn-primary btn-sm" disabled={savingId!==null||!editTitle.trim()} onClick={()=>saveRecordingChanges(recording.public_id)}>{savingId===recording.public_id?"Saving...":"Save Changes"}</button>
+                            </div>
+                          </fieldset>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
 
           </div>
         </div>
