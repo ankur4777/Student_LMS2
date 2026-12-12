@@ -1,5 +1,6 @@
 "use client";
-import {resolveVideoPlayback} from "@/utils/videoPlayback";
+import {resolveVideoPlayback, type VideoProvider} from "@/utils/videoPlayback";
+import ExternalVideoPlayer from "@/components/recorded/ExternalVideoPlayer";
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -16,6 +17,7 @@ export default function SecureVideoPlayer({
   onClose,
 }: SecureVideoPlayerProps) {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [provider,setProvider]=useState<VideoProvider>("file");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -64,6 +66,7 @@ export default function SecureVideoPlayer({
         const playback=await resolveVideoPlayback(response);
         if(!active){if(playback.objectUrl) URL.revokeObjectURL(playback.objectUrl);return;}
         objectUrl=playback.objectUrl;
+        setProvider(playback.provider);
         setVideoUrl(playback.url);
       } catch {
         setError("Unable to load recording.");
@@ -124,7 +127,7 @@ export default function SecureVideoPlayer({
           )}
 
           {videoUrl && (
-            <video
+        (provider==="youtube"||provider==="drive") ? <ExternalVideoPlayer provider={provider} url={videoUrl} title={title}/> :             <video
               src={videoUrl}
               onError={()=>setError("Video unavailable. Check that the link is still accessible and the format is supported.")}
               controls

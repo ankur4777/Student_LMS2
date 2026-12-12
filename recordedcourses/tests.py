@@ -746,6 +746,27 @@ class RecordedCoursePlaybackSecurityTests(RecordedCoursePurchaseAccessSecurityTe
         self.assertNotEqual(revision, updated)
         self.assertEqual(self.client.post(url, {**body,"video_revision":updated}, format="json").status_code, 200)
 
+    def test_drive_completion_is_explicit_and_scoped(self):
+        self.lesson_a.video = ""
+        self.lesson_a.video_url = "https://drive.google.com/file/d/abcdefghijk/view"
+        self.lesson_a.save()
+        self.grant_access()
+        url = f"/api/recorded-courses/student/lessons/{self.lesson_a.id}/progress/"
+        data = {"action":"confirm_watched", "video_revision":video_revision(self.lesson_a)}
+        self.client.force_authenticate(user=self.other_student_user_a)
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 403)
+        self.client.force_authenticate(user=self.student_user_a)
+        self.assertEqual(self.client.post(url, {**data,"video_revision":"stale"}, format="json").status_code, 409)
+        self.assertEqual(self.client.post(url, {"video_revision":data["video_revision"],"duration_seconds":100,"position_seconds":100,"watched_ranges":[[0,100]]}, format="json").status_code, 400)
+        response = self.client.post(url, data, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertTrue(response.data["progress"]["completed"])
+        self.assertEqual(response.data["progress"]["completion_method"], "self_reported")
+        self.assertEqual(response.data["progress"]["watched_percent"], 0)
+        self.lesson_a.video_url = "https://youtu.be/M7lc1UVf-VE"
+        self.lesson_a.save()
+        self.assertEqual(self.client.post(url, {**data,"video_revision":video_revision(self.lesson_a)}, format="json").status_code, 400)
+
     def test_external_lesson_playback_preserves_access_and_progress(self):
         self.lesson_a.video = ""
         self.lesson_a.video_url = "https://media.example.com/lesson.mp4"

@@ -1,5 +1,6 @@
 "use client";
-import {resolveVideoPlayback} from "@/utils/videoPlayback";
+import {resolveVideoPlayback, type VideoProvider} from "@/utils/videoPlayback";
+import ExternalVideoPlayer, {type VideoSample} from "@/components/recorded/ExternalVideoPlayer";
 import { feedbackFetch } from "@/utils/formFeedback";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -33,6 +34,7 @@ type Lesson = {
   position: number;
   module_id?: number | null;
   video_revision?: string;
+  video_provider?: VideoProvider;
   progress?: LessonProgress;
 };
 
@@ -115,6 +117,8 @@ export default function PurchasedCoursePage() {
   const [course, setCourse] = useState<Course | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [videoUrl, setVideoUrl] = useState("");
+  const [provider,setProvider]=useState<VideoProvider>("file");
+  const [confirmingDrive,setConfirmingDrive]=useState(false);
   const [loading, setLoading] = useState(true);
   const [videoLoading, setVideoLoading] = useState(false);
   const [error, setError] = useState("");
@@ -126,40 +130,35 @@ export default function PurchasedCoursePage() {
   const [videoLessonId, setVideoLessonId] = useState<number | null>(null);
   const [progressError, setProgressError] = useState("");
 
-  const saveProgress = useCallback((video: HTMLVideoElement, lessonId: number, immediate = false) => {
-    if (!Number.isFinite(video.duration) || video.duration <= 0 || !loadedRevision.current) return;
-    const ranges: number[][] = [];
-    for (let i = 0; i < video.played.length; i++) {
-      const start = video.played.start(i), end = video.played.end(i);
-      if (end > start) ranges.push([start, end]);
-    }
-    if (!ranges.length) return;
-    const token = localStorage.getItem("student_access_token");
-    if (!token) return;
-    const body = JSON.stringify({
-      video_revision: loadedRevision.current,
-      duration_seconds: video.duration,
-      position_seconds: video.currentTime,
-      watched_ranges: ranges,
-    });
-    const send = async () => {
-      try {
-        const response = await feedbackFetch(`${API_BASE}/api/recorded-courses/student/lessons/${lessonId}/progress/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body, keepalive: true,
+  const submitProgress = useCallback((lessonId:number, revision:string|undefined, payload:VideoSample|{action:"confirm_watched"}, immediate=false) => {
+    if(!revision)return Promise.resolve();
+    const token=localStorage.getItem("student_access_token");
+    if(!token)return Promise.resolve();
+    const body=JSON.stringify({video_revision:revision,...payload});
+    const send=async()=>{
+      try{
+        const response=await feedbackFetch(`${API_BASE}/api/recorded-courses/student/lessons/${lessonId}/progress/`,{
+          method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body,keepalive:true,
         });
-        const result = await readJsonSafely(response);
-        if (!response.ok || !result.progress) throw new Error(result.detail || "Unable to save video progress.");
-        setCourse(old => old ? {...old, module_states: result.module_states || old.module_states, lessons: old.lessons.map(item => item.id === lessonId ? {...item, progress: result.progress} : item)} : old);
+        const result=await readJsonSafely(response);
+        if(!response.ok||!result.progress)throw new Error(result.detail||"Unable to save video progress.");
+        setCourse(old=>old?{...old,module_states:result.module_states||old.module_states,lessons:old.lessons.map(item=>item.id===lessonId&&item.video_revision===revision?{...item,progress:result.progress}:item)}:old);
         setProgressError("");
-      } catch (err) {
-        setProgressError(err instanceof Error ? err.message : "Unable to save video progress.");
-      }
+      }catch(err){setProgressError(err instanceof Error?err.message:"Unable to save video progress.");}
     };
-    if (immediate) void send();
-    else saveQueue.current = saveQueue.current.then(send, send);
-  }, []);
+    if(immediate)return send();
+    saveQueue.current=saveQueue.current.then(send,send);
+    return saveQueue.current;
+  },[]);
+  const saveProgress = useCallback((video:HTMLVideoElement,lessonId:number,immediate=false)=>{
+    if(!Number.isFinite(video.duration)||video.duration<=0||!loadedRevision.current)return;
+    const ranges:number[][]=[];
+    for(let i=0;i<video.played.length;i++){
+      const start=video.played.start(i),end=video.played.end(i);
+      if(end>start)ranges.push([start,end]);
+    }
+    if(ranges.length)void submitProgress(lessonId,loadedRevision.current,{duration_seconds:video.duration,position_seconds:video.currentTime,watched_ranges:ranges},immediate);
+  },[submitProgress]);
 
   useEffect(() => {
     const flush = () => {
@@ -322,6 +321,7 @@ export default function PurchasedCoursePage() {
         const nextUrl = playback.url;
         currentUrl.current = playback.objectUrl || "";
         loadedRevision.current = selectedRevision;
+        setProvider(playback.provider);
         setVideoUrl(nextUrl);
         setVideoLessonId(selected);
         lastSaved.current = Date.now();
@@ -489,7 +489,7 @@ export default function PurchasedCoursePage() {
                           </div>
                         </div>
                       ) : videoUrl && videoLessonId === selected ? (
-                        <video
+                        (provider==="youtube"||provider==="drive") ? <ExternalVideoPlayer key={`${videoLessonId}-${videoUrl}`} provider={provider} url={videoUrl} title={lesson?.title||"Recorded lesson"} resume={lesson?.progress?.completed?0:lesson?.progress?.position_seconds||0} onSample={provider==="youtube"?(sample)=>{if(videoLessonId!==null)void submitProgress(videoLessonId,selectedRevision,sample);}:undefined}/> : <video
                           key={videoUrl}
                           ref={videoRef}
                           onLoadedMetadata={(event) => {
@@ -526,7 +526,8 @@ export default function PurchasedCoursePage() {
 
                     <div className="recorded-lesson-info">
                       {progressError && <div className="alert alert-warning" role="status">{progressError}</div>}
-                      {lesson && <div className="small mb-2">{lesson.progress?.completed ? "✓ Lesson completed" : `${lesson.progress?.watched_percent || 0}% video watched`}</div>}
+                      {lesson && <div className="small mb-2">{lesson.video_provider==="drive"?(lesson.progress?.completed?"✓ Lesson completed (self-reported)":"Watch tracking is unavailable for Google Drive."):lesson.progress?.completed?"✓ Lesson completed":`${lesson.progress?.watched_percent||0}% video watched`}</div>}
+                      {lesson && provider==="drive" && videoLessonId===selected && !!videoUrl && !selectedLocked && !lesson.progress?.completed && <div className="alert alert-info"><p className="mb-2">After watching the entire Google Drive video, confirm completion. The LMS cannot verify watch duration for this source.</p><button type="button" className="btn btn-primary btn-sm" disabled={confirmingDrive} onClick={async()=>{if(!window.confirm("Confirm that you have watched the entire video?"))return;setConfirmingDrive(true);try{await submitProgress(lesson.id,lesson.video_revision,{action:"confirm_watched"});}finally{setConfirmingDrive(false);}}}>{confirmingDrive?"Saving...":"Mark as Watched"}</button></div>}
                       <p>
                         {lesson?.description ||
                           "Select a lesson from the course content to begin watching."}
@@ -602,7 +603,7 @@ export default function PurchasedCoursePage() {
                                 <span className="recorded-lesson-number">{item.progress?.completed ? "✓" : index + 1}</span>
                                 <span className="recorded-lesson-copy">
                                   <strong>{item.title}</strong>
-                                  <span>{item.progress?.completed ? "Completed" : `${item.progress?.watched_percent || 0}% watched`}</span>
+                                  <span>{item.video_provider==="drive"?(item.progress?.completed?"Completed (self-reported)":"Manual confirmation"):item.progress?.completed?"Completed":`${item.progress?.watched_percent || 0}% watched`}</span>
                                 </span>
                                 <span className="recorded-lesson-arrow">{group.state?.locked ? "🔒" : "›"}</span>
                               </button>

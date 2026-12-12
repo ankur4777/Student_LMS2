@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from academics.feature_access import StudentClassFeaturePermission
+from liveclasses.video_sources import video_provider
 from .models import RecordedLesson, RecordedLessonProgress
 from .progression import module_is_unlocked, module_states
 
@@ -25,11 +26,13 @@ def video_revision(lesson):
 def progress_payload(progress):
     if not progress:
         return {"position_seconds": 0, "watched_percent": 0, "completed": False, "updated_at": None}
+    manual = progress.duration_seconds == 0 and bool(progress.completed_at) and video_provider(progress.lesson.video_url) == "drive"
     watched = sum(end - start for start, end in progress.watched_ranges)
     percent = min(100, int(100 * watched / progress.duration_seconds)) if progress.duration_seconds else 0
     return {
         "position_seconds": progress.position_seconds,
-        "watched_percent": 100 if progress.completed_at else min(94, percent),
+        "watched_percent": 0 if manual else (100 if progress.completed_at else min(94, percent)),
+        "completion_method": "self_reported" if manual else "tracked",
         "completed": bool(progress.completed_at),
         "updated_at": progress.updated_at,
     }
@@ -95,6 +98,28 @@ class StudentRecordedLessonProgressAPIView(APIView):
 
         if not module_is_unlocked(access, lesson.module_id):
             return Response({"detail": "This module is locked. Complete the previous module first."}, status=403)
+
+        # Drive preview does not expose watch events. Explicit self-report only;
+        # never fabricate duration or watched intervals.
+        if video_provider(lesson.video_url) == "drive":
+            if request.data.get("action") != "confirm_watched":
+                return Response({"detail": "Google Drive lessons require manual watch confirmation."}, status=400)
+            with transaction.atomic():
+                current = RecordedLesson.objects.select_for_update().filter(pk=lesson.pk, is_active=True).first()
+                if not current or request.data.get("video_revision") != video_revision(current):
+                    return Response({"detail": "This video has changed. Reopen the course to continue."}, status=409)
+                if video_provider(current.video_url) != "drive":
+                    return Response({"detail": "Manual confirmation is not available for this video."}, status=400)
+                progress, _ = RecordedLessonProgress.objects.select_for_update().get_or_create(access=access, lesson=current)
+                if not progress.completed_at:
+                    progress.duration_seconds = 0
+                    progress.position_seconds = 0
+                    progress.watched_ranges = []
+                    progress.completed_at = timezone.now()
+                    progress.save()
+            return Response({"progress": progress_payload(progress), "module_states": module_states(access)})
+        if request.data.get("action") == "confirm_watched":
+            return Response({"detail": "This video requires tracked playback."}, status=400)
 
         try:
             duration = finite_number(request.data.get("duration_seconds"))

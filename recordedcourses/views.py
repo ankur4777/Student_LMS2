@@ -7,7 +7,7 @@ import mimetypes
 import re
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from liveclasses.video_sources import external_video_response
+from liveclasses.video_sources import external_video_response, video_provider
 from django.utils import timezone
 from academics.feature_access import (
     StudentClassFeaturePermission,
@@ -61,6 +61,7 @@ def serialize_lesson(lesson):
         "id": lesson.id,
         "module_id": lesson.module_id,
         "video_source": "link" if lesson.video_url else "file",
+        "video_provider": video_provider(lesson.video_url),
         "title": lesson.title,
         "description": lesson.description,
         "position": lesson.position,

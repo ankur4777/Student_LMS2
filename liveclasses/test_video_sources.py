@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase
-from .video_sources import validate_video_url
+from .video_sources import validate_video_url, video_source
 from .serializers import TeacherRecordingUploadSerializer, TeacherRecordingUpdateSerializer
 from .models import LiveClassRecording
 from recordedcourses.models import RecordedLesson
@@ -41,3 +41,14 @@ class VideoSourceTests(SimpleTestCase):
         first = video_revision(lesson)
         lesson.video_url = "https://media.example.com/b.mp4"
         self.assertNotEqual(first, video_revision(lesson))
+
+    def test_supported_video_providers(self):
+        for url in ["https://www.youtube.com/watch?v=M7lc1UVf-VE", "https://youtu.be/M7lc1UVf-VE?si=abc", "https://www.youtube.com/shorts/M7lc1UVf-VE", "https://www.youtube.com/live/M7lc1UVf-VE"]:
+            self.assertEqual(video_source(url)["video_url"], "https://www.youtube.com/embed/M7lc1UVf-VE")
+        self.assertEqual(video_source("https://drive.google.com/file/d/abcdefghijk/view?resourcekey=0-test")["video_url"], "https://drive.google.com/file/d/abcdefghijk/preview?resourcekey=0-test")
+        self.assertEqual(video_source("https://drive.google.com/open?id=abcdefghijk")["provider"], "drive")
+
+    def test_reject_bad_provider_urls(self):
+        for value in ["https://youtube.com/playlist?list=123", "https://youtu.be/not-valid", "https://drive.google.com/drive/folders/abcdefghijk", "https://youtube.com.evil.example/watch?v=M7lc1UVf-VE"]:
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                validate_video_url(value)

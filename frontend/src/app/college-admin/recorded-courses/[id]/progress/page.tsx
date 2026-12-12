@@ -14,11 +14,11 @@ import "../../../manage-pages.css";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Attempt = {number:number; title:string; status:string; score_percent:number|null; total_questions:number; correct_count:number|null; submitted_at:string|null};
 type Module = {module_id:number; title:string; position:number; status:string; lesson_count:number; completed_lessons:number; quiz_required:boolean; quiz_passed:boolean; quiz_attempts:Attempt[]};
-type Lesson = {id:number; title:string; module_id:number|null; watched_percent:number; completed:boolean; updated_at:string|null};
+type Lesson = {id:number; title:string; module_id:number|null; watched_percent:number; video_provider?:string; completion_method?:string; completed:boolean; updated_at:string|null};
 type Student = {
   access_id:number; student_name:string; admission_number:string; access_status:string;
   learning_status:string; lesson_percent:number; completed_lessons:number; lesson_count:number;
-  average_watched_percent:number; completed_modules:number; module_count:number;
+  average_watched_percent:number|null; self_reported_completed_lessons?:number; completed_modules:number; module_count:number;
   required_quizzes:number; passed_required_quizzes:number; exam_status:string; exam_best_score:number|null;
   exam_attempts:number; certificate_status:string; certificate_id:string|null;
   last_activity:string|null; access_expires_at:string|null; certificate_issued_at:string|null;
@@ -120,11 +120,11 @@ export default function CourseProgressPage(){
         <div className="d-flex justify-content-between align-items-center mb-3"><h5 className="mb-0 college-detail-heading"><span className="college-detail-heading-icon"><AdminIcon name="students" size={17}/></span><span>Individual Student Progress</span></h5><button type="button" className="btn btn-sm btn-outline-secondary" onClick={()=>setDetailId(null)}>Close</button></div>
         {detailLoading?<p>Loading student details...</p>:detailError?<div className="alert alert-danger">{detailError}</div>:detail&&<>
           <h5>{detail.student_name} <small className="text-muted">{detail.admission_number}</small></h5>
-          <p className="small">Learning: {label(detail.learning_status)} · Average video watched: {detail.average_watched_percent}% · Last activity: {date(detail.last_activity)} · Access expires: {date(detail.access_expires_at)}</p>
+          <p className="small">Learning: {label(detail.learning_status)} · Average tracked video watched: {detail.average_watched_percent===null?"N/A":detail.average_watched_percent+"%"} · Self-reported lessons: {detail.self_reported_completed_lessons||0} · Last activity: {date(detail.last_activity)} · Access expires: {date(detail.access_expires_at)}</p>
           <h6 className="fw-bold">Modules and Quiz Attempts</h6>
           {detail.modules?.length===0&&<p className="text-muted small">No active course modules.</p>}
           {detail.modules?.map(module=><div className="border rounded p-3 mb-2" key={module.module_id}><strong>Module {module.position}: {module.title}</strong><p className="small mb-1">{label(module.status)} · {module.completed_lessons}/{module.lesson_count} lessons complete · {module.quiz_required?(module.quiz_passed?"Required quiz passed":"Required quiz pending"):"No published quiz required"}</p><Attempts items={module.quiz_attempts}/></div>)}
-          <h6 className="fw-bold mt-3">Video Lesson Progress</h6><div className="table-responsive"><table className="table table-sm college-detail-table"><thead><tr><th scope="col">Lesson</th><th scope="col">Watched</th><th scope="col">Completed</th></tr></thead><tbody>{detail.lessons?.map(l=><tr key={l.id}><td>{l.title}</td><td>{l.watched_percent}%</td><td>{l.completed?"Yes":"No"}</td></tr>)}</tbody></table></div>
+          <h6 className="fw-bold mt-3">Video Lesson Progress</h6><div className="table-responsive"><table className="table table-sm college-detail-table"><thead><tr><th scope="col">Lesson</th><th scope="col">Watched</th><th scope="col">Completed</th></tr></thead><tbody>{detail.lessons?.map(l=><tr key={l.id}><td>{l.title}</td><td>{l.video_provider==="drive"?"Not tracked":l.watched_percent+"%"}</td><td>{l.completed?(l.video_provider==="drive"?"Yes (self-reported)":"Yes"):"No"}</td></tr>)}</tbody></table></div>
           <h6 className="fw-bold">Final Examination History</h6><Attempts items={detail.final_exam_results||[]}/>
           <h6 className="fw-bold">Certificate</h6><p>{label(detail.certificate_status)}{detail.certificate_id&&<> · <Link href={`/verify-certificate/${detail.certificate_id}`} target="_blank" rel="noopener noreferrer">Verify Certificate</Link> · Issued {date(detail.certificate_issued_at)}</>}</p>
         </>}

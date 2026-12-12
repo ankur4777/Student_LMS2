@@ -1,5 +1,6 @@
 "use client";
-import {resolveVideoPlayback} from "@/utils/videoPlayback";
+import {resolveVideoPlayback, type VideoProvider} from "@/utils/videoPlayback";
+import ExternalVideoPlayer from "@/components/recorded/ExternalVideoPlayer";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ export default function StudentRecordingPage() {
   const publicId = String(params.publicId);
 
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [provider,setProvider]=useState<VideoProvider>("file");
   const [loading, setLoading] = useState(true);
   const handleShareRecording = async (publicId: string) => {
   const shareUrl = `${window.location.origin}/student/recordings/${publicId}`;
@@ -94,6 +96,7 @@ export default function StudentRecordingPage() {
         const playback=await resolveVideoPlayback(response);
         if(!active){if(playback.objectUrl) URL.revokeObjectURL(playback.objectUrl);return;}
         objectUrl=playback.objectUrl;
+        setProvider(playback.provider);
         setVideoUrl(playback.url);
       } catch (err) {
         console.error(err);
@@ -147,7 +150,7 @@ export default function StudentRecordingPage() {
       <h2 className="mb-4">Recorded Class</h2>
 
       {videoUrl && (
-        <video
+        (provider==="youtube"||provider==="drive") ? <ExternalVideoPlayer provider={provider} url={videoUrl} title={"Recorded class"}/> :         <video
           src={videoUrl}
               onError={()=>setError("Video unavailable. Check that the link is still accessible and the format is supported.")}
           controls

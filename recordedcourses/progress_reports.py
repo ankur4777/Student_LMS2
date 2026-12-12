@@ -13,6 +13,7 @@ from .models import (
     RecordedQuizAttempt, RecordedFinalExamAttempt, RecordedModuleQuiz,
 )
 from .progress import progress_payload
+from liveclasses.video_sources import video_provider
 from .progression import build_module_states
 
 
@@ -100,6 +101,7 @@ class CourseReport:
         exams = [assessment_result(a, self.now) for a in access.report_exams]
         complete_modules = sum(s["status"] == "completed" for s in states)
         total_lessons = len(self.lessons)
+        tracked_lessons = [l for l in self.lessons if video_provider(l.video_url) != 'drive']
         lessons_complete = bool(total_lessons and len(completed) == total_lessons)
         learning_complete = lessons_complete and complete_modules == len(states)
         cert = getattr(access, "certificate", None)
@@ -111,7 +113,8 @@ class CourseReport:
             "access_status": access_status(access, self.now), "access_expires_at": access.expires_at,
             "lesson_count": total_lessons, "completed_lessons": len(completed),
             "lesson_percent": int(100 * len(completed) / total_lessons) if total_lessons else 0,
-            "average_watched_percent": round(sum(progress_payload(progress.get(l.id))["watched_percent"] for l in self.lessons) / total_lessons, 1) if total_lessons else 0,
+            "self_reported_completed_lessons": sum(l.id in completed for l in self.lessons if video_provider(l.video_url) == "drive"),
+            "average_watched_percent": round(sum(progress_payload(progress.get(l.id))["watched_percent"] for l in tracked_lessons) / len(tracked_lessons), 1) if tracked_lessons else None,
             "module_count": len(states), "completed_modules": complete_modules,
             "learning_status": "completed" if learning_complete else "in_progress" if started or exams or quiz_results else "not_started",
             "required_quizzes": sum(s["quiz_required"] for s in states),
@@ -134,7 +137,7 @@ class CourseReport:
                                "completed_lessons": sum(l in completed for l in self.lessons_by_module[state["module_id"]]),
                                "quiz_attempts": quiz_results[state["module_id"]]}
                               for state in states]
-            row["lessons"] = [{"id": l.id, "title": l.title, "module_id": l.module_id,
+            row["lessons"] = [{"id": l.id, "title": l.title, "module_id": l.module_id, "video_provider": video_provider(l.video_url),
                                **progress_payload(progress.get(l.id))} for l in self.lessons]
             row["final_exam_results"] = exams
         return row
@@ -162,7 +165,8 @@ CSV_COLUMNS = [
     ("access_status", "Access status"), ("access_expires_at", "Access expires"),
     ("learning_status", "Learning status"), ("completed_lessons", "Completed lessons"),
     ("lesson_count", "Total lessons"), ("lesson_percent", "Lesson completion %"),
-    ("average_watched_percent", "Average video watched %"),
+    ("average_watched_percent", "Average tracked video watched %"),
+    ("self_reported_completed_lessons", "Self-reported completed lessons"),
     ("completed_modules", "Completed modules"), ("module_count", "Total modules"),
     ("passed_required_quizzes", "Passed required quizzes"), ("required_quizzes", "Required quizzes"),
     ("exam_status", "Final exam status"), ("exam_best_score", "Best final exam score %"),
