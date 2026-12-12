@@ -14,6 +14,7 @@ import StudentTopbar from "@/components/student/studentTopbar";
 import { formatTime12Hour } from "@/utils/time";
 
 import "./dashboard.css";
+import "./dashboard-refresh.css";
 
 type StudentFeatureKey =
   | "classes"
@@ -287,9 +288,21 @@ export default function StudentDashboard() {
 
   const showOverview =
     attendanceEnabled || classesEnabled || recordedClassesEnabled;
-  const showPrimaryPanels = classesEnabled || attendanceEnabled;
-  const showSecondaryPanels =
-    recordedClassesEnabled || quickLinks.length > 0;
+  const showLearning = classesEnabled || recordedClassesEnabled;
+  const showProgress = attendanceEnabled || quickLinks.length > 0;
+  const percent = data.attendance.attendance_percentage;
+  const attendanceColor = attendanceTone(percent);
+  const ringValue = attendanceColor === "neutral" ? 0 : Math.max(0,Math.min(100,percent ?? 0));
+  const attendanceStats = [
+    {label:"Present (incl. late)",value:data.attendance.present+data.attendance.late,tone:"green"},
+    {label:"Absent",value:data.attendance.absent,tone:"red"},
+    {label:"Late (subset)",value:data.attendance.late,tone:"amber"},
+    {label:"Excused",value:data.attendance.excused,tone:"slate"},
+  ];
+  const statusInfo:Record<string,{label:string;tone:string}> = {
+    live:{label:"Live",tone:"teal"}, scheduled:{label:"Upcoming",tone:"amber"},
+    completed:{label:"Completed",tone:"green"}, cancelled:{label:"Cancelled",tone:"red"},
+  };
 
   return (
     <div className="student-dashboard student-dashboard-polished">
@@ -412,246 +425,64 @@ export default function StudentDashboard() {
               </section>
             )}
 
-            {showPrimaryPanels && (
-              <section className="student-dashboard-grid">
-                {classesEnabled && (
-                  <article className="student-panel">
-                    <div className="student-panel-header">
-                      <div>
-                        <h2>Today&apos;s Classes</h2>
-                        <p>Your classes and joining links for today.</p>
-                      </div>
-
-                      <Link href="/student/classes">View All</Link>
+            <div className="sd-refresh">
+              {(showLearning||showProgress)&&<section className={"sd-columns"+(!showLearning||!showProgress?" sd-single":"")} aria-label="Student dashboard activities">
+                {showLearning&&<div className="sd-column">
+                  {classesEnabled&&<article className="sd-panel" aria-labelledby="sd-today">
+                    <div className="sd-heading">
+                      <span className="sd-icon sd-red"><StudentIcon name="calendar" size={20}/></span>
+                      <div><div className="sd-heading-title"><h2 id="sd-today">Today&apos;s Classes</h2><span className="sd-count">{data.today_classes.length} today</span></div><p>Your class schedule and joining links.</p></div>
+                      <Link className="sd-panel-link" href="/student/classes">View All <StudentIcon name="arrow" size={14}/></Link>
                     </div>
-
-                    <div className="student-class-list">
-                      {data.today_classes.length === 0 ? (
-                        <div className="text-muted small p-3">
-                          No classes scheduled for today.
-                        </div>
-                      ) : (
-                        data.today_classes.map((liveClass) => (
-                          <div
-                            className="student-class-item"
-                            key={liveClass.id}
-                          >
-                            <div>
-                              <strong>{liveClass.title}</strong>
-
-                              <small>
-                                {liveClass.subject_name}
-                                {liveClass.teacher_name
-                                  ? ` · ${liveClass.teacher_name}`
-                                  : ""}
-                              </small>
-
-                              <small>
-                                {formatTime12Hour(liveClass.start_time)} -{" "}
-                                {formatTime12Hour(liveClass.end_time)}
-                              </small>
-                            </div>
-
-                            {liveClass.status === "live" &&
-                            liveClass.can_join &&
-                            liveClass.meeting_link ? (
-                              <a
-                                className="btn btn-primary btn-sm"
-                                href={liveClass.meeting_link}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                Join Class
-                              </a>
-                            ) : liveClass.status === "scheduled" ? (
-                              <button
-                                type="button"
-                                className="btn btn-outline-secondary btn-sm"
-                                disabled
-                                title="The teacher has not started this class yet."
-                              >
-                                Join Class
-                              </button>
-                            ) : null}
+                    {data.today_classes.length===0?<div className="sd-empty"><span className="sd-icon sd-blue"><StudentIcon name="calendar" size={21}/></span><div><strong>No classes today</strong><p>Check My Classes for your upcoming schedule.</p></div></div>:<div className="sd-list">
+                      {data.today_classes.map(liveClass=>{
+                        const status=statusInfo[liveClass.status]||{label:liveClass.status||"Unavailable",tone:"slate"};
+                        const joinable=liveClass.status==="live"&&liveClass.can_join&&liveClass.meeting_link;
+                        return <div className="sd-list-row" key={liveClass.id}>
+                          <div className="sd-item-main"><span className="sd-icon sd-blue"><StudentIcon name="video" size={21}/></span><div className="sd-item-copy"><strong>{liveClass.title}</strong><small>{liveClass.subject_name}{liveClass.teacher_name?` · ${liveClass.teacher_name}`:""}</small><span className="sd-time"><StudentIcon name="clock" size={13}/>{formatTime12Hour(liveClass.start_time)} – {formatTime12Hour(liveClass.end_time)}</span></div></div>
+                          <div className="sd-item-actions"><span className={`sd-status sd-${status.tone}`}><i aria-hidden="true"/>{status.label}</span>
+                            {joinable?<a className="btn btn-primary btn-sm" href={liveClass.meeting_link} target="_blank" rel="noreferrer">Join Class</a>:liveClass.status==="scheduled"?<button type="button" className="btn btn-outline-secondary btn-sm" disabled title="The teacher has not started this class yet.">Join Class</button>:null}
                           </div>
-                        ))
-                      )}
-                    </div>
-                  </article>
-                )}
-
-                {attendanceEnabled && (
-                  <article className="student-panel">
-                    <div className="student-panel-header">
-                      <div>
-                        <h2>Attendance Summary</h2>
-                        <p>Your current attendance position.</p>
-                      </div>
-
-                      <Link href="/student/attendance">
-                        View Details
-                      </Link>
-                    </div>
-
-                    <div className="student-attendance-panel">
-                      <div className="student-attendance-score">
-                        <strong className={`portal-metric-value portal-tone-${attendanceTone(data.attendance.attendance_percentage)}`}>{data.attendance.attendance_percentage == null ? "N/A" : `${data.attendance.attendance_percentage}%`}</strong>
-                        <span>Overall Attendance</span>
-                      </div>
-
-                      <div className="student-attendance-grid">
-                        <div className="student-attendance-stat">
-                          <strong className="portal-metric-value portal-tone-success">{data.attendance.present + data.attendance.late}</strong>
-                          <span>Present (incl. late)</span>
+                        </div>;
+                      })}
+                    </div>}
+                  </article>}
+                  {recordedClassesEnabled&&<article className="sd-panel" aria-labelledby="sd-recordings">
+                    <div className="sd-heading"><span className="sd-icon sd-red"><StudentIcon name="recordings" size={20}/></span><div><div className="sd-heading-title"><h2 id="sd-recordings">Recent Recordings</h2><span className="sd-count">{data.recorded_classes.length} total</span></div><p>Watch or purchase your latest class recordings.</p></div><Link className="sd-panel-link" href="/student/recorded-classes">View All <StudentIcon name="arrow" size={14}/></Link></div>
+                    {!data.recorded_classes.length?<div className="sd-empty"><span className="sd-icon sd-blue"><StudentIcon name="recordings" size={21}/></span><div><strong>No recorded classes available</strong><p>New class recordings will appear here.{featureEnabled("recorded_courses")&&<> <Link href="/student/recorded-courses">Browse Recorded Courses</Link></>}</p></div></div>:<div className="sd-list">
+                      {data.recorded_classes.slice(0,4).map(recording=><div className="sd-list-row" key={recording.id}>
+                        <div className="sd-item-main"><span className="sd-icon sd-blue"><StudentIcon name="recordings" size={21}/></span><div className="sd-item-copy"><strong>{recording.title}</strong><small>{recording.subject_name} · {formatDate(recording.class_date)}</small></div></div>
+                        <div className="sd-item-actions">
+                          {recording.recording_playback_url?<><span className="sd-status sd-green"><i aria-hidden="true"/>Available</span><button type="button" className="btn btn-primary btn-sm" onClick={()=>setSelectedRecording(recording)}><StudentIcon name="video" size={15}/> Watch</button>{recording.recording_public_id&&<button type="button" className="btn btn-outline-secondary btn-sm" onClick={()=>void handleShareRecording(recording.recording_public_id!)}>Share</button>}</>:recording.recording_purchase_status==="pending"?<span className="sd-status sd-amber"><i aria-hidden="true"/>Purchase Pending</span>:recording.recording_price_configured?<Link href="/student/recorded-classes" className="btn btn-outline-primary btn-sm">Purchase</Link>:<span className="sd-status sd-slate">Not for sale yet</span>}
                         </div>
-
-                        <div className="student-attendance-stat">
-                          <strong>{data.attendance.absent}</strong>
-                          <span>Absent</span>
+                      </div>)}
+                    </div>}
+                  </article>}
+                </div>}
+                {showProgress&&<div className="sd-column">
+                  {attendanceEnabled&&<article className="sd-panel" aria-labelledby="sd-attendance">
+                    <div className="sd-heading"><span className="sd-icon sd-red"><StudentIcon name="attendance" size={20}/></span><div><h2 id="sd-attendance">Attendance Summary</h2><p>Your overall attendance record.</p></div><Link className="sd-panel-link" href="/student/attendance">View Details <StudentIcon name="arrow" size={14}/></Link></div>
+                    <div className="sd-attendance">
+                      <div className={`sd-attendance-overview sd-attendance-${attendanceColor}`}>
+                        <div className="sd-ring">
+                          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#e9edf2" strokeWidth="8"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="8" pathLength="100" strokeDasharray={`${ringValue} 100`} strokeLinecap="round" transform="rotate(-90 50 50)"/></svg>
+                          <strong>{attendanceColor==="neutral"?"N/A":`${percent}%`}</strong>
                         </div>
-
-                        <div className="student-attendance-stat">
-                          <strong>{data.attendance.late}</strong>
-                          <span>Late (subset)</span>
-                        </div>
-
-                        <div className="student-attendance-stat">
-                          <strong>{data.attendance.excused}</strong>
-                          <span>Excused</span>
-                        </div>
+                        <div className="sd-attendance-copy"><strong>Overall Attendance</strong><span>{data.attendance.total_classes} total class records</span><small>Late attendance counts as present.</small></div>
                       </div>
+                      <div className="sd-attendance-stats">{attendanceStats.map(stat=><div key={stat.label} className={`sd-stat sd-${stat.tone}`}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}</div>
                     </div>
-                  </article>
-                )}
-              </section>
-            )}
-
-            {showSecondaryPanels && (
-              <section className="student-dashboard-grid">
-                {recordedClassesEnabled && (
-                  <article className="student-panel">
-                    <div className="student-panel-header">
-                      <div>
-                        <h2>Recent Recordings</h2>
-                        <p>
-                          Purchase or watch your latest class recordings.
-                        </p>
-                      </div>
-
-                      <Link href="/student/recorded-classes">
-                        View All
-                      </Link>
+                  </article>}
+                  {quickLinks.length>0&&<article className="sd-panel" aria-labelledby="sd-quick">
+                    <div className="sd-heading"><span className="sd-icon sd-red"><StudentIcon name="dashboard" size={20}/></span><div><h2 id="sd-quick">Quick Access</h2><p>Go directly to your most-used sections.</p></div></div>
+                    <div className="sd-quick-grid">
+                      {quickLinks.map(item=><Link className="sd-quick-link" href={item.href} key={item.href}><span className={`sd-icon sd-${item.featureKey==="attendance"?"green":item.featureKey==="fees"?"amber":item.featureKey==="results"?"purple":"blue"}`}><StudentIcon name={item.icon} size={19}/></span><strong>{item.label}</strong><StudentIcon name="arrow" size={15}/></Link>)}
                     </div>
-
-                    <div className="student-recording-list">
-                      {data.recorded_classes.length === 0 ? (
-                        <div className="text-muted small p-3">
-                          No recorded classes available. <Link href="/student/recorded-courses">Buy Recorded Courses</Link>
-                        </div>
-                      ) : (
-                        data.recorded_classes
-                          .slice(0, 4)
-                          .map((recording) => (
-                            <div
-                              className="student-recording-item"
-                              key={recording.id}
-                            >
-                              <div>
-                                <strong>{recording.title}</strong>
-
-                                <small>
-                                  {recording.subject_name} ·{" "}
-                                  {formatDate(recording.class_date)}
-                                </small>
-                              </div>
-
-                              {recording.recording_playback_url ? (
-                                <div className="d-flex gap-2 flex-wrap">
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    onClick={() =>
-                                      setSelectedRecording(recording)
-                                    }
-                                  >
-                                    Watch
-                                  </button>
-
-                                  {recording.recording_public_id && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-outline-secondary btn-sm"
-                                      onClick={() =>
-                                        void handleShareRecording(
-                                          recording.recording_public_id!
-                                        )
-                                      }
-                                    >
-                                      Share
-                                    </button>
-                                  )}
-                                </div>
-                              ) : recording.recording_purchase_status ===
-                                "pending" ? (
-                                <span className="badge bg-warning text-dark">
-                                  Purchase Pending
-                                </span>
-                              ) : recording.recording_price_configured ? (
-                                <Link
-                                  href="/student/recorded-classes"
-                                  className="btn btn-outline-primary btn-sm"
-                                >
-                                  Purchase
-                                </Link>
-                              ) : (
-                                <span className="text-muted small">
-                                  Not for sale yet
-                                </span>
-                              )}
-                            </div>
-                          ))
-                      )}
-                    </div>
-                  </article>
-                )}
-
-                {quickLinks.length > 0 && (
-                  <article className="student-panel">
-                    <div className="student-panel-header">
-                      <div>
-                        <h2>Quick Access</h2>
-                        <p>Open the areas you use most often.</p>
-                      </div>
-                    </div>
-
-                    <div className="student-quick-links">
-                      {quickLinks.map((item) => (
-                        <Link
-                          className="student-quick-link"
-                          href={item.href}
-                          key={item.href}
-                        >
-                          <span>
-                            <StudentIcon
-                              name={item.icon}
-                              size={17}
-                            />
-                            <span>{item.label}</span>
-                          </span>
-
-                          <StudentIcon name="arrow" size={15} />
-                        </Link>
-                      ))}
-                    </div>
-                  </article>
-                )}
-              </section>
-            )}
-
-            <NoticeFeed
-              tokenKey="student_access_token"
-              loginPath="/student/login"
-            />
+                  </article>}
+                </div>}
+              </section>}
+              <div className="sd-notices"><NoticeFeed tokenKey="student_access_token" loginPath="/student/login" compactDashboard/></div>
+            </div>
           </div>
         </div>
       </main>
