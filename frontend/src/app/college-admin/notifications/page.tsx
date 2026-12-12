@@ -180,9 +180,15 @@ export default function CollegeAdminNotificationsPage() {
     };
 
     void loadNotifications();
-
+    const refresh = () => { if (!document.hidden) void loadNotifications(); };
+    const interval = window.setInterval(refresh, 10000);
+    window.addEventListener("lms:notifications-updated", refresh);
+    window.addEventListener("focus", refresh);
     return () => {
       isMounted = false;
+      window.clearInterval(interval);
+      window.removeEventListener("lms:notifications-updated", refresh);
+      window.removeEventListener("focus", refresh);
     };
   }, [fetchJson]);
 
@@ -206,6 +212,7 @@ export default function CollegeAdminNotificationsPage() {
         )
       );
       setUnreadCount((count) => Math.max(count - 1, 0));
+      window.dispatchEvent(new Event("lms:notifications-updated"));
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);
@@ -234,6 +241,7 @@ export default function CollegeAdminNotificationsPage() {
         }))
       );
       setUnreadCount(0);
+      window.dispatchEvent(new Event("lms:notifications-updated"));
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);

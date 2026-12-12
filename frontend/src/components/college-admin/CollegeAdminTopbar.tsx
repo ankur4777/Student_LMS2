@@ -21,6 +21,7 @@ export default function CollegeAdminTopbar({
 }: CollegeAdminTopbarProps) {
   const router = useRouter();
   const [unreadLeaveCount, setUnreadLeaveCount] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const handleLogout = () => {
     localStorage.removeItem("college_admin_access_token");
@@ -45,6 +46,7 @@ export default function CollegeAdminTopbar({
         userStorageKey="college_admin_user"
         loginPath="/college-admin/login"
         onUnreadLeaveCountChange={setUnreadLeaveCount}
+        onUnreadCountChange={setUnreadCount}
       />
 
       <header className="teacher-topbar">
@@ -60,6 +62,7 @@ export default function CollegeAdminTopbar({
         </div>
 
         <div className="d-flex align-items-center flex-wrap gap-3">
+          <Link href="/college-admin/notifications" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2" aria-label={`Notifications, ${unreadCount} unread`}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>{unreadCount>0&&<span className="badge bg-danger">{unreadCount}</span>}</Link>
           <Link
             href="/college-admin/leave-requests"
             className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2 text-nowrap"

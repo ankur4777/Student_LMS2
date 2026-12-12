@@ -26,6 +26,7 @@ interface NotificationPopupProps {
   userStorageKey: string;
   loginPath: string;
   onUnreadLeaveCountChange?: (count: number) => void;
+  onUnreadCountChange?: (count: number) => void;
 }
 
 function getStoredUserKey(role: string, userStorageKey: string) {
@@ -146,6 +147,7 @@ export default function NotificationPopup({
   userStorageKey,
   loginPath,
   onUnreadLeaveCountChange,
+  onUnreadCountChange,
 }: NotificationPopupProps) {
   const router = useRouter();
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -210,6 +212,7 @@ export default function NotificationPopup({
         const unread = current.filter((item) => unreadIds.has(item.id));
         return unread.length === current.length ? current : unread;
       });
+      onUnreadCountChange?.(unreadIds.size);
       if (role === "college_admin") {
         const leaveAlerts = unreadLeaveNotifications(notifications);
         onUnreadLeaveCountChange?.(leaveAlerts.length);
@@ -245,7 +248,7 @@ export default function NotificationPopup({
     } finally {
       fetchingRef.current = false;
     }
-  }, [loginPath, onUnreadLeaveCountChange, role, router, tokenKey, userStorageKey]);
+  }, [loginPath, onUnreadLeaveCountChange, onUnreadCountChange, role, router, tokenKey, userStorageKey]);
 
   useEffect(() => {
     stoppedRef.current = false;

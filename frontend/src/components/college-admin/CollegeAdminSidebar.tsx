@@ -181,6 +181,8 @@ export default function CollegeAdminSidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
+  const itemCount = (href:string) => href === "/college-admin/notifications" ? unreadCount : (categoryCounts[href.split("/").pop() || ""] || 0);
   const [branding, setBranding] =
     useState<OrganizationBranding>(getSavedBranding);
 
@@ -238,16 +240,26 @@ export default function CollegeAdminSidebar() {
 
       const result = await response.json();
       setUnreadCount(result.unread_count || 0);
+      setCategoryCounts(result.category_counts || {});
     } catch {
-      setUnreadCount(0);
+      // Retain last known counts on transient network errors.
     }
   }, []);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      void loadUnreadCount();
-    });
-  }, [loadUnreadCount]);
+    const refresh = () => { if (!document.hidden) void loadUnreadCount(); };
+    refresh();
+    const interval = window.setInterval(refresh, 10000);
+    window.addEventListener("lms:notifications-updated", refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("lms:notifications-updated", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loadUnreadCount, pathname]);
 
   const loadOrganizationBranding = useCallback(async () => {
     const token = localStorage.getItem("college_admin_access_token");
@@ -403,8 +415,7 @@ export default function CollegeAdminSidebar() {
             const sectionActive = section.items.some((item) =>
               isActive(item.href)
             );
-            const showUnread =
-              section.key === "communication" && unreadCount > 0;
+            const sectionCount = section.items.reduce((sum,item)=>sum+(item.href === "/college-admin/notifications" ? (categoryCounts.notifications || 0) : itemCount(item.href)),0);
 
             return (
               <div
@@ -424,9 +435,9 @@ export default function CollegeAdminSidebar() {
                   </span>
 
                   <span className="college-admin-menu-group-meta">
-                    {showUnread && (
+                    {sectionCount > 0 && (
                       <span className="college-admin-group-badge">
-                        {unreadCount}
+                        {sectionCount}
                       </span>
                     )}
                     <span
@@ -453,10 +464,9 @@ export default function CollegeAdminSidebar() {
                           <span>{item.label}</span>
                         </span>
 
-                        {item.href === "/college-admin/notifications" &&
-                          unreadCount > 0 && (
+                        {itemCount(item.href) > 0 && (
                             <span className="college-admin-submenu-badge">
-                              {unreadCount}
+                              {itemCount(item.href)}
                             </span>
                           )}
                       </Link>
