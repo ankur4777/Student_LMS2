@@ -74,6 +74,8 @@ jobs:
         run: |
           python -u manage.py test \
             accounts.tests \
+            accounts.test_admin_theme \
+            accounts.test_admin_login_design \
             academics.tests \
             academics.test_qa_audit \
             assignments.tests \

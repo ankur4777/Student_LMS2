@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | MySLS Super Admin{% endblock %}
+{% block extrastyle %}{{ block.super }}{% include "admin/mysls_theme.html" %}{% endblock %}
+{% block branding %}
+<div id="site-name"><a class="mysls-brand" href="{% url 'admin:index' %}">
+  <span class="mysls-brand-mark" aria-hidden="true">S</span>
+  <span><strong>MySLS</strong><small>Platform Administration</small></span>
+</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block nav-global %}
+{% if has_permission and not is_popup %}
+<details class="mysls-mobile-nav"><summary>Menu</summary><div class="mysls-mobile-menu">
+<a href="{% url 'admin:index' %}">Dashboard</a>
+{% for app in available_apps %}<details><summary>{{ app.name }}</summary><div>{% for model in app.models %}{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% endif %}{% if model.add_url %}<a href="{{ model.add_url }}">+ {% translate 'Add' %} {{ model.name }}</a>{% endif %}{% endfor %}</div></details>{% endfor %}
+</div></details>
+{% endif %}
+{% endblock %}
+{% block footer %}<footer id="footer" class="mysls-admin-footer">Powered by <strong>Shabdd Learning Solution (MySLS)</strong></footer>{% endblock %}
