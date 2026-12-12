@@ -1,0 +1,42 @@
+/* Teacher online exam wizard only. */
+.teacher-ui-scope .tew-panel{background:#fff;border:1px solid #dfe4eb;border-radius:12px;padding:18px;box-shadow:0 2px 7px #0f172a0b;min-width:0;container-type:inline-size;}
+.tew-panel-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+.tew-kicker{font-size:.7rem;letter-spacing:.1em;color:#bd1728;font-weight:750;}
+.tew-panel-header h5{font-size:1.1rem;color:#172033;margin:4px 0;font-weight:750;}
+.tew-panel-header p,.tew-section-title p{font-size:.82rem;color:#64748b;margin:0;}
+.tew-step-count{background:#fff0f2;color:#bd1728;border-radius:999px;padding:5px 10px;font-size:.76rem;font-weight:700;white-space:nowrap;}
+.tew-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:0 0 15px;margin:0 0 17px;list-style:none;border-bottom:1px solid #dfe4eb;}
+.tew-steps li{display:flex;align-items:center;gap:8px;padding:10px 8px;min-width:0;border:1px solid #dfe4eb;border-radius:8px;background:#f5f7fa;color:#526174;}
+.tew-step-number{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;background:#e7eaf0;color:#526174;border-radius:50%;font-size:.8rem;font-weight:750;}
+.tew-step-copy{min-width:0;overflow-wrap:anywhere;}
+.tew-step-copy strong,.tew-step-copy small{display:block;font-size:.77rem;line-height:1.35;}
+.tew-step-copy small{font-size:.68rem;color:#64748b;margin-top:2px;}
+.tew-steps .is-current{background:#fff0f2;border-color:#e6aab1;color:#bd1728;}
+.tew-steps .is-current .tew-step-number{background:#bd1728;color:#fff;}
+.tew-steps .is-complete{background:#f5fbf6;border-color:#bfe1c8;color:#08752f;}
+.tew-steps .is-complete .tew-step-number{background:#e3f6e8;color:#08752f;}
+.tew-step-body{padding:3px 0 12px;min-width:0;}
+.tew-section-title{margin-bottom:14px;}
+.tew-section-title h6{font-size:1rem;font-weight:750;color:#172033;margin:0 0 4px;}
+.tew-note,.tew-context{padding:11px 13px;border:1px solid #dfe4eb;border-radius:8px;background:#f5f7fa;color:#526174;font-size:.8rem;margin:14px 0;}
+.tew-context{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:0 0 14px;}
+.tew-context strong{color:#172033;}
+.tew-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;border-top:1px solid #dfe4eb;padding-top:14px;margin-top:9px;}
+.tew-footer-hint{color:#64748b;font-size:.75rem;flex:1;text-align:end;}
+.tew-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;}
+.tew-review-grid>div{padding:11px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:8px;min-width:0;overflow-wrap:anywhere;}
+.tew-review-grid small,.tew-review-grid strong{display:block;}
+.tew-review-grid small{color:#64748b;font-size:.73rem;margin-bottom:3px;}
+.tew-review-grid strong{color:#172033;font-size:.86rem;}
+.tew-question-review{padding:11px 13px;border:1px solid #dfe4eb;border-radius:8px;margin-bottom:8px;overflow-wrap:anywhere;}
+.tew-question-review p{white-space:pre-wrap;margin:7px 0;font-size:.85rem;}
+.tew-question-review small{color:#526174;}
+.tew-question-review .tew-answer{color:#08752f;font-size:.78rem;font-weight:650;}
+.tew-release-warning{border:1px solid #efd9ab;background:#fff1da;color:#75460c;border-radius:8px;padding:12px;font-size:.83rem;}
+.tew-release-check{display:flex;align-items:flex-start;gap:9px;margin:16px 0;color:#172033;font-size:.87rem;}
+.tew-release-check input{margin-top:3px;accent-color:#bd1728;flex-shrink:0;}
+.tew-question-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px;}
+.tew-question-summary span{background:#e7efff;color:#1759cf;border-radius:6px;padding:5px 9px;font-size:.76rem;font-weight:650;}
+@container (max-width:720px){.tew-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}.tew-steps li{flex-direction:column;text-align:center;padding:7px 3px;gap:4px;}.tew-step-copy small{display:none;}.tew-step-copy strong{font-size:.68rem;}.tew-review-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (max-width:420px){.tew-review-grid{grid-template-columns:1fr;}.tew-footer-hint{flex-basis:100%;order:-1;text-align:start;}.tew-footer .btn{flex:1 1 auto;}}
+@media(max-width:575px){.teacher-ui-scope .tew-panel{padding:12px;}}

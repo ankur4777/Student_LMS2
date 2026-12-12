@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
 import "../dashboard/dashboard.css";
+import ExamWizardSteps, { validateExamSchedule } from "./ExamWizardSteps";
+import "./exam-wizard.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -44,6 +46,7 @@ export default function TeacherOnlineExamsPage() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [exams, setExams] = useState<OnlineExam[]>([]);
   const [assignmentId, setAssignmentId] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -93,12 +96,10 @@ export default function TeacherOnlineExamsPage() {
 
   const createExam = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!start || !end || !assignmentId || !title.trim()) return;
-    const windowMinutes = (new Date(end).getTime() - new Date(start).getTime()) / 60000;
-    if (!Number.isFinite(windowMinutes) || windowMinutes <= 0 || minutes < 1 || minutes > 360 || minutes > windowMinutes) {
-      setError("Choose a valid exam window and a time limit within that window.");
-      return;
-    }
+    if (!assignmentId || !title.trim()) { setError("Select an assigned class and enter an exam title."); setStep(1); return; }
+    if (step === 1) { setError(""); setStep(2); return; }
+    const scheduleError = validateExamSchedule(start, end, minutes);
+    if (scheduleError) { setError(scheduleError); return; }
     setSaving(true);
     setError("");
     try {
@@ -133,46 +134,49 @@ export default function TeacherOnlineExamsPage() {
           <div className="container-fluid">
             <div className="mb-4">
               <h2 className="fw-bold mb-1">Online Exams</h2>
-              <p className="text-muted mb-0">Create an exam draft, then choose objective, subjective or mixed question types on the next page. Publish final results after marking.</p>
+              <p className="text-muted mb-0">Create an online exam step by step, review your question paper, and release it when ready.</p>
             </div>
             {error && <div className="alert alert-danger">{error}</div>}
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-                <h5 className="fw-bold mb-3">Create Online Exam</h5>
-                {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator. <Link href="/teacher/classes">My Classes</Link></div>}
-                <form ref={feedbackFormRef} onSubmit={createExam}>
-                  <fieldset disabled={loading || saving || assignments.length === 0}>
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label className="form-label">Class / Section / Subject <span aria-hidden="true">*</span></label>
-                      <select name="teacher_assignment_id" className="form-select" value={assignmentId} onChange={e => setAssignmentId(e.target.value)} required>
-                        <option value="">Select Your Assigned Class and Subject</option>
-                        {assignments.map(a => <option key={a.teacher_assignment_id} value={a.teacher_assignment_id}>{a.classroom_name} / {a.section_name} — {a.subject_name}</option>)}
-                      </select>
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Exam Title <span aria-hidden="true">*</span></label>
-                      <input name="title" className="form-control" maxLength={150} value={title} onChange={e => setTitle(e.target.value)} placeholder="Science Unit Test" required />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Start Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
-                      <input type="datetime-local" className="form-control" value={start} onChange={e => setStart(e.target.value)} required />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">End Date and Time ({localZone}) <span aria-hidden="true">*</span></label>
-                      <input type="datetime-local" className="form-control" value={end} onChange={e => setEnd(e.target.value)} required />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Time Limit (minutes) <span aria-hidden="true">*</span></label>
-                      <input name="duration_minutes" type="number" min={1} max={360} className="form-control" value={minutes} onChange={e => setMinutes(Number(e.target.value))} required />
-                    </div>
-                  </div>
-                  <p className="form-text mt-3">Start and end define the availability window in your local timezone. Each student gets the time limit from their start, capped at the exam end. Choose question types on the next page. Exams remain drafts until released.</p>
-                  <button className="btn btn-primary" disabled={saving}>{saving ? "Creating..." : "Create Draft & Add Questions"}</button>
-                  </fieldset>
-                </form>
+            <section className="tew-panel mb-4" aria-labelledby="tew-create-title">
+              <div className="tew-panel-header">
+                <div><span className="tew-kicker">EXAM CREATION</span><h5 id="tew-create-title">Create Online Exam</h5><p>Complete each step to prepare and release your question paper.</p></div>
+                <span className="tew-step-count">Step {step} of 5</span>
               </div>
-            </div>
+              <ExamWizardSteps step={step}/>
+              {!loading && assignments.length === 0 && <div className="alert alert-info">No classes assigned yet. Contact your college administrator. <Link href="/teacher/classes">My Classes</Link></div>}
+              <form ref={feedbackFormRef} onSubmit={createExam}>
+                <fieldset disabled={loading || saving || assignments.length === 0}>
+                  <div className="tew-step-body">
+                    {step===1 ? <>
+                      <div className="tew-section-title"><h6>Exam Details</h6><p>Select your class, section and subject, then name your exam.</p></div>
+                      <div className="row g-3">
+                        <div className="col-md-6"><label className="form-label" htmlFor="tew-assignment">Class / Section / Subject *</label>
+                          <select id="tew-assignment" name="teacher_assignment_id" className="form-select" value={assignmentId} onChange={e=>setAssignmentId(e.target.value)} required>
+                            <option value="">Select Your Assigned Class and Subject</option>
+                            {assignments.map(a=><option key={a.teacher_assignment_id} value={a.teacher_assignment_id}>{a.classroom_name} / {a.section_name} — {a.subject_name}</option>)}
+                          </select>
+                        </div>
+                        <div className="col-md-6"><label className="form-label" htmlFor="tew-title">Exam Title *</label><input id="tew-title" name="title" className="form-control" maxLength={150} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Science Unit Test" required/></div>
+                      </div>
+                    </> : <>
+                      <div className="tew-section-title"><h6>Exam Schedule</h6><p>Set the availability window and time limit for each student.</p></div>
+                      <div className="tew-context"><strong>{title}</strong><span>{assignments.find(a=>String(a.teacher_assignment_id)===assignmentId)?.subject_name} · {assignments.find(a=>String(a.teacher_assignment_id)===assignmentId)?.classroom_name} / {assignments.find(a=>String(a.teacher_assignment_id)===assignmentId)?.section_name}</span></div>
+                      <div className="row g-3">
+                        <div className="col-md-4"><label className="form-label" htmlFor="tew-start">Start Date and Time ({localZone}) *</label><input id="tew-start" type="datetime-local" className="form-control" value={start} onChange={e=>setStart(e.target.value)} required/></div>
+                        <div className="col-md-4"><label className="form-label" htmlFor="tew-end">End Date and Time ({localZone}) *</label><input id="tew-end" type="datetime-local" className="form-control" value={end} onChange={e=>setEnd(e.target.value)} required/></div>
+                        <div className="col-md-4"><label className="form-label" htmlFor="tew-minutes">Time Limit (minutes) *</label><input id="tew-minutes" name="duration_minutes" type="number" min={1} max={360} step={1} className="form-control" value={minutes||""} onChange={e=>setMinutes(Number(e.target.value))} required/></div>
+                      </div>
+                      <div className="tew-note">The time limit begins when a student starts the exam and is capped by the exam end time. The draft will not be visible to students until you release it.</div>
+                    </>}
+                  </div>
+                  <div className="tew-footer">
+                    <button type="button" className="btn btn-outline-secondary" disabled={step===1||saving} onClick={()=>{setError("");setStep(1);}}>← Back</button>
+                    <span className="tew-footer-hint">{step===1?"Next: exam schedule":"Next: build your question paper"}</span>
+                    <button type="submit" className="btn btn-primary" disabled={saving}>{saving?"Creating draft...":step===1?"Next: Schedule →":"Save Draft & Continue →"}</button>
+                  </div>
+                </fieldset>
+              </form>
+            </section>
             <div className="card border-0 shadow-sm">
               <div className="card-body p-4">
                 <h5 className="fw-bold mb-3">Your Online Exams</h5>
@@ -190,7 +194,7 @@ export default function TeacherOnlineExamsPage() {
                             <td>{exam.question_count} · {exam.total_marks} marks</td>
                             <td>{new Date(exam.starts_at).toLocaleString()}<div className="text-muted small">Ends {new Date(exam.ends_at).toLocaleString()}</div>{exam.available_to_students && !exam.result_published && <DeadlineCountdown deadline={now < Date.parse(exam.starts_at) ? exam.starts_at : exam.ends_at} now={now} label={now < Date.parse(exam.starts_at) ? "Starts in" : "Window closes in"} expiredLabel="Exam window closed"/>}</td>
                             <td><span className={`badge ${exam.result_published ? "bg-success" : exam.available_to_students ? "bg-primary" : "bg-secondary"}`}>{exam.result_published ? "Results Published" : exam.available_to_students ? "Exam Released" : "Draft"}</span></td>
-                            <td><Link href={`/teacher/online-exams/${exam.id}`} className="btn btn-outline-primary btn-sm">Manage Exam</Link></td>
+                            <td><Link href={`/teacher/online-exams/${exam.id}`} className="btn btn-outline-primary btn-sm">{exam.available_to_students||exam.result_published?"Manage Exam":"Continue Draft"}</Link></td>
                           </tr>
                         ))}
                       </tbody>

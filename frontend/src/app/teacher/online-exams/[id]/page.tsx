@@ -10,6 +10,8 @@ import { useParams, useRouter } from "next/navigation";
 import TeacherSidebar from "@/components/teacher/TeacherSidebar";
 import TeacherTopbar from "@/components/teacher/TeacherTopbar";
 import "../../dashboard/dashboard.css";
+import ExamWizardSteps, { validateExamSchedule, WizardSection } from "../ExamWizardSteps";
+import "../exam-wizard.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Kind = "mcq" | "true_false" | "short" | "long";
@@ -49,6 +51,32 @@ const choicesFor = (kind: Kind): Choice[] =>
 const fresh = (kind: Kind = "mcq"): DraftQuestion => ({
   kind, prompt: "", marks: "1", choices: choicesFor(kind),
 });
+const kindLabels: Record<Kind,string> = {mcq:"Multiple Choice",true_false:"True / False",short:"Short Answer",long:"Long Answer"};
+function localDateTime(value:string) {
+  const d=new Date(value);
+  if(!Number.isFinite(d.getTime())) return "";
+  const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,16);
+}
+function questionError(questions:DraftQuestion[]) {
+  if(!questions.length) return "Add at least one question.";
+  if(questions.length>200) return "An exam supports at most 200 questions.";
+  let total=0;
+  for(const [i,q] of questions.entries()) {
+    const label="Question "+(i+1);
+    if(!q.prompt.trim()||q.prompt.trim().length>10000) return label+": enter a valid question (up to 10,000 characters).";
+    const marks=Number(q.marks);
+    if(!/^\d+(\.\d{1,2})?$|^\.\d{1,2}$/.test(q.marks.trim())||!Number.isFinite(marks)||marks<.01||marks>1000) return label+": enter marks between 0.01 and 1000, with at most two decimal places.";
+    total+=Math.round(marks*100);
+    if(isObjective(q.kind)){
+      const choices=q.choices.map(c=>c.text.trim());
+      if(choices.length<2||choices.length>8||choices.some(c=>!c||c.length>500)) return label+": enter 2–8 complete answer options (up to 500 characters each).";
+      if(new Set(choices.map(c=>c.toLowerCase())).size!==choices.length) return label+": remove duplicate options.";
+      if(q.choices.filter(c=>c.is_correct).length!==1) return label+": select exactly one correct answer.";
+    }
+  }
+  return total>999999?"Total exam marks cannot exceed 9,999.99.":"";
+}
 
 export default function TeacherOnlineExamManagePage() {
   const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
@@ -62,6 +90,16 @@ export default function TeacherOnlineExamManagePage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [tab, setTab] = useState<"questions" | "grading">("questions");
   const [draftDirty, setDraftDirty] = useState(false);
+  const [step,setStep]=useState<1|2|3|4|5>(3);
+  const [draftTitle,setDraftTitle]=useState("");
+  const [draftStart,setDraftStart]=useState("");
+  const [draftEnd,setDraftEnd]=useState("");
+  const [draftMinutes,setDraftMinutes]=useState(60);
+  const [confirmed,setConfirmed]=useState(false);
+  const [newKind,setNewKind]=useState<Kind>("mcq");
+  const [collapsed,setCollapsed]=useState<number[]>([]);
+  const settingsDirty=!!exam&&(draftTitle!==exam.title||draftStart!==localDateTime(exam.starts_at)||draftEnd!==localDateTime(exam.ends_at)||draftMinutes!==exam.duration_minutes);
+
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -98,6 +136,10 @@ export default function TeacherOnlineExamManagePage() {
         request(""), request("attempts/"),
       ]);
       setExam(detail.exam);
+      setDraftTitle(detail.exam.title);
+      setDraftStart(localDateTime(detail.exam.starts_at));
+      setDraftEnd(localDateTime(detail.exam.ends_at));
+      setDraftMinutes(detail.exam.duration_minutes);
       setQuestions((detail.questions || []).map((q: Question) => ({
         kind: q.kind, prompt: q.prompt, marks: String(q.marks),
         choices: q.choices.map(c => ({ text: c.text, is_correct: c.is_correct })),
@@ -133,19 +175,54 @@ export default function TeacherOnlineExamManagePage() {
     } finally { setBusy(false); }
   };
 
-  const saveQuestions = () => runAction(
-    () => request("", {
-      method: "PATCH",
-      body: JSON.stringify({ questions: questions.map(q => ({
-        kind: q.kind, prompt: q.prompt, marks: q.marks, choices: q.choices,
-      })) }),
-    }),
-    "Question paper saved as a draft."
-  );
-  const releaseExam = () => runAction(
-    () => request("open/", { method: "POST" }),
-    "Exam released. Students can start only during the scheduled time window."
-  );
+  const goToStep=(next:1|2|3|4|5)=>{setStep(next);setError("");setConfirmed(false);};
+  useEffect(()=>{
+    if(!draftDirty&&!settingsDirty)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[draftDirty,settingsDirty]);
+  const saveSettings=async()=>{
+    if(!draftTitle.trim()||draftTitle.trim().length>150){setError("Enter a valid exam title (up to 150 characters).");setStep(1);return;}
+    const invalid=validateExamSchedule(draftStart,draftEnd,draftMinutes);
+    if(invalid){setError(invalid);return;}
+    setBusy(true);setError("");setMessage("");
+    try{
+      if(settingsDirty){
+        const data=await request("",{method:"PATCH",body:JSON.stringify({title:draftTitle.trim(),starts_at:new Date(draftStart).toISOString(),ends_at:new Date(draftEnd).toISOString(),duration_minutes:draftMinutes})});
+        setExam(data.exam);setDraftTitle(data.exam.title);setDraftStart(localDateTime(data.exam.starts_at));setDraftEnd(localDateTime(data.exam.ends_at));setDraftMinutes(data.exam.duration_minutes);
+      }
+      goToStep(3);
+    }catch(err){if(err instanceof Error&&err.message!=="Unauthorized")setError(err.message);}
+    finally{setBusy(false);}
+  };
+  const saveQuestions=async(next:3|4=3)=>{
+    const invalid=questionError(questions);
+    if(invalid){setError(invalid);setCollapsed([]);return;}
+    setBusy(true);setError("");setMessage("");
+    try{
+      if(draftDirty){
+        const data=await request("",{method:"PATCH",body:JSON.stringify({questions})});
+        setExam(data.exam);setDraftDirty(false);
+      }
+      setMessage("Question paper saved as a draft.");
+      goToStep(next);
+    }catch(err){if(err instanceof Error&&err.message!=="Unauthorized")setError(err.message);}
+    finally{setBusy(false);}
+  };
+  const releaseExam=async()=>{
+    if(!exam||!confirmed||draftDirty||settingsDirty||busy)return;
+    if(Date.parse(exam.ends_at)<=Date.now()){setError("The exam window has already ended. Update the schedule first.");return;}
+    setBusy(true);setError("");setMessage("");
+    try{
+      await request("open/",{method:"POST"});
+      setExam(current=>current?{...current,available_to_students:true}:current);
+      setMessage("Exam released. Students can start only during the scheduled time window.");
+      setTab("grading");
+      await load();
+    }catch(err){if(err instanceof Error&&err.message!=="Unauthorized")setError(err.message);}
+    finally{setBusy(false);}
+  };
   const publishResult = (value: boolean) => runAction(async () => {
     const token = localStorage.getItem("teacher_access_token");
     const res = await feedbackFetch(
@@ -177,6 +254,14 @@ export default function TeacherOnlineExamManagePage() {
 
   const activeStudent = students.find(item => item.student_id === selected) || students[0];
   const canEdit = !!exam && !exam.available_to_students && students.length === 0;
+  const liveMarks = questions.reduce((sum,q)=>sum+(Number.isFinite(Number(q.marks))?Number(q.marks):0),0);
+  const objectiveCount=questions.filter(q=>isObjective(q.kind)).length;
+  const paperType=objectiveCount===0?"Subjective":objectiveCount===questions.length?"Objective":"Mixed";
+  const reviewDetails=exam?[
+    ["Exam title",exam.title],["Class / Section",exam.classroom+" / "+exam.section],["Subject",exam.subject],
+    ["Starts",new Date(exam.starts_at).toLocaleString()],["Ends",new Date(exam.ends_at).toLocaleString()],
+    ["Time limit",exam.duration_minutes+" minutes"],["Question count",String(questions.length)],["Total marks",liveMarks.toFixed(2)],["Question paper",paperType],
+  ]:[];
 
   return (
     <div ref={feedbackScopeRef} className="teacher-dashboard">
@@ -185,7 +270,7 @@ export default function TeacherOnlineExamManagePage() {
         <TeacherTopbar name={teacher.name || teacher.username || "Teacher"} organization={teacher.organization || ""} />
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <Link href="/teacher/online-exams" className="d-inline-block mb-3">← All Online Exams</Link>
+            <Link href="/teacher/online-exams" className="d-inline-block mb-3" onClick={e=>{if(busy||((draftDirty||settingsDirty)&&!window.confirm("Leave this draft? Unsaved changes will be lost.")))e.preventDefault();}}>← All Online Exams</Link>
             <div className="d-flex justify-content-between gap-3 align-items-start flex-wrap mb-4">
               <div>
                 <h2 className="fw-bold mb-1">{exam?.title || "Online Exam"}</h2>
@@ -201,31 +286,52 @@ export default function TeacherOnlineExamManagePage() {
             {message && <div className="alert alert-success">{message}</div>}
             {loading ? <p className="text-muted">Loading exam...</p> : exam && (
               <>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <div className="row g-3">
-                      <div className="col-md-3"><div className="text-muted small">Questions</div><div className="fw-bold">{exam.question_count}</div></div>
-                      <div className="col-md-3"><div className="text-muted small">Total Marks</div><div className="fw-bold">{exam.total_marks}</div></div>
-                      <div className="col-md-3"><div className="text-muted small">Start</div><div className="fw-semibold">{new Date(exam.starts_at).toLocaleString()}</div></div>
-                      <div className="col-md-3"><div className="text-muted small">End</div><div className="fw-semibold">{new Date(exam.ends_at).toLocaleString()}</div></div>
-                    </div>
+                {canEdit ? <section className="tew-panel mb-3" aria-label="Exam creation wizard">
+                  <div className="tew-panel-header"><div><span className="tew-kicker">EXAM CREATION</span><h5>Continue Exam Draft</h5><p>Your exam remains private until the final release step.</p></div><span className="tew-step-count">Step {step} of 5</span></div>
+                  <ExamWizardSteps step={step}/>
+                  {step===1&&<>
+                    <WizardSection title="Exam Details" description="Edit the exam name. The assigned class and subject are fixed after draft creation.">
+                      <div className="row g-3"><div className="col-md-6"><label className="form-label">Class / Section / Subject</label><div className="tew-note mt-0">{exam.classroom} / {exam.section} — {exam.subject}</div></div><div className="col-md-6"><label htmlFor="tew-draft-title" className="form-label">Exam Title *</label><input id="tew-draft-title" className="form-control" maxLength={150} disabled={busy} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)}/></div></div>
+                    </WizardSection>
+                    <div className="tew-footer"><button type="button" className="btn btn-primary ms-auto" disabled={busy||!draftTitle.trim()} onClick={()=>goToStep(2)}>Next: Schedule →</button></div>
+                  </>}
+                  {step===2&&<>
+                    <WizardSection title="Exam Schedule" description="Change the dates or per-student time limit. Times are shown in your local timezone.">
+                      <div className="row g-3"><div className="col-md-4"><label htmlFor="tew-draft-start" className="form-label">Start Date and Time *</label><input id="tew-draft-start" type="datetime-local" className="form-control" disabled={busy} value={draftStart} onChange={e=>setDraftStart(e.target.value)}/></div><div className="col-md-4"><label htmlFor="tew-draft-end" className="form-label">End Date and Time *</label><input id="tew-draft-end" type="datetime-local" className="form-control" disabled={busy} value={draftEnd} onChange={e=>setDraftEnd(e.target.value)}/></div><div className="col-md-4"><label htmlFor="tew-draft-minutes" className="form-label">Time Limit (minutes) *</label><input id="tew-draft-minutes" type="number" min={1} max={360} step={1} className="form-control" disabled={busy} value={draftMinutes||""} onChange={e=>setDraftMinutes(Number(e.target.value))}/></div></div>
+                      <div className="tew-note">Saving the schedule does not replace your question paper.</div>
+                    </WizardSection>
+                    <div className="tew-footer"><button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={()=>goToStep(1)}>← Back</button><button type="button" className="btn btn-primary" disabled={busy} onClick={()=>void saveSettings()}>{busy?"Saving...":"Save & Continue →"}</button></div>
+                  </>}
+                  {step===3&&<>
+                    <div className="tew-section-title"><h6>Build Question Paper</h6><p>Add objective, subjective or mixed questions. Set the marks and correct answers for objective questions.</p></div>
+                    <div className="tew-question-summary"><span>{questions.length} questions</span><span>{liveMarks.toFixed(2)} marks</span><span>{objectiveCount} objective</span><span>{questions.length-objectiveCount} subjective</span></div>
+                  </>}
+                  {(step===4||step===5)&&<>
+                    <WizardSection title={step===4?"Review Question Paper":"Release Exam"} description={step===4?"Check your exam details, schedule, marks and correct answers before continuing.":"Confirm that your saved exam is ready for students."}>
+                      <div className="tew-review-grid">{reviewDetails.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+                      {step===4&&questions.map((q,i)=><article key={i} className="tew-question-review"><div className="d-flex justify-content-between flex-wrap gap-2"><strong>Question {i+1} · {kindLabels[q.kind]}</strong><small>{q.marks} marks</small></div><p>{q.prompt}</p>{isObjective(q.kind)&&<><ol type="A">{q.choices.map((c,j)=><li key={j}>{c.text}{c.is_correct&&<span className="tew-answer"> — Correct</span>}</li>)}</ol></>}</article>)}
+                      {step===5&&<><div className="tew-release-warning"><strong>Important:</strong> After release, the question paper cannot be edited. Students can start only within the scheduled exam window. Results are published separately after grading.</div><label className="tew-release-check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/>I have reviewed the questions, marks, correct answers and schedule, and confirm the exam is ready.</label></>}
+                    </WizardSection>
+                    <div className="tew-footer"><button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={()=>goToStep(step===4?3:4)}>← Back</button><button type="button" className={step===4?"btn btn-primary":"btn btn-success"} disabled={busy||draftDirty||settingsDirty||(step===5&&!confirmed)} onClick={()=>step===4?goToStep(5):void releaseExam()}>{step===4?"Next: Release →":busy?"Releasing...":"Release Exam to Students"}</button></div>
+                  </>}
+                </section> : <>
+                  <section className="tew-panel mb-3"><div className="tew-panel-header"><div><span className="tew-kicker">EXAM MANAGEMENT</span><h5>{exam.available_to_students?"Exam Released":"Exam Locked"}</h5><p>Manage submissions, grade subjective answers and publish final results.</p></div></div><ExamWizardSteps step={6}/><div className="tew-review-grid">{reviewDetails.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div></section>
+                  <div className="d-flex gap-2 flex-wrap mb-3">
+                    <button className={`btn ${tab === "questions" ? "btn-primary" : "btn-outline-primary"}`} disabled={busy} onClick={() => setTab("questions")}>Question Paper</button>
+                    <button className={`btn ${tab === "grading" ? "btn-primary" : "btn-outline-primary"}`} disabled={busy} onClick={() => setTab("grading")}>Student Submissions & Grading ({students.length})</button>
                   </div>
-                </div>
-                <div className="d-flex gap-2 flex-wrap mb-3">
-                  <button className={`btn ${tab === "questions" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setTab("questions")}>Question Paper</button>
-                  <button className={`btn ${tab === "grading" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setTab("grading")}>Student Submissions & Grading ({students.length})</button>
-                </div>
-                {tab === "questions" ? (
-                  <div className="card border-0 shadow-sm">
-                    <div className="card-body p-4">
-                      {!canEdit && <div className="alert alert-info">Question paper is locked after release or the first attempt.</div>}
+                </>}
+                {(canEdit ? step===3 : tab==="questions") ? (
+                  <div className="tew-panel">
+                    {!canEdit && <div className="alert alert-info">Question paper is locked after release or the first attempt.</div>}
+                    <fieldset disabled={busy}>
                       {questions.map((q, index) => (
                         <div className="border rounded-3 p-3 mb-3" key={index}>
-                          <div className="d-flex justify-content-between align-items-center mb-3">
-                            <strong>Question {index + 1}</strong>
-                            {canEdit && <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => { setQuestions(items => items.filter((_, i) => i !== index)); setDraftDirty(true); }}>Remove</button>}
+                          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <button type="button" className="btn btn-outline-secondary btn-sm" aria-expanded={!collapsed.includes(index)} onClick={()=>setCollapsed(items=>items.includes(index)?items.filter(i=>i!==index):[...items,index])}>{collapsed.includes(index)?"▸":"▾"} Question {index+1} · {kindLabels[q.kind]} · {q.marks||"0"} marks</button>
+                            {canEdit && <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => { setQuestions(items => items.filter((_, i) => i !== index)); setCollapsed([]); setDraftDirty(true); }}>Remove</button>}
                           </div>
-                          <div className="row g-3 mb-3">
+                          {!collapsed.includes(index)&&<><div className="row g-3 mb-3">
                             <div className="col-md-7">
                               <label className="form-label">Question Type</label>
                               <select className="form-select" disabled={!canEdit} value={q.kind} onChange={e => {
@@ -284,20 +390,17 @@ export default function TeacherOnlineExamManagePage() {
                               )}
                             </div>
                           )}
+                          </>}
                         </div>
                       ))}
                       {questions.length === 0 && <p className="text-muted">No questions yet. Add your first question.</p>}
-                      <div className="d-flex align-items-center flex-wrap gap-2">
-                        {canEdit && <button type="button" className="btn btn-outline-primary" onClick={() => {
-                          setQuestions(items => [...items, fresh()]); setDraftDirty(true);
-                        }}>+ Add Question</button>}
-                        {canEdit && <button type="button" className="btn btn-primary" disabled={busy || !draftDirty || questions.length === 0} onClick={() => void saveQuestions()}>{busy ? "Saving..." : "Save Draft Questions"}</button>}
-                        {canEdit && <button type="button" className="btn btn-success" disabled={busy || questions.length === 0 || draftDirty} onClick={() => void releaseExam()}>Release Exam to Students</button>}
-                      </div>
-                      {canEdit && <p className="form-text mt-3 mb-0">Save your questions before releasing. Once released, the question paper cannot be edited.</p>}
-                    </div>
+                      {canEdit&&<>
+                        <div className="d-flex align-items-center gap-2 flex-wrap"><label htmlFor="tew-new-kind" className="form-label mb-0">New question type</label><select id="tew-new-kind" className="form-select w-auto" value={newKind} onChange={e=>setNewKind(e.target.value as Kind)}>{Object.entries(kindLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><button type="button" className="btn btn-outline-primary" disabled={questions.length>=200} onClick={()=>{setCollapsed(questions.map((_,i)=>i));setQuestions(items=>[...items,fresh(newKind)]);setDraftDirty(true);}}>+ Add Question</button></div>
+                        <div className="tew-footer"><button type="button" className="btn btn-outline-secondary" onClick={()=>goToStep(2)}>← Back</button><div className="d-flex flex-wrap gap-2"><button type="button" className="btn btn-outline-primary" disabled={!draftDirty||!questions.length} onClick={()=>void saveQuestions(3)}>Save Draft</button><button type="button" className="btn btn-primary" disabled={!questions.length} onClick={()=>void saveQuestions(4)}>{busy?"Saving...":"Save & Review →"}</button></div></div>
+                      </>}
+                    </fieldset>
                   </div>
-                ) : (
+                ) : !canEdit ? (
                   <div className="card border-0 shadow-sm">
                     <div className="card-body p-4">
                       <div className="d-flex justify-content-between gap-3 align-items-start flex-wrap mb-3">
@@ -364,7 +467,7 @@ export default function TeacherOnlineExamManagePage() {
                       <button type="button" className="btn btn-outline-secondary btn-sm mt-3" onClick={() => void load()}>Refresh Submissions</button>
                     </div>
                   </div>
-                )}
+                ) : null}
               </>
             )}
           </div>
