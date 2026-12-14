@@ -19,6 +19,8 @@ import StudentIcon from "@/components/student/StudentIcon";
 import "../dashboard/dashboard.css";
 import "../../teacher/assignments/assignments.css";
 import "./assignments.css";
+import "./assignments-refresh.css";
+import { formatAdminDate, formatAdminDateTime } from "@/utils/adminFormat";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -70,8 +72,8 @@ type FilterType =
   | "graded";
 
 function AssignmentExpiry({ assignment, now }: { assignment: Assignment; now: number }) {
-  if (assignment.submitted) return <span className="small text-success fw-semibold">Submission Received</span>;
-  if (assignment.status === "closed") return <span className="small text-danger fw-semibold">Session Closed</span>;
+  if (assignment.submitted) return <span className="sa-deadline-state sa-green"><span aria-hidden="true">✓</span> Submission received</span>;
+  if (assignment.status === "closed") return <span className="sa-deadline-state sa-red">Session closed</span>;
 
   const deadline = Date.parse(assignment.deadline_at);
   if (!Number.isFinite(deadline) || !Number.isFinite(now)) {
@@ -86,7 +88,7 @@ function AssignmentExpiry({ assignment, now }: { assignment: Assignment; now: nu
   ];
   return (
     <div className="text-center" role="timer" aria-live="off" aria-label={seconds === 0 ? "Assignment expired" : parts.map(part => part.value + " " + part.label).join(", ") + " remaining"}>
-      <div className="student-assignment-expiry-title">Assignment Expiry:</div>
+      <div className="student-assignment-expiry-title">{seconds===0?"Assignment Expiry":"Time Remaining"}</div>
       <div className="student-assignment-clock" aria-hidden="true">
         {parts.map(part => (
           <div key={part.label} className="student-assignment-clock-part">
@@ -124,6 +126,7 @@ export default function StudentAssignmentsPage() {
   const [loading, setLoading] = useState(true);
 
   const [filter, setFilter] = useState<FilterType>("all");
+  const [search,setSearch]=useState("");
 
   const [selectedAssignment, setSelectedAssignment] =
     useState<Assignment | null>(null);
@@ -219,7 +222,7 @@ export default function StudentAssignmentsPage() {
 
       const latest: Assignment[] = result.assignments || [];
       setAssignments(latest);
-      setSelectedAssignment(old => old ? latest.find(item => item.id === old.id) || old : null);
+      setSelectedAssignment(old => old ? latest.find(item => item.id === old.id) || null : null);
       if (result.server_now) setServerOffset(Date.parse(result.server_now) - Date.now());
     } catch (err) {
       setError(
@@ -250,7 +253,8 @@ export default function StudentAssignmentsPage() {
     return "submitted";
   };
 
-  const filteredAssignments = filter === "all" ? assignments : assignments.filter(assignment => getAssignmentStatus(assignment) === filter);
+  const term=search.trim().toLowerCase();
+  const filteredAssignments=assignments.filter(item=>(filter==="all"||getAssignmentStatus(item)===filter)&&(!term||[item.title,item.subject_name,item.classroom_name,item.section_name,item.teacher_name,item.instructions,item.attachment_filename,item.due_date].some(value=>(value||"").toLowerCase().includes(term))));
 
   const countByStatus = (status: FilterType) => {
     if (status === "all") {
@@ -264,7 +268,7 @@ export default function StudentAssignmentsPage() {
   };
 
   const openSubmitForm = (assignment: Assignment) => {
-    if (getAssignmentStatus(assignment) === "expired" || assignment.can_submit === false) return;
+    if (assignment.submitted || getAssignmentStatus(assignment) === "expired" || assignment.can_submit === false) return;
     setSelectedAssignment(assignment);
     setSubmissionText("");
     setSubmissionFile(null);
@@ -326,6 +330,7 @@ export default function StudentAssignmentsPage() {
       return;
     }
 
+    if (selectedAssignment.submitted || selectedAssignment.can_submit === false && getAssignmentStatus(selectedAssignment) !== "expired") { setSubmissionError("This assignment is no longer accepting your submission."); return; }
     if (getAssignmentStatus(selectedAssignment) === "expired") {
       setSubmissionError(selectedAssignment.reopen_enabled === false ? "This assignment has expired and reopening is disabled for your class." : "This assignment has expired. Request reopening from your teacher.");
       return;
@@ -463,7 +468,7 @@ export default function StudentAssignmentsPage() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      window.URL.revokeObjectURL(url);
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch (err) {
       setError(
         err instanceof Error
@@ -475,39 +480,15 @@ export default function StudentAssignmentsPage() {
     }
   };
 
-  const statusBadge = (assignment: Assignment) => {
-    const status = getAssignmentStatus(assignment);
-
-    if (status === "expired") return <span className="badge bg-danger">Expired</span>;
-    if (status === "graded") {
-      return (
-        <span className="badge bg-primary">
-          Graded
-        </span>
-      );
-    }
-
-    if (status === "late") {
-      return (
-        <span className="badge bg-danger">
-          Late
-        </span>
-      );
-    }
-
-    if (status === "submitted") {
-      return (
-        <span className="badge bg-success portal-submitted">
-          Submitted
-        </span>
-      );
-    }
-
-    return (
-      <span className="badge bg-warning text-dark">
-        Pending
-      </span>
-    );
+  const filters: {key:FilterType;label:string;tone:string}[] = [
+    {key:"all",label:"Total Assignments",tone:"blue"},{key:"pending",label:"Pending",tone:"amber"},
+    {key:"expired",label:"Expired",tone:"red"},{key:"submitted",label:"Submitted",tone:"green"},
+    {key:"late",label:"Late",tone:"amber"},{key:"graded",label:"Graded",tone:"purple"},
+  ];
+  const statusBadge = (assignment:Assignment) => {
+    const status=getAssignmentStatus(assignment);
+    const item=filters.find(f=>f.key===status);
+    return <span className={`sa-status sa-${item?.tone||"blue"}`}><i aria-hidden="true"/>{assignment.status==="closed"&&!assignment.submitted?"Session Closed":item?.label||"Pending"}</span>;
   };
 
   const featureRestricted = isClassFeatureRestricted(error);
@@ -528,215 +509,44 @@ export default function StudentAssignmentsPage() {
               <StudentFeatureRestricted featureName="Assignments" />
             ) : (
               <>
-                <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Assignments
-              </h2>
-
-              <p className="text-muted mb-0">
-                View assignments and submit your work.
-              </p>
-            </div>
-
-            {message && (
-              <div className="alert alert-success">
-                {message}
+            <div className="sa-refresh">
+              <header className="sa-intro"><h2>Assignments</h2><p>Manage your coursework, track deadlines and view teacher feedback.</p></header>
+              {message&&<div className="alert alert-success" role="status">{message}</div>}
+              {error&&<div className="alert alert-danger sa-error" role="alert"><span>{error}</span><button type="button" className="btn btn-outline-danger btn-sm" disabled={loading} onClick={()=>{const token=localStorage.getItem("student_access_token");if(token)void loadAssignments(token);else router.replace("/student/login");}}>Try Again</button></div>}
+              <div className="sa-stats" aria-label="Assignment summary">
+                {filters.map(item=><button key={item.key} type="button" className={`sa-stat ${filter===item.key?"is-selected":""}`} disabled={loading} aria-pressed={filter===item.key} onClick={()=>setFilter(item.key)}><span className={`sa-icon sa-${item.tone}`}><StudentIcon name={item.key==="pending"||item.key==="late"?"clock":item.key==="graded"?"results":item.key==="submitted"?"exams":item.key==="expired"?"calendar":"assignments"} size={20}/></span><span><small>{item.label}</small><strong>{loading||error?"—":countByStatus(item.key)}</strong></span></button>)}
               </div>
-            )}
-
-            {error && (
-              <div className="alert alert-danger">
-                {error}
-              </div>
-            )}
-
-            {/* FILTERS */}
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body">
-                <div className="d-flex flex-wrap gap-2">
-
-                  {(
-                    [
-                      ["all", "All"],
-                      ["pending", "Pending"],
-                      ["expired", "Expired"],
-                      ["submitted", "Submitted"],
-                      ["late", "Late"],
-                      ["graded", "Graded"],
-                    ] as [FilterType, string][]
-                  ).map(([value, label]) => (
-                    <button
-                      type="button"
-                      key={value}
-                      className={`btn ${
-                        filter === value
-                          ? "btn-primary"
-                          : "btn-outline-secondary"
-                      }`}
-                      onClick={() => setFilter(value)}
-                    >
-                      {`${label} (${countByStatus(value)})`}
-                    </button>
-                  ))}
-
-                </div>
-              </div>
-            </div>
-
-            {/* ASSIGNMENT LIST */}
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading assignments...
-                </div>
-              </div>
-            ) : filteredAssignments.length === 0 ? (
-              <div className="card border-0 shadow-sm">
-                <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
-                  <h6>No Assignments Found</h6>
-                  <p className="text-muted mb-0">
-                    There are no assignments in this category.
-                  </p><PortalEmptyActions links={[["My Classes","/student/classes"]]} />
-                </div>
-              </div>
-            ) : (
-              <div className="d-grid gap-3">
-                {filteredAssignments.map((assignment) => (
-                  <article className="teacher-assignment-card student-assignment-compact" key={assignment.id}>
-                    <div className="teacher-assignment-card-main student-assignment-body">
-                      <div className="teacher-assignment-title-wrap">
-                        <span className="teacher-assignment-icon">
-                          <StudentIcon name="assignments" size={20} />
-                        </span>
-                        <div className="teacher-assignment-title-content">
-                          <div className="teacher-assignment-title-row">
-                            <h6>{assignment.title}</h6>
-                            {statusBadge(assignment)}
-                          </div>
-                          <div className="teacher-assignment-context">
-                            <span>{assignment.classroom_name}</span>
-                            <span>{assignment.section_name}</span>
-                            <span>{assignment.subject_name}</span>
-                            <div className="small text-muted text-break ms-1">Teacher: {assignment.teacher_name}</div>
-                          </div>
+              <section className="sa-panel" aria-labelledby="sa-heading">
+                <div className="sa-heading"><span className="sa-icon sa-red"><StudentIcon name="assignments" size={22}/></span><div className="sa-heading-copy"><h5 id="sa-heading">My Assignments</h5><p>View instructions, attachments, submission status and results.</p></div><div className="sa-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" className="form-control" aria-label="Search assignments" placeholder="Search assignments..." value={search} onChange={e=>setSearch(e.target.value)}/></div></div>
+                <div className="sa-filters" aria-label="Filter assignments">{filters.map(item=><button type="button" key={item.key} className={`sa-filter ${filter===item.key?"is-active":""}`} aria-pressed={filter===item.key} onClick={()=>setFilter(item.key)}>{item.key==="all"?"All":item.label}<span>{loading||error?"—":countByStatus(item.key)}</span></button>)}</div>
+                {loading?<div className="sa-empty" role="status">Loading assignments...</div>:error?<div className="sa-empty">Unable to refresh assignments. Please try again.</div>:filteredAssignments.length===0?<div className="sa-empty"><PortalEmptyIcon/><strong>{assignments.length?"No matching assignments":"No assignments yet"}</strong><span>{assignments.length?"Try another search or status filter.":"New assignments from your teachers will appear here."}</span>{search||filter!=="all"?<button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{setSearch("");setFilter("all");}}>Clear Filters</button>:<PortalEmptyActions links={[["My Classes","/student/classes"]]}/>}</div>:<div className="sa-list">
+                  {filteredAssignments.map(assignment=>{
+                    const status=getAssignmentStatus(assignment);
+                    return <article className="sa-card student-assignment-compact" key={assignment.id}>
+                      <header className="sa-card-head"><span className="sa-icon sa-red"><StudentIcon name="assignments" size={22}/></span><div className="sa-card-title"><h6>{assignment.title}</h6><div className="sa-context"><span>{assignment.classroom_name} · Section {assignment.section_name}</span><span>{assignment.subject_name}</span><small>Teacher: {assignment.teacher_name}</small></div></div>{statusBadge(assignment)}</header>
+                      {assignment.instructions&&<div className="sa-instructions"><small>Instructions</small><p>{assignment.instructions}</p></div>}
+                      <div className="sa-details">
+                        <div className="sa-facts">
+                          <div className="sa-fact"><span className="sa-icon sa-blue"><StudentIcon name="calendar" size={17}/></span><div><small>Due Date</small><strong>{formatAdminDate(assignment.due_date)}</strong></div></div>
+                          <div className="sa-fact"><span className="sa-icon sa-blue"><StudentIcon name="clock" size={17}/></span><div><small>Due Time</small><strong>{formatAssignmentDueTime(assignment.due_time)}</strong></div></div>
+                          <div className="sa-fact sa-attachment"><span className="sa-icon sa-blue"><StudentIcon name="documents" size={17}/></span><div><small>Attachment</small><strong>{assignment.has_attachment?assignment.attachment_filename||"File Attached":"No Attachment"}</strong>{assignment.has_attachment&&<button type="button" className="btn btn-outline-success btn-sm sa-download" onClick={()=>void handleDownloadAttachment(assignment)} disabled={downloadingAttachmentId!==null}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>{downloadingAttachmentId===assignment.id?"Downloading...":"Download"}</button>}</div></div>
                         </div>
+                        <div className="sa-deadline"><AssignmentExpiry assignment={assignment} now={now}/></div>
                       </div>
-
-                      {assignment.instructions && (
-                        <p className="teacher-assignment-instructions text-break student-assignment-instructions">
-                          {assignment.instructions}
-                        </p>
-                      )}
-
-                      <div className="student-assignment-details">
-                        <div className="student-assignment-facts">
-                          <div className="student-assignment-fact">
-                            <span className="teacher-assignment-meta-icon"><StudentIcon name="calendar" size={18} /></span>
-                            <div>
-                              <div className="small text-muted">Due Date</div>
-                              <div className="fw-semibold small">{assignment.due_date}</div>
-                            </div>
-                          </div>
-                          <div className="student-assignment-fact">
-                            <span className="teacher-assignment-meta-icon"><StudentIcon name="clock" size={18} /></span>
-                            <div>
-                              <div className="small text-muted">Due Time</div>
-                              <div className="fw-semibold small">{formatAssignmentDueTime(assignment.due_time)}</div>
-                            </div>
-                          </div>
-                          <div className="student-assignment-fact student-assignment-attachment">
-                            <span className="teacher-assignment-meta-icon"><StudentIcon name="documents" size={18} /></span>
-                            <div style={{ minWidth: 0 }}>
-                              <div className="small text-muted">Attachment</div>
-                              <div className="fw-semibold small text-break">{assignment.has_attachment ? assignment.attachment_filename || "File Attached" : "No Attachment"}</div>
-                              {assignment.has_attachment && (
-                                <button type="button" className="btn assignment-download-action btn-sm mt-1"
-                                  onClick={() => void handleDownloadAttachment(assignment)}
-                                  disabled={downloadingAttachmentId === assignment.id}>
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>{" "}
-                                  {downloadingAttachmentId === assignment.id ? "Downloading..." : "Download"}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="student-assignment-expiry-panel">
-                          <AssignmentExpiry assignment={assignment} now={now} />
-                        </div>
-                      </div>
-                      {assignment.submission && (
-                        <div className="small text-muted mt-2 text-break">
-                          Submitted {new Date(assignment.submission.submitted_at).toLocaleString()}
-                        </div>
-                      )}
-
-                      {assignment.reopen_request && <div className="small mb-3 text-break">
-                        Reopen request: <strong>{formatUiLabel(assignment.reopen_request.status)}</strong>
-                        {assignment.reopen_request.status === "pending" && " — awaiting your teacher's decision"}
-                        {assignment.reopen_request.teacher_note && <div>Teacher note: {assignment.reopen_request.teacher_note}</div>}
-                      </div>}
-                        {assignment.submission?.status ===
-                          "graded" && (
-                          <div className="border rounded-3 p-3 mb-3">
-                            <div className="fw-semibold mb-2">
-                              Result
-                            </div>
-
-                            <div className="small mb-2">
-                              <strong>Marks:</strong>{" "}
-                              {assignment.submission
-                                .marks_obtained ?? "-"}
-                            </div>
-
-                            {assignment.submission.feedback && (
-                              <div className="small">
-                                <strong>Feedback:</strong>{" "}
-                                {
-                                  assignment.submission
-                                    .feedback
-                                }
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {!assignment.submitted && getAssignmentStatus(assignment) === "expired" && assignment.status !== "closed" && assignment.reopen_enabled === false && <div className="small text-muted mt-2">Assignment reopening is disabled for your class.</div>}
-                        {!assignment.submitted && getAssignmentStatus(assignment) === "expired" && assignment.status !== "closed" && assignment.reopen_enabled === true && assignment.reopen_request?.status !== "pending" && (
-                          <StudentReopenRequest assignmentId={assignment.id} onSent={() => {
-                            setMessage("Reopen request sent. Your teacher must approve a new deadline before you can upload.");
-                            const token = localStorage.getItem("student_access_token");
-                            if (token) void loadAssignments(token, true);
-                          }} />
-                        )}
-                    </div>
-                    <div className="teacher-assignment-card-actions student-assignment-actions">
-                        {!assignment.submitted ? (
-                          <button
-                            type="button"
-                            className={`btn ${assignment.status === "closed" || getAssignmentStatus(assignment) === "expired" ? "assignment-expired-action" : "assignment-submit-action"}`}
-                            disabled={assignment.can_submit === false || getAssignmentStatus(assignment) === "expired"}
-                            onClick={() =>
-                              openSubmitForm(assignment)
-                            }
-                          >
-                            {assignment.status !== "closed" && getAssignmentStatus(assignment) !== "expired" && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>}{" "}
-                            {assignment.status === "closed" ? "Session Closed" : getAssignmentStatus(assignment) === "expired" ? "Expired" : "Submit Assignment"}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-success portal-submitted"
-                            disabled
-                          >
-                            <span aria-hidden="true">✓</span> Submitted
-                          </button>
-                        )}
-
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
+                      {assignment.submission&&<div className="sa-submission-date"><StudentIcon name="clock" size={15}/> Submitted {formatAdminDateTime(assignment.submission.submitted_at)}</div>}
+                      {assignment.submission?.status==="graded"&&<section className="sa-result" aria-label="Assignment result"><div className="sa-grade"><span className="sa-icon sa-green"><StudentIcon name="results" size={21}/></span><div><small>Marks / Grade</small><strong>{assignment.submission.marks_obtained??"—"}</strong></div></div><div className="sa-feedback"><small>Teacher Feedback</small><p>{assignment.submission.feedback||"No feedback provided."}</p></div></section>}
+                      {assignment.reopen_request&&<div className="sa-reopen-note"><strong>Reopen request: {formatUiLabel(assignment.reopen_request.status)}</strong>{assignment.reopen_request.status==="pending"&&<p>Awaiting your teacher&apos;s decision.</p>}{assignment.reopen_request.teacher_note&&<p>Teacher note: {assignment.reopen_request.teacher_note}</p>}</div>}
+                      <footer className="sa-actions">
+                        {!assignment.submitted&&status==="expired"&&assignment.status!=="closed"&&assignment.reopen_enabled===false&&<span className="sa-action-note">Assignment reopening is disabled for your class.</span>}
+                        {!assignment.submitted&&status==="expired"&&assignment.status!=="closed"&&assignment.reopen_enabled===true&&assignment.reopen_request?.status!=="pending"&&<div className="sa-reopen"><StudentReopenRequest assignmentId={assignment.id} onSent={()=>{setMessage("Reopen request sent. Your teacher must approve a new deadline before you can upload.");const token=localStorage.getItem("student_access_token");if(token)void loadAssignments(token,true);}}/></div>}
+                        {assignment.submitted?<span className="sa-submitted"><span aria-hidden="true">✓</span> Submitted</span>:status==="expired"?<span className="sa-deadline-state sa-red">{assignment.status==="closed"?"Session Closed":"Expired — submissions closed"}</span>:<button type="button" className="btn btn-primary btn-sm sa-submit" disabled={assignment.can_submit===false} onClick={()=>openSubmitForm(assignment)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>{assignment.can_submit===false?"Submission Unavailable":"Submit Assignment"}</button>}
+                      </footer>
+                    </article>;
+                  })}
+                </div>}
+                {!loading&&!error&&<div className="sa-footer" aria-live="polite">Showing {filteredAssignments.length} of {assignments.length} assignments</div>}
+              </section>
+            </div>
 
             {/* SUBMIT ASSIGNMENT POPUP */}
             {selectedAssignment && (
@@ -758,7 +568,7 @@ export default function StudentAssignmentsPage() {
                 }}
               >
                 <div
-                  className="bg-white rounded-4 shadow-lg w-100"
+                  className="bg-white rounded-4 shadow-lg w-100 sa-submit-dialog"
                   style={{
                     maxWidth: "760px",
                     maxHeight: "90vh",
@@ -769,7 +579,7 @@ export default function StudentAssignmentsPage() {
                   aria-labelledby="submit-assignment-title"
                   onMouseDown={(event) => event.stopPropagation()}
                 >
-                  <div className="p-4 p-md-5">
+                  <div className="p-3 p-md-4">
                     <div className="d-flex justify-content-between align-items-start gap-3 mb-4">
                       <div>
                         <h4
@@ -805,11 +615,12 @@ export default function StudentAssignmentsPage() {
                     <form ref={feedbackFormRef} onSubmit={handleSubmitAssignment}>
                       <div className="row g-3">
                         <div className="col-12">
-                          <label className="form-label">
+                          <label className="form-label" htmlFor="sa-answer">
                             Your Answer
                           </label>
 
                           <textarea
+                            id="sa-answer"
                             className="form-control"
                             rows={6}
                             readOnly={selectedAssignment.submitted || selectedAssignment.can_submit === false || getAssignmentStatus(selectedAssignment) === "expired"}
@@ -828,7 +639,7 @@ export default function StudentAssignmentsPage() {
                         </div>
 
                         <div className="col-12">
-                          <label className="form-label">
+                          <label className="form-label" htmlFor="student-assignment-file">
                             Upload File
                           </label>
 
