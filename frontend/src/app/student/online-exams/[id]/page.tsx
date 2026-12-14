@@ -13,7 +13,10 @@ import StudentTopbar from "@/components/student/studentTopbar";
 import StudentFeatureRestricted, { isClassFeatureRestricted } from "@/components/student/StudentFeatureRestricted";
 import "../../dashboard/dashboard.css";
 import "../online-exams.css";
-import { ExamDateTile, ExamExpiry } from "../ExamTiming";
+import { ExamExpiry } from "../ExamTiming";
+import StudentIcon from "@/components/student/StudentIcon";
+import { formatAdminDateTime } from "@/utils/adminFormat";
+import "./exam-detail-refresh.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 type Question = {
@@ -52,6 +55,7 @@ export default function StudentOnlineExamPage() {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [refreshingResult,setRefreshingResult]=useState(false);
   const [saving, setSaving] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -180,6 +184,20 @@ export default function StudentOnlineExamPage() {
   }, [attempt?.deadline, attempt?.state, serverOffset, submit]);
 
   const submitted = attempt?.state === "submitted" || attempt?.state === "graded";
+  const startTime=exam?Date.parse(exam.starts_at):NaN;
+  const endTime=exam?Date.parse(exam.ends_at):NaN;
+  const validWindow=Number.isFinite(startTime)&&Number.isFinite(endTime)&&endTime>startTime;
+  const inProgress=attempt?.state==="in_progress";
+  const upcoming=validWindow&&clockNow<startTime;
+  const closed=validWindow&&clockNow>=endTime;
+  const finalVisible=!!(submitted&&attempt?.result_published&&attempt.overall_marks!==null);
+  const refreshResult=async()=>{
+    if(refreshingResult||!submitted)return;
+    setRefreshingResult(true);setError("");
+    try{await load();setNotice("Result refreshed.");}
+    catch(err){if(err instanceof Error&&err.message!=="Unauthorized")setError(err.message);}
+    finally{setRefreshingResult(false);}
+  };
 
 
   return (
@@ -189,11 +207,10 @@ export default function StudentOnlineExamPage() {
         <StudentTopbar name={student.name || student.username || "Student"} />
         <div className="student-dashboard-content">
           <div className="container-fluid">
-            <Link href="/student/online-exams" className="d-inline-block mb-3">← All Online Exams</Link>
+            <Link href="/student/online-exams" className="sed-back"><span aria-hidden="true">←</span> All Online Exams</Link>
             {isClassFeatureRestricted(error) ? <StudentFeatureRestricted featureName="Results" /> : (
-              <>
-                <h2 className="fw-bold mb-1">{exam?.title || "Online Exam"}</h2>
-                {exam && <p className="text-muted mb-3">{exam.subject} · {exam.classroom} / {exam.section}</p>}
+              <div className="sed-detail">
+                <header className="sed-intro"><h2>{exam?.title || "Online Exam"}</h2>{exam&&<div className="sed-context"><span>{exam.subject}</span><span>{exam.classroom} · Section {exam.section}</span></div>}</header>
                 {error && <div className="alert alert-danger" role="alert">{error}</div>}
                 {notice && <div className="alert alert-info">{notice}</div>}
                 {loading ? <div className="card border-0 shadow-sm p-4">Loading your exam...</div> : exam && (
@@ -201,35 +218,18 @@ export default function StudentOnlineExamPage() {
                     {attempt?.state === "in_progress" && <div className={`alert ${remaining !== null && remaining < 120 ? "alert-danger" : "alert-primary"} d-flex justify-content-between align-items-center`} style={{ position: "sticky", top: 12, zIndex: 1020 }} role="timer" aria-label="Exam time remaining">
                       <strong>Exam time remaining</strong><strong className="fs-4">{countdown(attempt.deadline, clockNow)}</strong>
                     </div>}
-                    <div className="card shadow-sm mb-4 student-exam-card student-exam-window">
-                      <div className="student-exam-window-grid">
-                        <div className="student-exam-window-info">
-                          <div className="student-exam-window-title">Exam window</div>
-                          <div className="small">Time limit: {exam.duration_minutes} minutes · One attempt per student</div>
-                        </div>
-                        <div className="student-exam-dates">
-                          <ExamDateTile value={exam.starts_at} label="Starts" />
-                          <ExamDateTile value={exam.ends_at} label="Ends" />
-                        </div>
-                        <ExamExpiry
-                          deadline={attempt?.state === "in_progress" ? attempt.deadline : !submitted && clockNow < Date.parse(exam.starts_at) ? exam.starts_at : exam.ends_at}
-                          now={clockNow}
-                          label={attempt?.state === "in_progress" ? "Attempt Time Remaining" : !submitted && clockNow < Date.parse(exam.starts_at) ? "Exam Starts In" : "Exam Window Expiry"}
-                          expiredLabel={attempt?.state === "in_progress" ? "Attempt expired" : "Exam window closed"}
-                        />
-                        <div className="student-exam-window-status">
-                          {attempt?.state === "in_progress" ? (
-                            <span className="badge bg-primary">In Progress</span>
-                          ) : submitted ? (
-                            <span className="badge bg-success">Attempted</span>
-                          ) : (
-                            <button className="btn btn-primary" disabled={busy || clockNow < new Date(exam.starts_at).getTime() || clockNow >= new Date(exam.ends_at).getTime()} onClick={() => void start()}>
-                              {busy ? "Starting..." : "Start Exam"}
-                            </button>
-                          )}
+                    <section className="sed-panel student-exam-card" aria-labelledby="sed-window-title">
+                      <div className="sed-heading"><span className="sed-icon sed-red"><StudentIcon name="calendar" size={22}/></span><div className="sed-heading-copy"><h5 id="sed-window-title">Exam Window</h5><p>One attempt per student · Your timer starts when you begin.</p></div><span className={`sed-status sed-${submitted?"green":inProgress?"amber":!validWindow?"slate":closed?"red":upcoming?"blue":"teal"}`}><i aria-hidden="true"/>{submitted?"Attempted":inProgress?"In Progress":!validWindow?"Unavailable":closed?"Closed":upcoming?"Upcoming":"Active"}</span></div>
+                      <div className="sed-window-grid">
+                        <div className="sed-fact"><span className="sed-icon sed-blue"><StudentIcon name="clock" size={18}/></span><div><small>Time Limit</small><strong>{exam.duration_minutes} min</strong></div></div>
+                        <div className="sed-fact"><span className="sed-icon sed-blue"><StudentIcon name="calendar" size={18}/></span><div><small>Starts</small><strong>{formatAdminDateTime(exam.starts_at)}</strong></div></div>
+                        <div className="sed-fact"><span className="sed-icon sed-blue"><StudentIcon name="calendar" size={18}/></span><div><small>Ends</small><strong>{formatAdminDateTime(exam.ends_at)}</strong></div></div>
+                        <div className="sed-timing">
+                          {submitted?<div className="sed-fact-state"><span className="sed-icon sed-green"><StudentIcon name="attendance" size={20}/></span><div><strong>Exam attempted</strong><small>{closed?"Exam window closed":"Your attempt is recorded"}</small></div></div>:inProgress||validWindow&&!closed?<ExamExpiry deadline={inProgress?attempt!.deadline:upcoming?exam.starts_at:exam.ends_at} now={clockNow} label={inProgress?"Attempt Time Remaining":upcoming?"Exam Starts In":"Exam Window Expiry"} expiredLabel={inProgress?"Attempt expired":"Exam window closed"}/>:<div className="sed-fact-state"><span className="sed-icon sed-red"><StudentIcon name="clock" size={20}/></span><div><strong>{closed?"Exam window closed":"Schedule unavailable"}</strong><small>{closed?"No new attempts":"Check exam details"}</small></div></div>}
                         </div>
                       </div>
-                    </div>
+                      {!attempt&&<div className="sed-actions"><span>Start within the scheduled window to view the question paper.</span><button type="button" className="btn btn-primary" disabled={busy||!validWindow||upcoming||closed} onClick={()=>void start()}>{busy?"Starting...":"Start Exam"} <StudentIcon name="arrow" size={16}/></button></div>}
+                    </section>
                     {!attempt && <div className="alert alert-info">Start the exam during its scheduled window to view and answer questions. The timer begins when you start.</div>}
                     {attempt?.state === "in_progress" && (
                       <>
@@ -284,39 +284,24 @@ export default function StudentOnlineExamPage() {
                         </div>
                       </>
                     )}
-                    {submitted && attempt && (
-                      <div className="card border-0 shadow-sm">
-                        <div className="card-body p-4">
-                          <h4 className="fw-bold">Your Exam Result</h4>
-                          <div className="row g-3 mt-1">
-                            <div className="col-md-6">
-                              <div className="bg-light rounded-3 p-4 h-100">
-                                <div className="text-muted">Objective Marks — Available Immediately</div>
-                                <div className="fs-3 fw-bold text-success">{attempt.objective_marks} / {attempt.objective_maximum}</div>
-                                <div className="text-success">{attempt.objective_percentage === null ? "No objective questions" : `${attempt.objective_percentage}% Objective Percentage`}</div>
-                              </div>
-                            </div>
-                            <div className="col-md-6">
-                              <div className="bg-light rounded-3 p-4 h-100">
-                                <div className="text-muted">Subjective Marks</div>
-                                <div className="fs-4 fw-semibold">{attempt.subjective_marks === null ? "Awaiting evaluation / publication" : `${attempt.subjective_marks} / ${attempt.subjective_maximum}`}</div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="border-top pt-4 mt-4">
-                            {attempt.overall_percentage === null ? (
-                              <div className="alert alert-warning mb-0">Final result not yet published. Your teacher will evaluate subjective answers and publish the overall marks and percentage.</div>
-                            ) : (
-                              <div className="alert alert-success mb-0"><strong>Final Result: {attempt.overall_marks} / {attempt.overall_maximum} — {attempt.overall_percentage}%</strong></div>
-                            )}
-                          </div>
-                          <button className="btn btn-outline-primary mt-3" onClick={() => void load()}>Refresh Result</button>
+                    {submitted&&attempt&&(
+                      <section className="sed-panel" aria-labelledby="sed-result-title">
+                        <div className="sed-heading"><span className="sed-icon sed-red"><StudentIcon name="results" size={22}/></span><div className="sed-heading-copy"><h5 id="sed-result-title">Your Exam Result</h5><p>Review your marks and final result publication status.</p></div><span className={`sed-status sed-${finalVisible?"green":"amber"}`}><i aria-hidden="true"/>{finalVisible?"Published":"Pending Publication"}</span></div>
+                        <div className="sed-score-grid">
+                          <div className="sed-score"><span className="sed-icon sed-blue"><StudentIcon name="exams" size={21}/></span><div><small>Objective Marks</small><strong>{Number(attempt.objective_maximum)>0?`${attempt.objective_marks??"—"} / ${attempt.objective_maximum}`:"N/A"}</strong><p>{Number(attempt.objective_maximum)<=0?"No objective questions":attempt.objective_percentage===null?"Score unavailable":`${attempt.objective_percentage}% · Available immediately`}</p></div></div>
+                          <div className="sed-score"><span className={`sed-icon sed-${finalVisible?"green":"amber"}`}><StudentIcon name="assignments" size={21}/></span><div><small>Subjective Marks</small><strong>{Number(attempt.subjective_maximum)<=0?"N/A":finalVisible&&attempt.subjective_marks!==null?`${attempt.subjective_marks} / ${attempt.subjective_maximum}`:"Pending"}</strong><p>{Number(attempt.subjective_maximum)<=0?"No subjective questions":finalVisible&&attempt.subjective_marks!==null?"Teacher evaluated":"Awaiting evaluation / publication"}</p></div></div>
                         </div>
-                      </div>
+                        <div className={`sed-final ${finalVisible?"is-published":"is-pending"}`}>
+                          <span className={`sed-icon sed-${finalVisible?"green":"amber"}`}><StudentIcon name={finalVisible?"results":"clock"} size={24}/></span>
+                          <div className="sed-final-copy"><small>Final Result</small>{finalVisible?<><strong>{attempt.overall_marks} / {attempt.overall_maximum}</strong><p>Overall marks published by your teacher.</p></>:<><strong>Awaiting final result</strong><p>Your teacher will evaluate subjective answers and publish the overall marks and percentage.</p></>}</div>
+                          {finalVisible&&attempt.overall_percentage!==null&&<div className="sed-percent"><strong>{attempt.overall_percentage}%</strong><small>Overall Percentage</small></div>}
+                        </div>
+                        <div className="sed-actions"><span>{attempt.submitted_at?`Attempted on ${formatAdminDateTime(attempt.submitted_at)}`:"Your exam attempt has been recorded."}</span><button type="button" className="btn btn-outline-primary btn-sm" disabled={refreshingResult||busy} onClick={()=>void refreshResult()}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>{refreshingResult?"Refreshing...":"Refresh Result"}</button></div>
+                      </section>
                     )}
                   </>
                 )}
-              </>
+              </div>
             )}
           </div>
         </div>
