@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ManagementSummary from "@/components/college-admin/ManagementSummary";
 import AdminIcon from "@/components/college-admin/AdminIcon";
+import StudentLeaveView from "./StudentLeaveView";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
@@ -69,7 +70,10 @@ export default function LeaveQueue({ role }: { role: Role }) {
     }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.detail || "Unable to load leave requests.");
-    if (version === loadVersion.current) setItems(result.requests || []);
+    if (version === loadVersion.current) {
+      setItems(result.requests || []);
+      if (role === "student") setError("");
+    }
   }, [auth, role, router]);
 
   useEffect(() => {
@@ -144,27 +148,25 @@ export default function LeaveQueue({ role }: { role: Role }) {
     }
   };
 
+  if (role === "student") {
+    return <div ref={feedbackScopeRef} className="container-fluid"><StudentLeaveView items={items} counts={counts} filter={filter} setFilter={setFilter} loading={loading} error={error} onRefresh={async()=>{setLoading(true);setError("");try{await load();}catch(err){setError(err instanceof Error?err.message:"Unable to load leave requests.");}finally{setLoading(false);}}}/></div>;
+  }
+
   return (
     <div ref={feedbackScopeRef} className="container-fluid">
       <div className="lms-leave-intro">
-        <h2>{role === "student" ? "Leave Status" : role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
-        <p>{role === "student" ? "See whether your parent or guardian's leave request is pending, approved or rejected, and read the admin's decision note." : role === "teacher"
+        <h2>{role === "teacher" ? "Leave Requests" : "Leave Requests & Approvals"}</h2>
+        <p>{role === "teacher"
           ? "Read leave requests submitted by parents for your assigned classes. Only the college admin can approve or reject requests."
           : "Review parent-submitted requests for upcoming scheduled classes, and inform parents and teachers of your decision."}
         </p>
       </div>
       {error && <div className="lms-leave-alert lms-leave-error" role="alert">{error}</div>}
       {feedback && <div className="lms-leave-alert lms-leave-success" role="status">{feedback}</div>}
-      {role !== "student" ? <ManagementSummary items={[{label:"Total Requests",value:counts.all,icon:"documents",tone:"blue"},{label:"Pending",value:counts.pending,icon:"pending",tone:"amber"},{label:"Approved",value:counts.approved,icon:"status",tone:"green"},{label:"Rejected",value:counts.rejected,icon:"notices",tone:"red"}]}/> : <div className="lms-leave-stat-row" aria-label="Leave request totals">
-        {(["all","pending","approved","rejected"] as const).map(key=>(
-          <div className="lms-leave-stat" key={key}>
-            <strong>{counts[key]}</strong> {key === "all" ? "Total Requests" : key.charAt(0).toUpperCase() + key.slice(1)}
-          </div>
-        ))}
-      </div>}
+      <ManagementSummary items={[{label:"Total Requests",value:counts.all,icon:"documents",tone:"blue"},{label:"Pending",value:counts.pending,icon:"pending",tone:"amber"},{label:"Approved",value:counts.approved,icon:"status",tone:"green"},{label:"Rejected",value:counts.rejected,icon:"notices",tone:"red"}]}/>
       <section className="lms-leave-card">
         <div className="lms-leave-card-head">
-          <h3>{role !== "student" && <span className="management-leave-heading-icon"><AdminIcon name="documents" size={17}/></span>}{role === "student" ? "My Leave Requests and Decisions" : role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
+          <h3><span className="management-leave-heading-icon"><AdminIcon name="documents" size={17}/></span>{role === "teacher" ? "Requests for My Classes" : "Requests Awaiting Review and History"}</h3>
           <select
             aria-label="Filter by request status"
             className="lms-leave-filter"

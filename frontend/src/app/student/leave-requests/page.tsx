@@ -5,6 +5,7 @@ import StudentTopbar from "@/components/student/studentTopbar";
 import LeaveQueue from "@/components/leave-requests/LeaveQueue";
 import "../dashboard/dashboard.css";
 import "../../leave-requests.css";
+import "./leave-status-refresh.css";
 
 export default function StudentLeaveStatusPage() {
   const [student] = useState(() => {
