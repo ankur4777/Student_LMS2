@@ -1,4 +1,5 @@
 "use client";
+import PortalExamResults from "@/components/portal/PortalExamResults";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 
 import { useEffect, useState } from "react";
@@ -152,7 +153,7 @@ export default function StudentResultsPage() {
               <>
                 <div className="mb-4">
                   <h2 className="fw-bold mb-1">
-                    Results
+                    Examination Results
                   </h2>
 
                   <p className="text-muted mb-0">
@@ -187,137 +188,7 @@ export default function StudentResultsPage() {
                 </div>
               </div>
             ) : (
-              exams.map((exam) => (
-                <div
-                  key={exam.id}
-                  className="card border-0 shadow-sm mb-4"
-                >
-                  <div className="card-body p-4">
-
-                    <div className="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-
-                      <div>
-                        <h4 className="fw-bold mb-1">
-                          {exam.name}
-                        </h4>
-
-                        <div className="text-muted">
-                          {exam.classroom_name} -{" "}
-                          {exam.section_name}
-                        </div>
-
-                        <div className="text-muted small">
-                          Exam Date:{" "}
-                          {exam.exam_date}
-                        </div>
-                      </div>
-
-                      <div className="text-end">
-                        <div className="fw-bold fs-4">
-                          {exam.percentage}%
-                        </div>
-
-                        <div className="text-muted small">
-                          Overall Percentage
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div className="table-responsive">
-                      <table className="table align-middle">
-                        <thead>
-                          <tr>
-                            <th>Subject</th>
-                            <th>Marks</th>
-                            <th>Maximum</th>
-                            <th>Percentage</th>
-                            <th>Teacher</th>
-                            <th>Remarks</th>
-                          </tr>
-                        </thead>
-
-                        <tbody>
-                          {exam.subjects.map(
-                            (subject) => (
-                              <tr
-                                key={
-                                  subject.subject_id
-                                }
-                              >
-                                <td className="fw-semibold">
-                                  {
-                                    subject.subject_name
-                                  }
-                                </td>
-
-                                <td>
-                                  {
-                                    subject.marks_obtained
-                                  }
-                                </td>
-
-                                <td>
-                                  {
-                                    subject.maximum_marks
-                                  }
-                                </td>
-
-                                <td>
-                                  {
-                                    subject.percentage
-                                  }
-                                  %
-                                </td>
-
-                                <td>
-                                  {
-                                    subject.teacher_name
-                                  }
-                                </td>
-
-                                <td>
-                                  {subject.remarks ||
-                                    "-"}
-                                </td>
-                              </tr>
-                            )
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="border-top pt-3 mt-3">
-                      <div className="row">
-
-                        <div className="col-md-4">
-                          <strong>
-                            Total Marks:
-                          </strong>{" "}
-                          {exam.total_obtained} /{" "}
-                          {exam.total_maximum}
-                        </div>
-
-                        <div className="col-md-4">
-                          <strong>
-                            Percentage:
-                          </strong>{" "}
-                          {exam.percentage}%
-                        </div>
-
-                        <div className="col-md-4">
-                          <strong>Status:</strong>{" "}
-                          <span className="badge bg-success">
-                            Published
-                          </span>
-                        </div>
-
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-              ))
+              <PortalExamResults exams={exams} studentName={student?.name || student?.username || ""} />
             )}
               </>
             )}
