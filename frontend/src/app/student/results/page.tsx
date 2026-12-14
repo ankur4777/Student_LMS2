@@ -188,7 +188,7 @@ export default function StudentResultsPage() {
                 </div>
               </div>
             ) : (
-              <PortalExamResults exams={exams} studentName={student?.name || student?.username || ""} />
+              <PortalExamResults exams={exams} studentName={student?.name || student?.username || ""} rollNumber={student?.roll_number || ""} tokenKey="student_access_token" />
             )}
               </>
             )}

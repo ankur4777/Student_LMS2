@@ -394,7 +394,7 @@ export default function ParentResultsPage() {
                     </div>
                   </div>
                 ) : (
-                  <PortalExamResults key={selectedChildId} exams={exams} studentName={student?.name || student?.username || ""} />
+                  <PortalExamResults key={selectedChildId} exams={exams} studentName={student?.name || student?.username || ""} rollNumber={student?.roll_number || ""} tokenKey="parent_access_token" />
                 )}
               </>
             ) : !loadingChildren &&

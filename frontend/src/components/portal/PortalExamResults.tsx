@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 type SubjectResult = {
   subject_id: number;
@@ -30,42 +31,179 @@ const dateLabel = (value: string) => {
   return Number.isNaN(date.getTime()) ? value || "—" : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 };
 
-function printResult(exam: ExamResult, studentName: string) {
-  const popup = window.open("", "_blank", "width=900,height=720");
+type ResultTokenKey = "student_access_token" | "parent_access_token";
+
+function printResult(exam: ExamResult, studentName: string, rollNumber: string, tokenKey: ResultTokenKey) {
+  // Open synchronously from the click so popup blockers do not block async branding.
+  const popup = window.open("", "_blank", "width=960,height=820");
   if (!popup) return false;
   popup.opener = null;
   const doc = popup.document;
   doc.title = exam.name + " - Examination Result";
   const style = doc.createElement("style");
-  style.textContent = "body{font:14px Arial,sans-serif;color:#172033;padding:28px}h1{color:#BD1728}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #dfe4eb;padding:9px;text-align:left;overflow-wrap:anywhere}th{background:#f1f3f5}tr{break-inside:avoid} @media print{button{display:none}body{padding:0}}";
+  style.textContent = `
+    @page{size:A4 portrait;margin:14mm}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f7fa;color:#172033;font:13px/1.5 Arial,Helvetica,sans-serif}
+    .toolbar{max-width:820px;margin:18px auto 0;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .toolbar p{margin:0;color:#526174;font-size:12px;flex:1}
+    button{font:600 13px Arial,sans-serif;cursor:pointer;background:#bd1728;color:#fff;border:1px solid #bd1728;padding:11px 15px;border-radius:7px}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    button:focus-visible{outline:2px solid #172033;outline-offset:3px}
+    .report{background:#fff;max-width:788px;margin:16px auto 32px;padding:28px;border:1px solid #dfe4eb;border-top:5px solid #bd1728;border-radius:10px;box-shadow:0 5px 22px #1720330b;overflow-wrap:anywhere}
+    .brand{display:flex;align-items:center;gap:17px;padding-bottom:18px;border-bottom:1px solid #dfe4eb}
+    .logo{width:78px;height:78px;flex:0 0 78px;display:grid;place-items:center;border:1px solid #dfe4eb;border-radius:10px;background:#fff;overflow:hidden}
+    .logo img{width:100%;height:100%;padding:5px;object-fit:contain}
+    .initials{font-size:23px;font-weight:700;color:#bd1728}
+    .brand-copy{flex:1;min-width:0}
+    .brand-copy h1{font-size:23px;line-height:1.25;margin:0 0 5px}
+    .brand-copy p{margin:0;font-size:11px;color:#64748b;letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+    .published{font-size:11px;font-weight:700;color:#08752f;background:#e3f6e8;border:1px solid #bfe1c8;border-radius:20px;padding:6px 11px;white-space:nowrap}
+    .heading{margin:20px 0 14px}
+    .heading h2{font-size:22px;color:#bd1728;margin:0 0 4px;line-height:1.3}
+    .heading h3{font-size:16px;margin:0;font-weight:700}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;padding:14px;background:#f5f7fa;border:1px solid #dfe4eb;border-radius:8px}
+    .field{min-width:0}
+    .field span,.metric span{display:block;color:#526174;font-size:11px;font-weight:600;margin-bottom:4px}
+    .field strong{font-size:13px;display:block}
+    .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0 20px}
+    .metric{border:1px solid #dfe4eb;border-radius:8px;padding:12px;min-width:0}
+    .metric strong{display:block;font-size:19px;line-height:1.3;font-variant-numeric:tabular-nums}
+    .metric.score{background:#f4fbf6;border-color:#bfe1c8}
+    .metric.score strong{color:#08752f}
+    .section-title{font-size:15px;margin:0 0 9px;color:#172033}
+    table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;margin:0 0 16px}
+    th,td{border:1px solid #dfe4eb;padding:9px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+    thead th{background:#bd1728;color:#fff;font-weight:700}
+    tbody tr:nth-child(even){background:#f5f7fa}
+    .num{text-align:center;font-variant-numeric:tabular-nums}
+    tfoot th,tfoot td{background:#eef1f5;font-weight:700}
+    .foot{border-top:1px solid #dfe4eb;padding-top:12px;color:#64748b;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .foot p{margin:0}
+    .brand,.heading,.details,.metrics,.metric,.foot,tr{break-inside:avoid}
+    .section-title{break-after:avoid}
+    thead{display:table-header-group}
+    @media screen and (max-width:560px){.report{margin:10px;padding:14px}.brand{flex-wrap:wrap;gap:10px}.logo{width:56px;height:56px;flex-basis:56px}.brand-copy h1{font-size:18px}.metrics{gap:5px}.metric{padding:7px}.metric strong{font-size:15px}th,td{padding:5px 3px;font-size:10px}}
+    @media print{html,body{background:#fff;margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.toolbar{display:none!important}.report{max-width:none;margin:0;padding:0;border:0;border-top:4px solid #bd1728;padding-top:12px;border-radius:0;box-shadow:none}table{font-size:10.5px}th,td{padding:7px 5px}}
+  `;
   doc.head.appendChild(style);
-  const add = (tag: string, value: string, parent: HTMLElement = doc.body) => {
+  const meta = doc.createElement("meta"); meta.name = "viewport"; meta.content = "width=device-width, initial-scale=1"; doc.head.appendChild(meta);
+  doc.documentElement.lang = "en";
+  function add(tag: string, value: string, parent: HTMLElement, className = "") {
     const el = doc.createElement(tag);
     el.textContent = value;
+    if (className) el.className = className;
     parent.appendChild(el);
     return el;
-  };
-  add("h1", "Examination Result");
-  add("h2", exam.name);
-  if (studentName) add("p", "Student: " + studentName);
-  add("p", "Class: " + [exam.classroom_name, exam.section_name].filter(Boolean).join(" - ") + " | Exam date: " + dateLabel(exam.exam_date));
-  add("p", "Total marks: " + exam.total_obtained + " / " + exam.total_maximum + " | Percentage: " + percent(exam.percentage) + " | Status: Published");
-  const table = doc.createElement("table");
-  doc.body.appendChild(table);
-  const header = table.createTHead().insertRow();
-  ["Subject", "Marks", "Maximum", "Percentage", "Teacher", "Remarks"].forEach(value => add("th", value, header));
-  const body = table.createTBody();
-  exam.subjects.forEach(subject => {
-    const row = body.insertRow();
-    [subject.subject_name, subject.marks_obtained, subject.maximum_marks, percent(subject.percentage), subject.teacher_name || "—", subject.remarks || "—"].forEach(value => add("td", String(value), row));
-  });
-  const button = add("button", "Print / Save as PDF");
+  }
+  const toolbar = add("div", "", doc.body, "toolbar");
+  const message = add("p", "Loading college branding…", toolbar);
+  const retry = add("button", "Retry Branding", toolbar) as HTMLButtonElement;
+  retry.hidden = true;
+  const button = add("button", "Print / Save as PDF", toolbar) as HTMLButtonElement;
+  button.disabled = true;
   button.addEventListener("click", () => popup.print());
+  const report = add("main", "", doc.body, "report");
+  const brand = add("header", "", report, "brand");
+  const logo = add("div", "", brand, "logo");
+  const initials = add("span", "", logo, "initials");
+  const brandCopy = add("div", "", brand, "brand-copy");
+  const institution = add("h1", "Loading institution…", brandCopy);
+  add("p", "Academic examination report", brandCopy);
+  add("span", "Published", brand, "published");
+  const heading = add("div", "", report, "heading");
+  add("h2", "Examination Result", heading);
+  add("h3", exam.name, heading);
+  const details = add("section", "", report, "details");
+  const field = (label: string, value: string) => {
+    const item = add("div", "", details, "field");
+    add("span", label, item);
+    add("strong", value || "—", item);
+  };
+  field("Student Name", studentName);
+  field("Roll Number", rollNumber);
+  field("Class / Section", [exam.classroom_name, exam.section_name].filter(Boolean).join(" / "));
+  field("Exam Date", dateLabel(exam.exam_date));
+  const metrics = add("section", "", report, "metrics");
+  [["Marks Obtained", String(exam.total_obtained)], ["Maximum Marks", String(exam.total_maximum)], ["Overall Percentage", percent(exam.percentage)]].forEach(([label, value], index) => {
+    const metric = add("div", "", metrics, index === 2 ? "metric score" : "metric");
+    add("span", label, metric); add("strong", value, metric);
+  });
+  add("h3", "Subject-wise Results", report, "section-title");
+  const table = doc.createElement("table");
+  report.appendChild(table);
+  const cols = doc.createElement("colgroup");
+  ["22%","12%","13%","14%","22%","17%"].forEach(width=>{const col=doc.createElement("col");col.style.width=width;cols.appendChild(col);});
+  table.appendChild(cols);
+  const header = table.createTHead().insertRow();
+  ["Subject", "Marks", "Maximum", "Percentage", "Teacher", "Remarks"].forEach((value,index) => {
+    const th=add("th",value,header,index>=1&&index<=3?"num":"");th.setAttribute("scope","col");
+  });
+  const body=table.createTBody();
+  exam.subjects.forEach(subject=>{
+    const row=body.insertRow();
+    [subject.subject_name,subject.marks_obtained,subject.maximum_marks,percent(subject.percentage),subject.teacher_name||"—",subject.remarks||"—"].forEach((value,index)=>add("td",String(value),row,index>=1&&index<=3?"num":""));
+  });
+  if(!exam.subjects.length){const cell=body.insertRow().insertCell();cell.colSpan=6;cell.textContent="No subject details available.";}
+  const total=table.createTFoot().insertRow();
+  add("th","Total",total).setAttribute("scope","row");
+  [String(exam.total_obtained),String(exam.total_maximum),percent(exam.percentage)].forEach(value=>add("td",value,total,"num"));
+  add("td","",total).setAttribute("colspan","2");
+  const footer=add("footer","",report,"foot");
+  add("p","Computer-generated examination result · Published marks only",footer);
+  add("p","Powered by Shabdd Learning Solution (MySLS)",footer);
+
+  async function loadBranding() {
+    if (popup.closed) return;
+    retry.hidden = true;
+    button.disabled = true;
+    message.textContent = "Loading college branding…";
+    try {
+      const token=localStorage.getItem(tokenKey);
+      if(!token) throw new Error("Please sign in again.");
+      const response=await fetch(`${getApiBaseUrl()}/api/accounts/organization-branding/`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:AbortSignal.timeout(10000)});
+      if(!response.ok) throw new Error("Unable to load college branding.");
+      const data=await response.json();
+      if(popup.closed)return;
+      if(typeof data.name!=="string"||!data.name.trim())throw new Error("College name is unavailable.");
+      const name=data.name.trim();
+      institution.textContent=name;
+      initials.textContent=name.split(/\s+/).slice(0,2).map((part:string)=>part.charAt(0).toUpperCase()).join("");
+      let logoLoaded=false;
+      if(typeof data.logo==="string"&&data.logo.trim()){
+        const url=new URL(data.logo,window.location.href);
+        if(url.protocol==="https:"||url.protocol==="http:"){
+          const img=doc.createElement("img");
+          img.alt=name+" logo";
+          img.referrerPolicy="no-referrer";
+          logoLoaded=await new Promise<boolean>(resolve=>{
+            const timer=window.setTimeout(()=>finish(false),7000);
+            function finish(ok:boolean){window.clearTimeout(timer);img.onload=null;img.onerror=null;resolve(ok);}
+            img.onload=()=>finish(true);
+            img.onerror=()=>finish(false);
+            img.src=url.href;
+          });
+          if(popup.closed)return;
+          if(logoLoaded){logo.replaceChildren(img);}
+        }
+      }
+      if(!logoLoaded)logo.replaceChildren(initials);
+      message.textContent=logoLoaded?"Ready to print on A4 or save as PDF.":data.logo?"College logo could not be loaded. Initials are shown instead.":"No college logo configured. Initials are shown instead.";
+      button.disabled=false;
+    } catch {
+      if(popup.closed)return;
+      institution.textContent="College branding unavailable";
+      message.textContent="Unable to load your college details. Retry branding before printing.";
+      retry.hidden=false;
+    }
+  }
+  retry.addEventListener("click",()=>void loadBranding());
+  void loadBranding();
   popup.focus();
   return true;
 }
 
-export default function PortalExamResults({ exams, studentName = "" }: { exams: ExamResult[]; studentName?: string }) {
+export default function PortalExamResults({ exams, studentName = "", rollNumber = "", tokenKey = "student_access_token" }: { exams: ExamResult[]; studentName?: string; rollNumber?: string; tokenKey?: ResultTokenKey }) {
   const [search, setSearch] = useState("");
   const [year, setYear] = useState("");
   const [sort, setSort] = useState("latest");
@@ -82,7 +220,7 @@ export default function PortalExamResults({ exams, studentName = "" }: { exams: 
   ).sort((a, b) => sort === "highest" ? b.percentage - a.percentage : sort === "lowest" ? a.percentage - b.percentage : sort === "oldest" ? (a.exam_date || "").localeCompare(b.exam_date || "") : (b.exam_date || "").localeCompare(a.exam_date || ""));
 
   function exportExam(exam: ExamResult) {
-    setPrintError(printResult(exam, studentName) ? "" : "Allow pop-ups for this portal to print or save your result as a PDF.");
+    setPrintError(printResult(exam, studentName, rollNumber, tokenKey) ? "" : "Allow pop-ups for this portal to print or save your result as a PDF.");
   }
 
   return (
