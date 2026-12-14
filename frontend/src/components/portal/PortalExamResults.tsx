@@ -35,8 +35,10 @@ type ResultTokenKey = "student_access_token" | "parent_access_token";
 
 function printResult(exam: ExamResult, studentName: string, rollNumber: string, tokenKey: ResultTokenKey) {
   // Open synchronously from the click so popup blockers do not block async branding.
-  const popup = window.open("", "_blank", "width=960,height=820");
-  if (!popup) return false;
+  const openedPopup = window.open("", "_blank", "width=960,height=820");
+  if (!openedPopup) return false;
+  // Keep a non-null Window reference for nested asynchronous branding callbacks.
+  const popup: Window = openedPopup;
   popup.opener = null;
   const doc = popup.document;
   doc.title = exam.name + " - Examination Result";
