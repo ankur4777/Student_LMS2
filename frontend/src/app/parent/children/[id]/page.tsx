@@ -8,6 +8,9 @@ import ParentSidebar from "@/components/parent/ParentSidebar";
 import ParentTopbar from "@/components/parent/ParentTopbar";
 
 import "../../../student/dashboard/dashboard.css";
+import "../../parent-overview-refresh.css";
+import ParentIcon, { type ParentIconName } from "@/components/parent/ParentIcon";
+import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -58,6 +61,7 @@ export default function ParentChildDetailPage() {
   const [child, setChild] = useState<Child | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey,setRefreshKey]=useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem("parent_access_token");
@@ -70,6 +74,7 @@ export default function ParentChildDetailPage() {
     let active = true;
 
     const load = async () => {
+      setLoading(true);setError("");setChild(null);
       try {
         const response = await fetch(
           `${API_BASE}/api/accounts/parent/children/`,
@@ -121,7 +126,8 @@ export default function ParentChildDetailPage() {
     return () => {
       active = false;
     };
-  }, [params.id, router]);
+  }, [params.id, router,refreshKey]);
+  const recordLinks:{label:string;description:string;href:string;icon:ParentIconName}[]=[{label:"Attendance",description:"Review class attendance",href:"/parent/attendance",icon:"attendance"},{label:"Assignments",description:"Track submitted and pending work",href:"/parent/assignments",icon:"assignments"},{label:"Results",description:"Review published exam results",href:"/parent/results",icon:"results"},{label:"Fees",description:"View fee and payment records",href:"/parent/fees",icon:"fees"},{label:"Documents",description:"Access class study materials",href:"/parent/documents",icon:"documents"}];
 
   return (
     <div className="student-dashboard">
@@ -134,110 +140,20 @@ export default function ParentChildDetailPage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-              <div>
-                <div className="text-uppercase text-danger fw-bold small mb-1">
-                  Linked Student
-                </div>
-                <h2 className="fw-bold mb-1">Student Details</h2>
-                <p className="text-muted mb-0">
-                  Review your child&apos;s profile and academic information.
-                </p>
+          <div className="container-fluid pd-refresh pd-detail">
+            <header className="pd-detail-heading"><div><span className="pd-kicker">PARENT PORTAL · LINKED STUDENT</span><h2>Student Details</h2><p>Review your child&apos;s profile and academic information.</p></div><Link className="btn btn-outline-primary btn-sm pd-back" href="/parent/children">← Back to My Children</Link></header>
+            {error&&<div className="alert alert-danger pd-feedback" role="alert"><span>{error}</span><button type="button" className="btn btn-outline-danger btn-sm" disabled={loading} onClick={()=>setRefreshKey(key=>key+1)}>Try Again</button></div>}
+            {loading?<div className="pd-panel pd-empty" role="status">Loading student details...</div>:child&&!error?<>
+              <section className="pd-panel pd-identity" aria-label="Linked student overview">
+                <div className="pd-identity-main"><span className="pd-avatar pd-avatar-large">{(child.name||"Student").trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"S"}</span><div><span className="pd-kicker">LINKED STUDENT</span><h3>{formatPortalName(child.name)||child.name}</h3><p>Student ID: {child.admission_number||child.student_profile_id}</p><span className="pd-tag pd-blue">{child.relationship_label||"Unspecified"}</span></div></div>
+                <dl className="pd-identity-metrics">{[["Class",child.classroom_name],["Section",child.section_name],["Roll Number",child.roll_number],["Academic Session",child.academic_session_name]].map(([label,field])=><div key={label}><dt>{label}</dt><dd>{value(field)}</dd></div>)}</dl>
+              </section>
+              <div className="pd-details-grid">
+                <section className="pd-panel"><div className="pd-heading"><span className="pd-icon pd-red"><ParentIcon name="school" size={21}/></span><div><h2>Academic Information</h2><p>Admission and current class details.</p></div></div><dl className="pd-fields">{[["Admission Number",child.admission_number],["Roll Number",child.roll_number],["Academic Session",child.academic_session_name],["Class",child.classroom_name],["Section",child.section_name],["Relationship",child.relationship_label||"Unspecified"]].map(([label,field])=><div key={label}><dt>{label}</dt><dd>{value(field)}</dd></div>)}</dl></section>
+                <section className="pd-panel"><div className="pd-heading"><span className="pd-icon pd-red"><ParentIcon name="profile" size={21}/></span><div><h2>Contact Information</h2><p>Student contact and residential details.</p></div><span className="pd-tag pd-slate">View only</span></div><dl className="pd-contact">{[["Email",child.email],["Phone",child.phone],["Address",child.address]].map(([label,field])=><div key={label}><dt>{label}</dt><dd>{value(field)}</dd></div>)}</dl></section>
               </div>
-
-              <Link className="btn btn-outline-secondary" href="/parent/children">
-                Back
-              </Link>
-            </div>
-
-            {error && <div className="alert alert-danger">{error}</div>}
-
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading student details...
-                </div>
-              </div>
-            ) : child ? (
-              <>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-                      <div>
-                        <h3 className="fw-bold mb-1">{child.name}</h3>
-                        <div className="text-muted">{child.admission_number ? "Student ID: "+child.admission_number : "Student ID: "+child.student_profile_id}</div>
-                      </div>
-                      <span className="badge bg-primary">
-                        {child.relationship_label || "Unspecified"}
-                      </span>
-                    </div>
-
-                    <div className="row g-4">
-                      <div className="col-md-4">
-                        <div className="text-muted small">Admission Number</div>
-                        <div className="fw-semibold">{value(child.admission_number)}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Roll Number</div>
-                        <div className="fw-semibold">{value(child.roll_number)}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Academic Session</div>
-                        <div className="fw-semibold">{value(child.academic_session_name)}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Class</div>
-                        <div className="fw-semibold">{value(child.classroom_name)}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Section</div>
-                        <div className="fw-semibold">{value(child.section_name)}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Relationship</div>
-                        <div className="fw-semibold">{child.relationship_label || "Unspecified"}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Email</div>
-                        <div className="fw-semibold text-break">{value(child.email)}</div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="text-muted small">Phone</div>
-                        <div className="fw-semibold">{value(child.phone)}</div>
-                      </div>
-                      <div className="col-12">
-                        <div className="text-muted small">Address</div>
-                        <div className="fw-semibold">{value(child.address)}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="card border-0 shadow-sm">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-3">Open Student Records</h5>
-                    <div className="d-flex flex-wrap gap-2">
-                      <Link className="btn btn-outline-primary" href="/parent/attendance">
-                        Attendance
-                      </Link>
-                      <Link className="btn btn-outline-primary" href="/parent/assignments">
-                        Assignments
-                      </Link>
-                      <Link className="btn btn-outline-primary" href="/parent/results">
-                        Results
-                      </Link>
-                      <Link className="btn btn-outline-primary" href="/parent/fees">
-                        Fees
-                      </Link>
-                      <Link className="btn btn-outline-primary" href="/parent/documents">
-                        Documents
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : null}
+              <section className="pd-panel"><div className="pd-heading"><span className="pd-icon pd-red"><ParentIcon name="documents" size={21}/></span><div><h2>Open Student Records</h2><p>Choose a record category, then select your child on that page.</p></div></div><div className="pd-records">{recordLinks.map(item=><Link className="pd-quick-item" href={item.href} key={item.href}><span className="pd-icon pd-blue"><ParentIcon name={item.icon} size={18}/></span><div><strong>{item.label}</strong><small>{item.description}</small></div><ParentIcon name="arrow" size={15}/></Link>)}</div></section>
+            </>:null}
           </div>
         </div>
       </main>

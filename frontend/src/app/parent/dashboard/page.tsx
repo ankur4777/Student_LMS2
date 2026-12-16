@@ -12,6 +12,7 @@ import ParentIcon from "@/components/parent/ParentIcon";
 import NoticeFeed from "@/components/notices/NoticeFeed";
 
 import "../../student/dashboard/dashboard.css";
+import "../parent-overview-refresh.css";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -131,6 +132,8 @@ export default function ParentDashboardPage() {
   const [children, setChildren] = useState<ChildDashboard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey,setRefreshKey]=useState(0);
+  const [search,setSearch]=useState("");
 
   const averageAttendance = useMemo(() => {
     const available = children
@@ -303,6 +306,7 @@ export default function ParentDashboardPage() {
     };
 
     const loadDashboard = async () => {
+      setLoading(true);setError("");
       try {
         const childResult = await fetchJson(
           `${API_BASE}/api/accounts/parent/children/`
@@ -327,7 +331,9 @@ export default function ParentDashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, [router]);
+  }, [router,refreshKey]);
+  const term=search.trim().toLowerCase();
+  const visibleChildren=children.filter(child=>[child.name,child.classroom_name,child.section_name,child.roll_number,child.relationship_label].some(value=>(value||"").toLowerCase().includes(term)));
 
   const hasFeatureAccess = (featureKey: ParentFeatureKey) =>
     children.some(
@@ -401,7 +407,7 @@ export default function ParentDashboardPage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid pd-refresh">
             <section className="parent-welcome">
               <div>
                 <div className="parent-welcome-kicker">PARENT PORTAL</div>
@@ -427,7 +433,7 @@ export default function ParentDashboardPage() {
               </div>
             </section>
 
-            {error && <div className="alert alert-danger">{error}</div>}
+            {error && <div className="alert alert-danger pd-feedback" role="alert"><span>{error}</span><button type="button" className="btn btn-outline-danger btn-sm" disabled={loading} onClick={()=>setRefreshKey(key=>key+1)}>Try Again</button></div>}
 
             {loading ? (
               <div className="card">
@@ -435,7 +441,7 @@ export default function ParentDashboardPage() {
                   Loading dashboard...
                 </div>
               </div>
-            ) : (
+            ) : !error ? (
               <>
                 <section className="parent-overview-grid">
                   <div className="parent-overview-card portal-overview-tone tone-blue">
@@ -489,159 +495,43 @@ export default function ParentDashboardPage() {
                   )}
                 </section>
 
-                <section className="parent-dashboard-grid">
-                  <article className="parent-panel">
-                    <div className="parent-panel-header">
-                      <div>
-                        <h2>My Children</h2>
-                        <p>Quick academic snapshot for each linked child.</p>
-                      </div>
-                      <Link href="/parent/children">View All</Link>
-                    </div>
-
-                    <div className="parent-children-list">
-                      {children.length === 0 ? (
-                        <div className="text-muted small p-3">
-                          No linked children found.
+                <section className={`pd-columns ${quickLinks.length?"":"pd-single"}`} aria-label="Parent dashboard activities">
+                  <article className="pd-panel">
+                    <div className="pd-heading"><span className="pd-icon pd-red"><ParentIcon name="children" size={21}/></span><div><h2>My Children <span className="pd-count">{children.length}</span></h2><p>Academic snapshot of your linked students.</p></div><Link href="/parent/children" className="pd-link">View All <ParentIcon name="arrow" size={14}/></Link></div>
+                    {children.length>0&&<div className="pd-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" className="form-control" aria-label="Search linked children" placeholder="Search name, class or roll number..." value={search} onChange={event=>setSearch(event.target.value)}/></div>}
+                    {visibleChildren.length===0?<div className="pd-empty"><span className="pd-icon pd-blue"><ParentIcon name="children" size={22}/></span><strong>{children.length?"No matching students":"No linked children found"}</strong><p>{children.length?"Try a different search.":"Linked students will appear here once your college connects them to your account."}</p>{children.length>0&&<button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>setSearch("")}>Clear Search</button>}</div>:<div className="pd-child-list">
+                      {visibleChildren.map(child=><article key={child.student_profile_id} className="pd-child">
+                        <div className="pd-child-head"><span className="pd-avatar">{initials(child.name)}</span><div className="pd-child-name"><Link href={`/parent/children/${child.student_profile_id}`}>{formatPortalName(child.name)||child.name||"Student"}</Link><small>{[child.classroom_name,child.section_name?`Section ${child.section_name}`:"",child.roll_number?`Roll ${child.roll_number}`:""].filter(Boolean).join(" · ")||"Class details not available"}</small></div><span className="pd-tag pd-blue">{child.relationship_label||"Unspecified"}</span></div>
+                        {(child.featureAccess.attendance||child.featureAccess.assignments||child.featureAccess.results)&&<div className="pd-child-metrics">
+                          {child.featureAccess.attendance&&<div><small>Attendance</small><strong className={`portal-metric-value portal-tone-${attendanceTone(child.attendancePercentage)}`}>{formatPercent(child.attendancePercentage)}</strong></div>}
+                          {child.featureAccess.assignments&&<div><small>Pending Assignments</small><strong className={child.pendingAssignments>0?"pd-amber-text":"pd-green-text"}>{child.pendingAssignments}</strong></div>}
+                          {child.featureAccess.results&&<div><small>Latest Result</small><strong>{child.latestResult}</strong></div>}
+                        </div>}
+                        <div className="pd-child-actions">
+                          {child.featureAccess.attendance&&<Link className="btn btn-outline-primary btn-sm" href="/parent/attendance"><ParentIcon name="attendance" size={15}/>Attendance</Link>}
+                          {child.featureAccess.assignments&&<Link className="btn btn-outline-primary btn-sm" href="/parent/assignments"><ParentIcon name="assignments" size={15}/>Assignments</Link>}
+                          {child.featureAccess.results&&<Link className="btn btn-outline-primary btn-sm" href="/parent/results"><ParentIcon name="results" size={15}/>Results</Link>}
+                          <Link className="btn btn-primary btn-sm pd-view" href={`/parent/children/${child.student_profile_id}`}>View Profile <ParentIcon name="arrow" size={14}/></Link>
                         </div>
-                      ) : (
-                        children.map((child) => (
-                          <div
-                            className="parent-child-card"
-                            key={child.student_profile_id}
-                          >
-                            <div className="parent-child-head">
-                              <div className="parent-child-identity">
-                                <span className="parent-child-avatar">
-                                  {initials(child.name)}
-                                </span>
-                                <div>
-                                  <strong>{formatPortalName(child.name)}</strong>
-                                  <small>
-                                    {child.classroom_name || "-"}
-                                    {child.section_name
-                                      ? ` · Section ${child.section_name}`
-                                      : ""}
-                                    {child.roll_number
-                                      ? ` · Roll ${child.roll_number}`
-                                      : ""}
-                                  </small>
-                                </div>
-                              </div>
-
-                              <span className="badge bg-primary">
-                                {child.relationship_label || "Unspecified"}
-                              </span>
-                            </div>
-
-                            {(child.featureAccess.attendance ||
-                              child.featureAccess.assignments ||
-                              child.featureAccess.results) && (
-                              <div className="parent-child-stats">
-                                {child.featureAccess.attendance && (
-                                  <div className="parent-child-stat">
-                                    <span>Attendance</span>
-                                    <strong className={`portal-metric-value portal-tone-${attendanceTone(child.attendancePercentage)}`}>
-                                      {formatPercent(
-                                        child.attendancePercentage
-                                      )}
-                                    </strong>
-                                  </div>
-                                )}
-
-                                {child.featureAccess.assignments && (
-                                  <div className="parent-child-stat">
-                                    <span>Pending Assignments</span>
-                                    <strong>
-                                      {child.pendingAssignments}
-                                    </strong>
-                                  </div>
-                                )}
-
-                                {child.featureAccess.results && (
-                                  <div className="parent-child-stat">
-                                    <span>Latest Result</span>
-                                    <strong>{child.latestResult}</strong>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
-                            <div className="parent-child-actions">
-                              {child.featureAccess.attendance && (
-                                <Link
-                                  className="btn btn-outline-primary btn-sm"
-                                  href="/parent/attendance"
-                                >
-                                  Attendance
-                                </Link>
-                              )}
-
-                              {child.featureAccess.assignments && (
-                                <Link
-                                  className="btn btn-outline-primary btn-sm"
-                                  href="/parent/assignments"
-                                >
-                                  Assignments
-                                </Link>
-                              )}
-
-                              {child.featureAccess.results && (
-                                <Link
-                                  className="btn btn-outline-primary btn-sm"
-                                  href="/parent/results"
-                                >
-                                  Results
-                                </Link>
-                              )}
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                      </article>)}
+                    </div>}
+                    <div className="pd-footer" aria-live="polite">Showing {visibleChildren.length} of {children.length} linked students</div>
                   </article>
-
-                  {quickLinks.length > 0 && (
-                    <article className="parent-panel">
-                      <div className="parent-panel-header">
-                        <div>
-                          <h2>Quick Access</h2>
-                          <p>Open the areas parents use most often.</p>
-                        </div>
-                      </div>
-
-                      <div className="parent-quick-links">
-                        {quickLinks.map((item) => (
-                          <Link
-                            className="parent-quick-link"
-                            href={item.href}
-                            key={item.href}
-                          >
-                            <span>
-                              <ParentIcon name={item.icon} size={17} />
-                              <span>
-                                {item.label}
-                                <small className="d-block text-muted mt-1">
-                                  {item.description}
-                                </small>
-                              </span>
-                            </span>
-                            <ParentIcon name="arrow" size={15} />
-                          </Link>
-                        ))}
-                      </div>
-                    </article>
-                  )}
+                  {quickLinks.length>0&&<article className="pd-panel">
+                    <div className="pd-heading"><span className="pd-icon pd-red"><ParentIcon name="school" size={21}/></span><div><h2>Quick Access</h2><p>Frequently used parent services.</p></div></div>
+                    <div className="pd-quick">{quickLinks.map(item=><Link className="pd-quick-item" href={item.href} key={item.href}><span className="pd-icon pd-blue"><ParentIcon name={item.icon} size={18}/></span><div><strong>{item.label}</strong><small>{item.description}</small></div><ParentIcon name="arrow" size={15}/></Link>)}</div>
+                  </article>}
                 </section>
 
                 <div className="parent-notice-wrap">
                   <NoticeFeed
                     tokenKey="parent_access_token"
                     loginPath="/parent/login"
+                    compactDashboard
                   />
                 </div>
               </>
-            )}
+            ) : null}
           </div>
         </div>
       </main>
