@@ -171,6 +171,7 @@ export default function ParentNotificationsPage() {
         )
       );
       setUnreadCount((count) => Math.max(count - 1, 0));
+      window.dispatchEvent(new Event("lms:notifications-updated"));
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);
@@ -199,6 +200,7 @@ export default function ParentNotificationsPage() {
         }))
       );
       setUnreadCount(0);
+      window.dispatchEvent(new Event("lms:notifications-updated"));
     } catch (err) {
       if (err instanceof Error && err.message !== "Unauthorized") {
         setError(err.message);

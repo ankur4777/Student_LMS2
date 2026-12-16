@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+import "../student/student-grouped-sidebar.css";
+import StudentIcon, { type StudentIconName } from "@/components/student/StudentIcon";
 
 import ProductCredit from "@/components/common/ProductCredit";
 import OrganizationBrand from "@/components/common/OrganizationBrand";
@@ -30,6 +33,7 @@ type ParentNavItem = {
 
 type ParentNavSection = {
   label: string;
+  icon: StudentIconName;
   items: ParentNavItem[];
 };
 
@@ -40,6 +44,7 @@ type Child = {
 const navSections: ParentNavSection[] = [
   {
     label: "Main",
+    icon: "dashboard",
     items: [
       {
         label: "Dashboard",
@@ -50,6 +55,7 @@ const navSections: ParentNavSection[] = [
   },
   {
     label: "Children & Academics",
+    icon: "school",
     items: [
       {
         label: "My Children",
@@ -89,6 +95,7 @@ const navSections: ParentNavSection[] = [
   },
   {
     label: "Learning",
+    icon: "video",
     items: [
       {
         label: "Recorded Courses",
@@ -100,6 +107,7 @@ const navSections: ParentNavSection[] = [
   },
   {
     label: "Finance",
+    icon: "fees",
     items: [
       {
         label: "Fees",
@@ -111,6 +119,7 @@ const navSections: ParentNavSection[] = [
   },
   {
     label: "Communication",
+    icon: "notifications",
     items: [
       {
         label: "Notifications",
@@ -122,6 +131,7 @@ const navSections: ParentNavSection[] = [
   },
   {
     label: "Account",
+    icon: "profile",
     items: [
       {
         label: "Profile",
@@ -151,6 +161,10 @@ function allParentFeaturesAllowed() {
 export default function ParentSidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [unreadCount,setUnreadCount]=useState(0);
+  const activeGroup=navSections.find(section=>section.label!=="Main"&&section.items.some(item=>pathname===item.href||pathname?.startsWith(item.href+"/")))?.label||null;
+  const [openGroup,setOpenGroup]=useState<string|null>(activeGroup);
+  useEffect(()=>{setOpenGroup(activeGroup);setOpen(false);},[activeGroup,pathname]);
   const [featureAccess, setFeatureAccess] = useState<
     Record<ParentFeatureKey, boolean> | null
   >(null);
@@ -261,10 +275,33 @@ export default function ParentSidebar() {
     [featureAccess]
   );
 
+  const notificationsVisible=visibleNavSections.some(section=>section.items.some(item=>item.featureKey==="notifications"));
+  useEffect(()=>{
+    if(!notificationsVisible){setUnreadCount(0);return;}
+    let active=true;
+    let inFlight=false;
+    const refresh=async()=>{
+      if(document.hidden||inFlight)return;
+      const token=localStorage.getItem("parent_access_token");
+      if(!token)return;
+      inFlight=true;
+      try{
+        const response=await fetch(`${getApiBaseUrl()}/api/notifications/unread-count/`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"});
+        if(response.ok){const result=await response.json();if(active)setUnreadCount(Math.max(0,Number(result.unread_count)||0));}
+      }catch{/* Keep the last known count. */}finally{inFlight=false;}
+    };
+    void refresh();
+    const timer=window.setInterval(refresh,10000);
+    window.addEventListener("lms:notifications-updated",refresh);
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    return()=>{active=false;window.clearInterval(timer);window.removeEventListener("lms:notifications-updated",refresh);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
+  },[notificationsVisible,pathname]);
+
   const isActive = (href: string) => {
     if (pathname === href) return true;
     if (href === "/parent/dashboard") return false;
-    return pathname.startsWith(`${href}/`);
+    return !!pathname?.startsWith(`${href}/`);
   };
 
   return (
@@ -284,11 +321,11 @@ export default function ParentSidebar() {
       />
 
       <aside
-        className={`student-sidebar parent-sidebar ${
+        className={`student-sidebar parent-sidebar student-grouped-sidebar ${
           open ? "sidebar-open" : ""
         }`}
       >
-        <div className="sidebar-brand parent-sidebar-brand">
+        <div className="sidebar-brand student-portal-brand">
           <OrganizationBrand
             tokenKey="parent_access_token"
             userStorageKey="parent_user"
@@ -296,43 +333,21 @@ export default function ParentSidebar() {
           />
         </div>
 
-        <nav className="sidebar-nav parent-sidebar-nav">
-          {visibleNavSections.map((section) => (
-            <section
-              className="parent-nav-section"
-              key={section.label}
-            >
-              <div className="parent-nav-section-title">
-                {section.label}
+        <nav className="sidebar-nav student-grouped-nav" aria-label="Parent navigation">
+          <Link href="/parent/dashboard" className={`sg-dashboard ${isActive("/parent/dashboard")?"is-active":""}`} aria-current={isActive("/parent/dashboard")?"page":undefined} onClick={()=>setOpen(false)}><span className="sg-label"><StudentIcon name="dashboard" size={18}/>Dashboard</span></Link>
+          <div className="sg-divider"/>
+          {visibleNavSections.filter(section=>section.label!=="Main").map(section=>{
+            const expanded=openGroup===section.label;
+            const sectionActive=section.items.some(item=>isActive(item.href));
+            const count=section.items.some(item=>item.featureKey==="notifications")?unreadCount:0;
+            const id="parent-menu-"+section.label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+            return <div key={section.label} className="sg-group">
+              <button type="button" className={`sg-toggle ${sectionActive?"is-active":""}`} aria-expanded={expanded} aria-controls={id} onClick={()=>setOpenGroup(current=>current===section.label?null:section.label)}><span className="sg-label"><StudentIcon name={section.icon} size={18}/><span>{section.label}</span></span><span className="sg-meta">{count>0&&<span className="sg-badge">{count}</span>}<span className={`sg-chevron ${expanded?"is-open":""}`} aria-hidden="true"/></span></button>
+              <div id={id} className="sg-submenu" hidden={!expanded}>
+                {section.items.map(item=><Link key={item.href} href={item.href} className={isActive(item.href)?"is-active":""} aria-current={isActive(item.href)?"page":undefined} onClick={()=>setOpen(false)}><span className="sg-label"><ParentIcon name={item.icon} size={16}/><span>{item.label}</span></span>{item.featureKey==="notifications"&&unreadCount>0&&<span className="sg-badge">{unreadCount}</span>}</Link>)}
               </div>
-
-              <div className="parent-nav-section-items">
-                {section.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={
-                      isActive(item.href) ? "active" : ""
-                    }
-                  >
-                    <span className="parent-nav-label">
-                      <span className="parent-nav-icon">
-                        <ParentIcon
-                          name={item.icon}
-                          size={18}
-                        />
-                      </span>
-
-                      <span className="parent-nav-text">
-                        {item.label}
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
+            </div>;
+          })}
         </nav>
 
         <div className="sidebar-product-credit">
