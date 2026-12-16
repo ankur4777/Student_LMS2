@@ -54,7 +54,22 @@ function ParentDocumentsContent({requested}:{requested:string|null}){
  const clearFilters=()=>{setFilter("all");setSearch("");setSubject("")};
  const counts=useMemo(()=>Object.fromEntries(DOCUMENT_TYPES.map(([type])=>[type,type==="all"?documents.length:documents.filter(doc=>doc.document_type===type).length])),[documents]);
  const subjects=useMemo(()=>Array.from(new Set(documents.map(doc=>doc.subject_name).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[documents]);
- const visible=useMemo(()=>{const term=search.trim().toLowerCase();return documents.filter(doc=>(filter==="all"||doc.document_type===filter)&&(!subject||doc.subject_name===subject)&&(!term||[doc.title,doc.description,doc.filename,doc.subject_name,doc.teacher_name,doc.classroom_name,doc.section_name,formatType(doc.document_type)].some(value=>String(value??"").toLowerCase().includes(term)))},[documents,filter,subject,search]);
+ const visible = useMemo(() => {
+   const term = search.trim().toLowerCase();
+   return documents.filter(doc => {
+     const matchesType = filter === "all" || doc.document_type === filter;
+     const matchesSubject = !subject || doc.subject_name === subject;
+     const searchableFields = [
+       doc.title, doc.description, doc.filename, doc.subject_name,
+       doc.teacher_name, doc.classroom_name, doc.section_name,
+       formatType(doc.document_type),
+     ];
+     const matchesSearch = !term || searchableFields.some(value =>
+       String(value ?? "").toLowerCase().includes(term)
+     );
+     return matchesType && matchesSubject && matchesSearch;
+   });
+ }, [documents, filter, subject, search]);
  useEffect(()=>{
    try{setParent(JSON.parse(localStorage.getItem("parent_user")||"{}"))}catch{/* ignore invalid storage */}
    const token=localStorage.getItem("parent_access_token");
