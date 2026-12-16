@@ -96,8 +96,8 @@ export default function ModuleMaterials({courseId, modules, studentModuleId}: {
     }catch(err){setError(err instanceof Error?err.message:"Unable to download material.");}finally{setBusy(false);}
   }
 
-  return <section className="card border-0 shadow-sm mb-4 mt-3"><div className="card-body">
-    <h5 className="fw-bold">Study Materials</h5>
+  return <section className={"card border-0 shadow-sm mb-4 mt-3"+(admin?"":" slr-materials")}><div className="card-body">
+    {admin?<h5 className="fw-bold">Study Materials</h5>:<div className="slr-resource-heading"><span className="slr-icon slr-blue"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2h8l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/></svg></span><div><h5 className="fw-bold">Study Materials</h5><small>Resources for this module</small></div><span className="slr-module-state slr-blue">{loading?"—":items.length} files</span></div>}
     {admin && <><label htmlFor="materials-module" className="form-label">Select Module</label><select id="materials-module" className="form-select mb-3" disabled={busy} value={selected} onChange={e=>setSelected(e.target.value)}>
       <option value="">Choose Module</option>{modules?.map(m=><option key={m.id} value={m.id}>Module {m.position}: {m.title}</option>)}
     </select></>}
@@ -111,7 +111,7 @@ export default function ModuleMaterials({courseId, modules, studentModuleId}: {
         <div className="col-12"><div className="form-check"><input id="material-published" type="checkbox" className="form-check-input" checked={form.is_published} disabled={busy} onChange={e=>setForm({...form,is_published:e.target.checked})}/><label htmlFor="material-published" className="form-check-label">Publish for Students</label></div></div>
         <div className="col-12 d-flex gap-2 justify-content-end">{form.id!==0&&<button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={reset}>Cancel</button>}<button className="btn btn-primary" disabled={busy||loading}>{busy?"Saving...":form.id?"Save Changes":"Upload Material"}</button></div>
       </form>}
-      {loading ? <p className="text-muted">Loading study materials...</p> : items.length===0 ? <p className="text-muted mb-0">No study materials available.</p> : items.map(item=><div key={item.id} className="border rounded p-3 mb-2">
+      {loading ? <p className="text-muted">Loading study materials...</p> : items.length===0 ? <p className={"text-muted mb-0"+(admin?"":" slr-assessment-note")}>No study materials available.</p> : items.map(item=><div key={item.id} className="border rounded p-3 mb-2">
         <div className="fw-semibold text-break">{item.title} {admin&&<span className={`badge ${item.is_published?"bg-success":"bg-secondary"}`}>{item.is_published?"Published":"Draft"}</span>}</div>
         {item.description&&<div className="small text-break">{item.description}</div>}
         <div className="text-muted small text-break mb-2">{item.original_filename} · {(item.size_bytes/1024/1024).toFixed(2)} MB</div>

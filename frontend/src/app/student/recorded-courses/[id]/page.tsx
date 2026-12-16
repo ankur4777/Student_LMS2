@@ -17,6 +17,8 @@ import StudentFeatureRestricted, {
 
 import "../../dashboard/dashboard.css";
 import "../recorded-courses.css";
+import "./learning-refresh.css";
+import StudentIcon from "@/components/student/StudentIcon";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -129,6 +131,7 @@ export default function PurchasedCoursePage() {
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [videoLessonId, setVideoLessonId] = useState<number | null>(null);
   const [progressError, setProgressError] = useState("");
+  const [moduleOpen,setModuleOpen]=useState<Record<number,boolean>>({});
 
   const submitProgress = useCallback((lessonId:number, revision:string|undefined, payload:VideoSample|{action:"confirm_watched"}, immediate=false) => {
     if(!revision)return Promise.resolve();
@@ -175,6 +178,8 @@ export default function PurchasedCoursePage() {
   const chooseLesson = (id: number) => {
     if (id === selected || lessonLocked(course, id)) return;
     if (videoRef.current && videoLessonId !== null) saveProgress(videoRef.current, videoLessonId);
+    const group=groupCourseLessons(course).find(item=>item.lessons.some(entry=>entry.id===id));
+    if(group)setModuleOpen(old=>({...old,[group.id]:true}));
     setSelected(id);
   };
 
@@ -361,6 +366,8 @@ export default function PurchasedCoursePage() {
   const nextLocked = selectedIndex >= 0 && selectedIndex < totalLessons - 1 && lessonLocked(course, orderedLessons[selectedIndex + 1].id);
   const completedLessons = orderedLessons.filter(item => item.progress?.completed).length;
   const coursePercent = totalLessons ? Math.floor(100 * completedLessons / totalLessons) : 0;
+  const completedModules=groups.filter(group=>group.id!==0&&group.state?.status==="completed").length;
+  const watchedPercent=Math.max(0,Math.min(100,Number(lesson?.progress?.watched_percent)||0));
 
   const accessDate = course?.access_expires_at
     ? new Date(course.access_expires_at).toLocaleDateString(undefined, {
@@ -409,7 +416,7 @@ export default function PurchasedCoursePage() {
             ) : error && !course ? (
               <div className="alert alert-danger">{error}</div>
             ) : course ? (
-              <div className="recorded-page">
+              <div className="recorded-page slr-learning">
                 <div className="recorded-page-header">
                   <div>
                     <div className="recorded-page-kicker">
@@ -436,26 +443,10 @@ export default function PurchasedCoursePage() {
                     </p>
                   </div>
 
-                  <div className="recorded-course-hero-meta">
-                    <span className="recorded-course-pill">
-                      {totalLessons} {totalLessons === 1 ? "Lesson" : "Lessons"}
-                    </span>
-
-                    {moduleCount > 0 && (
-                      <span className="recorded-course-pill">{moduleCount} {moduleCount === 1 ? "Module" : "Modules"}</span>
-                    )}
-
-                    {position > 0 && (
-                      <span className="recorded-course-pill">
-                        Lesson {position} of {totalLessons}
-                      </span>
-                    )}
-
-                    {accessDate && (
-                      <span className="recorded-course-pill access">
-                        Access until {accessDate}
-                      </span>
-                    )}
+                  <div className="slr-overview" aria-label="Course summary">
+                    <div className="slr-metric"><span className="slr-icon slr-blue"><StudentIcon name="classes" size={19}/></span><div><small>Lessons Completed</small><strong>{completedLessons} / {totalLessons}</strong></div></div>
+                    {moduleCount>0&&<div className="slr-metric"><span className="slr-icon slr-purple"><StudentIcon name="courses" size={19}/></span><div><small>Modules Completed</small><strong>{completedModules} / {moduleCount}</strong></div></div>}
+                    <div className="slr-metric"><span className="slr-icon slr-green"><StudentIcon name="calendar" size={19}/></span><div><small>Access {accessDate?"Until":"Period"}</small><strong>{accessDate||"No expiry specified"}</strong></div></div>
                   </div>
                 </section>
 
@@ -466,16 +457,16 @@ export default function PurchasedCoursePage() {
                 )}
 
                 <div className="recorded-viewer-layout">
-                  <div className="min-w-0"><section className="recorded-player-card">
+                  <section className="recorded-player-card">
                     <div className="recorded-player-head">
-                      <div>
+                      <span className="slr-icon slr-red"><StudentIcon name="video" size={22}/></span><div className="slr-player-title">
                         <small>{currentGroup?.id ? `Module ${currentGroup.position} · ${currentGroup.title}` : "Now Playing"}</small>
                         <h2>{lesson?.title || "Select a Lesson"}</h2>
                       </div>
 
                       {position > 0 && (
                         <span className="recorded-lesson-counter">
-                          {position}/{totalLessons}
+                          Lesson {position} of {totalLessons}
                         </span>
                       )}
                     </div>
@@ -526,12 +517,12 @@ export default function PurchasedCoursePage() {
 
                     <div className="recorded-lesson-info">
                       {progressError && <div className="alert alert-warning" role="status">{progressError}</div>}
-                      {lesson && <div className="small mb-2">{lesson.video_provider==="drive"?(lesson.progress?.completed?"✓ Lesson completed (self-reported)":"Watch tracking is unavailable for Google Drive."):lesson.progress?.completed?"✓ Lesson completed":`${lesson.progress?.watched_percent||0}% video watched`}</div>}
+                      {lesson&&<div className="slr-watch"><div className="slr-watch-heading"><strong>Lesson Progress</strong><span className={lesson.progress?.completed?"slr-green":"slr-blue"}>{lesson.video_provider==="drive"?(lesson.progress?.completed?"Completed (self-reported)":"Manual confirmation required"):lesson.progress?.completed?"✓ Completed":`${watchedPercent}% watched`}</span></div>{lesson.video_provider!=="drive"&&<progress max={100} value={watchedPercent} aria-label="Video watched percentage"/>}{lesson.video_provider==="drive"&&!lesson.progress?.completed&&<small>Automatic watch tracking is unavailable for Google Drive.</small>}</div>}
                       {lesson && provider==="drive" && videoLessonId===selected && !!videoUrl && !selectedLocked && !lesson.progress?.completed && <div className="alert alert-info"><p className="mb-2">After watching the entire Google Drive video, confirm completion. The LMS cannot verify watch duration for this source.</p><button type="button" className="btn btn-primary btn-sm" disabled={confirmingDrive} onClick={async()=>{if(!window.confirm("Confirm that you have watched the entire video?"))return;setConfirmingDrive(true);try{await submitProgress(lesson.id,lesson.video_revision,{action:"confirm_watched"});}finally{setConfirmingDrive(false);}}}>{confirmingDrive?"Saving...":"Mark as Watched"}</button></div>}
-                      <p>
+                      <div className="slr-description"><strong>About this lesson</strong><p>
                         {lesson?.description ||
                           "Select a lesson from the course content to begin watching."}
-                      </p>
+                      </p></div>
 
                       <div className="recorded-lesson-nav">
                         <button
@@ -550,24 +541,19 @@ export default function PurchasedCoursePage() {
                             selectedIndex >= totalLessons - 1 || nextLocked
                           }
                         >
-                          {nextLocked ? "Next Module Locked" : "Next Lesson →"}
+                          {nextLocked ? "Next Module Locked" : selectedIndex === totalLessons-1 && totalLessons>0 ? "Last Lesson" : "Next Lesson →"}
                         </button>
                       </div>
                     </div>
                   </section>
-                  {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <ModuleMaterials key={`materials-${courseId}-${currentGroup.id}`} courseId={courseId} studentModuleId={currentGroup.id}/>}
-                  {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length} onModuleStates={updateModuleStates}/>}
-                  <StudentModuleQuiz key={`final-exam-${courseId}`} courseId={courseId} completedLessons={completedLessons} completionKey={(course.module_states || []).map(state => `${state.module_id}:${state.status}:${state.quiz_passed}`).join("|")} onModuleStates={updateModuleStates} finalExam/>
-                  </div>
-
                   <aside className="recorded-lessons-card">
                     <div className="recorded-lessons-head">
                       <div className="recorded-lessons-head-row">
-                        <h2>Course Content</h2>
+                        <h2><StudentIcon name="courses" size={20}/> Course Content</h2>
                         <span>{totalLessons} lessons</span>
                       </div>
 
-                      <div className="d-flex justify-content-between small mb-2"><span>{completedLessons} of {totalLessons} completed</span><strong>{coursePercent}%</strong></div>
+                      <div className="slr-course-completion"><span>{completedLessons} of {totalLessons} lessons completed</span><strong>{coursePercent}%</strong></div>
                       <div className="recorded-progress" role="progressbar" aria-label="Course completion" aria-valuenow={coursePercent} aria-valuemin={0} aria-valuemax={100}><div style={{width: `${coursePercent}%`}} /></div>
                     </div>
 
@@ -577,42 +563,41 @@ export default function PurchasedCoursePage() {
                           No lessons have been added yet.
                         </div>
                       ) : (
-                        groups.map((group) => (
-                          <section key={group.id} className="recorded-module-group" aria-label={group.title}>
-                            <div className="recorded-module-heading">
-                              <div>
-                                {group.id !== 0 && <small>Module {group.position}</small>}
-                                <h3>{group.state?.locked ? "🔒 " : ""}{group.title}</h3>
-                                {group.state && <small className={group.state.status === "completed" ? "text-success" : "text-muted"}>{({locked:"Locked",available:"Available",in_progress:"In progress",completed:"Completed"})[group.state.status]}</small>}
-                                {group.state?.locked && <p>Complete the previous module to unlock.</p>}
-                                {!group.state?.locked && group.state?.quiz_required && !group.state.quiz_passed && <p>Quiz pass required to complete module.</p>}
-                                {group.description && <p>{group.description}</p>}
-                              </div>
-                              <span>{group.lessons.filter(item => item.progress?.completed).length}/{group.lessons.length} complete</span>
+                        groups.map(group=>{
+                          const done=group.lessons.filter(item=>item.progress?.completed).length;
+                          const isOpen=moduleOpen[group.id]??!group.state?.locked;
+                          const isCurrent=group.id===currentGroup?.id;
+                          const status=group.state?.status;
+                          const stateLabel=status?({locked:"Locked",available:"Available",in_progress:"In progress",completed:"Completed"})[status]:"Available";
+                          const tone=status==="locked"?"slate":status==="completed"?"green":status==="in_progress"?"amber":"blue";
+                          return <section key={group.id} className={`recorded-module-group ${isCurrent?"slr-current":""}`} aria-label={group.title}>
+                            <button type="button" className="recorded-module-heading slr-module-toggle" aria-expanded={isOpen} aria-controls={`slr-module-${group.id}`} onClick={()=>setModuleOpen(old=>({...old,[group.id]:!isOpen}))}>
+                              <span className={`slr-icon slr-${tone}`}>{group.state?.locked?<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>:<StudentIcon name={status==="completed"?"attendance":"courses"} size={18}/>}</span>
+                              <span className="slr-module-title"><small>{group.id!==0?`Module ${group.position}`:"Course lessons"} · {done}/{group.lessons.length} complete</small><strong>{group.title}</strong><span className={`slr-module-state slr-${tone}`}>{stateLabel}</span></span>
+                              <svg className="slr-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div id={`slr-module-${group.id}`} className="slr-module-body" hidden={!isOpen}>
+                              {group.state?.locked&&<p className="slr-module-note">Complete the previous module to unlock.</p>}
+                              {!group.state?.locked&&group.state?.quiz_required&&!group.state.quiz_passed&&<p className="slr-module-note">Pass the quiz to complete this module.</p>}
+                              {group.description&&<p className="slr-module-description">{group.description}</p>}
+                              <div className="recorded-progress" role="progressbar" aria-label={`${group.title} completion`} aria-valuenow={Math.floor(100*done/group.lessons.length)} aria-valuemin={0} aria-valuemax={100}><div style={{width:`${100*done/group.lessons.length}%`}}/></div>
+                              {group.lessons.map((item,index)=><button key={item.id} type="button" className={`recorded-lesson-item ${selected===item.id?"active":""} ${item.progress?.completed?"slr-done":""}`} aria-current={selected===item.id?"true":undefined} disabled={Boolean(group.state?.locked)} onClick={()=>chooseLesson(item.id)}>
+                                <span className="recorded-lesson-number">{item.progress?.completed?"✓":index+1}</span>
+                                <span className="recorded-lesson-copy"><strong>{item.title}</strong><span>{item.video_provider==="drive"?(item.progress?.completed?"Completed (self-reported)":"Manual confirmation"):item.progress?.completed?"Completed":`${item.progress?.watched_percent||0}% watched`}</span></span>
+                                <span className="recorded-lesson-arrow">{group.state?.locked?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>:<StudentIcon name={item.progress?.completed?"attendance":"arrow"} size={15}/>}</span>
+                              </button>)}
                             </div>
-                            <div className="recorded-progress" role="progressbar" aria-label={`${group.title} completion`} aria-valuenow={Math.floor(100 * group.lessons.filter(item => item.progress?.completed).length / group.lessons.length)} aria-valuemin={0} aria-valuemax={100}><div style={{width: `${100 * group.lessons.filter(item => item.progress?.completed).length / group.lessons.length}%`}} /></div>
-                            {group.lessons.map((item, index) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                className={"recorded-lesson-item " + (selected === item.id ? "active" : "")}
-                                aria-current={selected === item.id ? "true" : undefined}
-                                disabled={Boolean(group.state?.locked)}
-                                onClick={() => chooseLesson(item.id)}
-                              >
-                                <span className="recorded-lesson-number">{item.progress?.completed ? "✓" : index + 1}</span>
-                                <span className="recorded-lesson-copy">
-                                  <strong>{item.title}</strong>
-                                  <span>{item.video_provider==="drive"?(item.progress?.completed?"Completed (self-reported)":"Manual confirmation"):item.progress?.completed?"Completed":`${item.progress?.watched_percent || 0}% watched`}</span>
-                                </span>
-                                <span className="recorded-lesson-arrow">{group.state?.locked ? "🔒" : "›"}</span>
-                              </button>
-                            ))}
-                          </section>
-                        ))
+                          </section>;
+                        })
                       )}
                     </div>
                   </aside>
+                  <div className="slr-resources">
+                    <div className="slr-resources-title"><StudentIcon name="documents" size={20}/><div><h2>Learning Resources &amp; Assessments</h2><p>Study materials, module quizzes and the final examination.</p></div></div>
+                                      {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <ModuleMaterials key={`materials-${courseId}-${currentGroup.id}`} courseId={courseId} studentModuleId={currentGroup.id}/>}
+                  {currentGroup && currentGroup.id !== 0 && !currentGroup.state?.locked && <StudentModuleQuiz key={`${courseId}-${currentGroup.id}`} courseId={courseId} moduleId={currentGroup.id} completedLessons={currentGroup.lessons.filter(item => item.progress?.completed).length} onModuleStates={updateModuleStates}/>}
+                  <StudentModuleQuiz key={`final-exam-${courseId}`} courseId={courseId} completedLessons={completedLessons} completionKey={(course.module_states || []).map(state => `${state.module_id}:${state.status}:${state.quiz_passed}`).join("|")} onModuleStates={updateModuleStates} finalExam/>
+                  </div>
                 </div>
               </div>
             ) : null}

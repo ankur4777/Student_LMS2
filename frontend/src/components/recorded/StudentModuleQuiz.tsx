@@ -2,6 +2,7 @@
 import { useRef as useFeedbackScopeRef } from "react";
 import { feedbackFetch } from "@/utils/formFeedback";
 import DeadlineCountdown from "@/components/common/DeadlineCountdown";
+import StudentIcon from "@/components/student/StudentIcon";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -93,11 +94,12 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
   if (loading && !quiz) return <div className="card card-body mt-3">Loading module quiz...</div>;
   if (!quiz && !error) return null;
 
-  return <section ref={feedbackScopeRef} className="card border-0 shadow-sm mt-3" aria-label={finalExam ? "Final examination" : "Module quiz"}><div className="card-body">
-    <h5 className="fw-bold">{quiz?.title || (finalExam ? "Final Examination" : "Module Quiz")}</h5>
+  const status=attempt?{label:"In progress",tone:"amber"}:quiz?.passed?{label:"Passed",tone:"green"}:quiz?.can_start?{label:"Ready to start",tone:"blue"}:quiz&&!quiz.eligible?{label:"Locked",tone:"slate"}:quiz?.remaining_attempts===0?{label:"No attempts left",tone:"red"}:{label:"Unavailable",tone:"slate"};
+  return <section ref={feedbackScopeRef} className="card border-0 shadow-sm mt-3 slr-assessment" aria-label={finalExam ? "Final examination" : "Module quiz"}><div className="card-body">
+    <div className="slr-resource-heading"><span className="slr-icon slr-red"><StudentIcon name={finalExam?"exams":"assignments"} size={21}/></span><div><h5 className="fw-bold">{quiz?.title || (finalExam ? "Final Examination" : "Module Quiz")}</h5><small>{finalExam?"Course completion assessment":"Module assessment"}</small></div>{quiz&&<span className={`slr-module-state slr-${status.tone}`}>{status.label}</span>}</div>
     {error && <div className="alert alert-danger" role="alert">{error}<button type="button" className="btn btn-sm btn-outline-danger ms-2" disabled={busy} onClick={() => {setError(""); void request().catch(err => setError(err.message));}}>Retry</button></div>}
     {quiz && <>
-      <p className="small text-muted">{quiz.question_count} questions · {quiz.duration_minutes} minutes · Passing marks {quiz.passing_percent}% · {quiz.remaining_attempts} new attempts remaining</p>
+      <div className="slr-assessment-meta">{[["Questions",quiz.question_count],["Duration",`${quiz.duration_minutes} min`],["Passing Marks",`${quiz.passing_percent}%`],["Attempts Remaining",quiz.remaining_attempts]].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
       {quiz.passed && <div className="alert alert-success">{finalExam ? "Final examination passed." : "Module quiz passed."}</div>}
       {finalExam && quiz.certificate && <CertificateCard certificate={quiz.certificate}/>}
       {finalExam && quiz.certificate_name_required && <div className="alert alert-warning">You have qualified for a certificate. Ask your college to complete your profile name, then reopen this course to issue it.</div>}
@@ -115,7 +117,7 @@ export default function StudentModuleQuiz({courseId, moduleId, completedLessons,
           <button type="button" className="btn btn-primary" onClick={() => {if (window.confirm("Submit this attempt? You cannot change answers afterward.")) void act({action:"submit",attempt_id:attempt.id});}}>{finalExam ? "Submit Exam" : "Submit Quiz"}</button>
         </fieldset>
       </> : quiz.can_start ? <button type="button" className="btn btn-primary" disabled={busy} onClick={() => {if(window.confirm("Start the timed quiz now?")) void act({action:"start"});}}>{finalExam ? "Start Final Exam" : "Start Quiz"}</button>
-        : !quiz.passed && <p className="text-muted mb-2">{!quiz.eligible ? (finalExam ? "Complete all course lessons and pass required module quizzes to unlock the final exam." : "Complete all active module lessons to unlock the quiz.") : quiz.remaining_attempts === 0 ? "No quiz attempts remaining." : "Quiz is currently unavailable."}</p>}
+        : !quiz.passed && <p className="text-muted mb-2 slr-assessment-note">{!quiz.eligible ? (finalExam ? "Complete all course lessons and pass required module quizzes to unlock the final exam." : "Complete all active module lessons to unlock the quiz.") : quiz.remaining_attempts === 0 ? "No quiz attempts remaining." : "Quiz is currently unavailable."}</p>}
       {quiz.results.length > 0 && <div className="mt-3"><h6>{finalExam ? "Final Exam Results" : "Quiz Results"}</h6><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Attempt</th><th>Score</th><th>Result</th></tr></thead><tbody>{quiz.results.map(result => <tr key={result.id}><td>{result.number}</td><td>{result.correct_count}/{result.total_questions} ({result.score_percent}%)</td><td className={result.passed ? "text-success" : "text-danger"}>{result.passed ? "Passed" : "Failed"}</td></tr>)}</tbody></table></div></div>}
     </>}
   </div></section>;
