@@ -11,9 +11,14 @@ import { useRouter } from "next/navigation";
 import ParentSidebar from "@/components/parent/ParentSidebar";
 import ParentTopbar from "@/components/parent/ParentTopbar";
 import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
-import AdminIcon from "@/components/college-admin/AdminIcon";
+import Link from "next/link";
+import ParentIcon from "@/components/parent/ParentIcon";
+import {RecordHeading} from "@/components/parent/ParentRecordUI";
 
 import "../../student/dashboard/dashboard.css";
+import "../../student/profile/profile-refresh.css";
+import "../parent-records-refresh.css";
+import "../parent-account-refresh.css";
 
 const API_BASE = getApiBaseUrl();
 
@@ -80,6 +85,12 @@ export default function ParentProfilePage() {
   const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState({first_name:"", last_name:"", phone:"", occupation:""});
   const [picture, setPicture] = useState<File | null>(null);
+  const [picturePreview,setPicturePreview]=useState("");
+  const [failedPicture,setFailedPicture]=useState("");
+  const [pictureError,setPictureError]=useState("");
+  const pictureInput=useFeedbackFormRef<HTMLInputElement>(null);
+  const saveLock=useFeedbackFormRef(false);
+  useEffect(()=>{if(!picture){setPicturePreview("");return;}const url=URL.createObjectURL(picture);setPicturePreview(url);return()=>URL.revokeObjectURL(url);},[picture]);
 
   useEffect(() => {
     const token = localStorage.getItem("parent_access_token");
@@ -171,10 +182,10 @@ export default function ParentProfilePage() {
   }
 
   async function saveProfile(data: FormData | typeof draft | {remove_picture: boolean}, closeEditor = false) {
-    if (saving) return;
+    if (saveLock.current) return;
     const token = localStorage.getItem("parent_access_token");
     if (!token) { router.replace("/parent/login"); return; }
-    setSaving(true); setError(""); setSuccess("");
+    saveLock.current=true;setSaving(true); setError(""); setSuccess("");setPictureError("");
     try {
       const response = await feedbackFetch(`${API_BASE}/api/accounts/parent/profile/`, {
         method: "PATCH",
@@ -184,10 +195,10 @@ export default function ParentProfilePage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || "Unable to update profile.");
       setProfile(result.profile); cacheParent(result.profile);
-      setPicture(null); setSuccess("Profile updated successfully.");
+      setPicture(null); if(pictureInput.current)pictureInput.current.value="";setSuccess("Profile updated successfully.");
       if (closeEditor) setEditing(false);
     } catch (err) { setError(err instanceof Error ? err.message : "Profile update failed."); }
-    finally { setSaving(false); }
+    finally { saveLock.current=false;setSaving(false); }
   }
 
   function submitDetails(event: FormEvent<HTMLFormElement>) {
@@ -217,197 +228,47 @@ export default function ParentProfilePage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
-
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Profile
-              </h2>
-
-              <p className="text-muted mb-0">
-                Manage your personal details and profile picture.
-              </p>
-            </div>
-
-            {error && (
-              <div className="alert alert-danger">
-                {error}
-              </div>
-            )}
-
-            {success && <div role="status" className="alert alert-success">{success}</div>}
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading profile...
+          <div className="container-fluid sp-profile pp-profile pr-refresh">
+            <RecordHeading title="Profile" description="Manage your personal information, linked children and account security."/>
+            {error&&<div className="alert alert-danger" role="alert">{error}</div>}
+            {success&&<div className="alert alert-success" role="status">{success}</div>}
+            {loading?<div className="sp-panel sp-empty" role="status">Loading profile...</div>:!profile?<div className="sp-panel sp-empty">Profile unavailable. Refresh the page to try again.</div>:<>
+              <section className="sp-panel sp-identity">
+                <div className="sp-identity-main">
+                  <div className="sp-avatar">{(picturePreview||profile.profile_picture)&&failedPicture!==(picturePreview||profile.profile_picture)?<img src={picturePreview||profile.profile_picture} alt="Parent profile" onError={()=>setFailedPicture(picturePreview||profile.profile_picture)}/>:avatarInitials(displayName)}</div>
+                  <div className="sp-identity-copy"><span className="sp-kicker">PARENT ACCOUNT</span><h3>{formatPortalName(displayName)}</h3><p>{profile.organization||"College not specified"}</p><span className="sp-username">@{profile.username}</span><div className="sp-identity-tags"><span className="sp-tag sp-blue">{children.length} Linked {children.length===1?"Child":"Children"}</span></div></div>
                 </div>
-              </div>
-            ) : (
-              <>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4"><h5 className="fw-bold mb-0"><span className="portal-section-icon"><AdminIcon name="parents" size={17}/></span>Parent Information</h5>{profile && <button type="button" className="btn btn-outline-primary btn-sm" disabled={saving} onClick={editing ? () => setEditing(false) : beginEdit}>{editing ? "Cancel" : "Edit Profile"}</button>}</div>
-                    {profile && <div className="d-flex align-items-start flex-wrap gap-3 border-bottom pb-4 mb-4 portal-profile-picture">
-                      <div className="rounded-circle bg-light border d-flex align-items-center justify-content-center overflow-hidden" style={{width:96,height:96}}>{profile.profile_picture ? <img src={profile.profile_picture} alt="Parent profile" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <strong className="fs-3">{avatarInitials(displayName)}</strong>}</div>
-                      <div className="flex-grow-1"><h6 className="fw-bold">Profile Picture</h6><input key={profile.profile_picture || "empty"} aria-label="Choose profile picture" type="file" accept="image/jpeg,image/png,image/webp" className="form-control form-control-sm" disabled={saving} onChange={event => {const file=event.target.files?.[0] || null; if(file && file.size>5*1024*1024){setError("Choose a picture up to 5 MB.");setPicture(null);event.target.value="";return;}setPicture(file);}}/><div className="form-text">JPG, PNG or WebP, up to 5 MB.</div><div className="d-flex gap-2 mt-2 flex-wrap"><button type="button" className="btn btn-primary btn-sm" disabled={!picture || saving} onClick={()=>{if(picture){const data=new FormData();data.append("profile_picture",picture);void saveProfile(data);}}}>Upload Picture</button>{profile.profile_picture && <button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>void saveProfile({remove_picture:true})}>Remove Picture</button>}</div></div>
-                    </div>}
-                    {!!profile?.identity_review_fields?.length && <div className="alert alert-warning">Please review: {profile.identity_review_fields.join(", ")}. Contact your college administrator for email or account identity corrections.</div>}
-                    {editing && profile && <form ref={feedbackFormRef} onSubmit={submitDetails} className="border rounded p-3 mb-4"><div className="row g-3">{([["first_name","First Name",150],["last_name","Last Name",150],["phone","Phone",20],["occupation","Occupation",100]] as const).map(([key,label,max])=><div className="col-md-6" key={key}><label className="form-label" htmlFor={"parent-"+key}>{label}</label><input id={"parent-"+key} className="form-control" type={key==="phone"?"tel":"text"} maxLength={max} required={key==="first_name"} value={draft[key]} disabled={saving} onChange={event=>setDraft(current=>({...current,[key]:event.target.value}))}/></div>)}</div><div className="form-text">Email, login username and linked-child information must be corrected by your college administrator.</div><button type="submit" className="btn btn-primary mt-3" disabled={saving}>{saving?"Saving...":"Save Changes"}</button></form>}
-
-                    <div className="row g-3 portal-profile-field-grid">
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Name
-                        </div>
-
-                        <div className="fw-semibold">
-                          {profile?.name || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Username
-                        </div>
-
-                        <div className="fw-semibold">
-                          {profile?.username || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Email
-                        </div>
-
-                        <div className="fw-semibold">
-                          {profile?.email || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Phone
-                        </div>
-
-                        <div className="fw-semibold">
-                          {profile?.phone || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Occupation
-                        </div>
-
-                        <div className="fw-semibold">
-                          {profile?.occupation || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          College/Organization
-                        </div>
-
-                        <div className="fw-semibold">
-                          {profile?.organization || "-"}
-                        </div>
-                      </div>
-                    </div>
+                <div className="sp-upload"><div className="sp-upload-head"><span className="sp-icon sp-blue"><ParentIcon name="profile"/></span><div><h5>Profile Picture</h5><p>JPG, PNG or WebP · Maximum 5 MB</p></div></div>
+                  <label className="form-label" htmlFor="pp-picture">Choose a new picture</label>
+                  <input ref={pictureInput} id="pp-picture" type="file" accept="image/jpeg,image/png,image/webp" className="form-control form-control-sm" disabled={saving} onChange={event=>{
+                    const file=event.target.files?.[0]||null;setPictureError("");setSuccess("");setFailedPicture("");
+                    if(file&&(file.size===0||file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setPictureError("Choose a JPG, PNG or WebP image up to 5 MB.");setPicture(null);event.target.value="";return;}
+                    setPicture(file);
+                  }}/>
+                  {pictureError&&<div className="text-danger small mt-2" role="alert">{pictureError}</div>}
+                  <div className="sp-upload-actions">
+                    <button type="button" className="btn btn-primary btn-sm" disabled={!picture||saving} onClick={()=>{if(picture){const data=new FormData();data.append("profile_picture",picture);void saveProfile(data);}}}>{saving?"Saving...":"Upload Picture"}</button>
+                    {picture&&<button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>{setPicture(null);setPictureError("");if(pictureInput.current)pictureInput.current.value="";}}>Cancel Selection</button>}
+                    {profile.profile_picture&&<button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>void saveProfile({remove_picture:true})}>Remove Picture</button>}
                   </div>
                 </div>
-
-                <div className="card border-0 shadow-sm">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="students" size={17}/></span>Linked Children</h5>
-
-                    {children.length === 0 ? (
-                      <p className="text-muted mb-0">
-                        No linked children found.
-                      </p>
-                    ) : (
-                      <div className="row g-4">
-                        {children.map((child) => (
-                          <div
-                            className="col-md-6 col-xl-4"
-                            key={child.student_profile_id}
-                          >
-                            <div className="border rounded p-3 h-100">
-                              <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-                                <div>
-                                  <h6 className="fw-bold mb-1">
-                                    {formatPortalName(child.name)}
-                                  </h6>
-
-                                  <div className="text-muted">
-                                    {child.admission_number ? "Student ID: "+child.admission_number : child.roll_number ? "Roll: "+child.roll_number : "Student ID: "+child.student_profile_id}
-                                  </div>
-                                </div>
-
-                                <span className="badge bg-primary">Linked Student</span>
-                              </div>
-
-                              <div className="row g-3">
-                                <div className="col-6">
-                                  <div className="text-muted small">
-                                    Roll Number
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {child.roll_number || "-"}
-                                  </div>
-                                </div>
-
-                                <div className="col-6">
-                                  <div className="text-muted small">
-                                    Class
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {child.classroom_name || "-"}
-                                  </div>
-                                </div>
-
-                                <div className="col-6">
-                                  <div className="text-muted small">
-                                    Section
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {child.section_name || "-"}
-                                  </div>
-                                </div>
-
-                                <div className="col-6">
-                                  <div className="text-muted small">
-                                    Relationship
-                                  </div>
-
-                                  <div className="fw-semibold">
-                                    {child.relationship_label || "Unspecified"}
-                                  </div>
-                                </div>
-                              </div>
-                              {!!child.identity_review_fields?.length && <p className="small text-warning-emphasis mt-3 mb-0">Details requiring review: {child.identity_review_fields.join(", ")}. Contact your college administrator.</p>}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              </section>
+              <section className="sp-panel">
+                <div className="sp-heading"><span className="sp-icon sp-red"><ParentIcon name="profile"/></span><div><h5>Parent Information</h5><p>Personal, account and contact details.</p></div><button type="button" className="btn btn-outline-primary btn-sm" disabled={saving} onClick={editing?()=>setEditing(false):beginEdit}>{editing?"Cancel":"Edit Profile"}</button></div>
+                {!!profile.identity_review_fields?.length&&<div className="sp-note sp-amber pp-review" role="status">Please review: {profile.identity_review_fields.join(", ")}. Contact your college administrator for email or account identity corrections.</div>}
+                {editing&&<form ref={feedbackFormRef} onSubmit={submitDetails} className="sp-info-group pp-editor">
+                  <h6>Edit Personal Details</h6><div className="pp-edit-grid">{([["first_name","First Name",150],["last_name","Last Name",150],["phone","Phone",20],["occupation","Occupation",100]] as const).map(([key,label,max])=><div key={key}><label className="form-label" htmlFor={"parent-"+key}>{label}</label><input id={"parent-"+key} className="form-control" type={key==="phone"?"tel":"text"} maxLength={max} required={key==="first_name"} value={draft[key]} disabled={saving} onChange={event=>setDraft(current=>({...current,[key]:event.target.value}))}/></div>)}</div>
+                  <p className="sp-footnote">Email, login username and linked-child information must be corrected by your college administrator.</p><div className="sp-upload-actions"><button type="submit" className="btn btn-primary btn-sm" disabled={saving}>{saving?"Saving...":"Save Changes"}</button><button type="button" className="btn btn-outline-secondary btn-sm" disabled={saving} onClick={()=>setEditing(false)}>Cancel</button></div>
+                </form>}
+                <div className="sp-info-layout"><div className="sp-info-group"><h6>Personal & Account Details</h6><dl className="sp-fields">{[["Full Name",formatPortalName(profile.name)],["Username",profile.username],["Occupation",profile.occupation],["College / Organization",profile.organization]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||"—"}</dd></div>)}</dl></div>
+                  <div className="sp-contact"><h6>Contact Information</h6><dl className="sp-contact-list">{[["Email Address",profile.email],["Phone Number",profile.phone]].map(([label,value])=><div key={label}><span className="sp-icon sp-blue"><ParentIcon name="profile" size={16}/></span><div><dt>{label}</dt><dd>{value||"—"}</dd></div></div>)}</dl><p>Contact your college administrator for account identity corrections.</p></div>
                 </div>
-              </>
-            )}
-
-      <ChangePasswordCard
-        accessTokenKey="parent_access_token"
-        refreshTokenKey="parent_refresh_token"
-        userStorageKey="parent_user"
-        loginPath="/parent/login"
-        compactProfile
-      />
-
+              </section>
+              <section className="sp-panel"><div className="sp-heading"><span className="sp-icon sp-red"><ParentIcon name="children"/></span><div><h5>Linked Children <span className="sp-tag sp-blue">{children.length}</span></h5><p>Students connected to your parent account.</p></div><Link href="/parent/children" className="btn btn-outline-primary btn-sm">View All</Link></div>
+                {children.length===0?<div className="sp-empty">No linked children found.</div>:<div className="sp-guardians">{children.map(child=><article key={child.student_profile_id} className="sp-guardian"><div className="sp-guardian-head"><span className="sp-icon sp-purple"><ParentIcon name="user"/></span><div><h6>{formatPortalName(child.name)}</h6><span className="sp-username">Student ID: {child.admission_number||child.student_profile_id}</span></div><span className="sp-tag sp-blue">{child.relationship_label||"Unspecified"}</span></div><dl className="sp-fields">{[["Roll Number",child.roll_number],["Class",child.classroom_name],["Section",child.section_name],["Relationship",child.relationship_label||"Unspecified"]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||"—"}</dd></div>)}</dl>{!!child.identity_review_fields?.length&&<div className="sp-note sp-amber">Details requiring review: {child.identity_review_fields.join(", ")}. Contact your college administrator.</div>}<div className="sp-upload-actions"><Link href={"/parent/children/"+child.student_profile_id} className="btn btn-outline-primary btn-sm">View Student <ParentIcon name="arrow" size={15}/></Link></div></article>)}</div>}
+              </section>
+            </>}
+            <div className="sp-security"><ChangePasswordCard accessTokenKey="parent_access_token" refreshTokenKey="parent_refresh_token" userStorageKey="parent_user" loginPath="/parent/login" compactProfile/></div>
           </div>
         </div>
       </main>

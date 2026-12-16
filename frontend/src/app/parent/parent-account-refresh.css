@@ -1,0 +1,16 @@
+/* Parent-only additions to shared student catalog and profile styles. */
+.parent-ui-scope .pc-catalog .scat-panel,.parent-ui-scope .pc-catalog .scat-stats,.parent-ui-scope .pp-profile .sp-panel{margin-bottom:0}
+.pc-catalog .scat-stat:disabled{opacity:.65;cursor:not-allowed}
+.pc-catalog .scat-catalog-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.pc-catalog .pc-history-filter{font-size:.75rem;color:#526174;font-weight:650;min-width:140px}
+.pc-catalog .pc-history-filter select{font-size:.8rem;margin-top:4px}
+.pc-catalog .scat-table{min-width:620px}
+.pp-profile .pp-review,.pp-profile .pp-editor{margin:0 0 12px}
+.pp-profile .pp-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pp-profile .pp-edit-grid>div{min-width:0}
+.pp-profile .pp-edit-grid label{font-size:.76rem;font-weight:650;color:#526174}
+.pp-profile .sp-guardian-head{flex-wrap:wrap}
+.pp-profile .sp-guardian-head>div{flex:1}
+.pp-profile .sp-guardian-head>.sp-tag{margin-left:auto}
+.pp-profile .sp-security{min-width:0}
+@container(max-width:390px){.pp-profile .pp-edit-grid{grid-template-columns:minmax(0,1fr)}.pc-catalog .scat-stats{grid-template-columns:minmax(0,1fr)}}

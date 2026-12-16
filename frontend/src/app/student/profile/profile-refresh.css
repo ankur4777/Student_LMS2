@@ -2,7 +2,7 @@
 /* Student profile only. Shared password validation and authentication stay intact. */
 .sp-profile{--sp-ink:#172033;--sp-muted:#64748b;--sp-border:#dfe4eb;min-width:0;container-type:inline-size}
 .sp-profile .sp-intro{margin-bottom:16px}
-.student-ui-scope .sp-profile .sp-intro h2{font-size:1.65rem;font-weight:750;color:var(--sp-ink);margin:0 0 4px}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile .sp-intro h2{font-size:1.65rem;font-weight:750;color:var(--sp-ink);margin:0 0 4px}
 .sp-profile .sp-intro p{font-size:.82rem;color:var(--sp-muted);margin:0}
 .sp-profile .sp-panel{background:#fff;border:1px solid var(--sp-border);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0;box-shadow:0 2px 7px #0f172a0a}
 .sp-profile .sp-identity{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:16px}
@@ -11,7 +11,7 @@
 .sp-profile .sp-avatar img{width:100%;height:100%;object-fit:cover}
 .sp-profile .sp-identity-copy{min-width:0;overflow-wrap:anywhere}
 .sp-profile .sp-kicker{font-size:.69rem;font-weight:750;letter-spacing:.09em;color:#bd1728}
-.student-ui-scope .sp-profile .sp-identity-copy h3{font-size:1.4rem;color:var(--sp-ink);font-weight:750;margin:3px 0}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile .sp-identity-copy h3{font-size:1.4rem;color:var(--sp-ink);font-weight:750;margin:3px 0}
 .sp-profile .sp-identity-copy p{font-size:.82rem;color:var(--sp-muted);margin:0 0 4px}
 .sp-profile .sp-username{font-size:.75rem;color:#526174}
 .sp-profile .sp-identity-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
@@ -22,7 +22,7 @@
 .sp-profile .sp-upload{border:1px solid var(--sp-border);background:#f5f7fa;border-radius:9px;padding:12px;min-width:0}
 .sp-profile .sp-upload-head,.sp-profile .sp-heading{display:flex;align-items:center;gap:9px;margin-bottom:12px}
 .sp-profile .sp-upload-head>div,.sp-profile .sp-heading>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.student-ui-scope .sp-profile :is(.sp-heading,.sp-upload-head) h5{font-size:1rem;font-weight:750;color:var(--sp-ink);margin:0}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile :is(.sp-heading,.sp-upload-head) h5{font-size:1rem;font-weight:750;color:var(--sp-ink);margin:0}
 .sp-profile .sp-heading h5 .sp-tag{vertical-align:middle;margin-left:4px}
 .sp-profile :is(.sp-heading,.sp-upload-head) p{color:var(--sp-muted);font-size:.76rem;margin:3px 0 0}
 .sp-profile .sp-upload .form-label{font-size:.74rem;color:#526174;margin-bottom:5px}
@@ -32,7 +32,7 @@
 .sp-profile .sp-info-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
 .sp-profile :is(.sp-info-group,.sp-contact,.sp-guardian){border:1px solid var(--sp-border);border-radius:9px;padding:13px;min-width:0}
 .sp-profile .sp-contact{background:#f5f7fa}
-.student-ui-scope .sp-profile :is(.sp-info-group,.sp-contact,.sp-guardian) h6{font-size:.87rem;font-weight:700;color:var(--sp-ink);margin:0 0 9px}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile :is(.sp-info-group,.sp-contact,.sp-guardian) h6{font-size:.87rem;font-weight:700;color:var(--sp-ink);margin:0 0 9px}
 .sp-profile dl{margin:0}
 .sp-profile dt{font-size:.74rem;color:var(--sp-muted);font-weight:500;margin:0 0 4px}
 .sp-profile dd{color:var(--sp-ink);font-size:.85rem;font-weight:650;overflow-wrap:anywhere;margin:0;min-width:0}
@@ -49,14 +49,14 @@
 .sp-profile .sp-guardians{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px}
 .sp-profile .sp-guardian-head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
 .sp-profile .sp-guardian-head>div{min-width:0;overflow-wrap:anywhere}
-.student-ui-scope .sp-profile .sp-guardian-head h6{margin:0 0 4px}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile .sp-guardian-head h6{margin:0 0 4px}
 .sp-profile .sp-academic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sp-profile .sp-academic-grid>div{padding:10px;background:#f5f7fa;border:1px solid var(--sp-border);border-radius:7px;min-width:0}
 .sp-profile .sp-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 12px;text-align:center;border:1px dashed var(--sp-border);border-radius:9px;background:#f5f7fa;color:var(--sp-muted);font-size:.81rem}
 .sp-profile .sp-empty strong{color:var(--sp-ink)}
 .sp-profile .sp-feedback{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
-.student-ui-scope .sp-profile .sp-security .profile-security-card{margin:0 0 16px!important;border:1px solid var(--sp-border)!important;border-radius:12px!important;box-shadow:0 2px 7px #0f172a0a!important}
-.student-ui-scope .sp-profile .sp-security .profile-security-card>.card-body{padding:16px!important}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile .sp-security .profile-security-card{margin:0 0 16px!important;border:1px solid var(--sp-border)!important;border-radius:12px!important;box-shadow:0 2px 7px #0f172a0a!important}
+:is(.student-ui-scope,.parent-ui-scope) .sp-profile .sp-security .profile-security-card>.card-body{padding:16px!important}
 .sp-profile .sp-security .profile-security-heading{margin-bottom:14px}
 .sp-profile .sp-security .profile-password-requirements{background:#f5f7fa;padding:12px}
 .sp-profile .sp-security .profile-password-requirements ul{gap:8px}
