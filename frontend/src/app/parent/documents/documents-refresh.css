@@ -1,0 +1,9 @@
+/* Parent document library reuses Student Portal document-list styling. */
+.parent-ui-scope .pr-documents .sd-docs{--sd-docs-border:#dfe4eb;--sd-docs-ink:#172033;--sd-docs-muted:#64748b;min-width:0;container-type:inline-size}
+.parent-ui-scope .pr-documents .sd-docs-search input{padding-left:36px;font-size:.82rem;min-height:38px}
+.parent-ui-scope .pr-documents .sd-docs-title h5{font-size:1rem;font-weight:750!important;margin:0;color:#172033}
+.parent-ui-scope .pr-documents .sd-docs-name h6{font-size:.87rem;font-weight:700!important;margin:0 0 4px;color:#172033}
+.parent-ui-scope .pr-documents .sd-docs-action .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 10px;font-size:.75rem;white-space:normal}
+.pr-documents .sd-docs-stat:disabled,.pr-documents .sd-docs-filter:disabled{opacity:.65;cursor:not-allowed}
+.pr-documents .sd-docs-error{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@container(max-width:320px){.pr-documents .sd-docs-stats,.pr-documents .sd-docs-row{grid-template-columns:minmax(0,1fr)}}
