@@ -15,6 +15,9 @@ import ParentTopbar from "@/components/parent/ParentTopbar";
 import { useCurrency } from "@/hooks/useCurrency";
 
 import "../../student/dashboard/dashboard.css";
+import "../parent-records-refresh.css";
+import {RecordHeading,RecordPicker,RecordStudent,RecordMetrics,RecordStatus} from "@/components/parent/ParentRecordUI";
+import {formatAdminDate} from "@/utils/adminFormat";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -68,6 +71,11 @@ export default function ParentFeesPage() {
   const [fees, setFees] = useState<Fee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloadError,setDownloadError]=useState("");
+  const [proofError,setProofError]=useState("");
+  const [downloadPath,setDownloadPath]=useState("");
+  const [search,setSearch]=useState("");
+  const [statusFilter,setStatusFilter]=useState("all");
   const [proofMessage, setProofMessage] = useState("");
   const [payFee, setPayFee] = useState<Fee | null>(null);
   const [proofAmount, setProofAmount] = useState("");
@@ -93,7 +101,8 @@ export default function ParentFeesPage() {
       return;
     }
 
-    setError("");
+    if(downloadPath)return;
+    setDownloadError("");setDownloadPath(path);
 
     try {
       const response = await feedbackFetch(`${API_BASE}${path}`, {
@@ -113,12 +122,12 @@ export default function ParentFeesPage() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
     } catch (err) {
-      setError(
+      setDownloadError(
         err instanceof Error ? err.message : "Unable to download document."
       );
-    }
+    } finally {setDownloadPath("");}
   };
 
   const loadFees = async (token: string, studentId: string) => {
@@ -225,7 +234,9 @@ export default function ParentFeesPage() {
   const featureRestricted = isParentClassFeatureRestricted(error);
 
   const changeChild = async (id: string) => {
+    if(loading||submittingProof||!children.some(child=>String(child.student_profile_id)===id))return;
     setSelected(id);
+    setError("");setDownloadError("");setProofError("");setSearch("");setStatusFilter("all");
     setFees([]);
     setPayFee(null);
     setProofFile(null);
@@ -239,13 +250,16 @@ export default function ParentFeesPage() {
   };
 
   const submitPaymentProof = async () => {
+    if(submittingProof)return;
     if (!payFee || !selected || !proofAmount || !proofFile) {
-      setError("Enter the amount and select a payment proof document.");
+      setProofError("Enter the amount and select a payment proof document.");
       return;
     }
 
+    const amount=Number(proofAmount);
+    if(!Number.isFinite(amount)||amount<=0||amount>Number(payFee.outstanding_amount)||!/^\d+(\.\d{1,2})?$/.test(proofAmount)){setProofError("Enter a valid amount up to the outstanding balance, with at most two decimal places.");return;}
     if (proofFile.size > 5 * 1024 * 1024) {
-      setError("Payment proof must be 5 MB or smaller.");
+      setProofError("Payment proof must be 5 MB or smaller.");
       return;
     }
 
@@ -256,7 +270,7 @@ export default function ParentFeesPage() {
     }
 
     setSubmittingProof(true);
-    setError("");
+    setProofError("");
     setProofMessage("");
 
     try {
@@ -308,7 +322,7 @@ export default function ParentFeesPage() {
       setProofFile(null);
       setProofAmount("");
     } catch (err) {
-      setError(
+      setProofError(
         err instanceof Error
           ? err.message
           : "Unable to submit payment proof."
@@ -317,6 +331,10 @@ export default function ParentFeesPage() {
       setSubmittingProof(false);
     }
   };
+
+  const filteredFees=fees.filter(fee=>(statusFilter==="all"||fee.status===statusFilter)&&[fee.fee_structure?.name,fee.academic_session?.name].some(value=>(value||"").toLowerCase().includes(search.trim().toLowerCase())));
+  const feeStatuses=Array.from(new Set(fees.map(fee=>fee.status)));
+  const paidPercent=totals.payable>0?Math.min(100,Math.max(0,100*totals.paid/totals.payable)):null;
 
   return (
     <div ref={feedbackScopeRef} className="student-dashboard">
@@ -329,73 +347,13 @@ export default function ParentFeesPage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">{!currencyLoading && currency !== base_currency && <div className="alert alert-light small">Displayed amounts are estimates in {currency}. Payments and ledger amounts are recorded in {base_currency}.</div>}{!currencyLoading && preferred_currency && currency !== preferred_currency && <div className="alert alert-warning small">Exchange rate unavailable. Showing {base_currency} amounts instead.</div>}
-            <div className="dashboard-panel mb-4">
-              <div className="panel-heading">
-                <h5>Child Fees</h5>
-              </div>
-
-              <div className="row g-3 align-items-end">
-                <div className="col-md-5">
-                  <label className="form-label">Select Child</label>
-                  <select
-                    className="form-select"
-                    value={selected}
-                    onChange={(event) =>
-                      void changeChild(event.target.value)
-                    }
-                    disabled={!children.length}
-                  >
-                    {!children.length && (
-                      <option value="">No Linked Children</option>
-                    )}
-                    {children.map((child) => (
-                      <option
-                        key={child.student_profile_id}
-                        value={child.student_profile_id}
-                      >
-                        {formatPortalName(child.name)} - {child.classroom_name} /{" "}
-                        {child.section_name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {error && !featureRestricted && (
-                <div className="alert alert-danger mt-3">{error}</div>
-              )}
-
-              {proofMessage && (
-                <div className="alert alert-success mt-3">
-                  {proofMessage}
-                </div>
-              )}
-
-              {loading && (
-                <div className="empty-state">Loading fees...</div>
-              )}
-
-              {!loading && !error && selected && (
-                <div className="row g-3 mt-2">
-                  {(
-                    [
-                      ["Total Payable", totals.payable],
-                      ["Total Paid", totals.paid],
-                      ["Total Pending", totals.pending],
-                    ] as const
-                  ).map(([key, value]) => (
-                    <div className="col-md-4" key={key}>
-                      <div className="border rounded p-3 h-100">
-                        <div className="text-muted small">{key}</div>
-                        <div className="fs-4 fw-bold">{money(value)}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
+          <div className="container-fluid pr-refresh pr-fees">{!currencyLoading && currency !== base_currency && <div className="alert alert-light small">Displayed amounts are estimates in {currency}. Payments and ledger amounts are recorded in {base_currency}.</div>}{!currencyLoading && preferred_currency && currency !== preferred_currency && <div className="alert alert-warning small">Exchange rate unavailable. Showing {base_currency} amounts instead.</div>}
+            <RecordHeading title="Child Fees" description="Review fee balances, installments, payments and receipts for your linked children."/>
+            <RecordPicker list={children} value={selected} onChange={id=>void changeChild(id)} disabled={loading||submittingProof} allowEmpty={false}/>
+            {error&&!featureRestricted&&<div className="alert alert-danger" role="alert">{error}</div>}
+            {downloadError&&<div className="alert alert-danger" role="alert">{downloadError} <button className="btn btn-outline-secondary btn-sm" type="button" onClick={()=>setDownloadError("")}>Dismiss</button></div>}
+            {proofMessage&&<div className="alert alert-success" role="status">{proofMessage}</div>}
+            {loading?<div className="pr-panel pr-empty" role="status">Loading fees...</div>:!error&&selected&&selectedChild?<><RecordStudent student={selectedChild}/><RecordMetrics items={[{label:"Total Payable",value:money(totals.payable),tone:"blue",icon:"fees",note:"Assigned fees"},{label:"Total Paid",value:money(totals.paid),tone:"green",icon:"attendance",note:"Recorded payments"},{label:"Total Pending",value:money(totals.pending),tone:"amber",icon:"calendar",note:"Outstanding balance"}]}/></>:!error&&!children.length?<div className="pr-panel pr-empty">No linked children found.</div>:null}
             {featureRestricted && (
               <ParentFeatureRestricted
                 featureName="Fees"
@@ -407,22 +365,24 @@ export default function ParentFeesPage() {
               !error &&
               selected &&
               fees.length === 0 && (
-                <div className="dashboard-panel">
-                  <div className="portal-empty-state empty-state"><PortalEmptyIcon />
+                <div className="pr-panel">
+                  <div className="portal-empty-state pr-empty pr-fee-empty"><PortalEmptyIcon />
                     No fees assigned to this child.<PortalEmptyActions links={[["Recorded Courses","/parent/recorded-courses"],["My Children","/parent/children"]]} />
                   </div>
                 </div>
               )}
 
-            {fees.map((fee) => (
-              <div className="dashboard-panel mb-4" key={fee.id}>
-                <div className="panel-heading">
+            {!loading&&!error&&fees.length>0&&<section className="pr-panel"><div className="pr-toolbar"><div><h5>Fee Overview <span className="pr-count">{fees.length}</span></h5><p>Track assigned fees and recorded payments.</p></div><div className="pr-controls"><label>Search<input className="form-control" type="search" placeholder="Fee or academic session..." value={search} onChange={e=>setSearch(e.target.value)}/></label><label>Status<select className="form-select" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All Status</option>{feeStatuses.map(status=><option key={status} value={status}>{label(status)}</option>)}</select></label></div></div>{paidPercent!==null&&<div className="pr-progress"><div><strong>Payment Progress</strong><span>{paidPercent.toFixed(1)}% paid</span></div><progress value={paidPercent} max={100} aria-label="Percentage of assigned fees paid"/></div>}{!filteredFees.length&&<div className="pr-empty">No matching fees. <button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{setSearch("");setStatusFilter("all");}}>Clear Filters</button></div>}</section>}
+            {!loading&&!error&&filteredFees.map((fee) => (
+              <div className="pr-panel pr-fee-card" key={fee.id}>
+                <div className="pr-toolbar">
                   <h5>{fee.fee_structure?.name || "Fee"}</h5>
 
                   <div className="d-flex gap-2 align-items-center flex-wrap">
                     <button
                       type="button"
                       className="btn btn-outline-primary btn-sm"
+                      disabled={!!downloadPath}
                       onClick={() =>
                         void downloadPdf(
                           `/api/fees/documents/invoice/${fee.id}/`,
@@ -430,7 +390,7 @@ export default function ParentFeesPage() {
                         )
                       }
                     >
-                      Download Invoice
+                      {downloadPath===`/api/fees/documents/invoice/${fee.id}/`?"Downloading...":"Download Invoice"}
                     </button>
 
                     {Number(fee.outstanding_amount) > 0 && (
@@ -441,7 +401,7 @@ export default function ParentFeesPage() {
                           setPayFee(fee);
                           setProofAmount(fee.outstanding_amount);
                           setProofFile(null);
-                          setError("");
+                          setProofError("");
                           setProofMessage("");
                         }}
                       >
@@ -449,20 +409,18 @@ export default function ParentFeesPage() {
                       </button>
                     )}
 
-                    <span className="badge bg-light text-dark border">
-                      {label(fee.status)}
-                    </span>
+                    <RecordStatus status={fee.status}/>
                   </div>
                 </div>
 
-                <div className="row g-3 mb-4">
+                <div className="pr-fee-overview">
                   <div className="col-md-3">
                     <strong>Session</strong>
                     <div>{fee.academic_session?.name || "-"}</div>
                   </div>
                   <div className="col-md-3">
                     <strong>Due Date</strong>
-                    <div>{fee.due_date}</div>
+                    <div>{formatAdminDate(fee.due_date)}</div>
                   </div>
                   <div className="col-md-2">
                     <strong>Payable</strong>
@@ -479,7 +437,7 @@ export default function ParentFeesPage() {
                 </div>
 
                 <h6>Installments</h6>
-                <div className="table-responsive mb-4">
+                <div className="table-responsive pr-table mb-3">
                   <table className="table align-middle">
                     <thead>
                       <tr>
@@ -501,8 +459,8 @@ export default function ParentFeesPage() {
                             <td>
                               {money(installment.outstanding_amount)}
                             </td>
-                            <td>{installment.due_date}</td>
-                            <td>{label(installment.status)}</td>
+                            <td>{formatAdminDate(installment.due_date)}</td>
+                            <td><RecordStatus status={installment.status}/></td>
                           </tr>
                         ))
                       ) : (
@@ -517,7 +475,7 @@ export default function ParentFeesPage() {
                 </div>
 
                 <h6>Payment History</h6>
-                <div className="table-responsive">
+                <div className="table-responsive pr-table">
                   <table className="table align-middle">
                     <thead>
                       <tr>
@@ -533,7 +491,7 @@ export default function ParentFeesPage() {
                       {fee.payments?.length ? (
                         fee.payments.map((payment) => (
                           <tr key={payment.id}>
-                            <td>{payment.payment_date}</td>
+                            <td>{formatAdminDate(payment.payment_date)}</td>
                             <td>{money(payment.amount)}</td>
                             <td>{label(payment.payment_method)}</td>
                             <td>
@@ -544,6 +502,7 @@ export default function ParentFeesPage() {
                               <button
                                 type="button"
                                 className="btn btn-outline-secondary btn-sm"
+                                disabled={!!downloadPath}
                                 onClick={() =>
                                   void downloadPdf(
                                     `/api/fees/documents/receipt/${payment.id}/`,
@@ -551,7 +510,7 @@ export default function ParentFeesPage() {
                                   )
                                 }
                               >
-                                Download
+                                {downloadPath===`/api/fees/documents/receipt/${payment.id}/`?"Downloading...":"Receipt"}
                               </button>
                             </td>
                           </tr>
@@ -576,12 +535,13 @@ export default function ParentFeesPage() {
                   tabIndex={-1}
                   role="dialog"
                   aria-modal="true"
+                  aria-labelledby="pr-proof-title"
                 >
                   <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content">
                       <div className="modal-header">
                         <div>
-                          <h5 className="modal-title">
+                          <h5 className="modal-title" id="pr-proof-title">
                             Submit Fee Payment Proof
                           </h5>
                           <small className="text-muted">
@@ -593,16 +553,21 @@ export default function ParentFeesPage() {
                           type="button"
                           className="btn-close"
                           aria-label="Close"
+                          disabled={submittingProof}
                           onClick={() => setPayFee(null)}
                         />
                       </div>
 
                       <div className="modal-body">
+                        <div className="pr-note mb-3">Payments are recorded after college verification. Enter the amount in {base_currency}.</div>
+                        {proofError&&<div className="alert alert-danger" role="alert">{proofError}</div>}
                         <div className="mb-3">
-                          <label className="form-label">
+                          <label className="form-label" htmlFor="pr-proof-amount">
                             Amount Paid ({base_currency})
                           </label>
                           <input
+                            id="pr-proof-amount"
+                            disabled={submittingProof}
                             type="number"
                             min="0.01"
                             step="0.01"
@@ -620,10 +585,12 @@ export default function ParentFeesPage() {
                         </div>
 
                         <div>
-                          <label className="form-label">
+                          <label className="form-label" htmlFor="pr-proof-file">
                             Payment Proof
                           </label>
                           <input
+                            id="pr-proof-file"
+                            disabled={submittingProof}
                             type="file"
                             className="form-control"
                             accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"

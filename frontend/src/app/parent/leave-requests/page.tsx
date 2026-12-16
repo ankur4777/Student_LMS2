@@ -12,6 +12,8 @@ import ParentSidebar from "@/components/parent/ParentSidebar";
 import ParentTopbar from "@/components/parent/ParentTopbar";
 import "../../student/dashboard/dashboard.css";
 import "../../leave-requests.css";
+import "../parent-records-refresh.css";
+import {RecordHeading,RecordMetrics} from "@/components/parent/ParentRecordUI";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
@@ -88,6 +90,7 @@ export default function ParentLeaveRequestsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [statusFilter,setStatusFilter]=useState("all");
 
   const getToken = useCallback(() => {
     const token = localStorage.getItem("parent_access_token");
@@ -188,11 +191,8 @@ export default function ParentLeaveRequestsPage() {
       <main className="student-dashboard-main">
         <ParentTopbar name={formatPortalName(parent.name) || parent.username || "Parent"} organization={parent.organization || ""}/>
         <div className="student-dashboard-content lms-leave-page">
-          <div className="container-fluid">
-            <div className="lms-leave-intro">
-              <h2>Student Leave Requests</h2>
-              <p>Let the teacher and college administration know if your child will miss an upcoming scheduled class.</p>
-            </div>
+          <div className="container-fluid pr-refresh pr-leave">
+<RecordHeading title="Student Leave Requests" description="Notify your child's teacher and college administration about an upcoming absence."/>
             {error && <div role="alert" className="lms-leave-alert lms-leave-error">{error}</div>}
             {notice && <div role="status" className="lms-leave-alert lms-leave-success">{notice}</div>}
             {loading ? <div className="lms-leave-empty">Loading students and class schedules...</div>
@@ -204,7 +204,7 @@ export default function ParentLeaveRequestsPage() {
                   </button>
                 </div>
               ) : (
-              <div className="lms-leave-grid">
+              <><RecordMetrics items={[{label:"Total Requests",value:records.length,tone:"blue",icon:"documents"},{label:"Pending",value:pending,tone:"amber",icon:"calendar"},{label:"Approved",value:records.filter(r=>r.status==="approved").length,tone:"green",icon:"attendance"},{label:"Rejected",value:records.filter(r=>r.status==="rejected").length,tone:"red",icon:"documents"}]}/><div className="lms-leave-grid">
                 <section className="lms-leave-card">
                   <h3>Request Leave</h3>
                   <p>Select a linked student and their upcoming class. Requests must be reviewed by the college admin.</p>
@@ -212,7 +212,7 @@ export default function ParentLeaveRequestsPage() {
                     <form ref={feedbackFormRef} onSubmit={submit}>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-child">Student</label>
-                        <select name="student_id" id="leave-child" required value={selectedChild} onChange={event=>{setSelectedChild(event.target.value);setSelectedClass("");}}>
+                        <select name="student_id" id="leave-child" required disabled={saving} value={selectedChild} onChange={event=>{setSelectedChild(event.target.value);setSelectedClass("");}}>
                           <option value="">Select Your Child</option>
                           {children.map(child=>(
                             <option key={child.id} value={child.id}>{formatPortalName(child.name)} · {child.classroom} / {child.section}</option>
@@ -221,8 +221,8 @@ export default function ParentLeaveRequestsPage() {
                       </div>
                       <div className="lms-leave-field">
                         <label htmlFor="leave-class">Upcoming Class</label>
-                        <select name="live_class_id" id="leave-class" required value={selectedClass} disabled={!selectedChild||available.length===0} onChange={event=>setSelectedClass(event.target.value)}>
-                          <option value="">{available.length?"Select a Scheduled Class":"No Classes Available for a New Request"}</option>
+                        <select name="live_class_id" id="leave-class" required value={selectedClass} disabled={saving||!selectedChild||available.length===0} onChange={event=>setSelectedClass(event.target.value)}>
+                          <option value="">{!selectedChild?"Select a child first":available.length?"Select a Scheduled Class":"No Classes Available for a New Request"}</option>
                           {available.map(item=>(
                             <option key={item.id} value={item.id}>{item.title} · {formatWhen(item)} · {item.subject}</option>
                           ))}
@@ -248,8 +248,9 @@ export default function ParentLeaveRequestsPage() {
                     <h3>My Requests</h3>
                     <span className="lms-leave-badge is-pending">{pending} Pending</span>
                   </div>
+                  {records.length>0&&<label className="pr-leave-filter">Filter requests<select className="form-select" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All Status</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>}
                   {records.length===0 ? <div className="lms-leave-empty">No leave requests yet. Requests you submit will appear here. <Link href="/parent/attendance">Attendance</Link></div> :
-                    <div className="lms-leave-list">{records.map(item=>(
+                    !records.some(r=>statusFilter==="all"||r.status===statusFilter)?<div className="lms-leave-empty">No requests match this status.</div>:<div className="lms-leave-list">{records.filter(r=>statusFilter==="all"||r.status===statusFilter).map(item=>(
                       <article key={item.id} className="lms-leave-item">
                         <div className="lms-leave-item-head">
                           <div>
@@ -264,10 +265,10 @@ export default function ParentLeaveRequestsPage() {
                     ))}</div>
                   }
                 </section>
-              </div>
+              </div></>
             )}
             <div className="alert alert-light border mt-4 small">
-              Leave approval is an administrative decision and does not automatically change official attendance.
+              Leave approval is an administrative decision and does not automatically change official attendance.{" "}
               <strong>The teacher remains responsible for recording attendance according to college policy.</strong>
             </div>
           </div>

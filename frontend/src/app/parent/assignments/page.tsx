@@ -13,6 +13,10 @@ import ParentTopbar from "@/components/parent/ParentTopbar";
 import ParentFeatureRestricted, { isParentClassFeatureRestricted } from "@/components/parent/ParentFeatureRestricted";
 
 import "../../student/dashboard/dashboard.css";
+import "../parent-records-refresh.css";
+import {RecordHeading,RecordPicker,RecordStudent,RecordStatus} from "@/components/parent/ParentRecordUI";
+import {formatAdminDate,formatAdminTime,formatAdminDateTime} from "@/utils/adminFormat";
+import ParentIcon from "@/components/parent/ParentIcon";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -191,29 +195,6 @@ function ParentAssignmentsContent({requestedChildId}:{requestedChildId:string|nu
     ).length;
   };
 
-  const getStatusClass = (statusValue: string) => {
-    const status = statusValue.toLowerCase();
-
-    if (status === "graded") {
-      return "bg-success";
-    }
-
-    if (status === "submitted") {
-      return "bg-primary";
-    }
-
-    if (status === "late") {
-      return "bg-warning text-dark";
-    }
-
-    if (status === "expired" || status === "closed") return "bg-danger";
-    if (status === "pending") {
-      return "bg-secondary";
-    }
-
-    return "bg-secondary";
-  };
-
   const selectedChild = children.find(
     (child) => String(child.student_profile_id) === selectedChildId
   );
@@ -234,65 +215,16 @@ function ParentAssignmentsContent({requestedChildId}:{requestedChildId:string|nu
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid pr-refresh pr-assignments">
 
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Assignments
-              </h2>
-
-              <p className="text-muted mb-0">
-                View your child's assignments and submission progress.
-              </p>
-            </div>
-
+            <RecordHeading title="Assignments" description="View your child's assignments and submission progress."/>
             {error && !featureRestricted && (
               <div className="alert alert-danger">
                 {error}
               </div>
             )}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-
-                <div className="row align-items-end">
-
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      Select Child
-                    </label>
-
-                    <select
-                      className="form-select"
-                      value={selectedChildId}
-                      disabled={loadingChildren}
-                      onChange={(e) =>
-                        handleChildChange(e.target.value)
-                      }
-                    >
-                      <option value="">
-                        {loadingChildren
-                          ? "Loading children..."
-                          : "Select Child"}
-                      </option>
-
-                      {children.map((child) => (
-                        <option
-                          key={child.student_profile_id}
-                          value={child.student_profile_id}
-                        >
-                          {formatPortalName(child.name)} -{" "}
-                          {child.classroom_name}{" "}
-                          {child.section_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
+            <RecordPicker list={children} value={selectedChildId} onChange={handleChildChange} disabled={loadingChildren}/>
             {featureRestricted && (
               <ParentFeatureRestricted
                 featureName="Assignments"
@@ -308,60 +240,11 @@ function ParentAssignmentsContent({requestedChildId}:{requestedChildId:string|nu
               </div>
             ) : selectedChildId && student ? (
               <>
+                <RecordStudent student={student}/>
                 <div className="card border-0 shadow-sm mb-4">
                   <div className="card-body p-4">
 
-                    <div className="row g-3">
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Student
-                        </div>
-
-                        <div className="fw-bold">
-                          {formatPortalName(student.name)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Roll Number
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.roll_number || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Class
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.classroom_name}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Section
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.section_name}
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </div>
-                </div>
-
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-
-                    <div className="d-flex flex-wrap gap-2">
+                    <div className="pr-filters">
 
                       {(
                         [
@@ -382,6 +265,7 @@ function ParentAssignmentsContent({requestedChildId}:{requestedChildId:string|nu
                               ? "btn btn-primary"
                               : "btn btn-outline-secondary"
                           }
+                          aria-pressed={filter===item}
                           onClick={() =>
                             setFilter(item)
                           }
@@ -410,157 +294,17 @@ function ParentAssignmentsContent({requestedChildId}:{requestedChildId:string|nu
                     </div>
                   </div>
                 ) : (
-                  <div className="row g-4">
+                  <div className="pr-assignment-list">
 
                     {filteredAssignments.map(
                       (assignment) => (
-                        <div
-                          key={assignment.id}
-                          className="col-12"
-                        >
-                          <div className="card border-0 shadow-sm">
-                            <div className="card-body p-4">
-
-                              <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3">
-
-                                <div>
-                                  <h4 className="fw-bold mb-1">
-                                    {assignment.title}
-                                  </h4>
-
-                                  <div className="text-muted">
-                                    {assignment.classroom_name} -{" "}
-                                    {assignment.section_name} •{" "}
-                                    {assignment.subject_name}
-                                  </div>
-                                </div>
-
-                                <span
-                                  className={`badge ${getStatusClass(
-                                    effectiveStatus(assignment)
-                                  )}`}
-                                >
-                                  {effectiveStatus(assignment).charAt(0).toUpperCase() + effectiveStatus(assignment).slice(1)}
-                                </span>
-
-                              </div>
-
-                              <div className="row g-3 mb-3">
-
-                                <div className="col-md-4">
-                                  <strong>
-                                    Teacher:
-                                  </strong>{" "}
-                                  {assignment.teacher_name}
-                                </div>
-
-                                <div className="col-md-4">
-                                  <strong>
-                                    Due Date:
-                                  </strong>{" "}
-                                  {assignment.due_date}
-                                </div>
-
-                                <div className="col-md-4">
-                                  <strong>
-                                    Due Time:
-                                  </strong>{" "}
-                                  {assignment.due_time || "-"}
-                                </div>
-
-                              </div>
-
-                              {!assignment.submission && assignment.status !== "closed" && <div className="mb-3"><DeadlineCountdown deadline={assignment.deadline_at} now={now}/></div>}
-                              {assignment.instructions && (
-                                <div className="bg-light rounded p-3 mb-3">
-
-                                  <div className="fw-semibold mb-1">
-                                    Instructions
-                                  </div>
-
-                                  <div className="text-muted">
-                                    {assignment.instructions}
-                                  </div>
-
-                                </div>
-                              )}
-
-                              {assignment.submission ? (
-                                <div className="border rounded p-3">
-
-                                  <h6 className="fw-bold mb-3">
-                                    Submission Details
-                                  </h6>
-
-                                  <div className="row g-3">
-
-                                    <div className="col-md-4">
-                                      <div className="text-muted small">
-                                        Status
-                                      </div>
-
-                                      <div className="fw-semibold">
-                                        {
-                                          assignment
-                                            .submission
-                                            .status
-                                        }
-                                      </div>
-                                    </div>
-
-                                    <div className="col-md-4">
-                                      <div className="text-muted small">
-                                        Submitted At
-                                      </div>
-
-                                      <div className="fw-semibold">
-                                        {assignment.submission
-                                          .submitted_at || "-"}
-                                      </div>
-                                    </div>
-
-                                    <div className="col-md-4">
-                                      <div className="text-muted small">
-                                        Marks
-                                      </div>
-
-                                      <div className="fw-semibold">
-                                        {assignment.submission
-                                          .marks_obtained ?? "-"}
-                                      </div>
-                                    </div>
-
-                                  </div>
-
-                                  {assignment.submission
-                                    .feedback && (
-                                    <div className="mt-3">
-
-                                      <div className="text-muted small">
-                                        Teacher Feedback
-                                      </div>
-
-                                      <div className="fw-semibold">
-                                        {
-                                          assignment
-                                            .submission
-                                            .feedback
-                                        }
-                                      </div>
-
-                                    </div>
-                                  )}
-
-                                </div>
-                              ) : (
-                                <div className="text-muted">
-                                  This assignment has not been submitted yet.
-                                </div>
-                              )}
-
-                            </div>
-                          </div>
-                        </div>
+                        <article key={assignment.id} className="pr-panel pr-assignment">
+<div className="pr-item-head"><span className="pr-icon pr-red"><ParentIcon name="assignments"/></span><div><h4>{assignment.title}</h4><p>{[assignment.classroom_name,assignment.section_name,assignment.subject_name].filter(Boolean).join(" · ")}</p></div><RecordStatus status={effectiveStatus(assignment)}/></div>
+<dl className="pr-detail-grid">{[["Teacher",assignment.teacher_name],["Due Date",formatAdminDate(assignment.due_date)],["Due Time",formatAdminTime(assignment.due_time)]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||"—"}</dd></div>)}</dl>
+{!assignment.submission&&assignment.status!=="closed"&&<div className="pr-deadline"><DeadlineCountdown deadline={assignment.deadline_at} now={now}/></div>}
+{assignment.instructions&&<div className="pr-note"><strong>Instructions</strong><p>{assignment.instructions}</p></div>}
+{assignment.submission?<section className="pr-submission"><h6>Submission Details</h6><dl className="pr-detail-grid"><div><dt>Status</dt><dd><RecordStatus status={assignment.submission.status}/></dd></div><div><dt>Submitted At</dt><dd>{formatAdminDateTime(assignment.submission.submitted_at)}</dd></div><div><dt>Marks</dt><dd>{assignment.submission.marks_obtained??"—"}</dd></div></dl>{assignment.submission.feedback&&<div className="pr-note"><strong>Teacher Feedback</strong><p>{assignment.submission.feedback}</p></div>}</section>:<div className="pr-note">{["expired","closed"].includes(effectiveStatus(assignment))?"Submission closed — no work submitted.":"This assignment has not been submitted yet."}</div>}
+</article>
                       )
                     )}
 

@@ -1,6 +1,5 @@
 "use client";
 import { attendanceTone } from "@/utils/metricTone";
-import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -13,6 +12,9 @@ import ParentTopbar from "@/components/parent/ParentTopbar";
 import ParentFeatureRestricted, { isParentClassFeatureRestricted } from "@/components/parent/ParentFeatureRestricted";
 
 import "../../student/dashboard/dashboard.css";
+import "../parent-records-refresh.css";
+import {RecordHeading,RecordPicker,RecordStudent,RecordMetrics,RecordStatus} from "@/components/parent/ParentRecordUI";
+import {formatAdminDate} from "@/utils/adminFormat";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -152,28 +154,9 @@ function ParentAttendanceContent({requestedChildId}:{requestedChildId:string|nul
     router.replace(parentChildRecordHref("/parent/attendance", childId), {scroll:false});
   };
 
-  const getStatusBadge = (statusValue: string) => {
-    const status = statusValue.toLowerCase();
-
-    if (status === "present") {
-      return "bg-success";
-    }
-
-    if (status === "absent") {
-      return "bg-danger";
-    }
-
-    if (status === "late") {
-      return "bg-warning text-dark";
-    }
-
-    if (status === "excused") {
-      return "bg-info text-dark";
-    }
-
-    return "bg-secondary";
-  };
-
+  const [search,setSearch]=useState("");
+  const [status,setStatus]=useState("all");
+  const visibleRecords=records.filter(r=>(status==="all"||r.status.toLowerCase()===status)&&[r.date,formatAdminDate(r.date),r.subject_name,r.teacher_name,r.remarks].some(v=>String(v||"").toLowerCase().includes(search.trim().toLowerCase())));
   const selectedChild = children.find(
     (child) => String(child.student_profile_id) === selectedChildId
   );
@@ -194,65 +177,16 @@ function ParentAttendanceContent({requestedChildId}:{requestedChildId:string|nul
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid pr-refresh pr-attendance">
 
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Attendance
-              </h2>
-
-              <p className="text-muted mb-0">
-                View your child's attendance summary and records.
-              </p>
-            </div>
-
+            <RecordHeading title="Attendance" description="View your child's attendance summary and records."/>
             {error && !featureRestricted && (
               <div className="alert alert-danger">
                 {error}
               </div>
             )}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-
-                <div className="row align-items-end">
-
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      Select Child
-                    </label>
-
-                    <select
-                      className="form-select"
-                      value={selectedChildId}
-                      disabled={loadingChildren}
-                      onChange={(e) =>
-                        handleChildChange(e.target.value)
-                      }
-                    >
-                      <option value="">
-                        {loadingChildren
-                          ? "Loading children..."
-                          : "Select Child"}
-                      </option>
-
-                      {children.map((child) => (
-                        <option
-                          key={child.student_profile_id}
-                          value={child.student_profile_id}
-                        >
-                          {formatPortalName(child.name)} -{" "}
-                          {child.classroom_name}{" "}
-                          {child.section_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
+            <RecordPicker list={children} value={selectedChildId} onChange={handleChildChange} disabled={loadingChildren}/>
             {featureRestricted && (
               <ParentFeatureRestricted
                 featureName="Attendance"
@@ -268,163 +202,25 @@ function ParentAttendanceContent({requestedChildId}:{requestedChildId:string|nul
               </div>
             ) : selectedChildId && student && summary ? (
               <>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-
-                    <div className="row g-3">
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Student
-                        </div>
-
-                        <div className="fw-bold">
-                          {formatPortalName(student.name)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Roll Number
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.roll_number || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Class
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.classroom_name}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Section
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.section_name}
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </div>
-
-
-                  <div className="col-md-6 col-xl-3">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-                        <div className="text-muted small mb-2">
-                          Attendance
-                        </div>
-
-                        <h3 className={`fw-bold mb-0 portal-metric-value portal-tone-${attendanceTone(summary.attendance_percentage)}`}>
-                          {summary.attendance_percentage == null ? "N/A" : `${summary.attendance_percentage}%`}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-6 col-xl-3">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-                        <div className="text-muted small mb-2">
-                          Present (incl. late)
-                        </div>
-
-                        <h3 className="fw-bold mb-0">
-                          {summary.present + summary.late}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-6 col-xl-3">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-                        <div className="text-muted small mb-2">
-                          Absent
-                        </div>
-
-                        <h3 className="fw-bold mb-0">
-                          {summary.absent}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-6 col-xl-3">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-                        <div className="text-muted small mb-2">
-                          Total Classes
-                        </div>
-
-                        <h3 className="fw-bold mb-0">
-                          {summary.total_classes}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-
-                <div className="row g-4 mb-4 portal-attendance-metrics">
-
-                  <div className="col-md-6">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-
-                        <div className="text-muted small mb-2">
-                          Late
-                        </div>
-
-                        <h4 className="fw-bold mb-0">
-                          {summary.late}
-                        </h4>
-
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-6">
-                    <div className="card border-0 shadow-sm h-100">
-                      <div className="card-body p-4">
-
-                        <div className="text-muted small mb-2">
-                          Excused
-                        </div>
-
-                        <h4 className="fw-bold mb-0">
-                          {summary.excused}
-                        </h4>
-
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-
+                <RecordStudent student={student}/>
+                <RecordMetrics items={[
+{label:"Attendance",value:summary.attendance_percentage==null?"N/A":summary.attendance_percentage+"%",icon:"dashboard",tone:attendanceTone(summary.attendance_percentage)==="success"?"green":attendanceTone(summary.attendance_percentage)==="warning"?"amber":attendanceTone(summary.attendance_percentage)==="danger"?"red":"slate"},
+{label:"Present (incl. late)",value:summary.present+summary.late,icon:"attendance",tone:"green"},
+{label:"Absent",value:summary.absent,icon:"calendar",tone:"red"},
+{label:"Total Classes",value:summary.total_classes,icon:"school",tone:"blue"},
+{label:"Late",value:summary.late,icon:"calendar",tone:"amber",note:"Included in present"},
+{label:"Excused",value:summary.excused,icon:"documents",tone:"purple"}]}/>
                 <div className="card border-0 shadow-sm">
                   <div className="card-body p-4">
 
-                    <h5 className="fw-bold mb-4">
-                      Attendance History
-                    </h5>
+                    <div className="pr-toolbar"><div><h5>Attendance History <span className="pr-count">{records.length}</span></h5><p>Review recorded attendance.</p></div><div className="pr-controls"><label>Search<input type="search" className="form-control" placeholder="Subject, teacher or date..." value={search} onChange={e=>setSearch(e.target.value)}/></label><label>Status<select className="form-select" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All Status</option>{["present","absent","late","excused"].map(v=><option key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</option>)}</select></label></div></div>
 
                     {records.length === 0 ? (
                       <div className="portal-empty-state text-center text-muted py-4"><PortalEmptyIcon />
                         No attendance records found.<PortalEmptyActions links={[["My Children","/parent/children"],["Leave Requests","/parent/leave-requests"]]} />
                       </div>
-                    ) : (
-                      <div className="table-responsive">
+                    ) : visibleRecords.length===0?<div className="pr-empty">No matching records. <button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{setSearch("");setStatus("all");}}>Clear Filters</button></div>:(
+                      <div className="table-responsive pr-table">
 
                         <table className="table align-middle">
 
@@ -439,11 +235,11 @@ function ParentAttendanceContent({requestedChildId}:{requestedChildId:string|nul
                           </thead>
 
                           <tbody>
-                            {records.map((record) => (
+                            {visibleRecords.map((record) => (
                               <tr key={record.id}>
 
                                 <td>
-                                  {record.date}
+                                  {formatAdminDate(record.date)}
                                 </td>
 
                                 <td className="fw-semibold">
@@ -455,13 +251,7 @@ function ParentAttendanceContent({requestedChildId}:{requestedChildId:string|nul
                                 </td>
 
                                 <td>
-                                  <span
-                                    className={`badge ${getStatusBadge(
-                                      record.status
-                                    )}`}
-                                  >
-                                    {formatUiLabel(record.status)}
-                                  </span>
+<RecordStatus status={record.status}/>
                                 </td>
 
                                 <td>

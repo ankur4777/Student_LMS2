@@ -12,6 +12,9 @@ import ParentTopbar from "@/components/parent/ParentTopbar";
 import ParentFeatureRestricted, { isParentClassFeatureRestricted } from "@/components/parent/ParentFeatureRestricted";
 
 import "../../student/dashboard/dashboard.css";
+import "../parent-records-refresh.css";
+import {RecordHeading,RecordPicker,RecordStudent} from "@/components/parent/ParentRecordUI";
+
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -173,67 +176,16 @@ function ParentResultsContent({requestedChildId}:{requestedChildId:string|null})
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
+          <div className="container-fluid pr-refresh pr-results">
 
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Examination Results
-              </h2>
-
-              <p className="text-muted mb-0">
-                View your child's published examination results.
-              </p>
-            </div>
-
+            <RecordHeading title="Examination Results" description="View your child's published examination results."/>
             {error && !featureRestricted && (
               <div className="alert alert-danger">
                 {error}
               </div>
             )}
 
-            <div className="card border-0 shadow-sm mb-4">
-              <div className="card-body p-4">
-
-                <div className="row align-items-end">
-
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      Select Child
-                    </label>
-
-                    <select
-                      className="form-select"
-                      value={selectedChildId}
-                      disabled={loadingChildren || loadingResults}
-                      onChange={(e) =>
-                        handleChildChange(
-                          e.target.value
-                        )
-                      }
-                    >
-                      <option value="">
-                        {loadingChildren
-                          ? "Loading children..."
-                          : "Select Child"}
-                      </option>
-
-                      {children.map((child) => (
-                        <option
-                          key={child.student_profile_id}
-                          value={child.student_profile_id}
-                        >
-                          {formatPortalName(child.name)} -{" "}
-                          {child.classroom_name}{" "}
-                          {child.section_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
+            <RecordPicker list={children} value={selectedChildId} onChange={handleChildChange} disabled={loadingChildren}/>
             {featureRestricted && (
               <ParentFeatureRestricted
                 featureName="Results"
@@ -249,56 +201,7 @@ function ParentResultsContent({requestedChildId}:{requestedChildId:string|null})
               </div>
             ) : selectedChildId && student ? (
               <>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-
-                    <div className="row g-3">
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Student
-                        </div>
-
-                        <div className="fw-bold">
-                          {formatPortalName(student.name)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Roll Number
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.roll_number || "-"}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Class
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.classroom_name}
-                        </div>
-                      </div>
-
-                      <div className="col-md-3">
-                        <div className="text-muted small">
-                          Section
-                        </div>
-
-                        <div className="fw-bold">
-                          {student.section_name}
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </div>
-                </div>
-
+                <RecordStudent student={student}/>
                 {exams.length === 0 ? (
                   <div className="card border-0 shadow-sm">
                     <div className="portal-empty-state card-body py-5 text-center"><PortalEmptyIcon />
