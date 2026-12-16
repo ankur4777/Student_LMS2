@@ -1,4 +1,5 @@
 "use client";
+import { parentChildRecordHref } from "@/utils/parentChildSelection";
 import { attendanceTone } from "@/utils/metricTone";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
@@ -508,9 +509,9 @@ export default function ParentDashboardPage() {
                           {child.featureAccess.results&&<div><small>Latest Result</small><strong>{child.latestResult}</strong></div>}
                         </div>}
                         <div className="pd-child-actions">
-                          {child.featureAccess.attendance&&<Link className="btn btn-outline-primary btn-sm" href="/parent/attendance"><ParentIcon name="attendance" size={15}/>Attendance</Link>}
-                          {child.featureAccess.assignments&&<Link className="btn btn-outline-primary btn-sm" href="/parent/assignments"><ParentIcon name="assignments" size={15}/>Assignments</Link>}
-                          {child.featureAccess.results&&<Link className="btn btn-outline-primary btn-sm" href="/parent/results"><ParentIcon name="results" size={15}/>Results</Link>}
+                          {child.featureAccess.attendance&&<Link className="btn btn-outline-primary btn-sm" href={parentChildRecordHref("/parent/attendance",child.student_profile_id)}><ParentIcon name="attendance" size={15}/>Attendance</Link>}
+                          {child.featureAccess.assignments&&<Link className="btn btn-outline-primary btn-sm" href={parentChildRecordHref("/parent/assignments",child.student_profile_id)}><ParentIcon name="assignments" size={15}/>Assignments</Link>}
+                          {child.featureAccess.results&&<Link className="btn btn-outline-primary btn-sm" href={parentChildRecordHref("/parent/results",child.student_profile_id)}><ParentIcon name="results" size={15}/>Results</Link>}
                           <Link className="btn btn-primary btn-sm pd-view" href={`/parent/children/${child.student_profile_id}`}>View Profile <ParentIcon name="arrow" size={14}/></Link>
                         </div>
                       </article>)}

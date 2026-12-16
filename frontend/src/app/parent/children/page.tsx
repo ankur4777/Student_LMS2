@@ -1,4 +1,5 @@
 "use client";
+import { parentChildRecordHref } from "@/utils/parentChildSelection";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
 import Link from "next/link";
@@ -265,21 +266,21 @@ export default function ParentChildrenPage() {
                           </Link>
                           <Link
                             className="btn btn-outline-primary btn-sm"
-                            href="/parent/attendance"
+                            href={parentChildRecordHref("/parent/attendance",child.student_profile_id)}
                           >
                             Attendance
                           </Link>
 
                           <Link
                             className="btn btn-outline-primary btn-sm"
-                            href="/parent/assignments"
+                            href={parentChildRecordHref("/parent/assignments",child.student_profile_id)}
                           >
                             Assignments
                           </Link>
 
                           <Link
                             className="btn btn-outline-primary btn-sm"
-                            href="/parent/results"
+                            href={parentChildRecordHref("/parent/results",child.student_profile_id)}
                           >
                             Results
                           </Link>

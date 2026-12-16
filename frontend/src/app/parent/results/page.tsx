@@ -3,8 +3,9 @@ import PortalExamResults from "@/components/portal/PortalExamResults";
 import PortalEmptyActions, { PortalEmptyIcon } from "@/components/portal/PortalEmptyActions";
 import { formatAdminName as formatPortalName } from "@/utils/adminFormat";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { parentChildRecordHref, resolveParentChildSelection } from "@/utils/parentChildSelection";
 
 import ParentSidebar from "@/components/parent/ParentSidebar";
 import ParentTopbar from "@/components/parent/ParentTopbar";
@@ -61,6 +62,16 @@ interface StudentInfo {
 }
 
 export default function ParentResultsPage() {
+  return <Suspense fallback={<div className="p-4 text-muted" role="status">Loading results...</div>}><ParentResultsRoute/></Suspense>;
+}
+
+function ParentResultsRoute() {
+  const requested = useSearchParams().get("child");
+  // A different child gets a fresh data view, never the previous child's records.
+  return <ParentResultsContent key={requested === null ? "default" : "child:"+requested} requestedChildId={requested}/>;
+}
+
+function ParentResultsContent({requestedChildId}:{requestedChildId:string|null}) {
   const router = useRouter();
 
   const [parent, setParent] = useState<ParentUser>({});
@@ -79,157 +90,66 @@ export default function ParentResultsPage() {
   useEffect(() => {
     const token = localStorage.getItem("parent_access_token");
     const savedParent = localStorage.getItem("parent_user");
-
     if (!token) {
       router.replace("/parent/login");
       return;
     }
-
     if (savedParent) {
+      try { setParent(JSON.parse(savedParent)); } catch { /* Ignore invalid storage. */ }
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const fetchJson = async (url:string) => {
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+        signal,
+      });
+      if (signal.aborted) throw new Error("Request cancelled.");
+      if (response.status === 401) {
+        localStorage.removeItem("parent_access_token");
+        localStorage.removeItem("parent_refresh_token");
+        localStorage.removeItem("parent_user");
+        router.replace("/parent/login");
+        throw new Error("Please sign in again.");
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.detail || "Unable to load results.");
+      return result;
+    };
+
+    async function load() {
       try {
-        setParent(JSON.parse(savedParent));
-      } catch {
-        // ignore invalid local storage
-      }
-    }
-
-    loadChildren(token);
-  }, [router]);
-
-  const clearParentSession = () => {
-    localStorage.removeItem("parent_access_token");
-    localStorage.removeItem("parent_refresh_token");
-    localStorage.removeItem("parent_user");
-  };
-
-  const loadChildren = async (token: string) => {
-    try {
-      setLoadingChildren(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_BASE}/api/accounts/parent/children/`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.status === 401) {
-        clearParentSession();
-        router.replace("/parent/login");
-        return;
-      }
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result?.detail || "Unable to load children."
-        );
-      }
-
-      const childList = result.children || [];
-
-      setChildren(childList);
-
-      if (childList.length === 1) {
-        const childId = String(
-          childList[0].student_profile_id
-        );
-
+        const linked = await fetchJson(`${API_BASE}/api/accounts/parent/children/`);
+        if (signal.aborted) return;
+        const childList:Child[] = Array.isArray(linked.children) ? linked.children : [];
+        setChildren(childList);
+        const childId = resolveParentChildSelection(childList, requestedChildId);
         setSelectedChildId(childId);
-
-        await loadResults(
-          token,
-          childId
-        );
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load children."
-      );
-    } finally {
-      setLoadingChildren(false);
-    }
-  };
-
-  const loadResults = async (
-    token: string,
-    childId: string
-  ) => {
-    try {
-      setLoadingResults(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_BASE}/api/results/parent/student/${childId}/`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        if (!childId) return;
+        setLoadingResults(true);
+        setLoadingChildren(false);
+        const result = await fetchJson(`${API_BASE}/api/results/parent/student/${encodeURIComponent(childId)}/`);
+        if (signal.aborted) return;
+        setStudent(result.student || null);
+        setExams(result.exams || []);
+      } catch (err) {
+        if (!signal.aborted) setError(err instanceof Error ? err.message : "Unable to load results.");
+      } finally {
+        if (!signal.aborted) {
+          setLoadingChildren(false);
+          setLoadingResults(false);
         }
-      );
-
-      if (response.status === 401) {
-        clearParentSession();
-        router.replace("/parent/login");
-        return;
       }
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result?.detail ||
-            "Unable to load student results."
-        );
-      }
-
-      setStudent(result.student || null);
-      setExams(result.exams || []);
-    } catch (err) {
-      setStudent(null);
-      setExams([]);
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load student results."
-      );
-    } finally {
-      setLoadingResults(false);
     }
-  };
+    void load();
+    return () => controller.abort();
+  }, [router, requestedChildId]);
 
-  const handleChildChange = async (
-    childId: string
-  ) => {
-    setSelectedChildId(childId);
-    setStudent(null);
-    setExams([]);
-    setError("");
-
-    if (!childId) {
-      return;
-    }
-
-    const token = localStorage.getItem(
-      "parent_access_token"
-    );
-
-    if (!token) {
-      router.replace("/parent/login");
-      return;
-    }
-
-    await loadResults(
-      token,
-      childId
-    );
+  const handleChildChange = (childId:string) => {
+    if (childId && !children.some(child => String(child.student_profile_id) === childId)) return;
+    router.replace(parentChildRecordHref("/parent/results", childId), {scroll:false});
   };
 
   const selectedChild = children.find(
@@ -321,7 +241,7 @@ export default function ParentResultsPage() {
               />
             )}
 
-            {featureRestricted ? null : loadingResults ? (
+            {featureRestricted ? null : (loadingChildren || loadingResults) ? (
               <div className="card border-0 shadow-sm">
                 <div className="card-body py-5 text-center text-muted">
                   Loading results...
@@ -389,7 +309,7 @@ export default function ParentResultsPage() {
 
                       <p className="text-muted mb-0">
                         Published examination results will appear here.
-                      </p><PortalEmptyActions links={[["My Children","/parent/children"],["Attendance","/parent/attendance"],["Assignments","/parent/assignments"]]} />
+                      </p><PortalEmptyActions links={[["My Children","/parent/children"],["Attendance",parentChildRecordHref("/parent/attendance",selectedChildId)],["Assignments",parentChildRecordHref("/parent/assignments",selectedChildId)]]} />
 
                     </div>
                   </div>
