@@ -13,6 +13,8 @@ import ChangePasswordCard from "@/components/auth/ChangePasswordCard";
 import AdminIcon from "@/components/college-admin/AdminIcon";
 
 import "../dashboard/dashboard.css";
+import "./profile-refresh.css";
+import { formatAdminDate } from "@/utils/adminFormat";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -106,6 +108,12 @@ export default function StudentProfilePage() {
   const [picturePreview, setPicturePreview] = useState("");
   const [uploadingPicture, setUploadingPicture] = useState(false);
   const [pictureMessage, setPictureMessage] = useState("");
+  const [pictureError,setPictureError]=useState("");
+  const [failedPicture,setFailedPicture]=useState("");
+  const [refreshKey,setRefreshKey]=useState(0);
+  const pictureInput=useFeedbackScopeRef<HTMLInputElement>(null);
+  const uploadLock=useFeedbackScopeRef(false);
+  useEffect(()=>()=>{if(picturePreview.startsWith("blob:"))URL.revokeObjectURL(picturePreview);},[picturePreview]);
 
   const clearStudentSession = useCallback(() => {
     localStorage.removeItem("student_access_token");
@@ -128,6 +136,7 @@ export default function StudentProfilePage() {
     let isMounted = true;
 
     const loadProfile = async () => {
+      setLoading(true);setError("");
       try {
         const token = getToken();
 
@@ -141,6 +150,7 @@ export default function StudentProfilePage() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            cache:"no-store",
           }, feedbackScopeRef.current
         );
 
@@ -203,14 +213,18 @@ export default function StudentProfilePage() {
     return () => {
       isMounted = false;
     };
-  }, [clearStudentSession, getToken, router]);
+  }, [clearStudentSession, getToken, router, refreshKey]);
 
   const handlePictureChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
+    if(uploadLock.current)return;
     const file = event.target.files?.[0] || null;
+    setPictureFile(null);
+    setPicturePreview("");
+    setFailedPicture("");
     setPictureMessage("");
-    setError("");
+    setPictureError("");
 
     if (!file) {
       setPictureFile(null);
@@ -223,28 +237,26 @@ export default function StudentProfilePage() {
         file.type
       )
     ) {
-      setError("Please choose a JPG, PNG, or WebP image.");
+      setPictureError("Please choose a JPG, PNG, or WebP image.");
       event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError("Profile picture must be 5 MB or smaller.");
+      setPictureError("Profile picture must be 5 MB or smaller.");
       event.target.value = "";
       return;
     }
 
-    if (picturePreview.startsWith("blob:")) {
-      URL.revokeObjectURL(picturePreview);
-    }
 
     setPictureFile(file);
     setPicturePreview(URL.createObjectURL(file));
   };
 
   const uploadProfilePicture = async () => {
+    if(uploadLock.current)return;
     if (!pictureFile) {
-      setError("Please choose a profile picture first.");
+      setPictureError("Please choose a profile picture first.");
       return;
     }
 
@@ -254,8 +266,9 @@ export default function StudentProfilePage() {
     }
 
     try {
+      uploadLock.current=true;
       setUploadingPicture(true);
-      setError("");
+      setPictureError("");
       setPictureMessage("");
 
       const formData = new FormData();
@@ -297,12 +310,11 @@ export default function StudentProfilePage() {
           : current
       );
 
-      if (picturePreview.startsWith("blob:")) {
-        URL.revokeObjectURL(picturePreview);
-      }
 
       setPictureFile(null);
       setPicturePreview("");
+      setFailedPicture("");
+      if(pictureInput.current)pictureInput.current.value="";
       setPictureMessage(
         result.message || "Profile picture updated successfully."
       );
@@ -326,14 +338,18 @@ export default function StudentProfilePage() {
       }
     } catch (err) {
       if (err instanceof Error) {
-        setError(err.message);
+        setPictureError(err.message);
       }
     } finally {
+      uploadLock.current=false;
       setUploadingPicture(false);
     }
   };
 
   const displayName = displayCase(profile?.name || student.name || student.username || "Student");
+  const avatarUrl=picturePreview||profile?.profile_picture||"";
+  const fields=[["Full Name",displayCase(profile?.name)],["Username",profile?.username],["Admission Number",profile?.admission_number],["Roll Number",enrollment?.roll_number],["Date of Birth",formatAdminDate(profile?.date_of_birth)],["Admission Date",formatAdminDate(profile?.admission_date)],["College / Organization",profile?.organization]];
+  const cancelPicture=()=>{setPictureFile(null);setPicturePreview("");setPictureError("");setPictureMessage("");if(pictureInput.current)pictureInput.current.value="";};
 
   return (
     <div ref={feedbackScopeRef} className="student-dashboard portal-profile-refresh">
@@ -350,329 +366,49 @@ export default function StudentProfilePage() {
         />
 
         <div className="student-dashboard-content">
-          <div className="container-fluid">
-            <div className="mb-4">
-              <h2 className="fw-bold mb-1">
-                Profile
-              </h2>
-
-              <p className="text-muted mb-0">
-                View your student account and academic details, and update your profile picture.
-              </p>
-            </div>
-
-            {error && (
-              <div className="alert alert-danger">
-                {error}
-              </div>
-            )}
-
-            {loading ? (
-              <div className="card border-0 shadow-sm">
-                <div className="card-body py-5 text-center text-muted">
-                  Loading profile...
+          <div className="container-fluid sp-profile">
+            <header className="sp-intro"><h2>Profile</h2><p>Manage your profile picture and account security, and review your academic information.</p></header>
+            {error&&<div className="alert alert-danger sp-feedback" role="alert"><span>{error}</span><button type="button" className="btn btn-outline-danger btn-sm" disabled={loading} onClick={()=>setRefreshKey(key=>key+1)}>Try Again</button></div>}
+            {loading?<div className="sp-panel sp-empty" role="status">Loading profile...</div>:profile?<>
+              <section className="sp-panel sp-identity" aria-label="Student profile overview">
+                <div className="sp-identity-main">
+                  <div className="sp-avatar">{avatarUrl&&failedPicture!==avatarUrl?<img src={avatarUrl} alt="Student profile" onError={()=>setFailedPicture(avatarUrl)}/>:<span aria-hidden="true">{avatarInitials(displayName)}</span>}</div>
+                  <div className="sp-identity-copy"><span className="sp-kicker">STUDENT ACCOUNT</span><h3>{displayName}</h3><p>{profile.organization||"Student Portal"}{profile.admission_number?" · Admission No. "+profile.admission_number:""}</p><span className="sp-username">@{profile.username||student.username||"student"}</span><div className="sp-identity-tags">{enrollment&&<><span className="sp-tag sp-blue">Class {formatValue(enrollment.classroom_name)} · Section {formatValue(enrollment.section_name)}</span><span className={`sp-tag ${enrollment.is_active?"sp-green":"sp-slate"}`}><i aria-hidden="true"/>{enrollment.is_active?"Active Enrollment":"Inactive Enrollment"}</span></>}</div></div>
                 </div>
-              </div>
-            ) : (
-              <>
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
-                      <div>
-                        <h5 className="fw-bold mb-1">
-                          Profile Picture
-                        </h5>
-                        <p className="text-muted small mb-0">
-                          Upload a JPG, PNG, or WebP image up to 5 MB.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center flex-wrap gap-4 portal-profile-picture">
-                      <div
-                        className="rounded-circle border bg-light d-flex align-items-center justify-content-center overflow-hidden"
-                        style={{ width: 112, height: 112 }}
-                      >
-                        {picturePreview || profile?.profile_picture ? (
-                          <img
-                            src={
-                              picturePreview ||
-                              profile?.profile_picture ||
-                              ""
-                            }
-                            alt="Student profile"
-                            className="w-100 h-100"
-                            style={{ objectFit: "cover" }}
-                          />
-                        ) : (
-                          <span className="fw-bold fs-3 text-muted">
-                            {avatarInitials(displayName)}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex-grow-1" style={{ minWidth: 260 }}>
-                        <input
-                          className="form-control mb-3"
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={handlePictureChange}
-                        />
-
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          disabled={!pictureFile || uploadingPicture}
-                          onClick={uploadProfilePicture}
-                        >
-                          {uploadingPicture
-                            ? "Uploading..."
-                            : "Update Profile Picture"}
-                        </button>
-
-                        {pictureMessage && (
-                          <div className="text-success small mt-2">
-                            {pictureMessage}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                <div className="sp-upload">
+                  <div className="sp-upload-head"><span className="sp-icon sp-blue"><AdminIcon name="edit" size={18}/></span><div><h5>Profile Picture</h5><p>JPG, PNG or WebP · Maximum 5 MB</p></div></div>
+                  <label className="form-label small" htmlFor="sp-picture-file">Choose a new picture</label>
+                  <input ref={pictureInput} id="sp-picture-file" className="form-control" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingPicture} onChange={handlePictureChange} aria-describedby={pictureError?"sp-picture-error":undefined} aria-invalid={!!pictureError}/>
+                  <div className="sp-upload-actions"><button type="button" className="btn btn-primary btn-sm" disabled={!pictureFile||uploadingPicture} onClick={()=>void uploadProfilePicture()}><AdminIcon name="edit" size={15}/>{uploadingPicture?"Uploading...":"Update Profile Picture"}</button>{pictureFile&&<button type="button" className="btn btn-outline-secondary btn-sm" disabled={uploadingPicture} onClick={cancelPicture}>Cancel</button>}</div>
+                  {pictureError&&<div id="sp-picture-error" className="sp-note sp-red" role="alert">{pictureError}</div>}
+                  {pictureMessage&&<div className="sp-note sp-green" role="status">{pictureMessage}</div>}
                 </div>
-
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="students" size={17}/></span>Student Information</h5>
-
-                    <div className="row g-3 portal-profile-field-grid">
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Name
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(displayCase(profile?.name))}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Username
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.username)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Email
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.email)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Admission Number
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.admission_number)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Roll Number
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(enrollment?.roll_number)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          College / Organization
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.organization)}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Phone
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.phone)}
-                          {!!profile?.identity_review_fields?.length && <div className="small text-warning-emphasis mt-2">Please contact your college administrator to review: {profile.identity_review_fields.join(", ")}.</div>}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Residential Address
-                        </div>
-
-                        <div className="fw-semibold portal-address-notes">
-                          <div style={{whiteSpace:"pre-line"}}>{formatValue(profile?.address)}</div>
-                          {profile?.postal_code && <div className="small">Postal / ZIP / PIN code: {profile.postal_code}</div>}
-                          {profile?.institution_region && <div className="small text-muted mt-2">Institution region: {profile.institution_region.country_name} ({profile.institution_region.display_currency}). Your residential address is independent of institution location.</div>}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Date of Birth
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.date_of_birth)}
-                          {profile?.date_review_warning && <div className="small text-danger mt-1">Date information requires review. Contact your college administrator.</div>}
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xl-4">
-                        <div className="text-muted small">
-                          Admission Date
-                        </div>
-
-                        <div className="fw-semibold">
-                          {formatValue(profile?.admission_date)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              </section>
+              <section className="sp-panel" aria-labelledby="sp-info-heading">
+                <div className="sp-heading"><span className="sp-icon sp-red"><AdminIcon name="students" size={20}/></span><div><h5 id="sp-info-heading">Student Information</h5><p>Personal, admission and contact details.</p></div><span className="sp-tag sp-slate">View only</span></div>
+                <div className="sp-info-layout">
+                  <div className="sp-info-group"><h6>Personal & Admission Details</h6><dl className="sp-fields">{fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{formatValue(value)}</dd></div>)}</dl>{profile.date_review_warning&&<div className="sp-note sp-red">Date information requires review. Contact your college administrator.</div>}</div>
+                  <div className="sp-contact"><h6>Contact Information</h6><dl className="sp-contact-list">
+                    <div><span className="sp-icon sp-blue"><AdminIcon name="mail" size={17}/></span><div><dt>Email Address</dt><dd>{formatValue(profile.email)}</dd></div></div>
+                    <div><span className="sp-icon sp-blue"><AdminIcon name="phone" size={17}/></span><div><dt>Phone Number</dt><dd>{formatValue(profile.phone)}</dd></div></div>
+                    <div><span className="sp-icon sp-blue"><AdminIcon name="documents" size={17}/></span><div><dt>Residential Address</dt><dd className="sp-address">{formatValue(profile.address)}</dd>{profile.postal_code&&<p>Postal / ZIP / PIN code: {profile.postal_code}</p>}</div></div>
+                  </dl>{profile.institution_region&&<p>Institution region: {profile.institution_region.country_name} ({profile.institution_region.display_currency}). Your residential address is independent of institution location.</p>}
+                  {!!profile.identity_review_fields?.length&&<div className="sp-note sp-amber" role="status">Please contact your college administrator to review: {profile.identity_review_fields.join(", ")}.</div>}
+                  <p>Contact your college administrator if your profile details need to be updated.</p></div>
                 </div>
-
-                <div className="card border-0 shadow-sm mb-4">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="parents" size={17}/></span>Parent / Guardian Information</h5>
-
-                    {parents.length > 0 ? (
-                      <div className="row g-3">
-                        {parents.map((parent, index) => (
-                          <div
-                            key={index}
-                            className="col-12 col-xl-6"
-                          >
-                            <div className="border rounded-3 p-3 h-100">
-                              <h6 className="fw-bold mb-3">
-                                {formatValue(parent.relationship_label || parent.relationship)}
-                              </h6>
-
-                              <div className="row g-3">
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">Name</div>
-                                  <div className="fw-semibold">
-                                    {formatValue(displayCase(parent.name))}
-                                  </div>
-                                </div>
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">Phone</div>
-                                  <div className="fw-semibold">
-                                    {formatValue(parent.phone)}
-                                  </div>
-                                </div>
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">Email</div>
-                                  <div className="fw-semibold text-break">
-                                    {formatValue(parent.email)}
-                                  </div>
-                                </div>
-                                <div className="col-sm-6">
-                                  <div className="text-muted small">Occupation</div>
-                                  <div className="fw-semibold">
-                                    {formatValue(displayCase(parent.occupation))}
-                                    {!!parent.identity_review_fields?.length && <div className="small text-warning-emphasis mt-1">Guardian details need review: {parent.identity_review_fields.join(", ")}.</div>}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-muted mb-0">
-                        No parent or guardian details are linked to your profile.
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="card border-0 shadow-sm">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-4"><span className="portal-section-icon"><AdminIcon name="classes" size={17}/></span>Academic Information</h5>
-
-                    {enrollment ? (
-                      <div className="row g-3 portal-profile-field-grid">
-                        <div className="col-md-6 col-xl-4">
-                          <div className="text-muted small">
-                            Class
-                          </div>
-
-                          <div className="fw-semibold">
-                            {formatValue(enrollment.classroom_name)}
-                          </div>
-                        </div>
-
-                        <div className="col-md-6 col-xl-4">
-                          <div className="text-muted small">
-                            Section
-                          </div>
-
-                          <div className="fw-semibold">
-                            {formatValue(enrollment.section_name)}
-                          </div>
-                        </div>
-
-                        <div className="col-md-6 col-xl-4">
-                          <div className="text-muted small">
-                            Enrollment Status
-                          </div>
-
-                          <div className="fw-semibold">
-                            {enrollment.is_active
-                              ? "Active"
-                              : "Inactive"}
-                          </div>
-                        </div>
-
-                        <div className="col-md-6 col-xl-4">
-                          <div className="text-muted small">
-                            Class Enrollment Recorded On
-                          </div>
-
-                          <div className="fw-semibold">
-                            {formatValue(enrollment.enrolled_at)}
-                            <div className="small text-muted mt-1">Class enrollment may be recorded after institution admission.</div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-muted mb-0">
-                        No active enrollment found.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-      <ChangePasswordCard
-        accessTokenKey="student_access_token"
-        refreshTokenKey="student_refresh_token"
-        userStorageKey="student_user"
-        loginPath="/student/login"
-        compactProfile
-      />
-
+              </section>
+              <section className="sp-panel" aria-labelledby="sp-guardian-heading">
+                <div className="sp-heading"><span className="sp-icon sp-red"><AdminIcon name="parents" size={20}/></span><div><h5 id="sp-guardian-heading">Parent / Guardian Information <span className="sp-tag sp-blue">{parents.length} linked</span></h5><p>Your linked parent and guardian contact details.</p></div></div>
+                {parents.length?<div className="sp-guardians">{parents.map((parent,index)=><article className="sp-guardian" key={index}><div className="sp-guardian-head"><span className="sp-icon sp-purple"><AdminIcon name="parents" size={19}/></span><div><h6>{formatValue(displayCase(parent.name))}</h6><span className="sp-tag sp-slate">{formatValue(parent.relationship_label||parent.relationship)}</span></div></div><dl className="sp-fields">{[["Phone",parent.phone],["Email",parent.email],["Occupation",displayCase(parent.occupation)]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{formatValue(value)}</dd></div>)}</dl>{!!parent.identity_review_fields?.length&&<div className="sp-note sp-amber">Guardian details need review: {parent.identity_review_fields.join(", ")}.</div>}</article>)}</div>:<div className="sp-empty"><AdminIcon name="parents" size={26}/><strong>No linked guardians</strong><span>No parent or guardian details are linked to your profile.</span></div>}
+              </section>
+              <section className="sp-panel" aria-labelledby="sp-academic-heading">
+                <div className="sp-heading"><span className="sp-icon sp-red"><AdminIcon name="classes" size={20}/></span><div><h5 id="sp-academic-heading">Academic Information</h5><p>Current class, section and enrollment records.</p></div></div>
+                {enrollment?<><dl className="sp-academic-grid"><div><dt>Class</dt><dd>{formatValue(enrollment.classroom_name)}</dd></div><div><dt>Section</dt><dd>{formatValue(enrollment.section_name)}</dd></div><div><dt>Enrollment Status</dt><dd><span className={`sp-tag ${enrollment.is_active?"sp-green":"sp-slate"}`}><i aria-hidden="true"/>{enrollment.is_active?"Active":"Inactive"}</span></dd></div><div><dt>Class Enrollment Recorded On</dt><dd>{formatAdminDate(enrollment.enrolled_at)}</dd></div></dl><p className="sp-footnote">Class enrollment may be recorded after institution admission.</p></>:<div className="sp-empty"><AdminIcon name="classes" size={26}/><strong>No active enrollment found</strong><span>Contact your college administrator for enrollment information.</span></div>}
+              </section>
+            </>:!error?<div className="sp-panel sp-empty">Profile information is not available. Contact your college administrator.</div>:null}
+            <section className="sp-security" aria-label="Account security">
+              <ChangePasswordCard accessTokenKey="student_access_token" refreshTokenKey="student_refresh_token" userStorageKey="student_user" loginPath="/student/login" compactProfile/>
+            </section>
           </div>
         </div>
       </main>
