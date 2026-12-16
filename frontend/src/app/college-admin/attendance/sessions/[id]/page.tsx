@@ -1,4 +1,5 @@
 "use client";
+import AttendanceExport from "@/components/attendance/AttendanceExport";
 import { formatUiLabel } from "@/utils/uiLabel";
 import { formatAdminDate, formatAdminTime } from "@/utils/adminFormat";
 import ManagementSummary from "@/components/college-admin/ManagementSummary";
@@ -184,12 +185,15 @@ export default function CollegeAdminAttendanceSessionPage() {
                 </p>
               </div>
 
-              <Link
-                href="/college-admin/attendance"
-                className="btn btn-outline-secondary manage-back-button"
-              >
-                <AdminIcon name="back" size={16}/> Back to Attendance
-              </Link>
+              <div className="d-flex align-items-center flex-wrap gap-2">
+                <AttendanceExport disabled={loading||!!error||!session||students.length===0} getReport={()=>({
+                  title:"Attendance Session Register",filename:`attendance-session-${session?.id||params.id}`,
+                  details:[["College",admin.organization||""],["Date",session?.date],["Start Time",session?.start_time],["End Time",session?.end_time],["Teacher",session?.teacher_name],["Subject",session?.subject_name],["Class",session?.class_name],["Section",session?.section_name],["Academic Session",session?.academic_session_name],["Topic",session?.topic],["Total Students",session?.total_students],["Present (including late)",(session?.present??0)+(session?.late??0)],["Late (subset)",session?.late],["Absent",session?.absent],["Excused",session?.excused],["Attendance",session?.attendance_percentage==null?"N/A":`${session.attendance_percentage}%`]],
+                  headers:["Student","Username","Roll Number","Status","Remarks"],
+                  rows:students.map(record=>[record.student_name,record.username,record.roll_number,formatUiLabel(record.status),record.remarks]),
+                })}/>
+                <Link href="/college-admin/attendance" className="btn btn-outline-secondary manage-back-button"><AdminIcon name="back" size={16}/> Back to Attendance</Link>
+              </div>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}

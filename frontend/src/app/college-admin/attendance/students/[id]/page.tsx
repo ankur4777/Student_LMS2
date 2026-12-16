@@ -1,4 +1,5 @@
 "use client";
+import AttendanceExport from "@/components/attendance/AttendanceExport";
 import { formatUiLabel } from "@/utils/uiLabel";
 
 import Link from "next/link";
@@ -172,12 +173,16 @@ export default function CollegeAdminStudentAttendancePage() {
                 </p>
               </div>
 
-              <Link
-                href="/college-admin/attendance"
-                className="btn btn-outline-secondary"
-              >
-                Back
-              </Link>
+              <div className="d-flex align-items-center flex-wrap gap-2">
+                <AttendanceExport disabled={loading||!!error||!student||!summary||records.length===0} getReport={()=>({
+                  title:"Student Attendance History",filename:`student-attendance-${params.id}`,
+                  details:[["College",admin.organization||""],["Student",student?.name],["Roll Number",student?.roll_number],["Class",student?.classroom_name],["Section",student?.section_name],["Academic Session",student?.academic_session_name],["Total Records",summary?.total_records],["Present (including late)",(summary?.present??0)+(summary?.late??0)],["Late (subset)",summary?.late],["Absent",summary?.absent],["Excused",summary?.excused],["Attendance",summary?.attendance_percentage==null?"N/A":`${summary.attendance_percentage}%`]],
+                  headers:["Date","Subject","Teacher","Topic","Section","Start Time","End Time","Status","Remarks"],
+                  rows:records.map(record=>[record.date,record.subject_name,record.teacher_name,record.topic,record.section_name,record.start_time,record.end_time,formatUiLabel(record.status),record.remarks]),
+                  landscape:true,
+                })}/>
+                <Link href="/college-admin/attendance" className="btn btn-outline-secondary">Back</Link>
+              </div>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}

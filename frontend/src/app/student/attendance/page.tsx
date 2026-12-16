@@ -1,4 +1,5 @@
 "use client";
+import AttendanceExport from "@/components/attendance/AttendanceExport";
 import { attendanceTone } from "@/utils/metricTone";
 import { formatUiLabel } from "@/utils/uiLabel";
 import PortalEmptyActions from "@/components/portal/PortalEmptyActions";
@@ -191,9 +192,12 @@ export default function StudentAttendancePage() {
                     </p>
                   </div>
 
-                  <span className="student-attendance-header-icon">
-                    <StudentIcon name="attendance" size={22} />
-                  </span>
+                  <AttendanceExport disabled={loading||!!error||!summary||records.length===0} getReport={()=>({
+                    title:"My Attendance Report", filename:"student-attendance",
+                    details:[["Student",student.name||student.username||"Student"],["College",student.organization||""],["Total Classes",summary?.total_classes],["Present (including late)",(summary?.present??0)+(summary?.late??0)],["Late (subset)",summary?.late],["Absent",summary?.absent],["Excused",summary?.excused],["Overall Attendance",percentageLabel]],
+                    headers:["Date","Subject","Section","Teacher","Start Time","End Time","Status","Remarks"],
+                    rows:records.map(record=>[record.date,record.subject_name,record.section_name,record.teacher_name,record.start_time,record.end_time,formatUiLabel(record.status),record.remarks]),
+                  })}/>
                 </section>
 
                 {loading && (

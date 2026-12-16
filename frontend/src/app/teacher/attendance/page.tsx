@@ -1,4 +1,5 @@
 "use client";
+import AttendanceExport from "@/components/attendance/AttendanceExport";
 import AdminIcon from "@/components/college-admin/AdminIcon";
 import ManagementSummary from "@/components/college-admin/ManagementSummary";
 
@@ -453,6 +454,27 @@ export default function TeacherAttendancePage() {
     }
   };
 
+  async function savedAttendanceReport() {
+    if (!activeAssignment || !attendanceDate) throw new Error("Select a class and date first.");
+    const token=localStorage.getItem("teacher_access_token");
+    if (!token) throw new Error("Please sign in again.");
+    const query=new URLSearchParams({assignment_id:String(activeAssignment.assignment_id),date:attendanceDate});
+    const response=await fetch(`${API_BASE}/api/attendance/teacher/session/?${query}`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.detail||"Unable to load saved attendance.");
+    if(!result.exists||!Array.isArray(result.attendance)||!result.attendance.length)throw new Error("No saved attendance records for this class and date.");
+    const records=result.attendance as {student_profile_id:number;name:string;status:AttendanceStatus;remarks:string}[];
+    const count=(status:AttendanceStatus)=>records.filter(record=>record.status===status).length;
+    const present=count("present")+count("late"), counted=present+count("absent");
+    const roster=new Map(activeAssignment.students.map(student=>[student.student_profile_id,student]));
+    return {
+      title:"Class Attendance Register",filename:`teacher-attendance-${activeAssignment.assignment_id}-${attendanceDate}`,
+      details:[["College",teacher.organization||""],["Teacher",teacher.name||teacher.username||"Teacher"],["Class",activeAssignment.classroom_name],["Section",activeAssignment.section_name],["Subject",activeAssignment.subject_name],["Date",attendanceDate],["Saved Records",records.length],["Present (including late)",present],["Late (subset)",count("late")],["Absent",count("absent")],["Excused",count("excused")],["Attendance",counted?`${(present/counted*100).toFixed(2)}%`:"N/A"]],
+      headers:["Roll Number","Student","Status","Remarks"],
+      rows:records.map(record=>[roster.get(record.student_profile_id)?.roll_number||"",record.name,record.status,record.remarks]),
+    };
+  }
+
   return (
     <div ref={feedbackScopeRef} className="teacher-dashboard teacher-management-refresh tm-attendance">
       <TeacherSidebar />
@@ -604,14 +626,12 @@ export default function TeacherAttendancePage() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className="btn btn-outline-success btn-sm"
-                      onClick={markAllPresent}
-                      disabled={loadingSession}
-                    >
-                      <AdminIcon name="status" size={16}/> Mark All Present
-                    </button>
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                      <AttendanceExport disabled={loadingSession||saving||!attendanceDate} getReport={savedAttendanceReport} hint="Exports saved records only. Save changes before downloading."/>
+                      <button type="button" className="btn btn-outline-success btn-sm" onClick={markAllPresent} disabled={loadingSession}>
+                        <AdminIcon name="status" size={16}/> Mark All Present
+                      </button>
+                    </div>
 
                   </div>
 

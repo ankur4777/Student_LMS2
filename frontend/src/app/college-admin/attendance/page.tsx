@@ -1,4 +1,5 @@
 "use client";
+import AttendanceExport from "@/components/attendance/AttendanceExport";
 import SearchableSelect from "@/components/common/SearchableSelect";
 
 import { formatAdminDate, formatAdminTime as formatTime } from "@/utils/adminFormat";
@@ -228,6 +229,24 @@ export default function CollegeAdminAttendancePage() {
     setApplied({academicSession,classroom,section,subject,teacher,date,dateFrom,dateTo});
   };
 
+  async function filteredAttendanceReport() {
+    const [summaryResult,sessionsResult]=await Promise.all([
+      fetchJson(buildUrl("/api/attendance/college-admin/summary/")),
+      fetchJson(buildUrl("/api/attendance/college-admin/sessions/")),
+    ]);
+    const data=summaryResult as Summary;
+    const rows=(sessionsResult.sessions||[]) as AttendanceSession[];
+    if(!rows.length)throw new Error("No attendance sessions match the applied filters.");
+    const optionName=(options:FilterOption[],id:string)=>id?(options.find(item=>String(item.id)===id)?.name||id):"All";
+    return {
+      title:"College Attendance Session Report",filename:"college-attendance-sessions",
+      details:[["College",admin.organization||""],["Academic Session",optionName(setup.academic_sessions,applied.academicSession)],["Class",optionName(setup.classes,applied.classroom)],["Section",optionName(setup.sections,applied.section)],["Subject",optionName(setup.subjects,applied.subject)],["Teacher",optionName(setup.teachers,applied.teacher)],["Date",applied.date||"All"],["From",applied.dateFrom||"All"],["To",applied.dateTo||"All"],["Total Sessions",data.total_sessions],["Attendance Records",data.total_records],["Present (including late)",data.present+data.late],["Late (subset)",data.late],["Absent",data.absent],["Excused",data.excused],["Overall Attendance",data.attendance_percentage==null?"N/A":`${data.attendance_percentage}%`]],
+      headers:["Date","Start Time","Teacher","Subject","Class","Section","Topic","Present (incl. late)","Absent","Late (subset)","Excused","Attendance %"],
+      rows:rows.map(session=>[session.date,session.start_time,session.teacher_name,session.subject_name,session.class_name,session.section_name,session.topic,session.present+session.late,session.absent,session.late,session.excused,session.attendance_percentage==null?"N/A":`${session.attendance_percentage}%`]),
+      landscape:true,
+    };
+  }
+
   return (
     <div className="teacher-dashboard college-admin-module-ui ca-attendance-page college-detail-redesign college-manage-redesign manage-attendance">
       <CollegeAdminSidebar />
@@ -240,13 +259,14 @@ export default function CollegeAdminAttendancePage() {
 
         <div className="teacher-dashboard-content">
           <div className="container-fluid">
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
               <div>
                 <h2 className="fw-bold mb-1">Attendance</h2>
                 <p className="text-muted mb-0">
                   Monitor attendance across your institution.
                 </p>
               </div>
+              <AttendanceExport disabled={loading} getReport={filteredAttendanceReport} hint="Exports the applied filters. Apply changes before downloading."/>
             </div>
 
             {error && <div className="alert alert-danger">{error}</div>}
