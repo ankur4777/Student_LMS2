@@ -257,7 +257,7 @@ export default function PortalExamResults({ exams, studentName = "", rollNumber 
               <div><span className="per-mobile-label">Marks</span><strong>{exam.total_obtained} / {exam.total_maximum}</strong></div>
               <div className="per-score"><span className="per-mobile-label">Score</span><strong>{percent(exam.percentage)}</strong><progress className={score >= 80 ? "per-progress-high" : ""} value={score} max={100} aria-label={"Score for " + exam.name} /></div>
               <div><span className="per-mobile-label">Status</span><span className="per-published">Published</span></div>
-              <button type="button" className="per-view" aria-expanded={open} aria-controls={"per-detail-" + exam.id} onClick={() => setExpanded(open ? null : exam.id)}>{open ? "Hide result" : "View result"} <span aria-hidden="true">{open ? "⌃" : "⌄"}</span></button>
+              <button type="button" className="per-view" aria-expanded={open} aria-controls={"per-detail-" + exam.id} onClick={() => setExpanded(open ? null : exam.id)}><span>{open ? "Hide result" : "View result"}</span><svg className="per-view-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div id={"per-detail-" + exam.id} hidden={!open} className="per-detail">
               <div className="per-detail-head"><h4>Subject-wise results</h4><button type="button" className="btn btn-outline-primary btn-sm" onClick={() => exportExam(exam)}>Print / Save PDF</button></div>
@@ -288,7 +288,7 @@ export default function PortalExamResults({ exams, studentName = "", rollNumber 
         .per-results .per-filters label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;min-width:0;flex:1}
         .per-results .per-filters label:first-child{flex:1.5;min-width:150px}
         .per-results .per-filters .form-control,.per-results .per-filters .form-select{font-size:13px;min-height:39px;border-color:var(--per-border);border-radius:8px;width:100%}
-        .per-results .per-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(65px,.8fr) minmax(90px,1fr) minmax(86px,.8fr) minmax(105px,.85fr);gap:14px;align-items:center;padding:14px 20px}
+        .per-results .per-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(65px,.8fr) minmax(90px,1fr) minmax(86px,.8fr) minmax(132px,.85fr);gap:14px;align-items:center;padding:14px 20px}
         .per-results .per-list-head{background:var(--per-red);color:#fff;font-size:12px;font-weight:700;text-transform:uppercase}
         .per-results .per-exam{border-bottom:1px solid var(--per-border)}
         .per-results .per-row{min-height:80px;font-size:14px}
@@ -301,7 +301,10 @@ export default function PortalExamResults({ exams, studentName = "", rollNumber 
         .per-results progress.per-progress-high::-webkit-progress-value{background:#08752F}
         .per-results progress.per-progress-high::-moz-progress-bar{background:#08752F}
         .per-results .per-published{display:inline-flex;padding:5px 10px;border-radius:20px;background:#E3F6E8;color:#08752F;font-size:12px;font-weight:700;white-space:nowrap}
-        .per-results .per-view{border:1px solid var(--per-border);border-radius:8px;background:#fff;color:var(--per-red);padding:8px;font-weight:600;font-size:13px;white-space:nowrap}
+        .per-results .per-view{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid var(--per-border);border-radius:8px;background:#fff;color:var(--per-red);padding:8px 10px;font-weight:600;font-size:13px;line-height:1.2;white-space:nowrap}
+        .per-results .per-view .per-view-chevron{display:block;flex:0 0 16px;width:16px;height:16px;transition:transform .15s ease}
+        .per-results .per-view[aria-expanded=true] .per-view-chevron{transform:rotate(180deg)}
+        @media(prefers-reduced-motion:reduce){.per-results .per-view .per-view-chevron{transition:none}}
         .per-results .per-view:hover,.per-results .per-view[aria-expanded=true]{background:#FFF0F2;border-color:var(--per-red)}
         .per-results .per-view:focus-visible{outline:2px solid var(--per-red);outline-offset:2px}
         .per-results .per-detail{padding:16px 20px 20px;background:#F5F7FA;border-top:1px solid var(--per-border)}
