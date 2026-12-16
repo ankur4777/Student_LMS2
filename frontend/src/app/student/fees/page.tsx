@@ -13,6 +13,7 @@ import StudentIcon from "@/components/student/StudentIcon";
 import StudentSidebar from "@/components/student/studentsidebar";
 import StudentTopbar from "@/components/student/studentTopbar";
 import { useCurrency } from "@/hooks/useCurrency";
+import { formatAdminDate } from "@/utils/adminFormat";
 
 import "../dashboard/dashboard.css";
 import "./fees.css";
@@ -87,21 +88,7 @@ function statusTone(value: string) {
   return "is-pending";
 }
 
-function formatDate(value: string) {
-  if (!value) return "-";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
+const formatDate = formatAdminDate;
 
 export default function StudentFeesPage() {
   const feedbackScopeRef = useFeedbackScopeRef<HTMLDivElement>(null);
@@ -110,6 +97,12 @@ export default function StudentFeesPage() {
   const [fees, setFees] = useState<Fee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloadError,setDownloadError]=useState("");
+  const [downloadPath,setDownloadPath]=useState<string|null>(null);
+  const [proofError,setProofError]=useState("");
+  const [refreshKey,setRefreshKey]=useState(0);
+  const [search,setSearch]=useState("");
+  const [filter,setFilter]=useState("all");
   const [payFee, setPayFee] = useState<Fee | null>(null);
   const [proofAmount, setProofAmount] = useState("");
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -178,7 +171,7 @@ export default function StudentFeesPage() {
     }
 
     void loadFees();
-  }, [router]);
+  }, [router,refreshKey]);
 
   const totals = useMemo(
     () =>
@@ -203,6 +196,10 @@ export default function StudentFeesPage() {
     [fees]
   );
 
+  const filters=[["all","All"],["pending","Pending"],["partially_paid","Partially Paid"],["paid","Paid"],["overdue","Overdue"]] as const;
+  const term=search.trim().toLowerCase();
+  const visibleFees=fees.filter(fee=>(filter==="all"||fee.status===filter)&&[fee.fee_structure?.name,fee.academic_session?.name,statusLabel(fee.status)].some(value=>(value||"").toLowerCase().includes(term)));
+  const paidPercent=totals.payable>0?Math.max(0,Math.min(100,totals.paid/totals.payable*100)):null;
   const downloadPdf = async (
     path: string,
     filename: string
@@ -214,7 +211,9 @@ export default function StudentFeesPage() {
       return;
     }
 
-    setError("");
+    if(downloadPath)return;
+    setDownloadError("");
+    setDownloadPath(path);
 
     try {
       const response = await feedbackFetch(
@@ -246,24 +245,23 @@ export default function StudentFeesPage() {
       anchor.click();
       anchor.remove();
 
-      URL.revokeObjectURL(url);
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to download document."
-      );
-    }
+      setDownloadError(err instanceof Error?err.message:"Unable to download document.");
+    } finally {setDownloadPath(null);}
   };
 
   const submitPaymentProof = async () => {
+    if(submittingProof)return;
     if (!payFee || !proofFile || !proofAmount) {
-      setError("Enter the amount and select a payment proof document.");
+      setProofError("Enter the amount and select a payment proof document.");
       return;
     }
 
+    const amount=Number(proofAmount);
+    if(!Number.isFinite(amount)||amount<=0||amount>Number(payFee.outstanding_amount)||!/^\d+(\.\d{1,2})?$/.test(proofAmount)){setProofError("Enter a valid amount up to the outstanding balance, with at most two decimal places.");return;}
     if (proofFile.size > 5 * 1024 * 1024) {
-      setError("Payment proof must be 5 MB or smaller.");
+      setProofError("Payment proof must be 5 MB or smaller.");
       return;
     }
 
@@ -274,7 +272,7 @@ export default function StudentFeesPage() {
     }
 
     setSubmittingProof(true);
-    setError("");
+    setProofError("");
     setProofMessage("");
 
     try {
@@ -319,7 +317,7 @@ export default function StudentFeesPage() {
       setProofFile(null);
       setProofAmount("");
     } catch (err) {
-      setError(
+      setProofError(
         err instanceof Error
           ? err.message
           : "Unable to submit payment proof."
@@ -351,7 +349,7 @@ export default function StudentFeesPage() {
             {featureRestricted ? (
               <StudentFeatureRestricted featureName="Fees" />
             ) : (
-              <div className="student-fees-page">
+              <div className="student-fees-page sf-refresh">
                 <section className="student-fees-header">
                   <div>
                     <div className="student-fees-kicker">
@@ -370,10 +368,10 @@ export default function StudentFeesPage() {
                 </section>
 
                 {error && (
-                  <div className="alert alert-danger">
-                    {error}
-                  </div>
+                  <div className="alert alert-danger sf-feedback" role="alert"><span>{error}</span><button type="button" className="btn btn-outline-danger btn-sm" disabled={loading} onClick={()=>{setLoading(true);setError("");setRefreshKey(k=>k+1);}}>Try Again</button></div>
                 )}
+
+                {downloadError&&<div className="alert alert-danger sf-feedback" role="alert"><span>{downloadError}</span><button type="button" className="btn btn-outline-secondary btn-sm" onClick={()=>setDownloadError("")}>Dismiss</button></div>}
 
                 {proofMessage && (
                   <div className="alert alert-success">
@@ -430,8 +428,12 @@ export default function StudentFeesPage() {
                       </article>
                     </section>
 
+                    <section className="student-fees-card sf-directory">
+                      <div className="sf-heading"><span className="sf-icon"><StudentIcon name="fees" size={22}/></span><div><h2>Fee Overview <span className="sf-count">{fees.length} assigned</span></h2><p>Track assigned fees, installments and verified payments.</p></div></div>
+                      {paidPercent!==null&&<div className="sf-progress"><div><strong>Payment progress</strong><span>{paidPercent.toFixed(1)}% paid</span></div><progress max={100} value={paidPercent} aria-label="Percentage of total fees paid"/></div>}
+                      {fees.length>0&&<><div className="sf-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" className="form-control" placeholder="Search fee or academic session..." aria-label="Search assigned fees" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="sf-filters" aria-label="Filter fee status">{filters.map(([key,label])=><button type="button" key={key} className={`sf-filter ${filter===key?"is-active":""}`} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}<span>{fees.filter(f=>key==="all"||f.status===key).length}</span></button>)}</div></>}
                     {fees.length === 0 ? (
-                      <section className="student-fees-card">
+                      <div className="sf-empty-box">
                         <div className="portal-empty-state student-fees-empty">
                           <span className="student-fees-empty-icon">
                             <StudentIcon name="fees" size={24} />
@@ -442,10 +444,10 @@ export default function StudentFeesPage() {
                             your college assigns them.
                           </p><PortalEmptyActions links={[["Buy Recorded Courses","/student/recorded-courses"]]} />
                         </div>
-                      </section>
-                    ) : (
+                      </div>
+                    ) : visibleFees.length===0 ? <div className="sf-empty-box student-fees-empty"><strong>No matching fees</strong><p>Try another search or status filter.</p><button type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{setSearch("");setFilter("all");}}>Clear Filters</button></div> : (
                       <section className="student-fees-list">
-                        {fees.map((fee) => (
+                        {visibleFees.map((fee) => (
                           <article
                             className="student-fees-card"
                             key={fee.id}
@@ -473,7 +475,8 @@ export default function StudentFeesPage() {
 
                                 <button
                                   type="button"
-                                  className="btn btn-outline-primary btn-sm"
+                                  className="btn btn-outline-primary btn-sm sf-action"
+                                  disabled={downloadPath!==null}
                                   onClick={() =>
                                     void downloadPdf(
                                       `/api/fees/documents/invoice/${fee.id}/`,
@@ -481,21 +484,21 @@ export default function StudentFeesPage() {
                                     )
                                   }
                                 >
-                                  Download Invoice
+                                  <StudentIcon name="documents" size={16}/>{downloadPath===`/api/fees/documents/invoice/${fee.id}/`?"Downloading...":"Download Invoice"}
                                 </button>
 
                                 {Number(fee.outstanding_amount) > 0 && (
                                   <button
                                     type="button"
-                                    className="btn btn-primary btn-sm"
+                                    className="btn btn-primary btn-sm sf-action"
                                     onClick={() => {
                                       setPayFee(fee);
                                       setProofAmount(fee.outstanding_amount);
                                       setProofFile(null);
-                                      setError("");
+                                      setProofError("");
                                     }}
                                   >
-                                    Pay Fee
+                                    <StudentIcon name="fees" size={16}/> Pay Fee
                                   </button>
                                 )}
                               </div>
@@ -682,7 +685,8 @@ export default function StudentFeesPage() {
                                             <td>
                                               <button
                                                 type="button"
-                                                className="btn btn-outline-secondary btn-sm"
+                                                className="btn btn-outline-primary btn-sm sf-action"
+                                                disabled={downloadPath!==null}
                                                 onClick={() =>
                                                   void downloadPdf(
                                                     `/api/fees/documents/receipt/${payment.id}/`,
@@ -690,7 +694,7 @@ export default function StudentFeesPage() {
                                                   )
                                                 }
                                               >
-                                                Download
+                                                <StudentIcon name="documents" size={15}/>{downloadPath===`/api/fees/documents/receipt/${payment.id}/`?"Downloading...":"Receipt"}
                                               </button>
                                             </td>
                                           </tr>
@@ -714,6 +718,8 @@ export default function StudentFeesPage() {
                         ))}
                       </section>
                     )}
+                    <div className="sf-list-footer" aria-live="polite">Showing {visibleFees.length} of {fees.length} fees</div>
+                    </section>
                   </>
                 ) : null}
               </div>
@@ -726,12 +732,13 @@ export default function StudentFeesPage() {
                   tabIndex={-1}
                   role="dialog"
                   aria-modal="true"
+                  aria-labelledby="sf-proof-title"
                 >
                   <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content">
+                    <div className="modal-content sf-proof-modal">
                       <div className="modal-header">
                         <div>
-                          <h5 className="modal-title">Submit Fee Payment Proof</h5>
+                          <h5 className="modal-title" id="sf-proof-title">Submit Fee Payment Proof</h5>
                           <small className="text-muted">
                             {payFee.fee_structure?.name || "Fee"}
                           </small>
@@ -740,13 +747,18 @@ export default function StudentFeesPage() {
                           type="button"
                           className="btn-close"
                           aria-label="Close"
+                          disabled={submittingProof}
                           onClick={() => setPayFee(null)}
                         />
                       </div>
                       <div className="modal-body">
+                        <div className="sf-proof-note">Your payment is recorded only after college verification. Upload proof in the original ledger currency.</div>
+                        {proofError&&<div className="alert alert-danger" role="alert">{proofError}</div>}
                         <div className="mb-3">
-                          <label className="form-label">Amount Paid ({base_currency})</label>
+                          <label className="form-label" htmlFor="sf-proof-amount">Amount Paid ({base_currency})</label>
                           <input
+                            id="sf-proof-amount"
+                            disabled={submittingProof}
                             type="number"
                             min="0.01"
                             step="0.01"
@@ -762,10 +774,12 @@ export default function StudentFeesPage() {
                           </div>
                         </div>
                         <div>
-                          <label className="form-label">
+                          <label className="form-label" htmlFor="sf-proof-file">
                             Payment Proof
                           </label>
                           <input
+                            id="sf-proof-file"
+                            disabled={submittingProof}
                             type="file"
                             className="form-control"
                             accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"

@@ -396,3 +396,81 @@
     width: 100%;
   }
 }
+
+/* Student-only fee refresh: consistent with the other student management pages. */
+.student-ui-scope .sf-refresh{--sf-border:#dfe4eb;--sf-ink:#172033;--sf-muted:#64748b;gap:16px;min-width:0;container-type:inline-size}
+.student-ui-scope .sf-refresh .student-fees-header{padding:2px 0 0;background:transparent;border:0;border-radius:0}
+.student-ui-scope .sf-refresh .student-fees-header h1{font-size:1.65rem;font-weight:750;color:var(--sf-ink)}
+.sf-refresh .student-fees-kicker{color:#bd1728;font-size:.7rem}
+.sf-refresh .student-fees-header p{font-size:.82rem;color:var(--sf-muted)}
+.sf-refresh .student-fees-header-icon{background:#fff0f2;color:#bd1728}
+.sf-refresh .student-fees-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.student-ui-scope .sf-refresh .student-fees-summary-card{min-height:0;padding:14px;gap:10px;grid-template-columns:40px minmax(0,1fr);border-color:var(--sf-border);border-radius:10px;box-shadow:none}
+.sf-refresh .student-fees-summary-icon{display:grid;place-items:center;width:40px;height:40px;flex-basis:40px;background:#e7efff;color:#1759cf}
+.sf-refresh .student-fees-summary-card.is-paid .student-fees-summary-icon{background:#e3f6e8;color:#08752f}
+.sf-refresh .student-fees-summary-card.is-pending .student-fees-summary-icon{background:#fff1da;color:#925508}
+.sf-refresh .student-fees-summary-card>div>span{color:var(--sf-muted);font-size:.76rem}
+.student-ui-scope .sf-refresh .student-fees-summary-card strong{font-size:clamp(1rem,1.7vw,1.4rem);line-height:1.3;color:#1759cf;overflow-wrap:anywhere}
+.student-ui-scope .sf-refresh .student-fees-summary-card.is-paid strong{color:#08752f}
+.student-ui-scope .sf-refresh .student-fees-summary-card.is-pending strong{color:#925508}
+.sf-refresh .student-fees-summary-card small{font-size:.71rem;color:var(--sf-muted)}
+.student-ui-scope .sf-refresh .sf-directory{padding:16px;border-color:var(--sf-border);border-radius:12px;box-shadow:0 2px 7px #0f172a0a;min-width:0}
+.sf-refresh .sf-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sf-refresh .sf-heading>div{min-width:0}
+.sf-refresh .sf-icon{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:8px;background:#fff0f2;color:#bd1728}
+.student-ui-scope .sf-refresh .sf-heading h2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:1rem;font-weight:750;margin:0;color:var(--sf-ink)}
+.sf-refresh .sf-heading p{font-size:.81rem;color:var(--sf-muted);margin:3px 0 0}
+.sf-refresh .sf-count{background:#e7efff;color:#1759cf;padding:3px 8px;border-radius:999px;font-size:.71rem}
+.sf-refresh .sf-progress{background:#f5f7fa;border:1px solid var(--sf-border);border-radius:8px;padding:10px 12px;margin-bottom:13px}
+.sf-refresh .sf-progress>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.79rem;color:#08752f}
+.sf-refresh .sf-progress>div strong{color:var(--sf-ink)}
+.sf-refresh .sf-progress progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:#08752f;border:0;border-radius:8px;overflow:hidden;background:#dfe4eb}
+.sf-refresh .sf-progress progress::-webkit-progress-bar{background:#dfe4eb}
+.sf-refresh .sf-progress progress::-webkit-progress-value{background:#08752f}
+.sf-refresh .sf-progress progress::-moz-progress-bar{background:#08752f}
+.sf-refresh .sf-search{position:relative;margin-bottom:10px;max-width:360px}
+.sf-refresh .sf-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--sf-muted);pointer-events:none}
+.student-ui-scope .sf-refresh .sf-search input{padding-left:36px;min-height:38px;font-size:.82rem}
+.sf-refresh .sf-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.sf-refresh .sf-filter{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--sf-border);border-radius:7px;background:#fff;color:#526174;padding:7px 10px;font-size:.76rem;font-weight:650}
+.sf-refresh .sf-filter span{font-size:.69rem;background:#eef1f5;border-radius:999px;padding:1px 6px}
+.sf-refresh .sf-filter.is-active{background:#bd1728;border-color:#bd1728;color:#fff}
+.sf-refresh .sf-filter.is-active span{background:#a91323;color:#fff}
+.student-ui-scope .sf-refresh .student-fees-list>.student-fees-card{border-color:var(--sf-border);border-radius:9px;box-shadow:none}
+.sf-refresh .student-fee-card-header{padding:13px;gap:10px;flex-wrap:wrap}
+.sf-refresh .student-fee-card-header>div:first-child{min-width:0;overflow-wrap:anywhere}
+.sf-refresh .student-fee-session{font-size:.72rem;color:var(--sf-muted)}
+.sf-refresh .student-fee-status{font-size:.73rem;min-height:24px}
+.sf-refresh .student-fee-status.is-paid{background:#e3f6e8;color:#08752f}
+.sf-refresh .student-fee-status.is-partial{background:#e7efff;color:#1759cf}
+.sf-refresh .student-fee-status.is-overdue{background:#fce6e9;color:#bc1630}
+.sf-refresh .student-fee-status.is-pending{background:#fff1da;color:#925508}
+.sf-refresh .student-fee-overview{padding:12px 13px 4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sf-refresh .student-fee-overview>div{padding:9px 11px;border-color:var(--sf-border);background:#f5f7fa}
+.sf-refresh .student-fee-overview span{font-size:.73rem;color:var(--sf-muted)}
+.sf-refresh .student-fee-overview strong{font-size:.84rem;color:var(--sf-ink)}
+.sf-refresh .student-fee-overview>div:nth-child(3) strong{color:#08752f}
+.sf-refresh .student-fee-overview>div:nth-child(4) strong{color:#925508}
+.sf-refresh .student-fees-section{padding:12px 13px}
+.sf-refresh .student-fees-section-heading h3{font-size:.88rem;color:var(--sf-ink)}
+.sf-refresh .student-fees-section-heading p{font-size:.74rem;color:var(--sf-muted)}
+.sf-refresh .student-fees-section-heading>span{background:#e7efff;color:#1759cf}
+.student-ui-scope .sf-refresh .student-fees-table-wrap{overflow-x:auto;border-color:var(--sf-border)}
+.sf-refresh .student-fees-table{min-width:600px;font-size:.78rem}
+.student-ui-scope .sf-refresh .student-fees-table thead th{background:#bd1728!important;color:white!important;font-size:.74rem;font-weight:700;padding:10px}
+.sf-refresh .student-fees-table td{padding:10px;overflow-wrap:anywhere}
+.sf-refresh .student-fees-table tbody tr:nth-child(even)>td{background:#f5f7fa}
+.sf-refresh .sf-action{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.sf-refresh .sf-empty-box{background:#f5f7fa;border:1px dashed var(--sf-border);border-radius:9px}
+.student-ui-scope .sf-refresh .student-fees-empty{min-height:0;padding:25px 12px;gap:8px}
+.sf-refresh .student-fees-empty-icon{background:#e7efff;color:#1759cf;border-radius:10px;margin:0}
+.sf-refresh .student-fees-empty strong{font-size:.9rem;color:var(--sf-ink)}
+.sf-refresh .student-fees-empty p{font-size:.8rem;color:var(--sf-muted);margin:0}
+.sf-refresh .sf-list-footer{padding-top:11px;color:var(--sf-muted);font-size:.75rem}
+.sf-refresh .sf-feedback{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sf-refresh :is(button,input):focus-visible,.sf-proof-modal :is(button,input):focus-visible{outline:2px solid #bd1728;outline-offset:2px}
+.sf-proof-modal .modal-header{border-bottom:1px solid #dfe4eb}
+.sf-proof-modal .sf-proof-note{padding:10px;border:1px solid #efd9ab;background:#fffaf0;color:#925508;border-radius:8px;margin-bottom:14px;font-size:.8rem}
+@container(max-width:730px){.sf-refresh .student-fee-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-refresh .student-fees-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:430px){.sf-refresh .student-fees-summary{grid-template-columns:1fr}.sf-refresh .student-fee-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-refresh .student-fee-header-actions{justify-content:flex-start}}
+@media(max-width:575px){.student-ui-scope .sf-refresh .sf-directory{padding:11px}.sf-refresh .student-fee-header-actions .btn{width:auto;max-width:100%}}
